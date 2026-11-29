@@ -93,6 +93,25 @@ export class UITextView extends UIView {
   alwaysBounceVertical = false;
   alwaysBounceHorizontal = false;
 
+  /**
+   * UIScrollView.contentInsetAdjustmentBehavior: with .automatic (the default), a scrolling text view that Auto Layout
+   * places under its controller's bars pads its text by the overlap, so the first line starts below the navigation bar
+   * and the last clears the toolbar, as in UIKit. .never keeps the text at the edges.
+   */
+  contentInsetAdjustmentBehavior: 'automatic' | 'scrollableAxes' | 'never' | 'always' = 'automatic';
+  #safeAreaOverlap = { top: 0, bottom: 0 };
+  /** UIScrollView.adjustedContentInset: the safe-area adjustment (contentInset is zero here). */
+  get adjustedContentInset(): { top: number; left: number; bottom: number; right: number } {
+    const o = this.contentInsetAdjustmentBehavior === 'never' || !this.isScrollEnabled ? { top: 0, bottom: 0 } : this.#safeAreaOverlap;
+    return { top: o.top, left: 0, bottom: o.bottom, right: 0 };
+  }
+  /** @internal Auto Layout reports how much of the safe area (bars, window insets) the text view's frame covers. */
+  adjustContentInsetForSafeArea(overlap: { top: number; bottom: number }) {
+    if (overlap.top === this.#safeAreaOverlap.top && overlap.bottom === this.#safeAreaOverlap.bottom) return;
+    this.#safeAreaOverlap = overlap;
+    this.requestUpdate();
+  }
+
   // ── UITextInput (positions and the selection, for an editable text view) ──
   /** UITextInput.beginningOfDocument */
   get beginningOfDocument(): UITextPosition { return new UITextPosition(0); }
@@ -257,7 +276,10 @@ export class UITextView extends UIView {
     const inset = this.textContainerInset;
     // textContainer.lineFragmentPadding (5 pt by default) on both sides, as UITextView lays out text.
     const fragment = this.textContainer.lineFragmentPadding;
-    const padding = `padding:${inset.top}px ${inset.right + fragment}px ${inset.bottom}px ${inset.left + fragment}px`;
+    // The adjusted content inset (bars over a scrolling text view) comes before the text container inset.
+    const adjusted = this.adjustedContentInset;
+    const padding = `padding:${inset.top + adjusted.top}px ${inset.right + fragment}px ${inset.bottom + adjusted.bottom}px ${inset.left + fragment}px;`
+      + `scroll-padding-top:${adjusted.top}px;scroll-padding-bottom:${adjusted.bottom}px`;
     const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
     const base = `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {

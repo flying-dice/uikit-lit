@@ -139,6 +139,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 145 | cell.indentationLevel = min(level, 6) in the Pages outline's cell registration | The data source set the outline level after the registration handler, overwriting the clamp | Dequeue gives the cell its outline level before the handler runs, as UIKit does; a kept cell is only re-levelled when the tree moved it |
 | 146 | descriptionLabel.attributedText = MarkdownRenderer.render(...) in the issue preview (six lines of rendered markdown) | UILabel had text only | UILabel.attributedText renders runs, paragraph styles and attachments under numberOfLines; the paragraph CSS is shared with UITextView |
 | 147 | textView constrained to view.readableContentGuide (the page reader and editor) | A view controller's view used UIView's default 8 pt margins, so the reader's text sat 8 pt from the edge | View controller views take the system minimum layout margins (16 pt iPhone, 20 pt iPad) inset from the safe area, as UIKit's root views do |
+| 148 | A scrolling UITextView pinned to view.topAnchor under the navigation bar (the page reader and editor) | The text started under the bar: only collection views adjusted their content inset for the safe area | UITextView has contentInsetAdjustmentBehavior and adjustedContentInset; under the bars its text is padded by the overlap, as UIKit's scroll views are |
 
 ## Open gaps
 

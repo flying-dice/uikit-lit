@@ -16,7 +16,7 @@ import { cssColor, type UIColor } from '../../foundation/color.js';
 import { fontDeclarations, attributedRunStyle, wrappingLineCSS, attachmentBoundsCSS } from '../shared.js';
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
-import type { UIFont } from '../../foundation/font.js';
+import { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
 import type { UIListContentConfiguration, UIListContentTextAlignment } from './list-content-configuration.js';
@@ -236,7 +236,11 @@ export class UIListContentView extends UIView {
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
     this.style.paddingBlock = `${mt}px ${mb}px`;
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
-    const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
+    // TextProperties.adjustsFontForContentSizeCategory is true by default in a list: a UIFontMetrics-scaled font is
+    // scaled again for this view's content size category (the size it was scaled for at configuration may be stale).
+    const adjust = (f: string | UIFont | null) => (f instanceof UIFont ? f.adjusted(this.traitCollection) : f);
+    const textFont = sel ? 'system:17:medium' : adjust(this.textFont ?? d.text.font);
+    const secondaryFont = adjust(this.secondaryTextFont ?? d.secondary.font);
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
     // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
     const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
@@ -259,7 +263,7 @@ export class UIListContentView extends UIView {
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
       <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};${secondaryLines === 1 ? '' : wrappingLineCSS(this.secondaryTextFont ?? d.secondary.font, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }

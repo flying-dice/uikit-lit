@@ -22,6 +22,9 @@ import { UIImage, UIImageSymbolConfiguration } from './image.js';
 import { UIColor, registerColorSetHook } from './color.js';
 import { continuousRoundedRectPath } from './continuous-corners.js';
 import type { CGRect } from './geometry.js';
+import { NSAttributedString } from './attributed-string.js';
+import { UIFont, stackFor } from './font.js';
+import { cssWeight, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
 
 
 /** UIImageAsset: images registered per trait collection; `image(with:)` picks the best match. */
@@ -166,4 +169,64 @@ UIImage.prototype.draw = function (this: UIImage, rect: CGRect) {
   } else if (this.src) {
     c.parts.push(`<image href="${attr(this.src)}" x="${rect.origin.x}" y="${rect.origin.y}" width="${rect.size.width}" height="${rect.size.height}" preserveAspectRatio="xMidYMid slice"/>`);
   }
+};
+
+/** -[NSAttributedString size] and -[NSAttributedString drawAtPoint:] (one line, drawn as SVG text in the renderer). */
+declare module './attributed-string.js' {
+  interface NSAttributedString { size(): { width: number; height: number }; draw(at: { x: number; y: number }): void }
+}
+
+/** The UIFont a run draws with: its font attribute, else UIFont.preferredFont(forTextStyle: .body). */
+function runFont(font: string | UIFont | undefined, traits: UITraitCollection): UIFont {
+  if (font instanceof UIFont) return font;
+  if (!font) return UIFont.preferredFont('body', traits);
+  const [head, a, b] = font.split(/[:.]/);
+  if ((textStyles as readonly string[]).includes(head)) {
+    const f = UIFont.preferredFont(head as UIFontTextStyle, traits);
+    return a === 'emphasized' ? f.bold() : f;
+  }
+  if (head === 'monospaced') return UIFont.monospacedSystemFont(Number(a) || 17, (b as UIFontWeightName) || 'regular');
+  return UIFont.systemFont(Number(a) || 17, (b as UIFontWeightName) || (head === 'boldSystem' ? 'bold' : 'regular'));
+}
+
+let measureContext: CanvasRenderingContext2D | null | undefined;
+/** The advance width of `text` in `font`: a canvas measurement, or an estimate where there is no canvas. */
+function textWidth(text: string, font: UIFont): number {
+  if (measureContext === undefined) {
+    measureContext = typeof document !== 'undefined' && typeof document.createElement === 'function'
+      ? document.createElement('canvas').getContext?.('2d') ?? null : null;
+  }
+  if (!measureContext) return text.length * font.pointSize * 0.6;
+  measureContext.font = `${cssWeight[font.weight]} ${font.pointSize}px ${stackFor(font.design)}`;
+  return measureContext.measureText(text).width + font.tracking * text.length;
+}
+
+NSAttributedString.prototype.size = function (this: NSAttributedString) {
+  const traits = UITraitCollection.current;
+  let width = 0, height = 0;
+  for (const run of this.runs) {
+    const font = runFont(run.attributes.font, traits);
+    width += textWidth(run.text, font);
+    height = Math.max(height, font.lineHeight);
+  }
+  return { width, height };
+};
+
+NSAttributedString.prototype.draw = function (this: NSAttributedString, at: { x: number; y: number }) {
+  const c = currentGraphicsContext();
+  const traits = c.format.traitCollection;
+  const fonts = this.runs.map((run) => runFont(run.attributes.font, traits));
+  const ascender = Math.max(0, ...fonts.map((f) => f.ascender));
+  const descender = Math.min(0, ...fonts.map((f) => f.descender));
+  const lineHeight = Math.max(0, ...fonts.map((f) => f.lineHeight));
+  // The glyph box is centred in the line, as UIKit lays out a single line: baseline = top + leading / 2 + ascender.
+  const baseline = at.y + (lineHeight - (ascender - descender)) / 2 + ascender;
+  let x = at.x;
+  this.runs.forEach((run, i) => {
+    const font = fonts[i];
+    const color = resolve(run.attributes.foregroundColor ?? UIColor.label, c);
+    const text = run.text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    c.parts.push(`<text x="${x}" y="${baseline}" font-family="${attr(stackFor(font.design))}" font-size="${font.pointSize}" font-weight="${cssWeight[font.weight]}" fill="${attr(color)}">${text}</text>`);
+    x += textWidth(run.text, font);
+  });
 };

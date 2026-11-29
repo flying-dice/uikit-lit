@@ -1,0 +1,58 @@
+{
+  "generated": "2026-11-29T19:50:20Z",
+  "total": 738,
+  "devices": {
+    "iphone": {
+      "light-default": {
+        "captured": 85,
+        "notCaptured": {}
+      },
+      "dark-default": {
+        "captured": 85,
+        "notCaptured": {}
+      },
+      "light-ax5": {
+        "captured": 85,
+        "notCaptured": {}
+      },
+      "dark-ax5": {
+        "captured": 85,
+        "notCaptured": {}
+      },
+      "light-contrast-default": {
+        "captured": 12,
+        "notCaptured": {}
+      },
+      "dark-contrast-default": {
+        "captured": 12,
+        "notCaptured": {}
+      }
+    },
+    "ipad": {
+      "light-default": {
+        "captured": 87,
+        "notCaptured": {}
+      },
+      "dark-default": {
+        "captured": 87,
+        "notCaptured": {}
+      },
+      "light-ax5": {
+        "captured": 87,
+        "notCaptured": {}
+      },
+      "dark-ax5": {
+        "captured": 87,
+        "notCaptured": {}
+      },
+      "light-contrast-default": {
+        "captured": 13,
+        "notCaptured": {}
+      },
+      "dark-contrast-default": {
+        "captured": 13,
+        "notCaptured": {}
+      }
+    }
+  }
+}

@@ -105,11 +105,15 @@ final class SearchUITests: XCTestCase {
         launch(route: "restore")
         openSearch()
         type("a")
-        let showAll = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Show All")).firstMatch
+        // The issues row: with the sample data twice, Pages (22) has a Show All row of its own.
+        let showAll = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Show All", "Issues")).firstMatch
         waitFor(app.staticTexts["Issues (36)"])
-        // The row follows the first 20 issues: scroll down to it.
-        for _ in 0..<8 where !showAll.isHittable {
-            app.collectionViews.firstMatch.swipeUp()
+        // It follows the first 20 issues. Scroll gently: a fast swipe can carry it under the sticky Pages header.
+        for _ in 0..<12 where !showAll.isHittable {
+            app.collectionViews.firstMatch.swipeUp(velocity: .slow)
+        }
+        for _ in 0..<4 where !showAll.isHittable {
+            app.collectionViews.firstMatch.swipeDown(velocity: .slow)
         }
         waitFor(showAll)
         showAll.tap()

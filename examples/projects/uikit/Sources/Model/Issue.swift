@@ -21,7 +21,7 @@ struct Issue: Codable, Equatable, Identifiable {
     var lastViewedAt: Date?
 
     /// Overdue = `dueDate < today && status != done`.
-    func isOverdue(today: Date = Date(), calendar: Calendar = .current) -> Bool {
+    func isOverdue(today: Date = AppClock.now, calendar: Calendar = .current) -> Bool {
         guard status.isOpen, let due = dueDate.flatMap({ DateOnly.date(from: $0, calendar: calendar) }) else { return false }
         return due < calendar.startOfDay(for: today)
     }

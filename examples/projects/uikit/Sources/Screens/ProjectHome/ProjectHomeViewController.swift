@@ -208,7 +208,7 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
     // MARK: - Data
 
     /// Open issues overdue or due within 7 days, by due date (§4.5).
-    private func dueSoonIssues(today: Date = Date(), calendar: Calendar = .current) -> [Issue] {
+    private func dueSoonIssues(today: Date = AppClock.now, calendar: Calendar = .current) -> [Issue] {
         let start = calendar.startOfDay(for: today)
         guard let limit = calendar.date(byAdding: .day, value: 7, to: start) else { return [] }
         return store.issues(inProject: projectID)

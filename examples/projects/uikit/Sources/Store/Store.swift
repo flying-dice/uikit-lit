@@ -26,7 +26,7 @@ final class Store {
 
     /// Loads the document at `fileURL`, or seeds it on first launch (§9).
     /// Pass `nil` for an in-memory store.
-    init(fileURL: URL?, now: Date = Date()) {
+    init(fileURL: URL?, now: Date = AppClock.now) {
         self.fileURL = fileURL
         if let fileURL, let data = try? Data(contentsOf: fileURL), let document = try? Store.decoder.decode(StoreDocument.self, from: data) {
             self.document = document
@@ -131,7 +131,7 @@ final class Store {
         document.issues.filter { $0.projectId == projectID && $0.status.isOpen }.count
     }
 
-    func overdueCount(inProject projectID: UUID, today: Date = Date()) -> Int {
+    func overdueCount(inProject projectID: UUID, today: Date = AppClock.now) -> Int {
         document.issues.filter { $0.projectId == projectID && $0.isOverdue(today: today) }.count
     }
 
@@ -202,7 +202,7 @@ final class Store {
 
     @discardableResult
     func createProject(name: String, key: String, summary: String, symbolName: String, color: ProjectColor,
-                       undoManager: UndoManager?, now: Date = Date()) -> UUID {
+                       undoManager: UndoManager?, now: Date = AppClock.now) -> UUID {
         let id = UUID()
         perform("New Project", undoManager: undoManager) { document in
             let sortIndex = Rank.after(document.projects.filter { !$0.isArchived }.map(\.sortIndex))
@@ -215,7 +215,7 @@ final class Store {
     }
 
     func updateProject(_ id: UUID, name: String, key: String, summary: String, symbolName: String, color: ProjectColor,
-                       undoManager: UndoManager?, now: Date = Date()) {
+                       undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Edit Project", undoManager: undoManager) { document in
             guard let index = document.projects.firstIndex(where: { $0.id == id }) else { return }
             var project = document.projects[index]
@@ -232,7 +232,7 @@ final class Store {
     }
 
     /// Hides the project everywhere and keeps its data (§2.7). Undoable.
-    func archiveProject(_ id: UUID, undoManager: UndoManager?, now: Date = Date()) {
+    func archiveProject(_ id: UUID, undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Archive Project", undoManager: undoManager) { document in
             guard let index = document.projects.firstIndex(where: { $0.id == id }) else { return }
             document.projects[index].isArchived = true
@@ -293,7 +293,7 @@ final class Store {
     /// The issue number is taken in a step of its own that undo doesn't revert, so numbers are
     /// never reused (§2.2).
     @discardableResult
-    func createIssue(in projectID: UUID, draft: IssueDraft, undoManager: UndoManager?, now: Date = Date()) -> UUID? {
+    func createIssue(in projectID: UUID, draft: IssueDraft, undoManager: UndoManager?, now: Date = AppClock.now) -> UUID? {
         guard let number = project(projectID)?.nextIssueNumber else { return nil }
         perform("Take Issue Number", undoManager: nil) { document in
             guard let index = document.projects.firstIndex(where: { $0.id == projectID }) else { return }
@@ -313,7 +313,7 @@ final class Store {
     }
 
     /// Saves every field of the editor as one "Edit Issue" step (§4.11).
-    func updateIssue(_ id: UUID, with draft: IssueDraft, undoManager: UndoManager?, now: Date = Date()) {
+    func updateIssue(_ id: UUID, with draft: IssueDraft, undoManager: UndoManager?, now: Date = AppClock.now) {
         updateIssues([id], actionName: "Edit Issue", undoManager: undoManager, now: now) { issue in
             issue.type = draft.type
             issue.title = draft.normalizedTitle
@@ -328,7 +328,7 @@ final class Store {
 
     /// Applies `change` to several issues as one step. Bumps `updatedAt` on the issues whose
     /// fields changed, and keeps `completedAt` in step with the status (§2.3).
-    func updateIssues(_ ids: [UUID], actionName: String, undoManager: UndoManager?, now: Date = Date(),
+    func updateIssues(_ ids: [UUID], actionName: String, undoManager: UndoManager?, now: Date = AppClock.now,
                       _ change: @escaping (inout Issue) -> Void) {
         let idSet = Set(ids)
         perform(actionName, undoManager: undoManager) { document in
@@ -347,7 +347,7 @@ final class Store {
     }
 
     /// Changes status and keeps rank (D8): menus, pop-ups, swipes, keyboard.
-    func setStatus(_ status: IssueStatus, forIssue id: UUID, undoManager: UndoManager?, now: Date = Date()) {
+    func setStatus(_ status: IssueStatus, forIssue id: UUID, undoManager: UndoManager?, now: Date = AppClock.now) {
         updateIssues([id], actionName: "Change Status", undoManager: undoManager, now: now) { $0.status = status }
     }
 
@@ -390,7 +390,7 @@ final class Store {
     /// excluded. A board drop also sets the column's status (D8). If the gap gets too small,
     /// every issue in the project is renumbered in the same write (§2.8).
     func moveIssues(_ ids: [UUID], after previousID: UUID?, before nextID: UUID?, status: IssueStatus? = nil,
-                    actionName: String, undoManager: UndoManager?, now: Date = Date()) {
+                    actionName: String, undoManager: UndoManager?, now: Date = AppClock.now) {
         guard let projectID = ids.first.flatMap(issue)?.projectId else { return }
         perform(actionName, undoManager: undoManager) { document in
             let movedSet = Set(ids)
@@ -453,7 +453,7 @@ final class Store {
 
     /// Appends a page as the last of its siblings. An empty title becomes "Untitled" (§2.4).
     @discardableResult
-    func createPage(in projectID: UUID, parentID: UUID?, title: String, undoManager: UndoManager?, now: Date = Date()) -> UUID {
+    func createPage(in projectID: UUID, parentID: UUID?, title: String, undoManager: UndoManager?, now: Date = AppClock.now) -> UUID {
         let id = UUID()
         perform("New Page", undoManager: undoManager) { document in
             let siblings = document.pages.filter { $0.projectId == projectID && $0.parentId == parentID }.map(\.sortIndex)
@@ -469,7 +469,7 @@ final class Store {
         return trimmed.isEmpty ? "Untitled" : String(trimmed.prefix(120))
     }
 
-    func renamePage(_ id: UUID, to title: String, undoManager: UndoManager?, now: Date = Date()) {
+    func renamePage(_ id: UUID, to title: String, undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Rename Page", undoManager: undoManager) { document in
             guard let index = document.pages.firstIndex(where: { $0.id == id }) else { return }
             let title = Store.pageTitle(title)
@@ -480,7 +480,7 @@ final class Store {
     }
 
     /// Saves the editor's text as one "Edit Page" step; bumps `updatedAt`.
-    func updatePageBody(_ id: UUID, to body: String, undoManager: UndoManager?, now: Date = Date()) {
+    func updatePageBody(_ id: UUID, to body: String, undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Edit Page", undoManager: undoManager) { document in
             guard let index = document.pages.firstIndex(where: { $0.id == id }) else { return }
             let body = String(body.prefix(100_000))
@@ -539,7 +539,7 @@ final class Store {
     // MARK: - Recent
 
     /// Set when Issue Detail appears. Not undoable, and doesn't bump `updatedAt`.
-    func markIssueViewed(_ id: UUID, now: Date = Date()) {
+    func markIssueViewed(_ id: UUID, now: Date = AppClock.now) {
         perform("View Issue", undoManager: nil) { document in
             guard let index = document.issues.firstIndex(where: { $0.id == id }) else { return }
             document.issues[index].lastViewedAt = now
@@ -547,7 +547,7 @@ final class Store {
     }
 
     /// Set when the Page screen appears in read mode.
-    func markPageViewed(_ id: UUID, now: Date = Date()) {
+    func markPageViewed(_ id: UUID, now: Date = AppClock.now) {
         perform("View Page", undoManager: nil) { document in
             guard let index = document.pages.firstIndex(where: { $0.id == id }) else { return }
             document.pages[index].lastViewedAt = now
@@ -579,7 +579,7 @@ final class Store {
     // MARK: - People
 
     @discardableResult
-    func addPerson(named name: String, undoManager: UndoManager?, now: Date = Date()) -> UUID {
+    func addPerson(named name: String, undoManager: UndoManager?, now: Date = AppClock.now) -> UUID {
         let id = UUID()
         perform("Add Person", undoManager: undoManager) { document in
             document.people.append(Person(id: id, name: name, createdAt: now))
@@ -595,7 +595,7 @@ final class Store {
     }
 
     /// Issues assigned to the person become Unassigned (§2.7).
-    func deletePerson(_ id: UUID, undoManager: UndoManager?, now: Date = Date()) {
+    func deletePerson(_ id: UUID, undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Delete Person", undoManager: undoManager) { document in
             document.people.removeAll { $0.id == id }
             for index in document.issues.indices where document.issues[index].assigneeId == id {
@@ -608,7 +608,7 @@ final class Store {
     // MARK: - Labels
 
     @discardableResult
-    func addLabel(named name: String, undoManager: UndoManager?, now: Date = Date()) -> UUID {
+    func addLabel(named name: String, undoManager: UndoManager?, now: Date = AppClock.now) -> UUID {
         let id = UUID()
         perform("New Label", undoManager: undoManager) { document in
             document.labels.append(Label(id: id, name: Label.normalizedName(name), createdAt: now))
@@ -624,7 +624,7 @@ final class Store {
     }
 
     /// The label is removed from every issue (§2.7).
-    func deleteLabel(_ id: UUID, undoManager: UndoManager?, now: Date = Date()) {
+    func deleteLabel(_ id: UUID, undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Delete Label", undoManager: undoManager) { document in
             document.labels.removeAll { $0.id == id }
             for index in document.issues.indices where document.issues[index].labelIds.contains(id) {
@@ -637,7 +637,7 @@ final class Store {
     // MARK: - Data
 
     /// Adds the three sample projects again. Your own projects aren't changed (§4.7).
-    func restoreSampleData(undoManager: UndoManager?, now: Date = Date()) {
+    func restoreSampleData(undoManager: UndoManager?, now: Date = AppClock.now) {
         perform("Restore Sample Data", undoManager: undoManager) { document in
             SeedData.add(to: &document, now: now)
         }

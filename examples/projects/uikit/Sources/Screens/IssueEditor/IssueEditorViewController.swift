@@ -186,7 +186,7 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
         let datePickerRegistration = UICollectionView.CellRegistration<DatePickerCell, Item> { [weak self] cell, _, _ in
             guard let self else { return }
             let picker = cell.datePicker
-            picker.date = draft.dueDate.flatMap { DateOnly.date(from: $0) } ?? Date()
+            picker.date = draft.dueDate.flatMap { DateOnly.date(from: $0) } ?? AppClock.now
             picker.removeTarget(nil, action: nil, for: .allEvents)
             picker.addTarget(self, action: #selector(dueDatePicked(_:)), for: .valueChanged)
         }
@@ -362,7 +362,7 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
     /// Turning the switch on inserts an inline date picker row, defaulting to tomorrow.
     private func setHasDueDate(_ hasDueDate: Bool) {
         if hasDueDate {
-            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: AppClock.now) ?? AppClock.now
             draft.dueDate = DateOnly.string(from: tomorrow)
         } else {
             draft.dueDate = nil

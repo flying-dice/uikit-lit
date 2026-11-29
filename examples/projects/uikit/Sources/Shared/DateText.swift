@@ -11,7 +11,7 @@ enum DateText {
     }
 
     /// "Due Today", "Due Tomorrow", "Due Fri" (within a week), "Due 12 Dec".
-    static func due(_ dueDate: String, today: Date = Date(), calendar: Calendar = .current) -> String {
+    static func due(_ dueDate: String, today: Date = AppClock.now, calendar: Calendar = .current) -> String {
         guard let due = DateOnly.date(from: dueDate, calendar: calendar) else { return dueDate }
         let start = calendar.startOfDay(for: today)
         let days = calendar.dateComponents([.day], from: start, to: due).day ?? 0
@@ -23,7 +23,7 @@ enum DateText {
         }
     }
 
-    static func dueUrgency(_ dueDate: String, isDone: Bool, today: Date = Date(), calendar: Calendar = .current) -> DueUrgency {
+    static func dueUrgency(_ dueDate: String, isDone: Bool, today: Date = AppClock.now, calendar: Calendar = .current) -> DueUrgency {
         guard !isDone, let due = DateOnly.date(from: dueDate, calendar: calendar) else { return .normal }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today), to: due).day ?? 0
         if days < 0 { return .overdue }
@@ -32,7 +32,7 @@ enum DateText {
     }
 
     /// "12 Dec", or "12 Dec 2025" outside the current year.
-    static func shortDate(_ date: Date, today: Date = Date(), calendar: Calendar = .current) -> String {
+    static func shortDate(_ date: Date, today: Date = AppClock.now, calendar: Calendar = .current) -> String {
         if calendar.component(.year, from: date) == calendar.component(.year, from: today) {
             return date.formatted(.dateTime.day().month(.abbreviated))
         }
@@ -41,7 +41,7 @@ enum DateText {
 
     /// When a Recent item was viewed: the time for Today, the weekday for the last 7 days,
     /// the date otherwise (§4.6).
-    static func viewed(_ date: Date, today: Date = Date(), calendar: Calendar = .current) -> String {
+    static func viewed(_ date: Date, today: Date = AppClock.now, calendar: Calendar = .current) -> String {
         if calendar.isDate(date, inSameDayAs: today) {
             return date.formatted(date: .omitted, time: .shortened)
         }
@@ -53,7 +53,7 @@ enum DateText {
     }
 
     /// "Updated 2 days ago".
-    static func updated(_ date: Date, now: Date = Date()) -> String {
+    static func updated(_ date: Date, now: Date = AppClock.now) -> String {
         guard now.timeIntervalSince(date) >= 60 else { return "Updated just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
@@ -61,7 +61,7 @@ enum DateText {
     }
 
     /// "Created 12 Nov 2026 · Updated 2 hours ago · Completed 3 Dec" (§4.10, §4.11).
-    static func issueFooter(for issue: Issue, includesCompleted: Bool, now: Date = Date()) -> String {
+    static func issueFooter(for issue: Issue, includesCompleted: Bool, now: Date = AppClock.now) -> String {
         var parts = [
             "Created " + issue.createdAt.formatted(.dateTime.day().month(.abbreviated).year()),
             updated(issue.updatedAt, now: now),

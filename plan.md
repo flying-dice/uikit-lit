@@ -65,7 +65,7 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
       backlog (reorder) (M2, M3); pages (tree, markdown reader / editor) (M4); search (M5)
 - [x] Context menus, swipe actions, sheets with detents, keyboard shortcuts, undo; M6 core (key commands, Dynamic Type
       layouts, Increase Contrast, VoiceOver actions, accessibility audit UI tests)
-- [ ] Parity screenshot set captured from the iOS simulator
+- [x] Parity screenshot set captured from the iOS simulator: 91 states in `examples/projects/parity/uikit/` (`manifest.json`)
 
 **Exit:** all MVP features work; screenshots captured for every documented state.
 
@@ -113,22 +113,22 @@ Expected work, confirmed against the catalog in phase 0:
 
 | Behaviour | Swift | Web |
 |---|---|---|
-| Large-title collapse, back button, swipe-back | | |
-| iPhone tab bar ↔ iPad sidebar; size-class change keeps selection | | |
-| List selection; deselects when you come back | | |
-| Swipe actions (leading and trailing, full swipe) | | |
-| Context menu with preview; bar button menus | | |
-| Board: drag between columns; non-drag move | | |
-| Backlog: reorder | | |
-| Sheets: detents, form sheet, dismiss confirmation | | |
-| Search with scopes; empty and no-results states | | |
-| Issue editor: text fields, text view, date picker, pickers via menus | | |
-| Pages: tree, read ↔ edit, markdown rendering | | |
-| Keyboard shortcuts and discoverability overlay (iPad) | | |
-| Undo / redo | | |
-| Dark mode, Increase Contrast, Bold Text | | |
-| Dynamic Type up to accessibility sizes | | |
-| VoiceOver labels and actions on custom views | | |
+| Large-title collapse, back button, swipe-back | ✅ Swipe-back is off in Page edit mode, as specified | |
+| iPhone tab bar ↔ iPad sidebar; size-class change keeps selection | ⚠️ Tab bar, sidebar and floating bar ✅; the sidebar toggle keeps the stack. A live size-class change (Split View, Stage Manager) isn't available on these simulators | |
+| List selection; deselects when you come back | ✅ Rows push through the primary action, so no selection lingers (§4.1.1); selection is only for edit-mode multi-select | |
+| Swipe actions (leading and trailing, full swipe) | ✅ | |
+| Context menu with preview; bar button menus | ✅ Single-item menus; the multi-item menu is deferred (§0) | |
+| Board: drag between columns; non-drag move | ✅ Drag between columns is UI-tested on iPad. On iPhone, cards move between columns through the menu, VoiceOver actions and keys (edge auto-paging is a cut line) | |
+| Backlog: reorder | ✅ Edit-mode reorder is UI-tested; long-press drag reorder works but XCUITest can't drive it | |
+| Sheets: detents, form sheet, dismiss confirmation | ✅ | |
+| Search with scopes; empty and no-results states | ✅ Tokens and suggestions are a cut line | |
+| Issue editor: text fields, text view, date picker, pickers via menus | ✅ The formatting bar is deferred (§0) | |
+| Pages: tree, read ↔ edit, markdown rendering | ✅ | |
+| Keyboard shortcuts and discoverability overlay (iPad) | ⚠️ Shortcuts ✅ (UI-tested on iPhone). The HUD is a flat list, because the main menu is deferred, and can't be shown here: no hardware ⌘ in these simulators, and XCUITest drops ⌘ on iPad | |
+| Undo / redo | ✅ ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures can't be driven | |
+| Dark mode, Increase Contrast, Bold Text | ⚠️ Dark and Increase Contrast ✅ (audit plus screenshots). Bold Text isn't checked: simctl has no switch for it | |
+| Dynamic Type up to accessibility sizes | ✅ AX5 on both devices (audit plus screenshots) | |
+| VoiceOver labels and actions on custom views | ✅ Labels, values and custom actions pass the audit. Spoken output isn't verified | |
 
 ## Status
 

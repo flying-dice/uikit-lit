@@ -1,0 +1,1398 @@
+{
+  "schema": 1,
+  "description": "Parity screenshot set from the UIKit reference build (Phase 1 exit in plan.md). The web build captures the same state ids in the same variants for side-by-side comparison.",
+  "app": "examples/projects/uikit",
+  "capture": "python3 examples/projects/parity/uikit/capture.py",
+  "path": "<device>/<variant>/<id>.png",
+  "devices": {
+    "iphone": {
+      "simulator": "iPhone 16 Pro",
+      "runtime": "iOS 18.2",
+      "orientation": "portrait",
+      "points": [
+        402,
+        874
+      ],
+      "scale": 3
+    },
+    "ipad": {
+      "simulator": "iPad Pro 13-inch (M4)",
+      "runtime": "iOS 18.2",
+      "orientation": "portrait",
+      "points": [
+        1032,
+        1376
+      ],
+      "scale": 2,
+      "note": "Launches with the sidebar hidden (floating tab bar) unless a state sets \"sidebar\": true."
+    }
+  },
+  "statusBar": {
+    "time": "9:41",
+    "batteryState": "charged",
+    "batteryLevel": 100,
+    "wifiBars": 3,
+    "cellularBars": 4,
+    "command": "xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4"
+  },
+  "variants": {
+    "light-default": {
+      "appearance": "light",
+      "contentSize": "large",
+      "increaseContrast": false
+    },
+    "dark-default": {
+      "appearance": "dark",
+      "contentSize": "large",
+      "increaseContrast": false
+    },
+    "light-ax5": {
+      "appearance": "light",
+      "contentSize": "accessibility-extra-extra-extra-large",
+      "increaseContrast": false
+    },
+    "dark-ax5": {
+      "appearance": "dark",
+      "contentSize": "accessibility-extra-extra-extra-large",
+      "increaseContrast": false
+    },
+    "light-contrast-default": {
+      "appearance": "light",
+      "contentSize": "large",
+      "increaseContrast": true,
+      "states": "only states with \"contrast\": true"
+    },
+    "dark-contrast-default": {
+      "appearance": "dark",
+      "contentSize": "large",
+      "increaseContrast": true,
+      "states": "only states with \"contrast\": true"
+    }
+  },
+  "launch": {
+    "arguments": [
+      "-resetStore",
+      "YES",
+      "-sidebarHidden",
+      "YES",
+      "<fixedArguments>",
+      "-route",
+      "<route>"
+    ],
+    "fixedArguments": [
+      "-clock",
+      "2026-11-29T09:41:00Z",
+      "-timeZone",
+      "Europe/London",
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_GB"
+    ],
+    "clock": "Every state runs at Sunday 29 November 2026, 09:41 in Europe/London (UTC+0), the time on the status bar, with the en_GB locale. The sample data's relative dates and every date the app shows derive from it (App/AppClock.swift); the web capture pins the same instant, zone and locale.",
+    "routeSteps": "Comma-separated steps run 0.6 s apart from 0.8 s after launch; defined in examples/projects/uikit/Sources/App/LaunchRoute.swift. -resetStore YES starts from the sample data (DESIGN.md §9) with relative dates.",
+    "actions": "Gestures performed after the route settles (UITests/ParityCaptureUITests.swift): tap, press (long press), swipe, type, wait, dragHold. Elements are found by accessibility label.",
+    "overrides": "A state's \"iphone\" or \"ipad\" object replaces its route, actions or description on that device."
+  },
+  "states": [
+    {
+      "id": "projects-list",
+      "section": "4.3",
+      "description": "Projects list with the three sample projects. iPad: floating tab bar, sidebar hidden.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "projects",
+      "contrast": true
+    },
+    {
+      "id": "projects-list-empty",
+      "section": "4.3",
+      "description": "Projects list after Erase All Data: \"No Projects\" with New Project.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "erase,projects"
+    },
+    {
+      "id": "projects-list-editing",
+      "section": "4.3",
+      "description": "Projects list in edit mode: reorder handles.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "projects,edit-list"
+    },
+    {
+      "id": "projects-list-more-menu",
+      "section": "4.3",
+      "description": "The Projects list ⋯ menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "projects",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects-list-context-menu",
+      "section": "4.3",
+      "description": "Context menu on the Website Relaunch row.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "projects",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "staticText",
+            "label": "Website Relaunch"
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "projects-list-swipe",
+      "section": "4.3",
+      "description": "Trailing swipe actions on the Home Renovation row.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "projects",
+      "actions": [
+        {
+          "kind": "swipe",
+          "element": {
+            "type": "staticText",
+            "label": "Home Renovation"
+          },
+          "direction": "left"
+        }
+      ]
+    },
+    {
+      "id": "sidebar-project-home",
+      "section": "5.3.1",
+      "description": "iPad sidebar shown with Mobile App selected. In portrait the sidebar overlays the dimmed Project Home.",
+      "devices": [
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "sidebar": true,
+      "contrast": true
+    },
+    {
+      "id": "sidebar-context-menu",
+      "section": "4.2",
+      "description": "iPad sidebar (overlaying the content in portrait): context menu on the Website Relaunch project row.",
+      "devices": [
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "staticText",
+            "label": "Website Relaunch"
+          },
+          "duration": 1.2
+        }
+      ],
+      "sidebar": true
+    },
+    {
+      "id": "sidebar-recent",
+      "section": "4.6",
+      "description": "iPad sidebar shown with Recent selected (overlaying the content in portrait).",
+      "devices": [
+        "ipad"
+      ],
+      "route": "recent",
+      "sidebar": true
+    },
+    {
+      "id": "sidebar-settings",
+      "section": "4.7",
+      "description": "iPad sidebar shown with the sidebar-only Settings tab selected (overlaying the content in portrait).",
+      "devices": [
+        "ipad"
+      ],
+      "route": "settings",
+      "sidebar": true
+    },
+    {
+      "id": "project-home",
+      "section": "4.5",
+      "description": "Mobile App Project Home: summary, Work rows, Due Soon, In Progress, Recent Pages.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "contrast": true
+    },
+    {
+      "id": "project-home-new-project",
+      "section": "4.5",
+      "description": "Home of a new, empty project (\"Garden\"): summary reads \"No issues yet\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "new-project=GDN"
+    },
+    {
+      "id": "project-home-more-menu",
+      "section": "4.5",
+      "description": "The Project Home ⋯ menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "project-home-add-menu",
+      "section": "4.5",
+      "description": "The Project Home + menu open (New Issue, New Page).",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Add",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "project-home-context-menu",
+      "section": "4.1.3",
+      "description": "Issue context menu with preview, on MOB-5 in Due Soon.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "cell",
+            "label": "MOB-5,",
+            "match": "prefix"
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "project-editor-new",
+      "section": "4.4",
+      "description": "New Project sheet, empty.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "editor=new"
+    },
+    {
+      "id": "project-editor-edit",
+      "section": "4.4",
+      "description": "Edit Project sheet for Mobile App.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "editor=MOB"
+    },
+    {
+      "id": "recent",
+      "section": "4.6",
+      "description": "Recent: issues and pages by last viewed.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "recent"
+    },
+    {
+      "id": "recent-empty",
+      "section": "4.6",
+      "description": "Recent after Erase All Data: \"No Recent Items\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "erase,recent"
+    },
+    {
+      "id": "recent-more-menu",
+      "section": "4.6",
+      "description": "The Recent ⋯ menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "recent",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "section": "4.7",
+      "description": "Settings. iPhone: page sheet; iPad with the sidebar hidden: form sheet.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "settings",
+      "contrast": true
+    },
+    {
+      "id": "settings-erase-confirm",
+      "section": "4.7",
+      "description": "Settings: the Erase All Data confirmation alert.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "settings",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "staticText",
+            "label": "Erase All Data…"
+          }
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "section": "4.7.1",
+      "description": "People, pushed from Settings.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "settings,push=people"
+    },
+    {
+      "id": "people-empty",
+      "section": "4.7.1",
+      "description": "People with nobody in it: \"No People\" with Add Person.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "clear=people,settings,push=people"
+    },
+    {
+      "id": "labels",
+      "section": "4.7.2",
+      "description": "Labels, pushed from Settings.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "settings,push=labels"
+    },
+    {
+      "id": "labels-empty",
+      "section": "4.7.2",
+      "description": "Labels with none defined: \"No Labels\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "clear=labels,settings,push=labels"
+    },
+    {
+      "id": "archived-projects-empty",
+      "section": "4.7.3",
+      "description": "Archived Projects with none archived.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "settings,push=archived"
+    },
+    {
+      "id": "archived-projects",
+      "section": "4.7.3",
+      "description": "Archived Projects after archiving Home Renovation.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "archive=HOME,settings,push=archived"
+    },
+    {
+      "id": "backlog",
+      "section": "4.8",
+      "description": "Mobile App Backlog: open issues in rank order.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "contrast": true
+    },
+    {
+      "id": "backlog-quick-add",
+      "section": "4.8",
+      "description": "Backlog with quick add active (the + tapped).",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog,bar=New Issue"
+    },
+    {
+      "id": "backlog-editing",
+      "section": "4.8",
+      "description": "Backlog edit mode: multi-select and reorder controls, toolbar.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog,edit-list"
+    },
+    {
+      "id": "backlog-selection",
+      "section": "4.8",
+      "description": "Backlog edit mode with two rows selected (\"2 Selected\").",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog,edit-list,select=2"
+    },
+    {
+      "id": "backlog-filter-menu",
+      "section": "4.8",
+      "description": "The Backlog filter menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Filter",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "backlog-add-menu",
+      "section": "4.8",
+      "description": "The Backlog + menu from a long press.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "button",
+            "label": "New Issue",
+            "bar": true
+          },
+          "duration": 1.0
+        }
+      ]
+    },
+    {
+      "id": "backlog-context-menu",
+      "section": "4.1.3",
+      "description": "Issue context menu with preview, on MOB-4.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "cell",
+            "label": "MOB-4,",
+            "match": "prefix"
+          },
+          "duration": 1.2
+        }
+      ],
+      "contrast": true
+    },
+    {
+      "id": "backlog-swipe-leading",
+      "section": "4.1.3",
+      "description": "Leading swipe on MOB-6: Start.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "actions": [
+        {
+          "kind": "swipe",
+          "element": {
+            "type": "cell",
+            "label": "MOB-6,",
+            "match": "prefix"
+          },
+          "direction": "right"
+        }
+      ]
+    },
+    {
+      "id": "backlog-swipe-trailing",
+      "section": "4.1.3",
+      "description": "Trailing swipe on MOB-6: Delete and Top.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog",
+      "actions": [
+        {
+          "kind": "swipe",
+          "element": {
+            "type": "cell",
+            "label": "MOB-6,",
+            "match": "prefix"
+          },
+          "direction": "left"
+        }
+      ]
+    },
+    {
+      "id": "backlog-filtered",
+      "section": "4.8",
+      "description": "Backlog filtered to Dev Patel.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,filter=Dev Patel,push=backlog"
+    },
+    {
+      "id": "backlog-filtered-empty",
+      "section": "4.8",
+      "description": "Backlog filtered to Chloe Martin, who has no open issues: \"No Matching Issues\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,filter=Chloe Martin,push=backlog"
+    },
+    {
+      "id": "backlog-empty",
+      "section": "4.8",
+      "description": "Backlog of a new project: \"Backlog Is Clear\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "new-project=GDN,push=backlog"
+    },
+    {
+      "id": "board",
+      "section": "4.9",
+      "description": "Mobile App Board. iPhone: To Do paged into view; iPad: three columns side by side.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=board",
+      "contrast": true
+    },
+    {
+      "id": "board-in-progress",
+      "section": "4.9",
+      "description": "iPhone Board paged to In Progress (segmented title).",
+      "devices": [
+        "iphone"
+      ],
+      "route": "project=MOB,push=board,segment=1"
+    },
+    {
+      "id": "board-done",
+      "section": "4.9",
+      "description": "iPhone Board paged to Done.",
+      "devices": [
+        "iphone"
+      ],
+      "route": "project=MOB,push=board,segment=2"
+    },
+    {
+      "id": "board-sidebar",
+      "section": "5.3.3",
+      "description": "iPad Board with the sidebar shown over it (portrait).",
+      "devices": [
+        "ipad"
+      ],
+      "route": "project=MOB,push=board",
+      "sidebar": true
+    },
+    {
+      "id": "board-filter-menu",
+      "section": "4.9",
+      "description": "The Board filter menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=board",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Filter",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "board-context-menu",
+      "section": "4.9",
+      "description": "Card context menu with preview, on MOB-6.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=board",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "cell",
+            "label": "MOB-6,",
+            "match": "prefix"
+          },
+          "duration": 1.2
+        }
+      ],
+      "contrast": true
+    },
+    {
+      "id": "board-drag",
+      "section": "4.9",
+      "description": "A card mid-drag. iPhone: MOB-7 lifted over MOB-6 in To Do; iPad: MOB-6 over the In Progress column.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=board",
+      "iphone": {
+        "actions": [
+          {
+            "kind": "dragHold",
+            "element": {
+              "type": "cell",
+              "label": "MOB-7,",
+              "match": "prefix"
+            },
+            "target": {
+              "type": "cell",
+              "label": "MOB-6,",
+              "match": "prefix"
+            },
+            "offset": [
+              0.5,
+              0.3
+            ],
+            "duration": 1.2,
+            "seconds": 3
+          }
+        ]
+      },
+      "ipad": {
+        "actions": [
+          {
+            "kind": "dragHold",
+            "element": {
+              "type": "cell",
+              "label": "MOB-6,",
+              "match": "prefix"
+            },
+            "target": {
+              "type": "cell",
+              "label": "MOB-5,",
+              "match": "prefix"
+            },
+            "offset": [
+              0.5,
+              1.3
+            ],
+            "duration": 1.2,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "board-empty",
+      "section": "4.9",
+      "description": "Board of a new project: \"No Issues\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "new-project=GDN,push=board"
+    },
+    {
+      "id": "board-empty-columns",
+      "section": "4.9",
+      "description": "Board with one To Do issue: the other columns show \"No Issues\". iPhone: paged to In Progress.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "new-project=GDN,add-issue=Plant tomatoes,push=board",
+      "iphone": {
+        "route": "new-project=GDN,add-issue=Plant tomatoes,push=board,segment=1"
+      }
+    },
+    {
+      "id": "board-filtered-empty-columns",
+      "section": "4.9",
+      "description": "Board filtered to Chloe Martin: To Do and In Progress show \"No Matching Issues\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,filter=Chloe Martin,push=board"
+    },
+    {
+      "id": "issue-detail",
+      "section": "4.10",
+      "description": "Issue Detail for MOB-4 with the rendered description.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4",
+      "contrast": true
+    },
+    {
+      "id": "issue-detail-more-menu",
+      "section": "4.10",
+      "description": "The Issue Detail ⋯ menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "issue-detail-status-menu",
+      "section": "4.10",
+      "description": "The Status pop-up menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "staticText",
+            "label": "Status"
+          }
+        }
+      ]
+    },
+    {
+      "id": "issue-detail-date-picker",
+      "section": "4.10",
+      "description": "The compact due date picker's calendar open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "datePicker",
+            "label": "Due Date"
+          }
+        }
+      ]
+    },
+    {
+      "id": "issue-detail-link-preview",
+      "section": "4.14.4",
+      "description": "Long press on the MOB-3 link in the description: preview and Open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "link",
+            "label": "MOB-3"
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "issue-editor-new",
+      "section": "4.11",
+      "description": "New Issue sheet opened in a project.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=backlog,new-issue"
+    },
+    {
+      "id": "issue-editor-new-anywhere",
+      "section": "4.11",
+      "description": "New Issue sheet opened outside a project: the Project row.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "recent,new-issue-anywhere"
+    },
+    {
+      "id": "issue-editor-edit",
+      "section": "4.11",
+      "description": "Edit MOB-4 sheet.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,edit-issue=MOB-4",
+      "contrast": true
+    },
+    {
+      "id": "issue-editor-due-date",
+      "section": "4.11",
+      "description": "Edit MOB-4 scrolled to the end: Due Date switch on, inline calendar.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,edit-issue=MOB-4,scroll=bottom"
+    },
+    {
+      "id": "issue-editor-discard-confirm",
+      "section": "4.11",
+      "description": "Edit MOB-4 with a change, Cancel tapped: Discard Changes / Keep Editing.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,edit-issue=MOB-4",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "textField",
+            "label": "Title"
+          }
+        },
+        {
+          "kind": "type",
+          "text": " (edited)"
+        },
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Cancel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "labels-picker",
+      "section": "4.12",
+      "description": "Labels Picker for MOB-4. iPhone: sheet at the medium detent; iPad: popover.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,issue=MOB-4,tap=Labels"
+    },
+    {
+      "id": "labels-picker-large",
+      "section": "4.12",
+      "description": "iPhone Labels Picker sheet at the large detent.",
+      "devices": [
+        "iphone"
+      ],
+      "route": "project=MOB,issue=MOB-4,tap=Labels,detent=large"
+    },
+    {
+      "id": "labels-picker-empty",
+      "section": "4.12",
+      "description": "Labels Picker with no labels defined: \"No Labels\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "clear=labels,project=MOB,issue=MOB-4,tap=Labels"
+    },
+    {
+      "id": "pages",
+      "section": "4.13",
+      "description": "Mobile App Pages: Recent and the All Pages outline.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages",
+      "contrast": true
+    },
+    {
+      "id": "pages-editing",
+      "section": "4.13",
+      "description": "Pages in edit mode: delete and reorder controls.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,edit-list"
+    },
+    {
+      "id": "pages-context-menu",
+      "section": "4.13",
+      "description": "Page context menu with preview, on Architecture.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "cell",
+            "label": "Architecture"
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "pages-swipe-leading",
+      "section": "4.13",
+      "description": "Leading swipe on Personas: New Child.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages",
+      "actions": [
+        {
+          "kind": "swipe",
+          "element": {
+            "type": "cell",
+            "label": "Personas"
+          },
+          "direction": "right"
+        }
+      ]
+    },
+    {
+      "id": "pages-swipe-trailing",
+      "section": "4.13",
+      "description": "Trailing swipe on Personas: Delete.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages",
+      "actions": [
+        {
+          "kind": "swipe",
+          "element": {
+            "type": "cell",
+            "label": "Personas"
+          },
+          "direction": "left"
+        }
+      ]
+    },
+    {
+      "id": "pages-new-page-alert",
+      "section": "4.13",
+      "description": "The New Page alert.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,bar=New Page"
+    },
+    {
+      "id": "pages-empty",
+      "section": "4.13",
+      "description": "Pages of a new project: \"No Pages\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "new-project=GDN,push=pages"
+    },
+    {
+      "id": "page-read",
+      "section": "4.14.2",
+      "description": "Offline Maps in read mode: breadcrumb, rendered markdown.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps",
+      "contrast": true
+    },
+    {
+      "id": "page-read-child-pages",
+      "section": "4.14.2",
+      "description": "Architecture in read mode, with its Child Pages.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Architecture"
+    },
+    {
+      "id": "page-empty",
+      "section": "4.14.2",
+      "description": "A new, empty page in read mode: \"Empty Page\" with Edit.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,new-page=Glossary"
+    },
+    {
+      "id": "page-edit",
+      "section": "4.14.3",
+      "description": "Offline Maps in edit mode: raw markdown, keyboard up.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps,edit-page"
+    },
+    {
+      "id": "page-more-menu",
+      "section": "4.14.1",
+      "description": "The page ⋯ menu open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-rename-alert",
+      "section": "4.14.1",
+      "description": "The Rename Page alert.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        },
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Rename…"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-delete-confirm",
+      "section": "4.14.1",
+      "description": "Delete Architecture: the confirmation that names its child pages.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Architecture",
+      "actions": [
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "More",
+            "bar": true
+          }
+        },
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Delete Page"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-edit-discard-confirm",
+      "section": "4.14.3",
+      "description": "Edit mode with a change, Cancel tapped: Discard Changes / Keep Editing.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps,edit-page",
+      "actions": [
+        {
+          "kind": "type",
+          "text": "x"
+        },
+        {
+          "kind": "tap",
+          "element": {
+            "type": "button",
+            "label": "Cancel",
+            "bar": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-link-preview",
+      "section": "4.14.4",
+      "description": "Long press on the MOB-4 link: issue preview and Open.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "link",
+            "label": "MOB-4"
+          },
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "page-pages-popover",
+      "section": "5.3.8",
+      "description": "iPad page with the Pages popover open.",
+      "devices": [
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,page=Offline Maps,bar=Pages"
+    },
+    {
+      "id": "move-page",
+      "section": "4.15",
+      "description": "Move Page for Offline Maps. iPhone: sheet at the medium detent; iPad: form sheet.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "project=MOB,push=pages,move-page=Offline Maps"
+    },
+    {
+      "id": "move-page-large",
+      "section": "4.15",
+      "description": "iPhone Move Page sheet at the large detent.",
+      "devices": [
+        "iphone"
+      ],
+      "route": "project=MOB,push=pages,move-page=Offline Maps,detent=large"
+    },
+    {
+      "id": "search-empty",
+      "section": "4.16",
+      "description": "Search with no query and no recent searches: \"Search Projects\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search"
+    },
+    {
+      "id": "search-recent",
+      "section": "4.16",
+      "description": "Search with recent searches.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "recent-searches=offline|trail map,search"
+    },
+    {
+      "id": "search-results",
+      "section": "4.16",
+      "description": "Search \"offline\", All scope: Issues (2) and Pages (2).",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=offline",
+      "contrast": true
+    },
+    {
+      "id": "search-results-issues",
+      "section": "4.16",
+      "description": "Search \"offline\", Issues scope.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=offline|issues"
+    },
+    {
+      "id": "search-results-pages",
+      "section": "4.16",
+      "description": "Search \"offline\", Pages scope.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=offline|pages"
+    },
+    {
+      "id": "search-go-to",
+      "section": "4.16",
+      "description": "Search \"mob-4\": Go To row above the results.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=mob-4"
+    },
+    {
+      "id": "search-no-results",
+      "section": "4.16",
+      "description": "Search \"zzzz\": \"No Results for “zzzz”\".",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=zzzz"
+    },
+    {
+      "id": "search-show-all",
+      "section": "4.16",
+      "description": "Search \"a\" with the sample data restored twice: Issues (36), listed up to 20 with a Show All row below.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "restore,search,query=a"
+    },
+    {
+      "id": "search-context-menu",
+      "section": "4.16",
+      "description": "Context menu with preview on the MOB-4 result.",
+      "devices": [
+        "iphone",
+        "ipad"
+      ],
+      "route": "search,query=offline",
+      "actions": [
+        {
+          "kind": "press",
+          "element": {
+            "type": "cell",
+            "label": "MOB-4,",
+            "match": "prefix"
+          },
+          "duration": 1.2
+        }
+      ]
+    }
+  ]
+}

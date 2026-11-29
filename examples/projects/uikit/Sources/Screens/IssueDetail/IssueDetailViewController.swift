@@ -224,7 +224,7 @@ final class IssueDetailViewController: UIViewController, UICollectionViewDelegat
             configuration.contentInsets = .zero
             let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
-                let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+                let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: AppClock.now) ?? AppClock.now
                 store.setDueDate(DateOnly.string(from: tomorrow), forIssue: issueID, undoManager: undoManager)
             })
             return [.customView(configuration: .init(customView: button, placement: .trailing(), reservedLayoutWidth: .actual))]

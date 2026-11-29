@@ -14,7 +14,10 @@ import UIKit
 /// `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
 /// `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode),
 /// `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches),
-/// `new-issue-anywhere` (the New Issue sheet with its Project row).
+/// `new-issue-anywhere` (the New Issue sheet with its Project row), `new-project=<KEY>` (an empty project "Garden",
+/// selected), `add-issue=<title>` (a To Do task in the current project), `filter=<person>` (the Board and Backlog
+/// filters of the current project, set to one assignee), `clear=labels|people`, `detent=large|medium` (the sheet on
+/// top), `scroll=bottom` (the top list). The parity screenshot set (`examples/projects/parity/uikit/manifest.json`) is built from these steps.
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -24,6 +27,12 @@ enum LaunchRoute {
         Store.shared.eraseAllData(undoManager: nil)
         Store.shared.restoreSampleData(undoManager: nil)
         RecentSearches.clear()
+        // Per-project UI state (§2.9) is keyed by project IDs that the reset just replaced.
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys
+        where ["board.filter.", "backlog.filter.", "pages.expanded.", "issueEditor.lastProject"].contains(where: key.hasPrefix) {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     static func apply(to root: RootTabBarController) {
@@ -149,6 +158,47 @@ enum LaunchRoute {
             }
         case "back":
             topNavigationController(root)?.popViewController(animated: true)
+        case "new-project":
+            let id = store.createProject(name: "Garden", key: value, summary: "", symbolName: "leaf", color: .green, undoManager: nil)
+            root.showProject(id)
+        case "add-issue":
+            if let projectID = currentProjectID(root) ?? root.currentProjectID {
+                _ = store.createIssue(in: projectID, draft: IssueDraft(type: .task, title: value, status: .todo), undoManager: nil)
+            }
+        case "filter":
+            if let projectID = currentProjectID(root) ?? root.currentProjectID,
+               let person = store.document.people.first(where: { $0.name == value }) {
+                let filter = IssueFilter(assignee: .person(person.id))
+                filter.save(key: BoardViewController.filterKey(projectID))
+                filter.save(key: BacklogViewController.filterKey(projectID))
+            }
+        case "clear":
+            if value == "labels" {
+                for label in store.document.labels { store.deleteLabel(label.id, undoManager: nil) }
+            } else if value == "people" {
+                for person in store.document.people { store.deletePerson(person.id, undoManager: nil) }
+            }
+        case "scroll":
+            // `scroll=bottom`: the top screen's list, scrolled to its end.
+            // Twice, because self-sizing rows replace their estimated heights once they're on screen.
+            if let collectionView = topCollectionView(root), collectionView.numberOfSections > 0 {
+                let section = collectionView.numberOfSections - 1
+                let item = collectionView.numberOfItems(inSection: section) - 1
+                for _ in 0..<2 where item >= 0 {
+                    collectionView.scrollToItem(at: IndexPath(item: item, section: section), at: .bottom, animated: false)
+                    collectionView.layoutIfNeeded()
+                }
+            }
+        case "detent":
+            var top: UIViewController = root
+            while let presented = top.presentedViewController { top = presented }
+            // A popover adapts to a sheet in compact width; its detents live on the adaptive controller.
+            let sheet = top.traitCollection.horizontalSizeClass == .compact
+                ? (top.popoverPresentationController?.adaptiveSheetPresentationController ?? top.sheetPresentationController)
+                : top.sheetPresentationController
+            sheet?.animateChanges {
+                sheet?.selectedDetentIdentifier = value == "large" ? .large : .medium
+            }
         case "dump":
             let stack = (root.selectedViewController as? UINavigationController)?.viewControllers
                 .map { String(describing: type(of: $0)) } ?? []

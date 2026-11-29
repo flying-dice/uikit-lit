@@ -41,7 +41,7 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
         fatalError("init(coder:) is not used")
     }
 
-    private static func filterKey(_ projectID: UUID) -> String { "board.filter.\(projectID.uuidString)" }
+    static func filterKey(_ projectID: UUID) -> String { "board.filter.\(projectID.uuidString)" }
 
     /// The screen takes first responder when it appears, so its key commands and the root's
     /// ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.

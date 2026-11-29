@@ -14,7 +14,7 @@ final class RecentViewController: UIViewController, UICollectionViewDelegate {
             }
         }
 
-        static func bucket(for date: Date, today: Date = Date(), calendar: Calendar = .current) -> Section {
+        static func bucket(for date: Date, today: Date = AppClock.now, calendar: Calendar = .current) -> Section {
             if calendar.isDate(date, inSameDayAs: today) { return .today }
             if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), calendar.isDate(date, inSameDayAs: yesterday) {
                 return .yesterday

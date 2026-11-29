@@ -4,7 +4,7 @@ import Foundation
 /// always looks current (D20). IDs are generated at seed time.
 enum SeedData {
     /// A fresh document containing only the sample data.
-    static func document(now: Date = Date(), calendar: Calendar = .current) -> StoreDocument {
+    static func document(now: Date = AppClock.now, calendar: Calendar = .current) -> StoreDocument {
         var document = StoreDocument()
         add(to: &document, now: now, calendar: calendar)
         document.seededAt = now
@@ -14,7 +14,7 @@ enum SeedData {
     /// Adds the sample projects to `document` without touching other data (Restore Sample Data).
     /// Existing people and labels with the same names are reused. A project key that is
     /// already taken gets a numeric suffix (MOB → MOB2).
-    static func add(to document: inout StoreDocument, now: Date = Date(), calendar: Calendar = .current) {
+    static func add(to document: inout StoreDocument, now: Date = AppClock.now, calendar: Calendar = .current) {
         let offsets = Offsets(now: now, calendar: calendar)
 
         var personIDs: [String: UUID] = [:]

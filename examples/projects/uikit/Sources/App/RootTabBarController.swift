@@ -60,6 +60,39 @@ final class RootTabBarController: UITabBarController, UITabBarControllerDelegate
         fatalError("init(coder:) is not used")
     }
 
+    // MARK: - Undo (§4.1.7)
+
+    /// The root takes first responder so shake to undo and ⌘Z reach the window's undo manager
+    /// when no text field is editing.
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
+    /// ⌘Z / ⇧⌘Z use the standard `undo:` / `redo:` actions: on iPad the system main menu's
+    /// Edit ▸ Undo owns ⌘Z and sends `undo:` up the responder chain, so a key command with a
+    /// private selector never fires there. On iPhone, these key commands provide the shortcut.
+    override var keyCommands: [UIKeyCommand]? {
+        let undo = UIKeyCommand(title: undoManager?.undoMenuItemTitle ?? "Undo", action: #selector(undo(_:)),
+                                input: "z", modifierFlags: .command)
+        let redo = UIKeyCommand(title: undoManager?.redoMenuItemTitle ?? "Redo", action: #selector(redo(_:)),
+                                input: "z", modifierFlags: [.shift, .command])
+        return [undo, redo]
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        switch action {
+        case #selector(undo(_:)): return undoManager?.canUndo ?? false
+        case #selector(redo(_:)): return undoManager?.canRedo ?? false
+        default: return super.canPerformAction(action, withSender: sender)
+        }
+    }
+
+    @objc func undo(_ sender: Any?) { undoManager?.undo() }
+    @objc func redo(_ sender: Any?) { undoManager?.redo() }
+
     // MARK: - Tabs
 
     private func makeTabs() -> [UITab] {

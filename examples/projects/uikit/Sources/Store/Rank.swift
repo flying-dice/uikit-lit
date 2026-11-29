@@ -26,6 +26,31 @@ enum Rank {
         values.min().map { $0 - step } ?? 0
     }
 
+    /// Values for `count` items inserted together between `previous` and `next`, keeping their
+    /// order: evenly spaced in the gap, or 1024 apart above the top or below the bottom.
+    /// `nil` when a gap would fall below `1e-9`, so the caller renumbers the list.
+    static func values(inserting count: Int, between previous: Double?, and next: Double?) -> [Double]? {
+        guard count > 0 else { return [] }
+        let values: [Double]
+        switch (previous, next) {
+        case (nil, nil):
+            values = (0..<count).map { Double($0) * step }
+        case let (previous?, nil):
+            values = (1...count).map { previous + Double($0) * step }
+        case let (nil, next?):
+            values = (1...count).reversed().map { next - Double($0) * step }
+        case let (previous?, next?):
+            let gap = (next - previous) / Double(count + 1)
+            values = (1...count).map { previous + Double($0) * gap }
+        }
+        let bounds = [previous] + values.map { Optional($0) } + [next]
+        let edges = bounds.compactMap { $0 }
+        for (a, b) in zip(edges, edges.dropFirst()) where b - a < minimumGap {
+            return nil
+        }
+        return values
+    }
+
     /// Renumbered values, `index × 1024`, keeping the order.
     static func rebalanced(count: Int) -> [Double] {
         (0..<count).map { Double($0) * step }

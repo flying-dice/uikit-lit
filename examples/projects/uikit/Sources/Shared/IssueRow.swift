@@ -7,6 +7,8 @@ enum IssueRow {
     enum Context {
         /// key · status (In Progress only, tinted) · due · labels
         case projectHome
+        /// As Project Home, plus `.reorder` and a leading `.multiselect` while editing (§4.8)
+        case backlog
         /// key · project · status, plus a `.label` accessory with when it was viewed (§4.6)
         case recent(viewedAt: Date)
     }
@@ -45,6 +47,10 @@ enum IssueRow {
             accessories.append(.customView(configuration: .init(customView: imageView, placement: .trailing(), reservedLayoutWidth: .actual)))
         }
         accessories.append(.disclosureIndicator(displayed: .whenNotEditing))
+        if case .backlog = context {
+            accessories.append(.reorder(displayed: .whenEditing))
+            accessories.insert(.multiselect(displayed: .whenEditing), at: 0)
+        }
         cell.accessories = accessories
 
         cell.accessibilityLabel = "\(key), \(issue.type.title), \(issue.title)"
@@ -62,7 +68,7 @@ enum IssueRow {
                 parts.append(NSAttributedString(string: project.name))
             }
             parts.append(NSAttributedString(string: issue.status.title))
-        case .projectHome:
+        case .projectHome, .backlog:
             if issue.status == .inProgress {
                 parts.append(NSAttributedString(string: issue.status.title, attributes: [.foregroundColor: UIColor.systemBlue]))
             }

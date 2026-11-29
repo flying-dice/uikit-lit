@@ -16,6 +16,15 @@ final class ProjectsListViewController: UIViewController, UICollectionViewDelega
         self?.setEditing(false, animated: true)
     })
 
+    /// The screen takes first responder when it appears, so its key commands and the root's
+    /// ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Projects"
@@ -230,8 +239,10 @@ final class ProjectsListViewController: UIViewController, UICollectionViewDelega
         guard indexPaths.count == 1, let projectID = dataSource.itemIdentifier(for: indexPaths[0]) else { return nil }
         return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
             UIMenu(children: [
-                // New Issue arrives with the Issue Editor (M2).
-                UIAction(title: "New Issue", image: UIImage(systemName: "plus"), attributes: .disabled) { _ in },
+                UIAction(title: "New Issue", image: UIImage(systemName: "plus")) { _ in
+                    guard let self else { return }
+                    SheetPresentation.present(IssueEditorViewController(projectID: projectID), from: self)
+                },
                 UIAction(title: "Edit Project…", image: UIImage(systemName: "pencil")) { _ in
                     self?.presentEditor(projectID: projectID)
                 },

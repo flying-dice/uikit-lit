@@ -40,6 +40,15 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
         fatalError("init(coder:) is not used")
     }
 
+    /// The screen takes first responder when it appears, so its key commands and the root's
+    /// ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         // A tab root: `.automatic` (§7.3) resolves to inline on iPadOS 18 with `.tabSidebar`; see NOTES.md.
@@ -56,8 +65,10 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
     private func configureNavigationItem() {
         title = store.project(projectID)?.name
         let addMenu = UIMenu(children: [
-            // The Issue Editor arrives in M2 and the New Page alert in M4.
-            UIAction(title: "New Issue", image: UIImage(systemName: "plus"), attributes: .disabled) { _ in },
+            UIAction(title: "New Issue", image: UIImage(systemName: "plus")) { [weak self] _ in
+                self?.presentIssueEditor(issueID: nil)
+            },
+            // The New Page alert arrives in M4.
             UIAction(title: "New Page", image: UIImage(systemName: "doc.badge.plus"), attributes: .disabled) { _ in },
         ])
         let addButton = UIBarButtonItem(image: UIImage(systemName: "plus"), menu: addMenu)
@@ -249,8 +260,35 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
         SheetPresentation.present(ProjectEditorViewController(projectID: projectID), from: self)
     }
 
+    private func presentIssueEditor(issueID: UUID?) {
+        SheetPresentation.present(IssueEditorViewController(projectID: projectID, issueID: issueID), from: self)
+    }
+
     private func archiveProject() {
         store.archiveProject(projectID, undoManager: undoManager)
+    }
+
+    /// The issue menu without Move to Top / Bottom, with a preview (§4.5).
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard indexPaths.count == 1, let id = issueID(at: indexPaths[0]) else { return nil }
+        return UIContextMenuConfiguration(identifier: id.uuidString as NSString, previewProvider: {
+            IssuePreviewViewController(issueID: id)
+        }, actionProvider: { [weak self] _ in
+            guard let self, let issue = store.issue(id) else { return nil }
+            return IssueMenu.make(for: issue, store: store, undoManager: undoManager, includesMove: false, handlers: .init(
+                open: { [weak self] in self?.navigationController?.pushViewController(IssueDetailViewController(issueID: id), animated: true) },
+                edit: { [weak self] in self?.presentIssueEditor(issueID: id) },
+                managePeople: { [weak self] in self?.navigationController?.pushViewController(PeopleViewController(), animated: true) }))
+        })
+    }
+
+    func collectionView(_ collectionView: UICollectionView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
+                        animator: any UIContextMenuInteractionCommitAnimating) {
+        guard let identifier = configuration.identifier as? String, let id = UUID(uuidString: identifier) else { return }
+        animator.addCompletion { [weak self] in
+            self?.navigationController?.pushViewController(IssueDetailViewController(issueID: id), animated: true)
+        }
     }
 
     private func issueID(at indexPath: IndexPath) -> UUID? {
@@ -292,4 +330,22 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
         }
         navigationController?.pushViewController(destination, animated: true)
     }
+
+    // MARK: - Keyboard (iPad)
+
+    override var keyCommands: [UIKeyCommand]? {
+        [
+            UIKeyCommand(title: "Board", action: #selector(showBoardCommand), input: "1", modifierFlags: .command),
+            UIKeyCommand(title: "Backlog", action: #selector(showBacklogCommand), input: "2", modifierFlags: .command),
+            UIKeyCommand(title: "Pages", action: #selector(showPagesCommand), input: "3", modifierFlags: .command),
+            UIKeyCommand(title: "New Issue", action: #selector(newIssueCommand), input: "n", modifierFlags: .command),
+            UIKeyCommand(title: "Edit Project…", action: #selector(editProjectCommand), input: "e", modifierFlags: .command),
+        ]
+    }
+
+    @objc private func showBoardCommand() { navigationController?.pushViewController(BoardViewController(projectID: projectID), animated: true) }
+    @objc private func showBacklogCommand() { navigationController?.pushViewController(BacklogViewController(projectID: projectID), animated: true) }
+    @objc private func showPagesCommand() { navigationController?.pushViewController(PagesViewController(projectID: projectID), animated: true) }
+    @objc private func newIssueCommand() { presentIssueEditor(issueID: nil) }
+    @objc private func editProjectCommand() { editProject() }
 }

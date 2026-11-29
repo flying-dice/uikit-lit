@@ -8,7 +8,9 @@ import UIKit
 /// Steps, comma-separated, run 0.6 s apart: `orientation=landscape|portrait`, `sidebar=hidden|visible`, `projects`,
 /// `project=<KEY>`, `recent`, `search`, `settings` (tab or sheet), `settings-sheet`,
 /// `editor=new|<KEY>`, `push=board|backlog|pages|people|labels|archived`,
-/// `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`.
+/// `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
+/// `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
+/// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows).
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -72,7 +74,32 @@ enum LaunchRoute {
                 store.archiveProject(project.id, undoManager: root.undoManager)
             }
         case "undo":
-            root.undoManager?.undo()
+            // What Edit ▸ Undo (⌘Z) does: `undo:` to the first responder, up the chain to the root.
+            let handled = UIApplication.shared.sendAction(#selector(RootTabBarController.undo(_:)), to: nil, from: nil, for: nil)
+            NSLog("%@", "[route] undo handled by the responder chain: \(handled)")
+        case "new-issue":
+            let projectID = currentProjectID(root) ?? store.activeProjects.first?.id
+            if let projectID {
+                SheetPresentation.present(IssueEditorViewController(projectID: projectID), from: topViewController(root))
+            }
+        case "edit-issue":
+            if let issue = store.document.issues.first(where: { store.key(for: $0) == value }) {
+                SheetPresentation.present(IssueEditorViewController(projectID: issue.projectId, issueID: issue.id), from: topViewController(root))
+            }
+        case "tap":
+            tapRow(named: value, root: root)
+        case "bar":
+            let item = topNavigationController(root)?.topViewController.flatMap { viewController in
+                (viewController.navigationItem.rightBarButtonItems ?? []) + (viewController.navigationItem.leftBarButtonItems ?? [])
+            }?.first { $0.accessibilityLabel == value || $0.title == value }
+            item?.primaryAction?.performWithSender(nil, target: nil)
+        case "select":
+            guard let collectionView = topCollectionView(root) else { break }
+            for item in 0..<(Int(value) ?? 1) {
+                let indexPath = IndexPath(item: item, section: 0)
+                collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
+                collectionView.delegate?.collectionView?(collectionView, didSelectItemAt: indexPath)
+            }
         case "erase":
             store.eraseAllData(undoManager: nil)
         case "restore":
@@ -118,6 +145,39 @@ enum LaunchRoute {
         }
     }
 
+    private static func topViewController(_ root: RootTabBarController) -> UIViewController {
+        var top: UIViewController = root
+        while let presented = top.presentedViewController { top = presented }
+        if top === root { top = root.selectedViewController ?? root }
+        return (top as? UINavigationController)?.topViewController ?? top
+    }
+
+    private static func currentProjectID(_ root: RootTabBarController) -> UUID? {
+        topNavigationController(root)?.viewControllers.compactMap { ($0 as? ProjectHomeViewController)?.projectID }.last
+    }
+
+    private static func topCollectionView(_ root: RootTabBarController) -> UICollectionView? {
+        func find(in view: UIView) -> UICollectionView? {
+            if let collectionView = view as? UICollectionView { return collectionView }
+            for subview in view.subviews { if let found = find(in: subview) { return found } }
+            return nil
+        }
+        return find(in: topViewController(root).view)
+    }
+
+    /// Runs the collection view delegate's primary action for the visible row whose text matches.
+    private static func tapRow(named name: String, root: RootTabBarController) {
+        guard let collectionView = topCollectionView(root) else { return }
+        for indexPath in collectionView.indexPathsForVisibleItems.sorted() {
+            guard let cell = collectionView.cellForItem(at: indexPath) else { continue }
+            let text = (cell.contentConfiguration as? UIListContentConfiguration)?.text
+            if text == name || cell.accessibilityLabel?.contains(name) == true {
+                collectionView.delegate?.collectionView?(collectionView, performPrimaryActionForItemAt: indexPath)
+                return
+            }
+        }
+    }
+
     /// The navigation controller on top: a presented sheet's, else the selected tab's.
     private static func topNavigationController(_ root: RootTabBarController) -> UINavigationController? {
         var top: UIViewController = root
@@ -126,3 +186,4 @@ enum LaunchRoute {
         return root.selectedViewController as? UINavigationController
     }
 }
+

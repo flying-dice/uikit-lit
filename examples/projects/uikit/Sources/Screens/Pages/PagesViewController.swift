@@ -15,6 +15,15 @@ final class PagesViewController: UIViewController {
         fatalError("init(coder:) is not used")
     }
 
+    /// The screen takes first responder when it appears, so its key commands and the root's
+    /// ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Pages"

@@ -12,6 +12,7 @@ enum IssueSwipeActions {
             next = .inProgress
             action = UIContextualAction(style: .normal, title: "Start") { _, _, completion in
                 store.setStatus(next, forIssue: issue.id, undoManager: undoManager)
+                IssueMenu.announceMove(of: issue, to: next, store: store)
                 completion(true)
             }
             action.image = UIImage(systemName: "play.fill")
@@ -20,6 +21,7 @@ enum IssueSwipeActions {
             next = .done
             action = UIContextualAction(style: .normal, title: "Done") { _, _, completion in
                 store.setStatus(next, forIssue: issue.id, undoManager: undoManager)
+                IssueMenu.announceMove(of: issue, to: next, store: store)
                 completion(true)
             }
             action.image = UIImage(systemName: "checkmark")
@@ -28,6 +30,7 @@ enum IssueSwipeActions {
             next = .todo
             action = UIContextualAction(style: .normal, title: "Reopen") { _, _, completion in
                 store.setStatus(next, forIssue: issue.id, undoManager: undoManager)
+                IssueMenu.announceMove(of: issue, to: next, store: store)
                 completion(true)
             }
             action.image = UIImage(systemName: "arrow.uturn.backward")
@@ -38,14 +41,24 @@ enum IssueSwipeActions {
         return configuration
     }
 
-    /// **Delete** (destructive, full swipe deletes, undoable). The Backlog adds **Top** in M2.
-    static func trailing(for issue: Issue, undoManager: UndoManager?, store: Store) -> UISwipeActionsConfiguration {
+    /// **Delete** (destructive, full swipe deletes, undoable) and, in the Backlog only, **Top**.
+    static func trailing(for issue: Issue, undoManager: UndoManager?, store: Store, includesTop: Bool = false) -> UISwipeActionsConfiguration {
         let delete = UIContextualAction(style: .destructive, title: "Delete") { _, _, completion in
             store.deleteIssue(issue.id, undoManager: undoManager)
             completion(true)
         }
         delete.image = UIImage(systemName: "trash")
-        let configuration = UISwipeActionsConfiguration(actions: [delete])
+        var actions = [delete]
+        if includesTop {
+            let top = UIContextualAction(style: .normal, title: "Top") { _, _, completion in
+                store.moveIssueToTop(issue.id, undoManager: undoManager)
+                completion(true)
+            }
+            top.image = UIImage(systemName: "arrow.up.to.line")
+            top.backgroundColor = .systemIndigo
+            actions.append(top)
+        }
+        let configuration = UISwipeActionsConfiguration(actions: actions)
         configuration.performsFirstActionWithFullSwipe = true
         return configuration
     }

@@ -54,8 +54,21 @@ enum DateText {
 
     /// "Updated 2 days ago".
     static func updated(_ date: Date, now: Date = Date()) -> String {
+        guard now.timeIntervalSince(date) >= 60 else { return "Updated just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return "Updated " + formatter.localizedString(for: date, relativeTo: now)
+    }
+
+    /// "Created 12 Nov 2026 · Updated 2 hours ago · Completed 3 Dec" (§4.10, §4.11).
+    static func issueFooter(for issue: Issue, includesCompleted: Bool, now: Date = Date()) -> String {
+        var parts = [
+            "Created " + issue.createdAt.formatted(.dateTime.day().month(.abbreviated).year()),
+            updated(issue.updatedAt, now: now),
+        ]
+        if includesCompleted, let completedAt = issue.completedAt {
+            parts.append("Completed " + shortDate(completedAt, today: now))
+        }
+        return parts.joined(separator: " · ")
     }
 }

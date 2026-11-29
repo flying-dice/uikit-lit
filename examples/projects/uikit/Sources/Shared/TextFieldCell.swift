@@ -1,6 +1,6 @@
 import UIKit
 
-/// A list cell hosting one `UITextField` (Project Editor Name, Key and Summary rows, §4.4).
+/// A list cell hosting one `UITextField`: Project Editor Name, Key and Summary (§4.4), Issue Editor Title (§4.11).
 final class TextFieldCell: UICollectionViewListCell {
     let textField = UITextField()
 

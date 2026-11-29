@@ -259,20 +259,163 @@ final class Store {
 
     // MARK: - Issue commands
 
-    /// Changes status and keeps rank (D8). Sets or clears `completedAt`.
-    func setStatus(_ status: IssueStatus, forIssue id: UUID, undoManager: UndoManager?, now: Date = Date()) {
-        perform("Change Status", undoManager: undoManager) { document in
-            guard let index = document.issues.firstIndex(where: { $0.id == id }), document.issues[index].status != status else { return }
-            document.issues[index].status = status
-            document.issues[index].completedAt = status == .done ? now : nil
-            document.issues[index].updatedAt = now
+    /// Creates an issue at the bottom of the backlog and of its column (`max + 1024`, §2.8).
+    /// The issue number is taken in a step of its own that undo doesn't revert, so numbers are
+    /// never reused (§2.2).
+    @discardableResult
+    func createIssue(in projectID: UUID, draft: IssueDraft, undoManager: UndoManager?, now: Date = Date()) -> UUID? {
+        guard let number = project(projectID)?.nextIssueNumber else { return nil }
+        perform("Take Issue Number", undoManager: nil) { document in
+            guard let index = document.projects.firstIndex(where: { $0.id == projectID }) else { return }
+            document.projects[index].nextIssueNumber += 1
         }
+        let id = UUID()
+        perform("New Issue", undoManager: undoManager) { document in
+            let rank = Rank.after(document.issues.filter { $0.projectId == projectID }.map(\.rank))
+            document.issues.append(Issue(
+                id: id, projectId: projectID, number: number, type: draft.type, title: draft.normalizedTitle,
+                descriptionMarkdown: String(draft.descriptionMarkdown.prefix(IssueDraft.descriptionLimit)),
+                status: draft.status, priority: draft.priority, assigneeId: draft.assigneeId,
+                labelIds: Array(draft.labelIds.prefix(IssueDraft.labelLimit)), dueDate: draft.dueDate, rank: rank,
+                createdAt: now, updatedAt: now, completedAt: draft.status == .done ? now : nil, lastViewedAt: nil))
+        }
+        return id
+    }
+
+    /// Saves every field of the editor as one "Edit Issue" step (§4.11).
+    func updateIssue(_ id: UUID, with draft: IssueDraft, undoManager: UndoManager?, now: Date = Date()) {
+        updateIssues([id], actionName: "Edit Issue", undoManager: undoManager, now: now) { issue in
+            issue.type = draft.type
+            issue.title = draft.normalizedTitle
+            issue.descriptionMarkdown = String(draft.descriptionMarkdown.prefix(IssueDraft.descriptionLimit))
+            issue.status = draft.status
+            issue.priority = draft.priority
+            issue.assigneeId = draft.assigneeId
+            issue.labelIds = Array(draft.labelIds.prefix(IssueDraft.labelLimit))
+            issue.dueDate = draft.dueDate
+        }
+    }
+
+    /// Applies `change` to several issues as one step. Bumps `updatedAt` on the issues whose
+    /// fields changed, and keeps `completedAt` in step with the status (§2.3).
+    func updateIssues(_ ids: [UUID], actionName: String, undoManager: UndoManager?, now: Date = Date(),
+                      _ change: @escaping (inout Issue) -> Void) {
+        let idSet = Set(ids)
+        perform(actionName, undoManager: undoManager) { document in
+            for index in document.issues.indices where idSet.contains(document.issues[index].id) {
+                let before = document.issues[index]
+                var issue = before
+                change(&issue)
+                guard issue != before else { continue }
+                if issue.status != before.status {
+                    issue.completedAt = issue.status == .done ? now : nil
+                }
+                issue.updatedAt = now
+                document.issues[index] = issue
+            }
+        }
+    }
+
+    /// Changes status and keeps rank (D8): menus, pop-ups, swipes, keyboard.
+    func setStatus(_ status: IssueStatus, forIssue id: UUID, undoManager: UndoManager?, now: Date = Date()) {
+        updateIssues([id], actionName: "Change Status", undoManager: undoManager, now: now) { $0.status = status }
+    }
+
+    func setPriority(_ priority: IssuePriority, forIssue id: UUID, undoManager: UndoManager?) {
+        updateIssues([id], actionName: "Change Priority", undoManager: undoManager) { $0.priority = priority }
+    }
+
+    func setType(_ type: IssueType, forIssue id: UUID, undoManager: UndoManager?) {
+        updateIssues([id], actionName: "Change Type", undoManager: undoManager) { $0.type = type }
+    }
+
+    func setAssignee(_ personID: UUID?, forIssue id: UUID, undoManager: UndoManager?) {
+        updateIssues([id], actionName: "Change Assignee", undoManager: undoManager) { $0.assigneeId = personID }
+    }
+
+    func setLabels(_ labelIDs: [UUID], forIssue id: UUID, undoManager: UndoManager?) {
+        updateIssues([id], actionName: "Change Labels", undoManager: undoManager) {
+            $0.labelIds = Array(labelIDs.prefix(IssueDraft.labelLimit))
+        }
+    }
+
+    func setDueDate(_ dueDate: String?, forIssue id: UUID, undoManager: UndoManager?) {
+        updateIssues([id], actionName: "Change Due Date", undoManager: undoManager) { $0.dueDate = dueDate }
     }
 
     /// Deletes an issue. Undo restores it with the same `id`, `number` and `rank`.
     func deleteIssue(_ id: UUID, undoManager: UndoManager?) {
-        perform("Delete Issue", undoManager: undoManager) { document in
-            document.issues.removeAll { $0.id == id }
+        deleteIssues([id], undoManager: undoManager)
+    }
+
+    func deleteIssues(_ ids: [UUID], undoManager: UndoManager?) {
+        let idSet = Set(ids)
+        perform(ids.count == 1 ? "Delete Issue" : "Delete Issues", undoManager: undoManager) { document in
+            document.issues.removeAll { idSet.contains($0.id) }
+        }
+    }
+
+    /// Places `ids` (keeping their order) between two neighbours of the destination list as
+    /// displayed: the Backlog (filtered rows only) or a board column, with the moved issues
+    /// excluded. A board drop also sets the column's status (D8). If the gap gets too small,
+    /// every issue in the project is renumbered in the same write (§2.8).
+    func moveIssues(_ ids: [UUID], after previousID: UUID?, before nextID: UUID?, status: IssueStatus? = nil,
+                    actionName: String, undoManager: UndoManager?, now: Date = Date()) {
+        guard let projectID = ids.first.flatMap(issue)?.projectId else { return }
+        perform(actionName, undoManager: undoManager) { document in
+            let movedSet = Set(ids)
+            let rankByID = Dictionary(uniqueKeysWithValues: document.issues.map { ($0.id, $0.rank) })
+            let previous = previousID.flatMap { rankByID[$0] }
+            let next = nextID.flatMap { rankByID[$0] }
+            var updates: [UUID: Double] = [:]
+            if let values = Rank.values(inserting: ids.count, between: previous, and: next) {
+                updates = Dictionary(uniqueKeysWithValues: zip(ids, values))
+            } else {
+                // Renumber the whole project, keeping the order, with the moved block in place.
+                var order = document.issues.filter { $0.projectId == projectID && !movedSet.contains($0.id) }
+                    .sorted { $0.rank < $1.rank }.map(\.id)
+                let insertAt: Int
+                if let previousID, let index = order.firstIndex(of: previousID) {
+                    insertAt = index + 1
+                } else if let nextID, let index = order.firstIndex(of: nextID) {
+                    insertAt = index
+                } else {
+                    insertAt = order.count
+                }
+                order.insert(contentsOf: ids, at: insertAt)
+                updates = Dictionary(uniqueKeysWithValues: zip(order, Rank.rebalanced(count: order.count)))
+            }
+            for index in document.issues.indices {
+                let id = document.issues[index].id
+                if let rank = updates[id] { document.issues[index].rank = rank }
+                if let status, movedSet.contains(id), document.issues[index].status != status {
+                    document.issues[index].status = status
+                    document.issues[index].completedAt = status == .done ? now : nil
+                    document.issues[index].updatedAt = now
+                }
+            }
+        }
+    }
+
+    /// `min(rank in project) − 1024` (§2.8).
+    func moveIssueToTop(_ id: UUID, undoManager: UndoManager?) {
+        guard let projectID = issue(id)?.projectId else { return }
+        perform("Move to Top", undoManager: undoManager) { document in
+            let others = document.issues.filter { $0.projectId == projectID && $0.id != id }.map(\.rank)
+            guard let index = document.issues.firstIndex(where: { $0.id == id }) else { return }
+            if let lowest = others.min(), document.issues[index].rank < lowest { return }
+            document.issues[index].rank = Rank.before(others)
+        }
+    }
+
+    /// `max(rank in project) + 1024` (§2.8).
+    func moveIssueToBottom(_ id: UUID, undoManager: UndoManager?) {
+        guard let projectID = issue(id)?.projectId else { return }
+        perform("Move to Bottom", undoManager: undoManager) { document in
+            let others = document.issues.filter { $0.projectId == projectID && $0.id != id }.map(\.rank)
+            guard let index = document.issues.firstIndex(where: { $0.id == id }) else { return }
+            if let highest = others.max(), document.issues[index].rank > highest { return }
+            document.issues[index].rank = Rank.after(others)
         }
     }
 

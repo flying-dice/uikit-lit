@@ -17,7 +17,8 @@ app into documented states for screenshots and UI tests through the same calls a
 | | Status |
 |---|---|
 | M0 store and seed | Done: `Store` (one JSON document in `Application Support/Projects/store.json`, atomic writes debounced by 0.5 s, flushed on background, one `Store.didChangeNotification` with a `StoreChange` of IDs), `Rank` (§2.8, with rebalance), undoable commands through `Store.perform(_:undoManager:_:)`, `SeedData` (§9, relative dates). Unit tests in `Tests/`. **The markdown renderer is deferred to M4**, with its tests. |
-| M1 shell and navigation | Done: root tab bar (§3.1), Projects List, Project Home, Recent, Settings (People, Labels, Archived Projects), Project Editor sheet. Board, Backlog, Pages, Issue Detail, Page and Search are placeholders that navigate. UI tests in `UITests/` tap through the §3 paths. |
+| M1 shell and navigation | Done: root tab bar (§3.1), Projects List, Project Home, Recent, Settings (People, Labels, Archived Projects), Project Editor sheet. UI tests in `UITests/` tap through the §3 paths. |
+| M2 issues | Done: IssueRow, Backlog (reorder, quick add, swipes, context menus with previews, filter, multi-select edit mode with toolbar and tab-bar hiding), Issue Detail (pop-ups, compact date picker, plain-text description until the M4 renderer), Issue Editor (segmented controls, inline date, dirty protection), Labels Picker (popover ⇄ sheet, push in the editor). Store commands for every field, rank moves and batches. `IssueCommandTests` and `IssueUITests` cover create, edit, rank, status and delete with undo. |
 
 How undo works: `perform` diffs the document before and after a change. It registers an inverse that restores only the
 entities the step touched, so a non-undoable change made in between (such as `lastViewedAt`) survives an undo. The
@@ -57,7 +58,9 @@ inverse runs through `perform` again, so redo needs no extra code.
    are iOS 18.0 API, and `groupedHeader()`, `groupedFooter()` and `listGroupedCell()` are deprecated in 18.0. The app
    uses the new names.
 6. **Pop-up accessory.** `UICellAccessory.popUpMenu(_:displayed:options:selectedElementDidChangeHandler:)` is
-   iOS 16.0 API. Its behaviour with `.singleSelection` gets checked in M2.
+   iOS 16.0 API. With a `.singleSelection` menu it shows **only the ⌃⌄ indicator**, not the selected title, and opens
+   the menu from anywhere on the row. The current value goes in `valueCell()`'s secondary text, refreshed after each
+   change. Issue Detail and the Issue Editor do that.
 7. **Search suggestions.** `UISearchController.searchSuggestions` is iOS 16.0 API. M5 (tokens and suggestions are a cut
    line in §0).
 
@@ -66,6 +69,16 @@ Also found:
   inline title even with `prefersLargeTitles = true`. iPhone shows a large title. Tab roots (Recent, Search, Settings
   and Project Home, which is the root with the sidebar) use `.always` to keep the §4 large titles. Pushed screens keep
   `.automatic`.
+- **⌘Z on iPad goes through the main menu.** iPadOS routes ⌘Z to the system Edit ▸ Undo command, which sends the
+  standard `undo:` action to the first responder. A `UIKeyCommand` with a custom selector never fires, and with no
+  first responder the action goes nowhere. The root implements `undo(_:)` / `redo(_:)` (plus ⌘Z / ⇧⌘Z key commands
+  for iPhone), and every screen becomes first responder in `viewDidAppear`, so the chain is screen → navigation
+  controller → root → window. That chain also carries the screens' own key commands (⌘N, ⌥⌘↑ and so on) and
+  shake to undo.
+- **XCUITest drops ⌘ on the iPad simulator.** `typeKey("z", modifierFlags: .command)` arrives with empty modifier
+  flags on the iPad (iOS 18.2 runtime, Xcode 27.2), but with ⌘ on the iPhone. The UI tests check ⌘Z / ⇧⌘Z on iPhone.
+  On iPad, `-route "…,undo"` sends `undo:` to the first responder exactly as Edit ▸ Undo does. The chain handles it
+  and the data comes back (checked with archive then undo).
 - Only programmatic orientation is unavailable: iPad apps that support multitasking can't force orientation
   (`UISceneErrorDomain` 101), and this Xcode has no Simulator.app. The iPad screenshots are therefore portrait.
 
@@ -73,17 +86,18 @@ Also found:
 
 - `.always` instead of `.automatic` on tab roots (above).
 - The sidebar order is the system's (above).
-- **Due Soon** follows the §4.5 rule (open issues overdue or due within 7 days), so Mobile App reads "3 of 9 done ·
-  1 due soon" and lists MOB-5 only. The §5 wireframes and §9's resulting state say "2 due soon", which would need
-  MOB-4 (due in 13 days). The spec contradicts itself here. Change the window in `dueSoonIssues()` if 14 days is what's
-  meant.
 - Tab customization comes free with `customizationIdentifier` and the `.optional` and `.default` placements (sidebar
   **Edit**), although §0 defers it for parity.
-- Until their milestones: New Issue and New Page menu items are present but disabled (M2, M4), and issue and page
-  context menus are absent (M2). Long-press drag reordering in the Projects list is wired through drag and drop
-  delegates and `reorderingHandlers` but couldn't be gesture-tested headless. Edit List reordering is the verified
-  path. Export Data copies the JSON to the pasteboard (§0 defers the share sheet). Shake-to-undo and ⌘Z need a first
-  responder and key commands, which land with the M6 key commands. The commands already register undo.
+- Until their milestones: New Page is present but disabled (M4), and pages in Recent get Open and Remove from Recent
+  until the page menu (M4). Long-press drag reordering in the Projects list and the Backlog is wired through drag and
+  drop delegates and `reorderingHandlers`, but XCUITest can't drive a reorder drag. Edit-mode reordering is the path
+  available. Export Data copies the JSON to the pasteboard (§0 defers the share sheet).
+- **Cut by §0 in M2:** the formatting bar (plain markdown editing), Share… (the issue menu has **Copy as Markdown**
+  instead), Open in New Window, the multi-item context menu, drag in from and out to other apps, and haptics.
+- Backlog edit mode puts "3 Selected" in the navigation title (the Mail pattern), not in a toolbar label. The toolbar
+  has no title area, and on iPhone four items plus a label don't fit.
+- The Issue Editor's Project row (create outside a project) waits for the global ⌘N in M6. Every M2 entry point is
+  inside a project.
 
 ## Awkward to mirror on the web
 
@@ -98,3 +112,17 @@ Also found:
   views switch with appearance and nothing re-renders.
 - `UIListContentView` used on its own in the Project Home summary cell.
 - `UndoManager` with `registerUndo(withTarget:)`, `setActionName` and redo-during-undo semantics.
+- The responder chain for actions: `undo:` / `redo:` from ⌘Z, `canPerformAction(_:withSender:)`, and screens becoming
+  first responder so key commands reach them.
+- `UICellAccessory.popUpMenu` (single-selection menus anchored to a row), `.detail()` (Backlog quick add),
+  `.multiselect` and `.reorder` while editing, and `.customView` with `reservedLayoutWidth: .actual` (compact date
+  picker and remove button).
+- `UIDeferredMenuElement.uncached` (Assignee and Filter menus), `.keepsMenuPresented` (Type filter toggles),
+  `UIBarButtonItem(primaryAction:menu:)` (Backlog plus: tap = quick add, long press = menu).
+- The context-menu preview commit: `willPerformPreviewActionForMenuWith:animator:` with `animator.addCompletion`.
+- `UICollectionView.selfSizingInvalidation = .enabledIncludingConstraints` (the editor's growing text view) and
+  `view.keyboardLayoutGuide` (Backlog and editor bottoms).
+- `allowsMultipleSelectionDuringEditing` with the two-finger pan hooks, and `setTabBarHidden(_:animated:)` with the
+  navigation toolbar.
+- `UIPopoverPresentationController.adaptiveSheetPresentationController` detents (Labels Picker: popover on iPad, sheet
+  on iPhone).

@@ -44,8 +44,13 @@ final class RecentViewController: UIViewController, UICollectionViewDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(storeDidChange(_:)), name: Store.didChangeNotification, object: store)
     }
 
+    /// The screen takes first responder when it appears, so its key commands and the root's
+    /// ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+    override var canBecomeFirstResponder: Bool { true }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        becomeFirstResponder()
         if needsSnapshot {
             applySnapshot(animatingDifferences: true)
         }
@@ -178,14 +183,58 @@ final class RecentViewController: UIViewController, UICollectionViewDelegate {
         false
     }
 
+    /// The issue menu plus **Remove from Recent** (§4.6). Pages get Open and Remove until the
+    /// page menu arrives in M4.
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard indexPaths.count == 1, let id = dataSource.itemIdentifier(for: indexPaths[0]), let item = items[id] else { return nil }
+        let remove = UIAction(title: "Remove from Recent", image: UIImage(systemName: "xmark")) { [weak self] _ in
+            guard let self else { return }
+            store.removeFromRecent(item, undoManager: undoManager)
+        }
+        switch item.kind {
+        case .issue:
+            return UIContextMenuConfiguration(identifier: id.uuidString as NSString, previewProvider: {
+                IssuePreviewViewController(issueID: id)
+            }, actionProvider: { [weak self] _ in
+                guard let self, let issue = store.issue(id) else { return nil }
+                let menu = IssueMenu.make(for: issue, store: store, undoManager: undoManager, includesMove: false, handlers: .init(
+                    open: { [weak self] in self?.open(item) },
+                    edit: { [weak self] in
+                        guard let self else { return }
+                        SheetPresentation.present(IssueEditorViewController(projectID: issue.projectId, issueID: id), from: self)
+                    },
+                    managePeople: { [weak self] in self?.navigationController?.pushViewController(PeopleViewController(), animated: true) }))
+                return menu.replacingChildren(menu.children + [UIMenu(options: .displayInline, children: [remove])])
+            })
+        case .page:
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+                UIMenu(children: [
+                    UIAction(title: "Open", image: UIImage(systemName: "arrow.right.circle")) { _ in self?.open(item) },
+                    UIMenu(options: .displayInline, children: [remove]),
+                ])
+            }
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
+                        animator: any UIContextMenuInteractionCommitAnimating) {
+        guard let identifier = configuration.identifier as? String, let id = UUID(uuidString: identifier), let item = items[id] else { return }
+        animator.addCompletion { [weak self] in self?.open(item) }
+    }
+
+    private func open(_ item: RecentItem) {
+        let destination: UIViewController
+        switch item.kind {
+        case .issue: destination = IssueDetailViewController(issueID: item.id)
+        case .page: destination = PageViewController(pageID: item.id)
+        }
+        navigationController?.pushViewController(destination, animated: true)
+    }
+
     /// Pushes the item onto this tab's stack.
     func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath) {
         guard let id = dataSource.itemIdentifier(for: indexPath), let item = items[id] else { return }
-        let destination: UIViewController
-        switch item.kind {
-        case .issue: destination = IssueDetailViewController(issueID: id)
-        case .page: destination = PageViewController(pageID: id)
-        }
-        navigationController?.pushViewController(destination, animated: true)
+        open(item)
     }
 }

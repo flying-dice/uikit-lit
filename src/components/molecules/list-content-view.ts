@@ -56,7 +56,8 @@ export const listContentDefaults: Record<Exclude<UIListContentConfigurationName,
   accompaniedSidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
   // probe: 15 pt semibold secondaryLabel, 26 pt tall
   plainHeader: { text: T('subheadline.emphasized', 'secondaryLabel'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'probe iOS 18.6' },
-  plainFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'EST' },
+  // Like the plain header: 15 pt semibold secondaryLabel (the Swift Backlog footer, iOS 18 simulator at 3x).
+  plainFooter: { text: T('subheadline.emphasized', 'secondaryLabel'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'Swift M2 shot' },
   groupedHeader: { text: T('footnote', 'secondaryLabel', 'uppercase'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [17, 6], source: 'probe iOS 18.6' },
   groupedFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [6, 12], source: 'probe iOS 18.6' },
   prominentInsetGroupedHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 11], source: 'probe iOS 18.6' },

@@ -149,6 +149,19 @@ export class UIViewController extends UIView {
     return { top: parseFloat(style.paddingTop) || 0, leading: 0, bottom: parseFloat(style.paddingBottom) || 0, trailing: 0 };
   }
 
+  /**
+   * @internal The layout margins Auto Layout uses for this controller's view: UIKit's systemMinimumLayoutMargins (16 pt
+   * on iPhone, 20 pt on iPad, leading and trailing) inset from the safe area (insetsLayoutMarginsFromSafeArea), so
+   * layoutMarginsGuide and readableContentGuide line up with the system's content edges.
+   */
+  override autoLayoutMargins(): NSDirectionalEdgeInsets {
+    const own = (this as { directionalLayoutMargins?: NSDirectionalEdgeInsets | null }).directionalLayoutMargins;
+    if (own) return own;
+    const side = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-layout-margin-horizontal')) || 16;
+    const safe = this.autoLayoutSafeArea();
+    return { top: safe.top, leading: side, bottom: safe.bottom, trailing: side };
+  }
+
   override connectedCallback() {
     // The role attribute the containers' slot rules match (a subclass has its own tag name).
     this.toggleAttribute('view-controller', true);

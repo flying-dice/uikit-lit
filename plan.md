@@ -62,7 +62,7 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
 - [x] iPhone: tab bar → navigation stacks. iPad: sidebar with a managing navigation controller, with size-class
       transitions (M1)
 - [ ] Projects, issues (create / edit / status / delete), board (drag between columns, plus a non-drag alternative),
-      backlog (reorder), pages (tree, markdown reader / editor), search
+      backlog (reorder) — done (M2, M3); pages (tree, markdown reader / editor), search — in progress (M4, M5)
 - [ ] Context menus, swipe actions, sheets with detents, keyboard shortcuts, undo
 - [ ] Parity screenshot set captured from the iOS simulator
 
@@ -131,9 +131,10 @@ Expected work, confirmed against the catalog in phase 0:
 ## Status
 
 - Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md).
-- Phase 1: Swift M0 (store, seed) and M1 (shell, navigation) are on main; M2 (issues) and M3 (board) are in progress.
-  The Swift build's SDK findings are in `examples/projects/uikit/NOTES.md`.
-- Phase 2: the catalog has no missing rows (64 present, 4 partial, 9 deferred). Every kit change found by mirroring is
+- Phase 1: Swift M0–M3 (store and seed, shell and navigation, issues, board) are on main; M4 (pages) and M5 (search)
+  are in progress. The Swift build's SDK findings are in `examples/projects/uikit/NOTES.md`.
+- Phase 2: the catalog has no missing or partial rows (68 present, 9 deferred). The Swift M2 / M3 build surfaced
+  more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring is
   logged in `examples/DOGFOODING.md`.
 - Phase 3: the web mirror of M0–M1 is in progress.
 - Phase 5: Settings meets the no-app-CSS bar.

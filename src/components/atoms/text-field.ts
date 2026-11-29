@@ -13,6 +13,7 @@ import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSTextAlignment } from '../../foundation/geometry.js';
 import { fontDeclarations } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
+import type { NSRange } from '../../foundation/attributed-string.js';
 import '../../foundation/shape.js';
 import './image-view.js';
 
@@ -36,6 +37,12 @@ export interface UITextFieldDelegate {
   textFieldDidEndEditing?(textField: UITextField): void;
   /** textFieldShouldReturn(_:) — return false to handle Return yourself (e.g. move to the next field). */
   textFieldShouldReturn?(textField: UITextField): boolean;
+  /**
+   * textField(_:shouldChangeCharactersIn:replacementString:) — asked before typing, pasting or deleting replaces the
+   * characters in `range` (UTF-16, as NSRange) with `string`; return false to keep the text (and, say, insert an
+   * edited version yourself).
+   */
+  shouldChangeCharactersIn?(textField: UITextField, range: NSRange, string: string): boolean;
 }
 
 export class UITextField extends UIControl {
@@ -114,6 +121,14 @@ export class UITextField extends UIControl {
     }
   }
 
+  /** Asks the delegate's textField(_:shouldChangeCharactersIn:replacementString:) before the edit applies. */
+  private onBeforeInput = (e: InputEvent) => {
+    const ask = this.delegate?.shouldChangeCharactersIn;
+    if (!ask) return;
+    const change = proposedChange(e.target as HTMLInputElement, e);
+    if (change && ask.call(this.delegate, this, change.range, change.string) === false) e.preventDefault();
+  };
+
   protected onInput(e: Event) {
     this.text = (e.target as HTMLInputElement).value;
     this.sendActions('editingChanged', { text: this.text });
@@ -157,6 +172,7 @@ export class UITextField extends UIControl {
       <input part="input" .value=${this.text} placeholder=${this.placeholder ?? ''} type=${this.isSecureTextEntry ? 'password' : 'text'}
         inputmode=${inputMode[this.keyboardType]} enterkeyhint=${enterHint[this.returnKeyType] ?? 'enter'} autocapitalize=${autocap}
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
+        @beforeinput=${this.onBeforeInput}
         @input=${this.onInput}
         spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
         @focus=${() => { this.isEditing = true; if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
@@ -171,5 +187,25 @@ export class UITextField extends UIControl {
       ${this.visible(this.rightViewMode) ? html`<span class="side"><slot name="right-view"></slot></span>` : nothing}`;
   }
 }
+/** The replacement a beforeinput event proposes, as UITextFieldDelegate sees it: the range it replaces and the new string. */
+function proposedChange(input: HTMLInputElement, e: InputEvent): { range: NSRange; string: string } | null {
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  const collapsed = start === end;
+  switch (e.inputType) {
+    case 'deleteContentBackward':
+      return { range: collapsed ? { location: Math.max(0, start - 1), length: start > 0 ? 1 : 0 } : { location: start, length: end - start }, string: '' };
+    case 'deleteContentForward':
+      return { range: collapsed ? { location: start, length: start < input.value.length ? 1 : 0 } : { location: start, length: end - start }, string: '' };
+    case 'deleteByCut': case 'deleteContent': case 'deleteWordBackward': case 'deleteWordForward':
+    case 'deleteSoftLineBackward': case 'deleteSoftLineForward': case 'deleteHardLineBackward': case 'deleteHardLineForward':
+      return { range: { location: start, length: end - start }, string: '' };
+    default: {
+      const string = e.data ?? e.dataTransfer?.getData('text/plain') ?? null;
+      return string === null ? null : { range: { location: start, length: end - start }, string };
+    }
+  }
+}
+
 define('ui-text-field', UITextField);
 declare global { interface HTMLElementTagNameMap { 'ui-text-field': UITextField } }

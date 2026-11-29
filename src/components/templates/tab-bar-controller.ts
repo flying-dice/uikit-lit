@@ -101,7 +101,10 @@ export class UITabBarController extends UIView {
     return leaves.find((t) => t.identifier === this.selectedTab) ?? leaves[0] ?? null;
   }
   private get floating() { return this.traitCollection.horizontalSizeClass === 'regular' && this.traitCollection.userInterfaceIdiom === 'pad'; }
-  private get sidebarAvailable() { return this.floating && this.mode !== 'tabBar'; }
+  /** .tabSidebar always offers the sidebar; .automatic only when there is something sidebar-only to show (tab groups). */
+  private get sidebarAvailable() {
+    return this.floating && (this.mode === 'tabSidebar' || (this.mode === 'automatic' && this.tabs.some((t) => t instanceof UITabGroup || t.preferredPlacement === 'sidebarOnly')));
+  }
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; height: 100%; overflow: hidden; }
@@ -159,7 +162,7 @@ export class UITabBarController extends UIView {
           @sidebarButtonTapped=${() => { this.sidebarHidden = false; }}></ui-floating-tab-bar>` : nothing}
       ${showSidebar && !tile ? html`<div part="sidebar-dimming" style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,0.2)" @click=${() => { this.sidebarHidden = true; }}></div>` : nothing}
       ${showSidebar ? html`<div class="sidebar" part="sidebar" style="width:${sidebarW}px">
-          <div class="top"><ui-bar-button-item image="sidebar.left" @primaryActionTriggered=${() => { this.sidebarHidden = true; }}></ui-bar-button-item>
+          <div class="top"><ui-bar-button-item image="sidebar.leading" @primaryActionTriggered=${() => { this.sidebarHidden = true; }}></ui-bar-button-item>
             <span style="flex:1"></span><ui-bar-button-item system-item="edit"></ui-bar-button-item></div>
           <ui-collection-view list-appearance="sidebar" .scrolls=${true}>
             <ui-list-section>${this.tabs.filter((t) => !(t instanceof UITabGroup) && !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}</ui-list-section>

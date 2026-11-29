@@ -110,7 +110,7 @@ export class UIViewController extends UIView {
           .backButtonTitle=${this.hidesBackButton ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
           .largeTitleDisplayMode=${this.largeTitleDisplayMode} .prefersLargeTitles=${this.prefersLargeTitles} item-style=${this.itemStyle}
           .collapseProgress=${progress} ?at-scroll-edge=${this.contentOffsetY <= 0} extends-into-safe-area>
-          ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.left"
+          ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading"
               @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('displayModeButtonTapped', { bubbles: true, composed: true }))}></ui-bar-button-item>` : nothing}
           <slot name="leading-items" slot="leading"></slot>
           <slot name="trailing-items" slot="trailing"></slot>

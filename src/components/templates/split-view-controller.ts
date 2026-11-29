@@ -126,7 +126,8 @@ export class UISplitViewController extends UIView {
     }
     const idiom = this.traitCollection.metricIdiom;
     const pw = this.preferredPrimaryColumnWidth ?? metric('sidebarWidth', idiom);
-    const sw = this.preferredSupplementaryColumnWidth ?? 320;
+    // probe (13" iPad, twoBesideSecondary): primary 320, supplementary 375
+    const sw = this.preferredSupplementaryColumnWidth ?? 375;
     const mode = this.resolvedDisplayMode();
     const triple = this.splitStyle === 'tripleColumn';
     const showPrimary = mode !== 'secondaryOnly' && !(triple && mode === 'oneBesideSecondary') && !(triple && mode === 'oneOverSecondary');

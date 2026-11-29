@@ -92,12 +92,15 @@ export class UIAlertController extends UIPresentedView {
     .actions.row .action + .action::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--ui-hairline); background: var(--ui-color-separator); }
 
     /* Action sheet (phone) */
-    .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--ui-m-action-sheet-edge-inset) calc(var(--ui-safe-area-bottom, 0px) + var(--ui-m-action-sheet-edge-inset));
+    /* probe: the sheet sits directly on the bottom safe area (8 pt margin only without one) */
+    .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--ui-m-action-sheet-edge-inset) max(var(--ui-safe-area-bottom, 0px), var(--ui-m-action-sheet-edge-inset));
       display: flex; flex-direction: column; gap: var(--ui-m-action-sheet-cancel-spacing); transform: translateY(100%); }
     :host([phase=shown]) .sheet { transform: translateY(0); }
     .group { position: relative; }
     .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: 0.38px; }
-    .group .header { padding: var(--ui-m-action-sheet-header-inset-v) 16px; }
+    /* probe: title 14.67 below the group top, message 6.33 below the title, 24.67 above the first action */
+    .group .header { padding: 14.667px 16px 24.667px; }
+    .group .message { margin-top: 6.333px; }
     .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
     .group .message { ${sysFont(13)}; color: var(--ui-color-secondary-label); }
     .cancel-group .action { font-weight: 600; }
@@ -181,7 +184,7 @@ export class UIAlertController extends UIPresentedView {
     return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
         ${group}
-        ${cancel ? html`<div class="group cancel-group"><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
+        ${cancel ? html`<div class="group cancel-group"><div class="material" style=${this.materialBg()}></div><div class="material" style="background:color-mix(in srgb, var(--ui-color-secondary-system-grouped-background) 70%, transparent)"></div>
           <div class="body"><div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
       </div>`;
   }

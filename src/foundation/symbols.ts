@@ -115,7 +115,7 @@ export function registerSymbolProvider(provider: (name: string) => SymbolGlyph |
 
 const aliases: Record<string, string> = {
   'chevron.right': 'chevron.forward', 'chevron.left': 'chevron.backward',
-  'gearshape.fill': 'gearshape', 'gear.fill': 'gear',
+  'gearshape.fill': 'gearshape', 'gear.fill': 'gear', 'sidebar.leading': 'sidebar.left',
 };
 
 export function lookupSymbol(name: string): SymbolGlyph | undefined {
@@ -125,6 +125,13 @@ export function lookupSymbol(name: string): SymbolGlyph | undefined {
   const box = probeBoxes[name] ?? probeBoxes[n];
   // Keep the drawing's own coordinate space; only the rendered box takes UIKit's measured size.
   return box ? { ...g, viewBox: g.viewBox ?? `0 0 ${g.width} ${g.height}`, width: box[0], height: box[1] } : g;
+}
+
+/** SF Symbols '.fill' variant if one exists (UITabBar switches to fill variants automatically). */
+export function fillVariant(name: string): string {
+  if (name.endsWith('.fill')) return name;
+  const f = `${name}.fill`;
+  return lookupSymbol(f) || probeBoxes[f] ? f : name;
 }
 
 export const isStandIn = (name: string) => !registry.has(name) && !registry.has(aliases[name] ?? name);

@@ -192,10 +192,17 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   133) and about 0.24 in light (13-inch iPad). The kit has one estimated value per idiom for both appearances
   (`sheetDimmingAlpha`: 0.2 iPad, 0.12 iPhone, marked EST). Needs probe measurements in light and dark (probe/ and
   the token generator weren't touched here).
-- **Empty state under a navigation search field** (Search tab on iPhone): the content-unavailable view sits about
-  27 pt higher than UIKit's, and the search field about 7 pt lower.
+- **Search field under the status bar** (Search tab on iPhone): the active search field sits about 7 pt lower than
+  UIKit's. The empty state below it now centres below the search bar, as UIKit's does.
+- **iPad search presentation** (Search tab on iPad): UIKit hides the navigation bar during search and centres a
+  narrower search field and scope bar at the top. The kit keeps the large title and a full-width field: it hides the
+  bar only in compact width.
 - **Compact date picker** (Issue Detail's Due Date): the web capsule draws the date in the tint colour on a tinted
   fill; the Swift build shows it in the label colour on a grey fill until it's tapped.
+- **Compact date picker's calendar overlay**: UIKit shows the calendar in an arrowless, translucent overlay, 319 × 332 pt.
+  - iPhone: above the capsule with a 9 pt gap, at x 16–335 when the capsule spans 200–320.
+  - iPad: below the capsule, at about x 467–786 when the capsule ends at about 782.
+  - The kit uses an arrowed popover centred on the capsule. The two samples don't settle UIKit's horizontal rule.
 - **Search field Cancel in a popover on iPad** (Labels Picker): focusing the search field shows Cancel; the Swift
   build's iPad popover shows none.
 - **Context menus on iPad** (Backlog rows): UIKit keeps the preview near its row, attaches the menu beside it and
@@ -212,10 +219,20 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5): UIKit puts the image beside
   the first line and wraps the following lines under it, using the row's full width; the kit keeps the image in its
   own column, centred, so the text column is narrower and wraps more.
-- **Large title at accessibility sizes** (the Backlog at AX5): the web large title sits partly under the navigation bar
-  and the list starts about 10 pt higher than UIKit's.
+- **Large title at accessibility sizes** (the Backlog at AX5): UIKit's large-title area grows from 52 to 73 pt (the
+  list's first separator moves from 152.3 to 173.3 pt on iPhone 16 Pro). Its title glyphs, cap top to descender, span
+  about 43 pt, which suggests the bar caps the title near 46 pt rather than the text style's AX5 size. The kit keeps
+  52 pt and scales the title to the full text style, so the title sits partly under the bar. UIKit also drops the back
+  button's title at AX5 (chevron only); the kit keeps "Mobile App". Needs probe values: the large-title font and bar
+  height per size category, and the back title rule.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
+- **Dimmed tint behind sheets and alerts**: UIKit sets tintAdjustmentMode = .dimmed behind a modal presentation,
+  so bar buttons behind a sheet or alert turn grey. The kit keeps the tint colour. Sampling the shots doesn't settle
+  the colour: it reads about 147 grey behind a sheet and about 171 behind an alert in light, once the dimming is
+  divided out. The probe should read `tintColor` while dimmed, in light and dark.
+- **Home indicator**: UIKit's simulator draws it dim (about 46–76 grey in dark, about 97 over some light screens)
+  where the kit draws pure black or white. It's 144 pt wide on iPhone 16 Pro, not the kit's 134 pt.
 - **No software keyboard** (Phase 4 parity): the web simulator has no software keyboard. States that the Swift shots
   show with the keyboard up are keyboard-limited: the editors, quick add, search with focus and the text-input alerts.
   Alerts and editors sit where they would without a keyboard, and `keyboardLayoutGuide` stays on the safe area.

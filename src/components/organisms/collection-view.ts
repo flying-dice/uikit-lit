@@ -25,7 +25,7 @@ import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
-import { beginDrag, dragHostFor, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
+import { beginDrag, dragHostFor, liftedItemSlot, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
 import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutEnvironment, type UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
@@ -233,13 +233,20 @@ export class UICollectionView extends UIView {
    * scrolled content's origin, as UIKit's bounds origin is the content offset), or null when it has no cell.
    */
   layoutAttributesForItem(indexPath: IndexPath): UICollectionViewLayoutAttributes | null {
+    // A lifted item's slot is the gap where it will land.
+    const lifted = liftedItemSlot(this);
+    if (lifted && lifted.indexPath.section === indexPath.section && lifted.indexPath.item === indexPath.item) {
+      return new UICollectionViewLayoutAttributes(indexPath, this.#frameInContent(lifted.element));
+    }
     const cell = this.cellForItemAt(indexPath);
     return cell ? new UICollectionViewLayoutAttributes(indexPath, this.#frameInContent(cell)) : null;
   }
   /** indexPathForItem(at:) — the item whose cell contains a point in the collection view's coordinate space. */
   indexPathForItem(point: CGPoint): IndexPath | null {
     const cell = this.cells.find((c) => c.offsetWidth > 0 && CGRectContainsPoint(this.#frameInContent(c), point));
-    return cell ? this.indexPathForCell(cell) : null;
+    if (cell) return this.indexPathForCell(cell);
+    const lifted = liftedItemSlot(this);
+    return lifted && CGRectContainsPoint(this.#frameInContent(lifted.element), point) ? lifted.indexPath : null;
   }
   #frameInContent(el: HTMLElement): CGRect {
     const r = this.getBoundingClientRect(), e = el.getBoundingClientRect();

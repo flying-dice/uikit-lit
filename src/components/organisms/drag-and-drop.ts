@@ -189,6 +189,12 @@ class DragController {
   /** Cells added with itemsForAddingTo, collapsed until the drag ends, with their source index paths. */
   private added: { cell: HTMLElement; items: UIDragItem[]; indexPath: IndexPath | null }[] = [];
 
+  /** The gap the lifted item will land in, while it's open in `cv`, with the item's index path (its layout slot). */
+  liftedItemSlot(cv: HTMLElement): { element: HTMLElement; indexPath: IndexPath } | null {
+    return this.source === cv && this.placeholder.isConnected && cv.contains(this.placeholder)
+      ? { element: this.placeholder, indexPath: this.session.sourceIndexPath } : null;
+  }
+
   constructor(private source: DragHost, private cell: HTMLElement, start: PointerEvent, private items: UIDragItem[], session: UIDragSession) {
     this.pointerId = start.pointerId;
     this.session = session;
@@ -423,6 +429,14 @@ class DragController {
 }
 
 let active: DragController | null = null;
+
+/**
+ * @internal While a cell of `cv` is lifted, its layout slot is the gap where it will land, as in UIKit, where the dragged
+ * item's layout attributes follow the drop position (layoutAttributesForItem(at:) and indexPathForItem(at:) use it).
+ */
+export function liftedItemSlot(cv: HTMLElement): { element: HTMLElement; indexPath: IndexPath } | null {
+  return active?.liftedItemSlot(cv) ?? null;
+}
 
 /**
  * Start a drag from `cell` (called by cells once their drag gesture is recognised). Returns false when the

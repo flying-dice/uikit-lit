@@ -88,6 +88,69 @@ enum Tokens {
         ]
     }
 
+    /// The font variation CoreText applies for each design × weight × size (wght, opsz, YAXS…), the font file it
+    /// resolves to, and reference string widths, so the kit's bundled web fonts can be checked against iOS.
+    static func fonts() -> [String: Any] {
+        func tagString(_ t: Int) -> String {
+            String(bytes: [24, 16, 8, 0].map { UInt8((t >> $0) & 0xff) }, encoding: .ascii) ?? String(t)
+        }
+        func variation(_ f: UIFont) -> [String: Any] {
+            let ct = f as CTFont
+            var d: [String: Any] = ["name": f.fontName]
+            if let v = CTFontCopyVariation(ct) as? [NSNumber: NSNumber] {
+                for (k, val) in v { d[tagString(k.intValue)] = (val.doubleValue * 1000).rounded() / 1000 }
+            }
+            if let url = CTFontCopyAttribute(ct, kCTFontURLAttribute) as? URL { d["file"] = url.lastPathComponent }
+            if let t = trakTracking(f) { d["trak"] = t }
+            return d
+        }
+        let weights: [(String, UIFont.Weight)] = [
+            ("ultraLight", .ultraLight), ("thin", .thin), ("light", .light), ("regular", .regular), ("medium", .medium),
+            ("semibold", .semibold), ("bold", .bold), ("heavy", .heavy), ("black", .black),
+        ]
+        let designs: [(String, UIFontDescriptor.SystemDesign)] = [("default", .default), ("rounded", .rounded), ("serif", .serif), ("monospaced", .monospaced)]
+        let sample = "Hamburgefonstiv 0123456789"
+        let sizes: [CGFloat] = [11, 13, 15, 17, 20, 22, 28, 34, 48, 96]
+        func font(_ design: UIFontDescriptor.SystemDesign, _ w: UIFont.Weight, _ size: CGFloat, italic: Bool = false) -> UIFont? {
+            guard var desc = UIFont.systemFont(ofSize: size, weight: w).fontDescriptor.withDesign(design) else { return nil }
+            // withSymbolicTraits replaces the traits: keep bold (semibold and heavier) or CoreText resets the weight.
+            if italic { guard let it = desc.withSymbolicTraits(desc.symbolicTraits.union(.traitItalic)) else { return nil }; desc = it }
+            return UIFont(descriptor: desc, size: size)
+        }
+        var variations: [String: Any] = [:]
+        var widths: [String: Any] = [:]
+        for (dn, design) in designs {
+            for italic in [false, true] {
+                let key = dn + (italic ? "-italic" : "")
+                var vByWeight: [String: Any] = [:]
+                var wByWeight: [String: Any] = [:]
+                for (wn, w) in weights {
+                    var vBySize: [String: Any] = [:]
+                    var wBySize: [String: Any] = [:]
+                    for size in sizes {
+                        guard let f = font(design, w, size, italic: italic) else { continue }
+                        vBySize[String(Int(size))] = variation(f)
+                        wBySize[String(Int(size))] = Dump.r((sample as NSString).size(withAttributes: [.font: f]).width)
+                    }
+                    vByWeight[wn] = vBySize
+                    wByWeight[wn] = wBySize
+                }
+                variations[key] = vByWeight
+                widths[key] = wByWeight
+            }
+        }
+        var monospacedSystemFont: [String: Any] = [:]
+        for (wn, w) in weights { monospacedSystemFont[wn] = variation(UIFont.monospacedSystemFont(ofSize: 17, weight: w)) }
+        var styles: [String: Any] = [:]
+        for (sname, style) in textStyles {
+            let f = UIFont.preferredFont(forTextStyle: style)
+            var d = variation(f)
+            if let bold = f.fontDescriptor.withSymbolicTraits(.traitBold) { d["emphasized"] = variation(UIFont(descriptor: bold, size: 0)) }
+            styles[sname] = d
+        }
+        return ["sample": sample, "variations": variations, "sampleWidths": widths, "monospacedSystemFont": monospacedSystemFont, "textStyles": styles]
+    }
+
     /// Tracking (points) of track 0 from the font's 'trak' table, interpolated at the font's size.
     static func trakTracking(_ font: UIFont) -> Double? {
         let ct = font as CTFont
@@ -118,7 +181,8 @@ enum Tokens {
                 v = values[i] + (values[i + 1] - values[i]) * f
             }
             let upem = Double(CTFontGetUnitsPerEm(ct))
-            return (v / upem * size * 1000).rounded() / 1000
+            // CoreText truncates the interpolated value to whole font units (fitted to measured string widths at every size).
+            return (v.rounded(.towardZero) / upem * size * 1000).rounded() / 1000
         }
         return nil
     }

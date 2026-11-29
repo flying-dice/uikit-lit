@@ -11,3 +11,4 @@ stories/fixtures/
 
 # Apple artwork extracted locally (SF Symbols outlines, SF fonts): never commit or publish. See README → Apple assets.
 apple-assets/
+scripts/fonts/.cache/

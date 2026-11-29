@@ -182,11 +182,33 @@ logs a warning saying how to add it: add the name to `names.txt` (or use it in t
 - `UIImage.registerSymbols()` takes plain SVG;
 - `UIImage.registerSymbolProvider()` takes a function.
 
+## Fonts
+
+Text renders in the system fonts at UIKit's exact settings:
+- **Weights:** each `UIFont.Weight` maps to the `wght` coordinate CoreText uses, per design (SF, SF Rounded, SF Mono,
+  New York), verified with a probe dump.
+- **Optical size:** `opsz` follows the point size, as CoreText sets it.
+- **Tracking:** tracking comes from each font's own `trak` table, with CoreText's rounding, and is applied as
+  letter-spacing in every engine.
+
+Like the symbols, the fonts depend on where the kit runs:
+
+- **With the Apple assets**, Apple's iOS 18 fonts. Text widths match UIKit to within 1/6 pt in WebKit and Chromium.
+- **Everywhere else**, the kit's open fallback: Inter, Nunito, Roboto Mono and Source Serif 4 (SIL OFL, in
+  `src/assets/fonts/`). They're renamed and fitted to SF by measurement:
+  - remapped weight axes;
+  - a per-face `size-adjust`;
+  - ascent and descent overrides that put the line box and baseline where SF's are;
+  - a per-size letter-spacing correction.
+
+  They're within about 1% of SF's text widths (heavy and black run narrower). `npm run fonts:fallback` re-runs the fit,
+  and `npm run harness:font-widths -- --uikit <probe dump>` checks either set against UIKit's own string widths.
+
 ## Apple assets (local only)
 
 Pixel work needs Apple's real symbols and fonts, but they can't be published, so they stay on your machine.
-`npm run symbols:extract` (and the font extractor, when it lands) reads them from an installed iOS 18.x simulator
-runtime into `apple-assets/`. Git ignores that folder.
+`npm run symbols:extract` and `npm run fonts:extract` read them from an installed iOS 18.x simulator runtime into
+`apple-assets/`. Git ignores that folder. `fonts:extract` needs `pip install fonttools brotli`.
 
 - The simulator, Storybook and the fidelity harness load every `apple-assets/*.register.ts` they find. Locally you see
   and measure against the real thing; a checkout without the folder runs on the open alternatives.
@@ -196,6 +218,10 @@ runtime into `apple-assets/`. Git ignores that folder.
   (`src/foundation/generated/symbols.ts`). That file holds measured numbers and the open glyphs, not Apple's artwork.
   `npm run symbols:extract -- --reuse` rebuilds it from an existing `apple-assets/` without the runtime, which is
   handy when editing `open-map.ts`.
+- The gallery loads them too, and so does a local `npm run build-storybook`, so never deploy a locally built
+  `storybook-static/`. Pages builds on GitHub, where the folder doesn't exist.
+- The probe workflow extracts both sets from its runner's own simulator runtime for that job only, measures with them,
+  and deletes them before it checks the fallback. It publishes results, never the assets.
 - Never commit anything from `apple-assets/`, and don't paste its contents into issues or published builds.
 
 ## Development

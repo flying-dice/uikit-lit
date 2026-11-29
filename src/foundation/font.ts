@@ -3,12 +3,13 @@
  */
 import {
   type UIFontTextStyle, type UIFontWeightName, type UIContentSizeCategory,
-  preferredFontMetrics, systemFontMetrics, cssWeight, SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_ROUNDED,
-  SYSTEM_FONT_STACK_MONO, textStyleVar, provisionalDynamicType,
+  preferredFontMetrics, systemFontMetrics, SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_ROUNDED,
+  SYSTEM_FONT_STACK_MONO, SYSTEM_FONT_STACK_SERIF, textStyleVar, provisionalDynamicType, trackingFor,
+  systemFontVariation, fontVariationSettings, fallbackTrackingDelta, type UIFontDesign, type SystemFontVariation,
 } from '../tokens/typography.js';
 import { UITraitCollection } from './trait-collection.js';
 
-export type UIFontDescriptorSystemDesign = 'default' | 'rounded' | 'serif' | 'monospaced';
+export type UIFontDescriptorSystemDesign = UIFontDesign;
 
 export class UIFont {
   private constructor(
@@ -96,30 +97,41 @@ export class UIFont {
     return this.#derive(new UIFont(this.pointSize, weight, this.textStyle, this.emphasized, this.design, this.lineHeight, this.ascender, this.descender, this.tracking));
   }
   withDesign(design: UIFontDescriptorSystemDesign): UIFont {
-    return this.#derive(new UIFont(this.pointSize, this.weight, this.textStyle, this.emphasized, design, this.lineHeight, this.ascender, this.descender, this.tracking));
+    // Each design's font has its own 'trak' table (SF Mono has none).
+    return this.#derive(new UIFont(this.pointSize, this.weight, this.textStyle, this.emphasized, design, this.lineHeight, this.ascender, this.descender, trackingFor(this.pointSize, design)));
   }
   /** -[UIFont fontWithSize:] */
   withSize(size: number): UIFont {
     const m = systemFontMetrics(size, this.weight);
-    return this.#derive(new UIFont(size, this.weight, null, this.emphasized, this.design, m.lineHeight, m.ascender, m.descender, m.tracking));
+    return this.#derive(new UIFont(size, this.weight, null, this.emphasized, this.design, m.lineHeight, m.ascender, m.descender, trackingFor(size, this.design)));
   }
 
+  /** The bundled face, weight and axis values CoreText uses for this font (tokens/typography.ts). */
+  get variation(): SystemFontVariation { return systemFontVariation(this.design, this.weight, this.italic); }
   /** CSS `font` shorthand (static values). */
   get css(): string {
+    const v = this.variation;
     // UILabel heights are lineHeight rounded up to whole device pixels.
-    return `${cssWeight[this.weight]} ${this.pointSize}px/round(up, ${round(this.lineHeight)}px, calc(1px / var(--ui-display-scale, 2))) ${stackFor(this.design)}`;
+    return `${v.style === 'italic' ? 'italic ' : ''}${v.weight} ${this.pointSize}px/round(up, ${round(this.lineHeight)}px, calc(1px / var(--ui-display-scale, 2))) ${stackFor(this.design)}`;
   }
-  /** CSS `letter-spacing` honoring --ui-tracking-scale. */
+  /** CSS `letter-spacing` honoring --ui-tracking-scale (plus the open fallback's correction while it is in use). */
   get cssLetterSpacing(): string {
-    return `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1))`;
+    const d = fallbackTrackingDelta(this.pointSize, this.design);
+    return d ? `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1) + ${d}px * var(--ui-font-fallback, 1))` : `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1))`;
   }
   /** Declarations that keep following Dynamic Type through CSS variables when this is a text-style font. */
   get cssDeclarations(): string {
+    const v = this.variation;
+    const settings = ` font-variation-settings: ${fontVariationSettings(v)};`;
     if (this.textStyle && this.design === 'default') {
-      const v = textStyleVar(this.textStyle) + (this.emphasized ? '-emphasized' : '');
-      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${this.italic ? ' font-style: italic;' : ''}`;
+      const name = textStyleVar(this.textStyle) + (this.emphasized ? '-emphasized' : '');
+      // The text-style variable carries the upright weight; an italic takes its own instance (wght and YAXS).
+      const italic = v.style === 'italic' ? ` font-style: italic; font-weight: ${v.weight};` : '';
+      return `font: var(--ui-font-${name}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));${settings}${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${italic}`;
     }
-    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${this.italic ? ' font-style: italic;' : ''}`;
+    // Rounded has no italic face, and UIKit draws it upright: no synthesized oblique either.
+    const synthesis = this.italic && v.style === 'normal' ? ' font-synthesis-style: none;' : '';
+    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};${settings}${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${synthesis}`;
   }
 }
 
@@ -143,7 +155,7 @@ export function stackFor(design: UIFontDescriptorSystemDesign): string {
   switch (design) {
     case 'rounded': return SYSTEM_FONT_STACK_ROUNDED;
     case 'monospaced': return SYSTEM_FONT_STACK_MONO;
-    case 'serif': return 'ui-serif, "New York", Georgia, serif';
+    case 'serif': return SYSTEM_FONT_STACK_SERIF;
     default: return SYSTEM_FONT_STACK;
   }
 }

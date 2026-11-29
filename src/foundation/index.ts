@@ -2,6 +2,7 @@ export * from './trait-collection.js';
 export * from './trait-variables.js';
 export * from './color.js';
 export * from './font.js';
+export * from './system-fonts.js';
 export * from './geometry.js';
 export * from './image.js';
 export * from './graphics.js';

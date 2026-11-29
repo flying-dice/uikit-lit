@@ -10,6 +10,8 @@
  * extraLargeTitle / extraLargeTitle2 are visionOS-only (API_AVAILABLE(xros)) and are omitted.
  */
 import generated from './generated/typography.js';
+import bundledFonts from './generated/fonts.js';
+import fallbackFonts from './generated/fallback-fonts.js';
 
 export const textStyles = [
   'largeTitle', 'title1', 'title2', 'title3', 'headline', 'body',
@@ -30,11 +32,77 @@ export const UIFontWeight = {
   semibold: 0.3, bold: 0.4, heavy: 0.56, black: 0.62,
 } as const;
 export type UIFontWeightName = keyof typeof UIFontWeight;
-/** CSS font-weight equivalent of each UIFont.Weight. */
-export const cssWeight: Record<UIFontWeightName, number> = {
-  ultraLight: 100, thin: 200, light: 300, regular: 400, medium: 500,
-  semibold: 600, bold: 700, heavy: 800, black: 900,
+/** The system font designs (UIFontDescriptor.SystemDesign). */
+export type UIFontDesign = 'default' | 'rounded' | 'serif' | 'monospaced';
+
+type Instance = { wght: number; YAXS?: number };
+type BundledFace = { axes: Record<string, readonly number[]>; instances: Record<string, Instance>; unitsPerEm: number; tracking: Record<string, number> | null };
+const faces = bundledFonts.families as unknown as Record<string, Record<'normal' | 'italic', BundledFace | undefined>>;
+
+/** The real iOS font family behind each design (registered locally, foundation/system-fonts.ts). */
+export const systemFontFamily: Record<UIFontDesign, string> = {
+  default: 'SF UI', rounded: 'SF UI Rounded', serif: 'SF UI Serif', monospaced: 'SF UI Mono',
 };
+/** The kit's open fallback family for each design (scripts/fonts/fallback.py). */
+export const fallbackFontFamily: Record<UIFontDesign, string> = {
+  default: 'UIKit Text', rounded: 'UIKit Rounded', serif: 'UIKit Serif', monospaced: 'UIKit Mono',
+};
+
+const W = ['ultraLight', 'thin', 'light', 'regular', 'medium', 'semibold', 'bold', 'heavy', 'black'] as const;
+const names = (...n: string[]) => Object.fromEntries(W.map((w, i) => [w, n[i]])) as Record<UIFontWeightName, string>;
+const sfNames = names('Ultralight', 'Thin', 'Light', 'Regular', 'Medium', 'Semibold', 'Bold', 'Heavy', 'Black');
+const italicNames = (n: Record<UIFontWeightName, string>) => Object.fromEntries(W.map((w) => [w, `${n[w]} Italic`])) as Record<UIFontWeightName, string>;
+/**
+ * The named instance CoreText picks for each UIFont.Weight, per design and style (probe dump `fonts.variations`,
+ * iOS 18.2: CTFontCopyVariation of UIFont.systemFont(ofSize:weight:) with the design, and with traitItalic added).
+ * Weights a font has no instance for take its nearest one; Mono and New York italics also map medium to Regular.
+ * Rounded has no italic: UIKit keeps the upright face.
+ */
+const instanceNames: Record<UIFontDesign, Record<'normal' | 'italic', Record<UIFontWeightName, string>>> = {
+  default: { normal: sfNames, italic: italicNames(sfNames) },
+  rounded: { normal: sfNames, italic: sfNames },
+  serif: {
+    normal: names('Regular', 'Regular', 'Regular', 'Regular', 'Medium', 'Semibold', 'Bold', 'Heavy', 'Black'),
+    italic: italicNames(names('Regular', 'Regular', 'Regular', 'Regular', 'Regular', 'Semibold', 'Bold', 'Heavy', 'Black')),
+  },
+  monospaced: {
+    normal: names('Light', 'Light', 'Light', 'Regular', 'Medium', 'Semibold', 'Bold', 'Heavy', 'Heavy'),
+    italic: italicNames(names('Light', 'Light', 'Light', 'Regular', 'Regular', 'Semibold', 'Bold', 'Heavy', 'Heavy')),
+  },
+};
+
+export interface SystemFontVariation {
+  family: string;
+  /** The face's CSS font-style: rounded italic stays upright, as in UIKit. */
+  style: 'normal' | 'italic';
+  /** The wght CoreText uses: the CSS font-weight. */
+  weight: number;
+  /** Other axes CoreText sets with the weight (SF italic and SF Mono's YAXS), for font-variation-settings. */
+  axes: Record<string, number>;
+}
+
+/** The face, weight and axis values CoreText uses for a system font of `design`, `weight` and style. */
+export function systemFontVariation(design: UIFontDesign, weight: UIFontWeightName, italic = false): SystemFontVariation {
+  const family = systemFontFamily[design];
+  const style = italic && faces[family].italic ? 'italic' : 'normal';
+  const face = faces[family][style]!;
+  const name = instanceNames[design][italic ? 'italic' : 'normal'][weight];
+  const { wght, ...rest } = face.instances[name] ?? face.instances[style === 'italic' ? 'Regular Italic' : 'Regular'];
+  const axes: Record<string, number> = {};
+  // Every variable axis besides wght / opsz is set explicitly, so a value can't inherit from an ancestor's font.
+  for (const tag of Object.keys(face.axes)) if (tag !== 'wght' && tag !== 'opsz') axes[tag] = (rest as Record<string, number>)[tag] ?? face.axes[tag][1];
+  return { family, style, weight: wght, axes };
+}
+
+/** CSS `font-variation-settings` for a variation ('normal' when it sets no extra axes). */
+export const fontVariationSettings = (v: SystemFontVariation) =>
+  Object.keys(v.axes).length ? Object.entries(v.axes).map(([t, n]) => `"${t}" ${n}`).join(', ') : 'normal';
+
+/**
+ * CSS font-weight of each UIFont.Weight for the default design (SF): the wght CoreText uses, which the browser applies
+ * to the bundled variable font. Other designs: systemFontVariation.
+ */
+export const cssWeight = Object.fromEntries(W.map((w) => [w, systemFontVariation('default', w).weight])) as Record<UIFontWeightName, number>;
 
 // HIG Dynamic Type sizes for iOS / iPadOS: [pointSize, HIG leading]
 type Row = Record<UIFontTextStyle, readonly [number, number]>;
@@ -75,9 +143,9 @@ export const SF_DESCENDER = 494 / 2048;
 
 /**
  * SF Pro tracking table (HIG, iOS/iPadOS), in points, keyed by point size.
- * CoreText applies this automatically from the font's 'trak' table; on the web it must
- * be applied as letter-spacing. `--ui-tracking-scale` (0|1) lets the harness switch it
- * off for engines that already apply 'trak' to system-ui.
+ * CoreText applies this automatically from the font's 'trak' table; on the web it is
+ * applied as letter-spacing (the bundled web fonts have no 'trak'), scaled by
+ * `--ui-tracking-scale` (1).
  */
 export const provisionalTracking: Record<number, number> = {
   6: 0.24, 7: 0.23, 8: 0.21, 9: 0.17, 10: 0.12, 11: 0.06, 12: 0, 13: -0.08, 14: -0.15,
@@ -109,8 +177,44 @@ type GeneratedTypography = {
 };
 const gen = generated as GeneratedTypography;
 
-export function trackingFor(size: number): number {
-  const table = { ...provisionalTracking, ...(gen.tracking ?? {}) } as Record<number, number>;
+/**
+ * Tracking (points) CoreText applies to a system font from its font's 'trak' table (track 0): the table's font units
+ * interpolated linearly between its sizes, truncated toward zero, scaled by size / unitsPerEm. The rule reproduces
+ * UIKit's measured string widths at every point size from 6 to 96 (probe `typography.sampleWidths`, `fonts.sampleWidths`).
+ * SF Mono has no table. The bundled web fonts leave 'trak' out, so the kit applies this as letter-spacing everywhere.
+ */
+export function trackingFor(size: number, design: UIFontDesign = 'default'): number {
+  const face = faces[systemFontFamily[design]].normal;
+  if (!face) return interpolate({ ...provisionalTracking, ...(gen.tracking ?? {}) } as Record<number, number>, size);
+  if (!face.tracking) return 0;
+  const units = Object.entries(face.tracking).map(([k, v]) => [Number(k), v] as const).sort((a, b) => a[0] - b[0]);
+  let u = units[0][1];
+  if (size >= units[units.length - 1][0]) u = units[units.length - 1][1];
+  else if (size > units[0][0]) {
+    const i = units.findIndex(([s]) => s >= size);
+    const [s0, v0] = units[i - 1], [s1, v1] = units[i];
+    u = v0 + (v1 - v0) * (size - s0) / (s1 - s0);
+  }
+  return Math.round((Math.trunc(u + (u < 0 ? -1e-9 : 1e-9)) * size / face.unitsPerEm) * 10000) / 10000;
+}
+
+type FallbackFamily = { trackingDelta: Record<string, number> | null };
+/**
+ * Extra letter-spacing (points) the open fallback needs at `size` to land on SF's widths (scripts/fonts/fit-fallback.ts).
+ * CSS multiplies it by --ui-font-fallback, which registering the real fonts sets to 0.
+ */
+export function fallbackTrackingDelta(size: number, design: UIFontDesign = 'default'): number {
+  const t = (fallbackFonts.families as unknown as Record<string, FallbackFamily>)[fallbackFontFamily[design]]?.trackingDelta;
+  return t ? Math.round(interpolate(Object.fromEntries(Object.entries(t).map(([k, v]) => [Number(k), v])), size) * 10000) / 10000 : 0;
+}
+
+/** CSS letter-spacing for a system font at `size`: SF's tracking, plus the fallback's correction while it is in use. */
+export function cssTracking(size: number, design: UIFontDesign = 'default'): string {
+  const t = trackingFor(size, design), d = fallbackTrackingDelta(size, design);
+  return d ? `calc(${t}px * var(--ui-tracking-scale, 1) + ${d}px * var(--ui-font-fallback, 1))` : `calc(${t}px * var(--ui-tracking-scale, 1))`;
+}
+
+function interpolate(table: Record<number, number>, size: number): number {
   if (table[size] !== undefined) return table[size];
   const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
   if (size <= keys[0]) return table[keys[0]];
@@ -150,12 +254,18 @@ export function systemFontMetrics(size: number, weight: UIFontWeightName = 'regu
   };
 }
 
+/**
+ * Font stacks: the real iOS fonts when registered locally, else the kit's open fallback (foundation/system-fonts.ts),
+ * then the platform's own.
+ */
 export const SYSTEM_FONT_STACK =
-  'system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  '"SF UI", "UIKit Text", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif';
 export const SYSTEM_FONT_STACK_ROUNDED =
-  'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
+  '"SF UI Rounded", "UIKit Rounded", ui-rounded, system-ui, -apple-system, sans-serif';
 export const SYSTEM_FONT_STACK_MONO =
-  'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace';
+  '"SF UI Mono", "UIKit Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+export const SYSTEM_FONT_STACK_SERIF =
+  '"SF UI Serif", "UIKit Serif", ui-serif, Georgia, serif';
 
 /** Kebab-case CSS variable stem for a text style, e.g. caption1 → caption1, largeTitle → large-title */
 export const textStyleVar = (s: UIFontTextStyle) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();

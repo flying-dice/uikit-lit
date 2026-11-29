@@ -5,9 +5,10 @@
  */
 /// <reference types="vite/client" />
 import '../../src/index.js';
+import { loadSystemFonts } from '../../src/foundation/system-fonts.js';
 
 // Apple's SF Symbols and SF fonts, when extracted on this machine (apple-assets/, git-ignored; README → Apple assets).
-// Matches nothing in a checkout without them, which runs on the open alternatives (so CI measures those).
+// Matches nothing in a checkout without them, which runs on the open alternatives.
 import.meta.glob('../../apple-assets/*.register.ts', { eager: true });
 import { menu as makeMenu, action, presentMenu } from '../../src/foundation/menu.js';
 import type { UIWindow } from '../../src/components/templates/window.js';
@@ -44,6 +45,8 @@ function leaf(node: HTMLElement, width: number | undefined, screenW: number, atB
 async function settle(ms = 600) {
   await new Promise((r) => setTimeout(r, ms));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Any face the fixture's text started loading (layout has run by now) must arrive before the capture.
+  await document.fonts.ready;
 }
 
 /**
@@ -236,4 +239,6 @@ export function collectGeometry(full: boolean) {
 
 (window as any).collectGeometry = collectGeometry;
 (window as any).renderFixture = renderFixture;
+// The bundled iOS fonts load before the first capture, so no fixture is drawn in a fallback font.
+await loadSystemFonts();
 (window as any).fixturesReady = true;

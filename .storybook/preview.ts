@@ -1,15 +1,18 @@
 /// <reference types="vite/client" />
 import type { Preview } from '@storybook/web-components-vite';
 import 'uikit-lit';
-import { contentSizeCategories } from 'uikit-lit';
+import { contentSizeCategories, loadSystemFonts } from 'uikit-lit';
 import { withDevice, deviceKeys } from '../stories/support/device';
 
 // Apple's SF Symbols and SF fonts, when extracted on this machine (apple-assets/, git-ignored; README → Apple assets).
 // Matches nothing in a checkout without them, which runs on the open alternatives.
 import.meta.glob('../apple-assets/*.register.ts', { eager: true });
+const fonts = loadSystemFonts();
 
 const preview: Preview = {
   decorators: [withDevice],
+  // Stories render once the system fonts (Apple's or the open fallback) have loaded, never in a browser default.
+  loaders: [async () => { await fonts; return {}; }],
   parameters: {
     layout: 'centered',
     controls: { expanded: true },

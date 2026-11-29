@@ -24,7 +24,7 @@ import { continuousRoundedRectPath } from './continuous-corners.js';
 import type { CGRect } from './geometry.js';
 import { NSAttributedString } from './attributed-string.js';
 import { UIFont, stackFor } from './font.js';
-import { cssWeight, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
+import { fontVariationSettings, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
 
 
 /** UIImageAsset: images registered per trait collection; `image(with:)` picks the best match. */
@@ -198,7 +198,8 @@ function textWidth(text: string, font: UIFont): number {
       ? document.createElement('canvas').getContext?.('2d') ?? null : null;
   }
   if (!measureContext) return text.length * font.pointSize * 0.6;
-  measureContext.font = `${cssWeight[font.weight]} ${font.pointSize}px ${stackFor(font.design)}`;
+  const v = font.variation;
+  measureContext.font = `${v.style === 'italic' ? 'italic ' : ''}${v.weight} ${font.pointSize}px ${stackFor(font.design)}`;
   return measureContext.measureText(text).width + font.tracking * text.length;
 }
 
@@ -227,7 +228,7 @@ NSAttributedString.prototype.draw = function (this: NSAttributedString, at: { x:
     const font = fonts[i];
     const color = resolve(run.attributes.foregroundColor ?? UIColor.label, c);
     const text = run.text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    c.parts.push(`<text x="${x}" y="${baseline}" font-family="${attr(stackFor(font.design))}" font-size="${font.pointSize}" font-weight="${cssWeight[font.weight]}" fill="${attr(color)}">${text}</text>`);
+    c.parts.push(`<text x="${x}" y="${baseline}" font-family="${attr(stackFor(font.design))}" font-size="${font.pointSize}" font-weight="${font.variation.weight}"${font.variation.style === 'italic' ? ' font-style="italic"' : ''} letter-spacing="${font.tracking}" style="font-variation-settings: ${attr(fontVariationSettings(font.variation))}" fill="${attr(color)}">${text}</text>`);
     x += textWidth(run.text, font);
   });
 };

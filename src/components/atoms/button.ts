@@ -143,6 +143,7 @@ export class UIButton extends UIControl {
     .fade { transition: opacity 0.15s linear; }
     :host([highlighted]) .fade.dims { opacity: var(--_hl-alpha, 0.2); transition: none; }
     .legacy-glyph { display: flex; }
+    .image-slot { display: flex; align-items: center; height: 0; overflow: visible; flex: none; }
   `];
 
   /** The effective configuration with flattened attributes applied (≈ updatedConfigurationForButton:). */
@@ -233,7 +234,8 @@ export class UIButton extends UIControl {
 
   private renderImage(name: string | null, symbolConfig: UIImageSymbolConfiguration | null, fg: string, textStyle: string) {
     if (!name) return nothing;
-    const cfg = symbolConfig ?? UIImageSymbolConfiguration.withTextStyle(textStyle as never);
+    // probe: a configuration button's image view is the symbol's large-scale box (star.fill 28 × 26.667 at body)
+    const cfg = symbolConfig ?? UIImageSymbolConfiguration.withTextStyle(textStyle as never).applying(UIImageSymbolConfiguration.withScale('large'));
     return html`<ui-image-view part="image" .image=${name} .preferredSymbolConfiguration=${cfg} tint-color=${fg}></ui-image-view>`;
   }
 
@@ -260,10 +262,16 @@ export class UIButton extends UIControl {
     const hasTitle = !!(c.title || c.subtitle);
     const emphasized = this.buttonRole === 'primary' || this.buttonRole === 'cancel';
     const titleFont = fontDeclarations(emphasized ? `${sm.font}.emphasized` : sm.font);
-    const align = c.titleAlignment === 'leading' ? 'start' : c.titleAlignment === 'trailing' ? 'end' : 'center';
-    const image = c.showsActivityIndicator
+    // probe (button-filled-subtitle): .automatic aligns title and subtitle to the leading edge of the text block
+    const align = c.titleAlignment === 'leading' ? 'start' : c.titleAlignment === 'trailing' ? 'end'
+      : c.titleAlignment === 'center' ? 'center' : c.subtitle ? 'start' : 'center';
+    const rawImage = c.showsActivityIndicator
       ? html`<ui-activity-indicator-view color=${col.fg}></ui-activity-indicator-view>`
       : this.renderImage(c.image, c.preferredSymbolConfigurationForImage, col.fg, sm.font);
+    // probe (button-filled-image): beside a title the image view (27 pt) overflows the 7 pt insets — it is centred
+    // on the title and does not grow the button, so its slot takes no height of its own.
+    const image = rawImage !== nothing && (c.title || c.subtitle) && !vertical
+      ? html`<span class="image-slot">${rawImage}</span>` : rawImage;
     const titles = hasTitle ? html`<span class="titles" style="text-align:${align};align-items:${align === 'center' ? 'center' : align === 'start' ? 'flex-start' : 'flex-end'};gap:${c.titlePadding ?? (c.subtitle ? metric('buttonTitlePadding', idiom) : 0)}px">
         ${c.title ? html`<span class="title" part="title" style=${titleFont}>${c.title}</span>` : nothing}
         ${c.subtitle ? html`<span class="subtitle" part="subtitle" style=${fontDeclarations(sm.subtitleFont)}>${c.subtitle}</span>` : nothing}

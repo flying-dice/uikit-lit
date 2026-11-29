@@ -147,7 +147,7 @@ export class UIListContentView extends UIView {
     const image = this.image ? html`<span class="image" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
         ${/^(https?:|data:|\/|\.)/.test(this.image)
           ? html`<img src=${this.image} alt="" style="width:${this.imageMaximumSize ?? 29}px;height:${this.imageMaximumSize ?? 29}px;border-radius:${this.imageCornerRadius}px" />`
-          : html`<ui-image-view .image=${this.image} text-style=${this.configuration.includes('idebar') ? 'body' : 'body'} tint-color=${imgTint}></ui-image-view>`}
+          : html`<ui-image-view .image=${this.image} text-style="body" symbol-scale="large" tint-color=${imgTint}></ui-image-view>`}
       </span>` : nothing;
     const hasSecondary = !!this.secondaryText;
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">

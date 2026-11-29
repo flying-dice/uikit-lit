@@ -33,7 +33,7 @@ const DEVICES = {
 async function launch(): Promise<Browser> {
   const want = args.browser ?? (process.platform === 'darwin' ? 'webkit' : 'chromium');
   if (want === 'webkit') return webkit.launch();
-  const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
+  const exe = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
   return chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
 }
 

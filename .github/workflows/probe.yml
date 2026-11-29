@@ -106,6 +106,10 @@ jobs:
             npx playwright-core install webkit || npx playwright install webkit
             npx tsx harness/capture-web.ts --out "$OUT/web" 2>&1 | tee "$OUT/web-capture.log"
             npx tsx harness/compare.ts --uikit "$OUT" --web "$OUT/web" --report "$OUT/report" 2>&1 | tee "$OUT/compare.log"
+            # Playwright's headless WebKit screenshots don't render backdrop-filter (see web/backdrop-lab.json),
+            # so materials are measured in Chrome on the same runner, where system-ui is also SF Pro.
+            npx tsx harness/capture-web.ts --browser chromium --out "$OUT/web-chromium" 2>&1 | tee "$OUT/web-chromium-capture.log"
+            npx tsx harness/compare.ts --uikit "$OUT" --web "$OUT/web-chromium" --report "$OUT/report-chromium" 2>&1 | tee "$OUT/compare-chromium.log"
           fi
 
       - name: Publish results to probe-results branch

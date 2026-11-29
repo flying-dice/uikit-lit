@@ -256,15 +256,24 @@ function provenance() {
   <div class="card"><table class="prov">${rows.map(([k, v]) => html`<tr><td>${k}</td><td>${v.value}</td><td><span class="tag ${v.source.startsWith('probe') ? 'probe' : v.source.startsWith('EST') ? 'est' : ''}">${v.source}</span></td></tr>`)}</table></div>`;
 }
 
+type FidelityRow = { engine: 'webkit' | 'chromium'; material: boolean; light: number | null; dark: number | null; webkit: [number | null, number | null]; chromium: [number | null, number | null] | null; maxDelta: number | null };
 function fidelityReport() {
-  const data = fidelity as { source?: string; pad?: Record<string, [number | null, number | null]>; phone?: Record<string, [number | null, number | null]> };
-  const rows = Object.entries(data[state.idiom] ?? {}).sort((a, b) => (a[1][0] ?? 99) - (b[1][0] ?? 99));
+  const data = fidelity as { source?: string; sha?: string; pad?: Record<string, FidelityRow>; phone?: Record<string, FidelityRow> };
+  const rows = Object.entries(data[state.idiom] ?? {}).sort((a, b) => (b[1].light ?? 0) - (a[1].light ?? 0));
   if (!rows.length) return nothing;
+  const vals = rows.map(([, r]) => r.light).filter((v): v is number => v != null).sort((a, b) => a - b);
+  const median = vals[Math.floor(vals.length / 2)];
+  const under1 = vals.filter((v) => v <= 1).length;
   const cls = (v: number | null) => (v == null ? '' : v <= 1 ? 'probe' : v <= 3 ? '' : 'est');
+  const pct = (v: number | null) => (v == null ? '–' : `${v}%`);
   return html`<h2>Fidelity <small>uikit-lit vs UIKit · ${state.idiom}</small></h2>
-  <p class="lead">Pixel mismatch between each UIKit fixture (iOS ${data.source ?? '18'} simulator) and the same fixture rendered by uikit-lit in WebKit, light and dark. Produced by <code>harness/compare.ts</code> on every probe run.</p>
-  <div class="card"><table class="prov"><tr><td><b>fixture</b></td><td><b>light</b></td><td><b>dark</b></td></tr>
-  ${rows.map(([k, [l, d]]) => html`<tr><td>${k}</td><td><span class="tag ${cls(l)}">${l == null ? '–' : `${l}%`}</span></td><td><span class="tag ${cls(d)}">${d == null ? '–' : `${d}%`}</span></td></tr>`)}</table></div>`;
+  <p class="lead">Pixel mismatch between each UIKit fixture (iOS ${data.source ?? '18'} simulator) and the same fixture rendered by uikit-lit on the same macOS runner, light and dark,
+    plus the largest text-anchor offset in points. ${rows.length} fixtures · median ${median}% · ${under1} at or under 1%.
+    Fixtures with a UIKit material are scored in Chrome, because Playwright's headless WebKit screenshots don't render <code>backdrop-filter</code>.
+    ${data.sha ? html`Source <code>${data.sha.slice(0, 7)}</code>.` : nothing}</p>
+  <div class="card"><table class="prov"><tr><td><b>fixture</b></td><td><b>light</b></td><td><b>dark</b></td><td><b>max text Δ</b></td><td><b>engine</b></td></tr>
+  ${rows.map(([k, r]) => html`<tr><td>${k}</td><td><span class="tag ${cls(r.light)}">${pct(r.light)}</span></td><td><span class="tag ${cls(r.dark)}">${pct(r.dark)}</span></td>
+    <td>${r.maxDelta == null ? '–' : `${r.maxDelta} pt`}</td><td>${r.engine === 'chromium' ? 'Chrome (material)' : 'WebKit'}</td></tr>`)}</table></div>`;
 }
 
 function app() {

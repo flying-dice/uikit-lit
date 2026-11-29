@@ -74,18 +74,22 @@ export class UITabBar extends UIView {
     :host([inline]) .items { height: var(--ui-m-tab-bar-compact-height); }
     /* probe (iPad): items form a centred group, each ≥ tabBarItemMinWidth, separated by tabBarItemSpacing; 13 pt regular titles */
     :host([idiom=pad]) .items { height: var(--ui-m-tab-bar-height); gap: var(--ui-m-tab-bar-item-spacing); }
-    :host([idiom=pad]) .item { flex: 0 0 auto; max-width: none; min-width: var(--ui-m-tab-bar-item-min-width); }
+    /* probe: each button is max(min width, content + 2 × padding); buttons sit tabBarItemSpacing apart */
+    :host([idiom=pad]) .item { flex: 0 0 auto; max-width: none; min-width: var(--ui-m-tab-bar-item-min-width); box-sizing: border-box; padding-inline: var(--ui-m-tab-bar-item-padding-h); }
     :host([idiom=pad]) .title { ${sysFont(13)}; }
     /* probe: image view minY 4.67, label minY 35.33 (phone, stacked) */
     .item { all: unset; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: var(--ui-m-tab-bar-item-image-top);
       cursor: default; position: relative; }
     :host(:not([inline])) .title { position: absolute; top: var(--ui-m-tab-bar-item-title-top); left: 0; right: 0; text-align: center; }
-    :host([inline]) .item { flex-direction: row; justify-content: center; padding-top: 0; gap: 6px; align-items: center; }
+    :host([inline]) .item { flex-direction: row; justify-content: center; padding-top: 0; gap: var(--ui-m-tab-bar-item-image-title-spacing, 6px); align-items: center; }
+    :host([idiom=pad][inline]) .item { padding-top: max(0px, calc(2 * var(--ui-m-tab-bar-inline-center-y) - var(--ui-m-tab-bar-height))); }
     .title { ${sysFont(10, 'medium')}; white-space: nowrap; }
     :host([inline]) .title { ${sysFont(13, 'medium')}; }
     .img { position: relative; display: flex; height: 28px; align-items: center; justify-content: center; }
     :host([inline]) .img { height: auto; }
-    .badge { position: absolute; top: calc(3px - var(--ui-m-tab-bar-item-image-top)); inset-inline-start: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
+    .imgbox { position: relative; display: inline-flex; }
+    /* probe: the badge is placed from its item's image view frame */
+    .badge { position: absolute; top: var(--ui-m-tab-bar-badge-offset-y); inset-inline-start: calc(100% + var(--ui-m-tab-bar-badge-offset-x)); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
       ${sysFont(13)}; line-height: 18px; text-align: center; }
     .item[disabled] { opacity: 0.4; }
   `];
@@ -117,12 +121,13 @@ export class UITabBar extends UIView {
       <div class="items" part="items"><slot></slot>${this.items.map((it, i) => {
         const selected = i === this.selectedIndex;
         const color = selected ? 'var(--ui-tint)' : unsel;
-        // probe: UITabBar renders SF Symbols in their .fill variant (house → house.fill)
+        // probe: UITabBar renders SF Symbols in their .fill variant (house → house.fill); its image views
+        // measure the large-scale box × 18/17 in both layouts (house.fill 33.33 × 28, compact and regular)
         const raw = selected && it.selectedImage ? it.selectedImage : it.image;
         const image = raw && !/^(https?:|data:|\/|\.)/.test(raw) ? fillVariant(raw) : raw;
         return html`<button class="item" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>
-          ${image ? html`<span class="img"><ui-image-view .image=${image} point-size=${inline ? 17 : 20} symbol-weight="medium" tint-color=${color}></ui-image-view>
-            ${it.badgeValue != null ? badge(it.badgeValue, it.badgeColor) : nothing}</span>` : nothing}
+          ${image ? html`<span class="img"><span class="imgbox"><ui-image-view .image=${image} point-size="18" symbol-weight="medium" symbol-scale="large" tint-color=${color}></ui-image-view>
+            ${it.badgeValue != null ? badge(it.badgeValue, it.badgeColor) : nothing}</span></span>` : nothing}
           ${it.title ? html`<span class="title">${it.title}</span>` : nothing}</button>`;
       })}</div>`;
   }

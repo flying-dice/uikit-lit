@@ -79,9 +79,16 @@ for (const [cat, row] of Object.entries<Record<string, any>>(typo.styles)) {
 }
 const typography = { styles, tracking: typo.tracking, sampleWidths: typo.sampleWidths, sample: typo.sample, source: SRC };
 
-// ── symbol boxes (pointSize 17, regular, medium scale) ───────────────────────
-const symbolBoxes: Record<string, [number, number]> = {};
-for (const [name, cfgs] of Object.entries<any>((dumps.pad ?? dumps.phone).symbolBoxes)) if (cfgs['17']) symbolBoxes[name] = [cfgs['17'][0], cfgs['17'][1]];
+// ── symbol boxes at 17 pt: UIImage.size per scale (and semibold at medium) ───
+// A UIImageView displaying a symbol is sized to the image rendered with its preferredSymbolConfiguration,
+// so these are the layout boxes of image views in buttons, bars and cells (probe: frame == box).
+const symbolBoxes: Record<string, Partial<Record<'medium' | 'large' | 'small' | 'semibold', [number, number]>>> = {};
+const boxKeys = { medium: '17', large: '17-large', small: '17-small', semibold: '17-semibold' } as const;
+for (const [name, cfgs] of Object.entries<any>((dumps.pad ?? dumps.phone).symbolBoxes)) {
+  const entry: (typeof symbolBoxes)[string] = {};
+  for (const [k, src] of Object.entries(boxKeys)) if (cfgs[src]) entry[k as keyof typeof boxKeys] = [cfgs[src][0], cfgs[src][1]];
+  if (entry.medium) symbolBoxes[name] = entry;
+}
 
 // ── materials ────────────────────────────────────────────────────────────────
 // A UIVisualEffectView renders as: _UIVisualEffectBackdropView (filters: gaussianBlur.inputRadius,
@@ -173,7 +180,13 @@ for (const idiom of ['pad', 'phone'] as const) {
 
   // Tab bar
   const tabBar = tree(idiom, 'tab-bar');
-  if (tabBar) set(idiom, 'tabBarHeight', tabBar.frame[3] - (env.windowSafeArea?.[2] ?? 0), 'tab-bar:height − safeArea.bottom');
+  if (tabBar) {
+    // A bar flush with the screen bottom extends under the home indicator; the standalone fixture sits off the edge.
+    const f = (d.fixtures?.['tab-bar']?.frame ?? tabBar.frame) as Rect;
+    const atBottom = Math.abs(f[1] + f[3] - env.screen[1]) < 0.5;
+    set(idiom, 'tabBarHeight', tabBar.frame[3] - (atBottom ? env.windowSafeArea?.[2] ?? 0 : 0),
+      atBottom ? 'tab-bar:height − safeArea.bottom' : 'tab-bar:UITabBar.height (off the bottom edge)');
+  }
   const tabLabel = find(tabBar, byText('Home'));
   const tabImg = find(tabBar, (n) => symbol(n) === 'house.fill');
   if (tabLabel) set(idiom, 'tabBarItemTitleFontSize', tabLabel.label!.font.pointSize, 'tab-bar:Home label pointSize');
@@ -181,6 +194,27 @@ for (const idiom of ['pad', 'phone'] as const) {
   if (tabLabel) set(idiom, 'tabBarItemTitleTop', tabLabel.frame[1], 'tab-bar:label minY');
   const badge = find(tabBar, byClass('_UIBadgeView'));
   if (badge) set(idiom, 'tabBarBadgeMinSize', badge.frame[3], 'tab-bar:_UIBadgeView height');
+  // Badge position relative to its item's image view, and (side-by-side layout) the button's content padding.
+  const buttons = findAll(tabBar, byClass('UITabBarButton'));
+  for (const b of buttons) {
+    const img = find(b, byClass('UITabBarSwappableImageView'));
+    const bdg = find(b, byClass('_UIBadgeView'));
+    if (img && bdg) {
+      set(idiom, 'tabBarBadgeOffsetX', bdg.frame[0] - (img.frame[0] + img.frame[2]), 'tab-bar:_UIBadgeView minX − image view maxX');
+      set(idiom, 'tabBarBadgeOffsetY', bdg.frame[1] - img.frame[1], 'tab-bar:_UIBadgeView minY − image view minY');
+    }
+  }
+  if (idiom === 'pad' && buttons.length) {
+    const minW = Math.min(...buttons.map((b) => b.frame[2]));
+    const pads = buttons.filter((b) => b.frame[2] > minW + 0.5).map((b) => {
+      const img = find(b, byClass('UITabBarSwappableImageView')); const lab = find(b, byClass('UITabBarButtonLabel'));
+      return img && lab ? (b.frame[2] - (lab.frame[0] + lab.frame[2] - img.frame[0])) / 2 : NaN;
+    }).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
+    if (pads.length) set(idiom, 'tabBarItemPaddingH', pads[Math.floor(pads.length / 2)], 'tab-bar:(UITabBarButton width − content) / 2, content-sized buttons');
+    const img0 = find(buttons[0], byClass('UITabBarSwappableImageView')); const lab0 = find(buttons[0], byClass('UITabBarButtonLabel'));
+    if (img0 && lab0) set(idiom, 'tabBarItemImageTitleSpacing', lab0.frame[0] - (img0.frame[0] + img0.frame[2]), 'tab-bar:label minX − image view maxX');
+    if (img0) set(idiom, 'tabBarInlineCenterY', img0.frame[1] + img0.frame[3] / 2, 'tab-bar:image view midY (side-by-side layout)');
+  }
 
   // Floating tab bar (iPadOS 18)
   const tbc = tree(idiom, 'tab-bar-controller');

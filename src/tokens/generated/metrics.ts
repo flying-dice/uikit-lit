@@ -79,7 +79,7 @@ const generated: Record<string, unknown> = {
     ],
     "tabBarHeight": [
       50,
-      "probe:tab-bar:height − safeArea.bottom"
+      "probe:tab-bar:UITabBar.height (off the bottom edge)"
     ],
     "tabBarItemTitleFontSize": [
       13,
@@ -96,6 +96,26 @@ const generated: Record<string, unknown> = {
     "tabBarBadgeMinSize": [
       18,
       "probe:tab-bar:_UIBadgeView height"
+    ],
+    "tabBarBadgeOffsetX": [
+      -13,
+      "probe:tab-bar:_UIBadgeView minX − image view maxX"
+    ],
+    "tabBarBadgeOffsetY": [
+      -9.5,
+      "probe:tab-bar:_UIBadgeView minY − image view minY"
+    ],
+    "tabBarItemPaddingH": [
+      69.5,
+      "probe:tab-bar:(UITabBarButton width − content) / 2, content-sized buttons"
+    ],
+    "tabBarItemImageTitleSpacing": [
+      6,
+      "probe:tab-bar:label minX − image view maxX"
+    ],
+    "tabBarInlineCenterY": [
+      26,
+      "probe:tab-bar:image view midY (side-by-side layout)"
     ],
     "floatingTabBarTop": [
       5,
@@ -603,7 +623,7 @@ const generated: Record<string, unknown> = {
     ],
     "tabBarHeight": [
       49,
-      "probe:tab-bar:height − safeArea.bottom"
+      "probe:tab-bar:UITabBar.height (off the bottom edge)"
     ],
     "tabBarItemTitleFontSize": [
       10,
@@ -620,6 +640,14 @@ const generated: Record<string, unknown> = {
     "tabBarBadgeMinSize": [
       18,
       "probe:tab-bar:_UIBadgeView height"
+    ],
+    "tabBarBadgeOffsetX": [
+      -5,
+      "probe:tab-bar:_UIBadgeView minX − image view maxX"
+    ],
+    "tabBarBadgeOffsetY": [
+      -3,
+      "probe:tab-bar:_UIBadgeView minY − image view minY"
     ],
     "switchWidth": [
       51,
@@ -909,6 +937,18 @@ const generated: Record<string, unknown> = {
       802,
       "probe:sheet-large:presented view height"
     ],
+    "sheetRecededInsetH": [
+      16,
+      "probe:sheet-large:presenting UIDropShadowView minX"
+    ],
+    "sheetRecededTop": [
+      0,
+      "probe:sheet-large:presenting UIDropShadowView minY − safeArea.top"
+    ],
+    "sheetRecededCornerRadius": [
+      10,
+      "probe:sheet-large:presenting UIDropShadowView cornerRadius"
+    ],
     "listInsetByWidth": [
       [
         320,
@@ -949,210 +989,924 @@ const generated: Record<string, unknown> = {
     ]
   },
   "symbolBoxes": {
-    "arrow.clockwise": [
-      18,
-      20
-    ],
-    "arrow.down": [
-      17,
-      18
-    ],
-    "arrow.up": [
-      17,
-      18
-    ],
-    "bell": [
-      20,
-      19.5
-    ],
-    "bell.fill": [
-      20,
-      19.5
-    ],
-    "calendar": [
-      21,
-      17.5
-    ],
-    "checkmark": [
-      18.5,
-      16.5
-    ],
-    "checkmark.circle.fill": [
-      20,
-      19
-    ],
-    "chevron.backward": [
-      12.5,
-      16.5
-    ],
-    "chevron.down": [
-      18.5,
-      10.5
-    ],
-    "chevron.forward": [
-      12.5,
-      16.5
-    ],
-    "chevron.up": [
-      18.5,
-      10.5
-    ],
-    "chevron.up.chevron.down": [
-      15.5,
-      18
-    ],
-    "circle": [
-      20,
-      19
-    ],
-    "clock": [
-      20,
-      19
-    ],
-    "doc.on.doc": [
-      21,
-      23
-    ],
-    "ellipsis": [
-      18.5,
-      5.5
-    ],
-    "ellipsis.circle": [
-      20,
-      19
-    ],
-    "folder": [
-      23,
-      17.5
-    ],
-    "folder.fill": [
-      23,
-      17.5
-    ],
-    "gear": [
-      21.5,
-      20.5
-    ],
-    "gearshape": [
-      21,
-      20
-    ],
-    "heart": [
-      20.5,
-      17.5
-    ],
-    "heart.fill": [
-      20.5,
-      17.5
-    ],
-    "house": [
-      24,
-      19.5
-    ],
-    "house.fill": [
-      24,
-      19.5
-    ],
-    "info.circle": [
-      20,
-      19
-    ],
-    "line.3.horizontal": [
-      21,
-      10.5
-    ],
-    "list.bullet": [
-      21,
-      14.5
-    ],
-    "magnifyingglass": [
-      20.5,
-      18.5
-    ],
-    "mic.fill": [
-      17,
-      20
-    ],
-    "minus": [
-      18,
-      3.5
-    ],
-    "minus.circle.fill": [
-      20,
-      19
-    ],
-    "music.note": [
-      14.5,
-      19
-    ],
-    "pencil": [
-      17.5,
-      15.5
-    ],
-    "person": [
-      19,
-      17.5
-    ],
-    "person.crop.circle": [
-      20,
-      19
-    ],
-    "person.fill": [
-      18,
-      17
-    ],
-    "photo": [
-      24,
-      17.5
-    ],
-    "plus": [
-      18,
-      16
-    ],
-    "plus.circle": [
-      20,
-      19
-    ],
-    "plus.circle.fill": [
-      20,
-      19
-    ],
-    "sidebar.left": [
-      24,
-      17.5
-    ],
-    "square.and.arrow.up": [
-      19,
-      22
-    ],
-    "square.and.pencil": [
-      21,
-      20
-    ],
-    "square.grid.2x2": [
-      19.5,
-      17.5
-    ],
-    "star": [
-      22,
-      20
-    ],
-    "star.fill": [
-      22,
-      20
-    ],
-    "trash": [
-      19.5,
-      20.5
-    ],
-    "xmark": [
-      17.5,
-      15.5
-    ],
-    "xmark.circle.fill": [
-      20,
-      19
-    ]
+    "arrow.clockwise": {
+      "medium": [
+        18,
+        20
+      ],
+      "large": [
+        23,
+        27.5
+      ],
+      "small": [
+        14,
+        16.5
+      ],
+      "semibold": [
+        18,
+        21.5
+      ]
+    },
+    "arrow.down": {
+      "medium": [
+        17,
+        18
+      ],
+      "large": [
+        21.5,
+        24.5
+      ],
+      "small": [
+        13,
+        14.5
+      ],
+      "semibold": [
+        17.5,
+        19
+      ]
+    },
+    "arrow.up": {
+      "medium": [
+        17,
+        18
+      ],
+      "large": [
+        21.5,
+        24.5
+      ],
+      "small": [
+        13,
+        14.5
+      ],
+      "semibold": [
+        17.5,
+        19
+      ]
+    },
+    "bell": {
+      "medium": [
+        20,
+        19.5
+      ],
+      "large": [
+        25.5,
+        26
+      ],
+      "small": [
+        15.5,
+        16
+      ],
+      "semibold": [
+        19.5,
+        21
+      ]
+    },
+    "bell.fill": {
+      "medium": [
+        20,
+        19.5
+      ],
+      "large": [
+        25.5,
+        26.5
+      ],
+      "small": [
+        15.5,
+        16
+      ],
+      "semibold": [
+        19.5,
+        21
+      ]
+    },
+    "calendar": {
+      "medium": [
+        21,
+        17.5
+      ],
+      "large": [
+        26.5,
+        24
+      ],
+      "small": [
+        16.5,
+        14.5
+      ],
+      "semibold": [
+        21.5,
+        19
+      ]
+    },
+    "checkmark": {
+      "medium": [
+        18.5,
+        16.5
+      ],
+      "large": [
+        23.5,
+        22.5
+      ],
+      "small": [
+        14.5,
+        13.5
+      ],
+      "semibold": [
+        19,
+        18
+      ]
+    },
+    "checkmark.circle.fill": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "chevron.backward": {
+      "medium": [
+        12.5,
+        16.5
+      ],
+      "large": [
+        16,
+        22.5
+      ],
+      "small": [
+        10.5,
+        14
+      ],
+      "semibold": [
+        13,
+        18
+      ]
+    },
+    "chevron.down": {
+      "medium": [
+        18.5,
+        10.5
+      ],
+      "large": [
+        23.5,
+        14.5
+      ],
+      "small": [
+        15,
+        9
+      ],
+      "semibold": [
+        19,
+        12
+      ]
+    },
+    "chevron.forward": {
+      "medium": [
+        12.5,
+        16.5
+      ],
+      "large": [
+        16,
+        22.5
+      ],
+      "small": [
+        10.5,
+        14
+      ],
+      "semibold": [
+        13,
+        18
+      ]
+    },
+    "chevron.up": {
+      "medium": [
+        18.5,
+        10.5
+      ],
+      "large": [
+        23.5,
+        14.5
+      ],
+      "small": [
+        15,
+        9
+      ],
+      "semibold": [
+        19,
+        12
+      ]
+    },
+    "chevron.up.chevron.down": {
+      "medium": [
+        15.5,
+        18
+      ],
+      "large": [
+        19.5,
+        24.5
+      ],
+      "small": [
+        12,
+        15
+      ],
+      "semibold": [
+        16,
+        20.5
+      ]
+    },
+    "circle": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "clock": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "doc.on.doc": {
+      "medium": [
+        21,
+        23
+      ],
+      "large": [
+        27,
+        31
+      ],
+      "small": [
+        16.5,
+        18.5
+      ],
+      "semibold": [
+        21.5,
+        24.5
+      ]
+    },
+    "ellipsis": {
+      "medium": [
+        18.5,
+        5.5
+      ],
+      "large": [
+        23.5,
+        8
+      ],
+      "small": [
+        14.5,
+        5
+      ],
+      "semibold": [
+        19,
+        7
+      ]
+    },
+    "ellipsis.circle": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "folder": {
+      "medium": [
+        23,
+        17.5
+      ],
+      "large": [
+        29.5,
+        23.5
+      ],
+      "small": [
+        18,
+        14.5
+      ],
+      "semibold": [
+        23.5,
+        19
+      ]
+    },
+    "folder.fill": {
+      "medium": [
+        23,
+        17.5
+      ],
+      "large": [
+        29.5,
+        23.5
+      ],
+      "small": [
+        18,
+        14.5
+      ],
+      "semibold": [
+        23.5,
+        19
+      ]
+    },
+    "gear": {
+      "medium": [
+        21.5,
+        20.5
+      ],
+      "large": [
+        27.5,
+        27
+      ],
+      "small": [
+        17,
+        17
+      ],
+      "semibold": [
+        22,
+        22
+      ]
+    },
+    "gearshape": {
+      "medium": [
+        21,
+        20
+      ],
+      "large": [
+        27,
+        27
+      ],
+      "small": [
+        16.5,
+        16.5
+      ],
+      "semibold": [
+        21.5,
+        21.5
+      ]
+    },
+    "heart": {
+      "medium": [
+        20.5,
+        17.5
+      ],
+      "large": [
+        26.5,
+        23.5
+      ],
+      "small": [
+        16.5,
+        14.5
+      ],
+      "semibold": [
+        21,
+        19
+      ]
+    },
+    "heart.fill": {
+      "medium": [
+        20.5,
+        17.5
+      ],
+      "large": [
+        26.5,
+        23.5
+      ],
+      "small": [
+        16.5,
+        14.5
+      ],
+      "semibold": [
+        21,
+        19
+      ]
+    },
+    "house": {
+      "medium": [
+        24,
+        19.5
+      ],
+      "large": [
+        30.5,
+        26.5
+      ],
+      "small": [
+        19,
+        16
+      ],
+      "semibold": [
+        25,
+        21.5
+      ]
+    },
+    "house.fill": {
+      "medium": [
+        24,
+        19.5
+      ],
+      "large": [
+        30.5,
+        26.5
+      ],
+      "small": [
+        19,
+        16
+      ],
+      "semibold": [
+        25,
+        21.5
+      ]
+    },
+    "info.circle": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "line.3.horizontal": {
+      "medium": [
+        21,
+        10.5
+      ],
+      "large": [
+        27,
+        15
+      ],
+      "small": [
+        16.5,
+        9
+      ],
+      "semibold": [
+        21.5,
+        12.5
+      ]
+    },
+    "list.bullet": {
+      "medium": [
+        21,
+        14.5
+      ],
+      "large": [
+        26.5,
+        19.5
+      ],
+      "small": [
+        16.5,
+        12
+      ],
+      "semibold": [
+        21.5,
+        16
+      ]
+    },
+    "magnifyingglass": {
+      "medium": [
+        20.5,
+        18.5
+      ],
+      "large": [
+        26,
+        25
+      ],
+      "small": [
+        16,
+        15
+      ],
+      "semibold": [
+        21,
+        20
+      ]
+    },
+    "mic.fill": {
+      "medium": [
+        17,
+        20
+      ],
+      "large": [
+        21,
+        27
+      ],
+      "small": [
+        14,
+        16
+      ],
+      "semibold": [
+        18.5,
+        22
+      ]
+    },
+    "minus": {
+      "medium": [
+        18,
+        3.5
+      ],
+      "large": [
+        22.5,
+        6
+      ],
+      "small": [
+        14,
+        3.5
+      ],
+      "semibold": [
+        18.5,
+        5.5
+      ]
+    },
+    "minus.circle.fill": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "music.note": {
+      "medium": [
+        14.5,
+        19
+      ],
+      "large": [
+        18,
+        25.5
+      ],
+      "small": [
+        11.5,
+        15.5
+      ],
+      "semibold": [
+        15,
+        20.5
+      ]
+    },
+    "pencil": {
+      "medium": [
+        17.5,
+        15.5
+      ],
+      "large": [
+        22.5,
+        21.5
+      ],
+      "small": [
+        14,
+        12.5
+      ],
+      "semibold": [
+        18.5,
+        17.5
+      ]
+    },
+    "person": {
+      "medium": [
+        19,
+        17.5
+      ],
+      "large": [
+        24,
+        24
+      ],
+      "small": [
+        14.5,
+        14.5
+      ],
+      "semibold": [
+        19,
+        19
+      ]
+    },
+    "person.crop.circle": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "person.fill": {
+      "medium": [
+        18,
+        17
+      ],
+      "large": [
+        23,
+        23.5
+      ],
+      "small": [
+        14,
+        14
+      ],
+      "semibold": [
+        18.5,
+        18.5
+      ]
+    },
+    "photo": {
+      "medium": [
+        24,
+        17.5
+      ],
+      "large": [
+        30.5,
+        24
+      ],
+      "small": [
+        18.5,
+        14.5
+      ],
+      "semibold": [
+        24,
+        19
+      ]
+    },
+    "plus": {
+      "medium": [
+        18,
+        16
+      ],
+      "large": [
+        22.5,
+        21.5
+      ],
+      "small": [
+        14,
+        13
+      ],
+      "semibold": [
+        18.5,
+        17.5
+      ]
+    },
+    "plus.circle": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "plus.circle.fill": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    },
+    "sidebar.left": {
+      "medium": [
+        24,
+        17.5
+      ],
+      "large": [
+        30.5,
+        24
+      ],
+      "small": [
+        18.5,
+        14.5
+      ],
+      "semibold": [
+        24,
+        19
+      ]
+    },
+    "square.and.arrow.up": {
+      "medium": [
+        19,
+        22
+      ],
+      "large": [
+        24,
+        29.5
+      ],
+      "small": [
+        15,
+        18
+      ],
+      "semibold": [
+        19.5,
+        24
+      ]
+    },
+    "square.and.pencil": {
+      "medium": [
+        21,
+        20
+      ],
+      "large": [
+        27,
+        26.5
+      ],
+      "small": [
+        17,
+        16.5
+      ],
+      "semibold": [
+        21.5,
+        21.5
+      ]
+    },
+    "square.grid.2x2": {
+      "medium": [
+        19.5,
+        17.5
+      ],
+      "large": [
+        25,
+        24
+      ],
+      "small": [
+        15.5,
+        14.5
+      ],
+      "semibold": [
+        20,
+        19
+      ]
+    },
+    "star": {
+      "medium": [
+        22,
+        20
+      ],
+      "large": [
+        28,
+        27
+      ],
+      "small": [
+        17,
+        16.5
+      ],
+      "semibold": [
+        22.5,
+        21.5
+      ]
+    },
+    "star.fill": {
+      "medium": [
+        22,
+        20
+      ],
+      "large": [
+        28,
+        27
+      ],
+      "small": [
+        17,
+        16.5
+      ],
+      "semibold": [
+        22.5,
+        21.5
+      ]
+    },
+    "trash": {
+      "medium": [
+        19.5,
+        20.5
+      ],
+      "large": [
+        24,
+        28
+      ],
+      "small": [
+        15,
+        17
+      ],
+      "semibold": [
+        20,
+        22
+      ]
+    },
+    "xmark": {
+      "medium": [
+        17.5,
+        15.5
+      ],
+      "large": [
+        22,
+        21
+      ],
+      "small": [
+        14,
+        13
+      ],
+      "semibold": [
+        18,
+        17
+      ]
+    },
+    "xmark.circle.fill": {
+      "medium": [
+        20,
+        19
+      ],
+      "large": [
+        26,
+        26
+      ],
+      "small": [
+        15.5,
+        15.5
+      ],
+      "semibold": [
+        20.5,
+        20.5
+      ]
+    }
   },
   "bezier": [
     {

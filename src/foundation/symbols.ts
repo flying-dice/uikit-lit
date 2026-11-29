@@ -95,8 +95,27 @@ export const standInStroke: Record<UIFontWeightName, number> = {
 /** UIImage.SymbolScale multipliers relative to .medium (EST; probe records real ratios). */
 export const symbolScaleFactor = { small: 0.783, medium: 1, large: 1.29 } as const;
 
-type SymbolBoxes = Record<string, [number, number]>;
-const probeBoxes = ((generatedMetrics as Record<string, unknown>).symbolBoxes ?? {}) as SymbolBoxes;
+type Box = [number, number];
+type SymbolBoxes = Record<string, Box | Partial<Record<'medium' | 'large' | 'small' | 'semibold', Box>>>;
+const rawBoxes = ((generatedMetrics as Record<string, unknown>).symbolBoxes ?? {}) as SymbolBoxes;
+const boxesFor = (name: string) => {
+  const b = rawBoxes[name];
+  return Array.isArray(b) ? { medium: b } : b;
+};
+const probeBoxes = new Proxy({} as Record<string, Box | undefined>, { get: (_, k: string) => boxesFor(k)?.medium });
+
+/**
+ * UIImage.size at 17 pt for a symbol scale/weight, from the probe. Semibold and heavier weights
+ * at large/small scale apply the medium-scale weight ratio.
+ */
+export function probedSymbolBox(name: string, scale: 'small' | 'medium' | 'large', weight: UIFontWeightName): Box | undefined {
+  const b = boxesFor(aliases[name] ?? name) ?? boxesFor(name);
+  if (!b?.medium) return undefined;
+  const base = b[scale] ?? b.medium;
+  const heavy = weight === 'semibold' || weight === 'bold' || weight === 'heavy' || weight === 'black';
+  if (!heavy || !b.semibold) return base;
+  return [base[0] * (b.semibold[0] / b.medium[0]), base[1] * (b.semibold[1] / b.medium[1])];
+}
 
 const registry = new Map<string, SymbolGlyph>();
 const providers: Array<(name: string) => SymbolGlyph | undefined> = [];

@@ -10,3 +10,4 @@ export * from './continuous-corners.js';
 export * from './view.js';
 export * from './control.js';
 export * from './shape.js';
+export * from './attributed-string.js';

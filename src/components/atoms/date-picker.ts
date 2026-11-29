@@ -1,0 +1,141 @@
+/**
+ * <ui-date-picker> — UIDatePicker (UIDatePicker.h), date mode.
+ *
+ * date · minimumDate · maximumDate · preferredDatePickerStyle: automatic | compact | inline
+ * (automatic = compact, as in UIKit) · datePickerMode: date. Fires `valueChanged` { date }.
+ * Compact: a tinted capsule with the formatted date; tapping it presents the inline calendar in a popover.
+ * Inline: month header with previous / next, weekday symbols and a day grid; today in the tint colour, the selected
+ * day on a tinted circle.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIControl } from '../../foundation/control.js';
+import { define } from '../../foundation/view.js';
+import { styleFont, sysFont } from '../shared.js';
+import type { UIPopover } from '../organisms/popover.js';
+import '../organisms/popover.js';
+import './image-view.js';
+
+export type UIDatePickerStyle = 'automatic' | 'compact' | 'inline';
+
+const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const sameDay = (a: Date | null, b: Date | null) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+export class UIDatePicker extends UIControl {
+  static override properties = {
+    ...UIControl.properties,
+    date: { attribute: false },
+    minimumDate: { attribute: false },
+    maximumDate: { attribute: false },
+    preferredDatePickerStyle: { attribute: 'preferred-date-picker-style' },
+    datePickerMode: { attribute: 'date-picker-mode' },
+    shownMonth: { state: true },
+  };
+  date: Date = dayStart(new Date());
+  minimumDate: Date | null = null;
+  maximumDate: Date | null = null;
+  preferredDatePickerStyle: UIDatePickerStyle = 'automatic';
+  datePickerMode: 'date' = 'date';
+  /** First day of the month the inline calendar shows. */
+  shownMonth: Date = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  private calendarPopover: UIPopover | null = null;
+
+  protected override get firesPrimaryActionOnTouchUp() { return false; }
+  protected override get handlesOwnTracking() { return true; }
+
+  static override styles = [UIControl.baseStyles, css`
+    :host { display: inline-block; }
+    .pill { all: unset; padding: 6px 11px; border-radius: 6px; background: var(--ui-color-tertiary-system-fill); color: var(--ui-tint); ${styleFont('body')}; cursor: default; }
+    .pill.open { color: var(--ui-color-label); }
+    .cal { width: 320px; padding: 8px 12px 12px; box-sizing: border-box; }
+    .head { display: flex; align-items: center; height: 44px; padding-inline: 4px; }
+    .month { all: unset; ${sysFont(17, 'semibold')}; display: flex; align-items: center; gap: 6px; }
+    .month ui-image-view { margin-top: 1px; }
+    .nav { margin-inline-start: auto; display: flex; gap: 24px; }
+    .nav button { all: unset; display: flex; padding: 4px; cursor: default; }
+    .nav button[disabled] { opacity: 0.3; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+    .wd { ${sysFont(13, 'semibold')}; color: var(--ui-color-tertiary-label); text-transform: uppercase; height: 22px; line-height: 22px; }
+    .day { all: unset; height: 44px; display: flex; align-items: center; justify-content: center; position: relative; ${sysFont(20)}; color: var(--ui-color-label); cursor: default; }
+    .day .c { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .day.today { color: var(--ui-tint); }
+    .day.selected .c { background: color-mix(in srgb, var(--ui-tint) 14%, transparent); color: var(--ui-tint); ${sysFont(20, 'semibold')}; }
+    .day[disabled] { color: var(--ui-color-quaternary-label); }
+  `];
+
+  private get style_(): 'compact' | 'inline' { return this.preferredDatePickerStyle === 'inline' ? 'inline' : 'compact'; }
+
+  private inRange(d: Date) {
+    return (!this.minimumDate || d >= dayStart(this.minimumDate)) && (!this.maximumDate || d <= dayStart(this.maximumDate));
+  }
+
+  private pick(d: Date) {
+    if (!this.inRange(d)) return;
+    this.date = d;
+    this.sendActions('valueChanged', { date: d });
+  }
+
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (changed.has('date') && this.date) this.shownMonth = new Date(this.date.getFullYear(), this.date.getMonth(), 1);
+  }
+
+  /** Compact style: present the inline calendar in a popover anchored to the capsule. */
+  private openPopover() {
+    const win = this.closest('ui-window');
+    if (!win || this.calendarPopover) return;
+    const pop = document.createElement('ui-popover') as UIPopover;
+    const cal = document.createElement('ui-date-picker') as UIDatePicker;
+    cal.preferredDatePickerStyle = 'inline';
+    cal.date = this.date;
+    cal.minimumDate = this.minimumDate;
+    cal.maximumDate = this.maximumDate;
+    cal.addEventListener('valueChanged', (e) => { e.stopPropagation(); this.pick((e as CustomEvent<{ date: Date }>).detail.date); });
+    pop.source = this.renderRoot.querySelector('.pill') as HTMLElement;
+    pop.preferredContentWidth = 320;
+    pop.preferredContentHeight = 370;
+    pop.append(cal);
+    pop.addEventListener('didDismiss', () => { this.calendarPopover = null; this.requestUpdate(); setTimeout(() => pop.remove(), 300); }, { once: true });
+    win.append(pop);
+    this.calendarPopover = pop;
+    this.requestUpdate();
+    requestAnimationFrame(() => pop.present());
+  }
+
+  private renderCalendar() {
+    const m = this.shownMonth;
+    const first = new Date(m.getFullYear(), m.getMonth(), 1);
+    const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    const lead = first.getDay();
+    const today = dayStart(new Date());
+    const fmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+    const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+    const symbols = Array.from({ length: 7 }, (_, i) => wd.format(new Date(2023, 0, 1 + i)).slice(0, 3));
+    const prev = new Date(m.getFullYear(), m.getMonth() - 1, 1);
+    const next = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+    const prevDisabled = !!this.minimumDate && new Date(m.getFullYear(), m.getMonth(), 0) < dayStart(this.minimumDate);
+    const nextDisabled = !!this.maximumDate && next > dayStart(this.maximumDate);
+    return html`<div class="cal" part="calendar">
+      <div class="head"><span class="month">${fmt.format(m)}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint"></ui-image-view></span>
+        <span class="nav">
+          <button aria-label="Previous Month" ?disabled=${prevDisabled} @click=${() => { this.shownMonth = prev; }}><ui-image-view image="chevron.backward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
+          <button aria-label="Next Month" ?disabled=${nextDisabled} @click=${() => { this.shownMonth = next; }}><ui-image-view image="chevron.forward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
+        </span></div>
+      <div class="grid" role="grid">
+        ${symbols.map((s) => html`<span class="wd">${s}</span>`)}
+        ${Array.from({ length: lead }, () => html`<span></span>`)}
+        ${Array.from({ length: days }, (_, i) => {
+          const d = new Date(m.getFullYear(), m.getMonth(), i + 1);
+          const cls = `day ${sameDay(d, today) ? 'today' : ''} ${sameDay(d, this.date) ? 'selected' : ''}`;
+          return html`<button class=${cls} role="gridcell" aria-selected=${sameDay(d, this.date)} ?disabled=${!this.inRange(d)} @click=${() => this.pick(d)}><span class="c">${i + 1}</span></button>`;
+        })}
+      </div></div>`;
+  }
+
+  protected override render() {
+    if (this.style_ === 'inline') return this.renderCalendar();
+    const label = this.date ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(this.date) : '';
+    return html`<button class="pill ${this.calendarPopover ? 'open' : ''}" part="date" @click=${() => this.openPopover()}>${label || nothing}</button>`;
+  }
+}
+define('ui-date-picker', UIDatePicker);
+declare global { interface HTMLElementTagNameMap { 'ui-date-picker': UIDatePicker } }

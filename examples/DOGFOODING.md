@@ -25,6 +25,8 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 15 | `UIBarButtonItem(systemItem: .add, primaryAction: UIAction { … })` | Create the element, then set properties; `UIAction` and `UIMenuAction` were separate types | `new UIBarButtonItem({ systemItem, primaryAction, menu })`, `UIBarButtonItem.flexibleSpace()`; `UIAction` is the one action class (`new UIAction({ title, image, handler })`) |
 | 16 | `contentUnavailableConfiguration = .empty()` | Only a standalone view | `UIContentUnavailableConfiguration` (`.empty()`, `.search()`, button with style and primary action) on view controllers |
 | 17 | `UIStackView` for custom cell content | Missing (would have needed app CSS) | `<ui-stack-view>` with axis, spacing, alignment, distribution, margins |
+| 18 | `UITextView` for markdown descriptions and pages, `NSAttributedString` from a markdown renderer | Missing; rendering markdown would have needed app HTML and CSS | `<ui-text-view>` (editable plain text, self-sizing; read-only attributed text with links) and `NSAttributedString` / `NSParagraphStyle` |
+| 19 | `UIDatePicker` (`.compact`, `.inline`) | Missing | `<ui-date-picker>` compact capsule with popover calendar, inline calendar, min / max dates |
 
 ## Open gaps
 

@@ -13,3 +13,5 @@ export * from './page-control.js';
 export * from './text-field.js';
 export * from './search-text-field.js';
 export * from './stack-view.js';
+export * from './text-view.js';
+export * from './date-picker.js';

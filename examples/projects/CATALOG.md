@@ -19,8 +19,8 @@ SR Search · SB sidebar · ALL app-wide.
 | Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 9 | 2 | 1 | 3 |
 | Collection views and cells | 8 | 7 | 5 | 1 |
-| Controls, text and services | 8 | 3 | 3 | 1 |
-| **Total** | **37** | **15** | **12** | **9** |
+| Controls, text and services | 11 | 2 | 1 | 1 |
+| **Total** | **40** | **14** | **10** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -117,9 +117,9 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UIContentUnavailableConfiguration` `.empty()` / `.search()` with button; `contentUnavailableConfiguration` on controllers | PL, RC, BL, BD, PT, PG, SR, ST, LP | ✅ | `UIContentUnavailableConfiguration.empty()` / `.search()` with image, text, secondary text, `button` (style) and `buttonProperties.primaryAction`; `contentUnavailableConfiguration` on view controllers overlays the content area |
 | `UIContentUnavailableView` as a collection view's `backgroundView` | BD | 🟡 | View exists; no `backgroundView` slot |
 | `UISearchBar` scopes | SR | ✅ | `scope-button-titles`, `selectedScopeButtonIndexDidChange` |
-| `UITextView` (editable / selectable, attributed text, links, non-scrolling in cells) | ID, IE, PG | ❌ | Needs multi-line editing, attributed (markdown-rendered) display, link activation and self-sizing |
+| `UITextView` (editable / selectable, attributed text, links, non-scrolling in cells) | ID, IE, PG | ✅ | `<ui-text-view>`: plain-text editing (self-sizing when `isScrollEnabled = false`), read-only `attributedText` with paragraph styles, fonts, colours, backgrounds, headings and links; delegate `textViewDidChange` / begin / end and `primaryActionFor` for links. Find interaction deferred (§0) |
 | `UITextField` placeholder, autocapitalization, return key, clear button | PE, IE, BL, alerts | ✅ | |
-| `UIDatePicker` `.compact` and `.inline`, `.date` mode | ID, IE | ❌ | |
+| `UIDatePicker` `.compact` and `.inline`, `.date` mode | ID, IE | ✅ | `<ui-date-picker>` date mode: `.compact` (capsule → popover calendar) and `.inline` (month calendar), `minimumDate` / `maximumDate`, `valueChanged` |
 | `UISwitch`, `UIButton.Configuration` (`.plain`, `.filled`), `UIProgressView` | IE, BD, ID, PH | ✅ | |
 | `UILabel` text style, colour, lines | ALL | ✅ | |
 | `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | Hierarchical rendering 🟡 (renders monochrome) |
@@ -127,7 +127,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
 | `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
 | Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ❌ | Components use ARIA internally; no UIKit-named API on `UIView`, and no custom actions |
-| `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | 🟡 | App-level renderer on both sides. The web side needs `UITextView.attributedText` to display it |
+| `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | ✅ | `NSAttributedString` / `NSMutableAttributedString` / `NSParagraphStyle` with font, colours, link, underline / strikethrough, paragraph indents and spacing, heading level. Both apps build it from markdown; `UITextView` renders it |
 | `UIGraphicsImageRenderer` (project tiles, avatars) | PL, PE, PH, SB | ➖ | Web: SVG data URLs, as the Settings icons do |
 | `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | Web: `navigator.clipboard`, `window.open`, `Intl` |
 | `UIKeyboardLayoutGuide`, `keyboardDismissMode` | BL, IE, PG | ➖ | No software keyboard in the simulator |

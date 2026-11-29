@@ -65,6 +65,7 @@ export class UIBarButtonItem extends UIControl {
     if (init.style !== undefined) this.itemStyle = init.style;
     if (init.primaryAction !== undefined) this.primaryAction = init.primaryAction;
     if (init.menu !== undefined) this.menu = init.menu;
+    this.addEventListener('pointerdown', this.#onPressStart);
     if (init.width !== undefined) this.width = init.width;
   }
   /** UIBarButtonItem.flexibleSpace() */
@@ -100,11 +101,29 @@ export class UIBarButtonItem extends UIControl {
     :host(:focus-visible) .item { outline: 2px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); border-radius: 8px; }
   `];
 
+  /**
+   * UIBarButtonItem(primaryAction:menu:): with a primary action, a tap performs it and a long press shows the menu;
+   * with only a menu, a tap shows it.
+   */
   override sendActions(event: Parameters<UIControl['sendActions']>[0], detail?: unknown) {
-    if (event === 'primaryActionTriggered' && this.menu) presentMenu(this.menu, this);
+    if (this.#menuShownByPress && (event === 'touchUpInside' || event === 'primaryActionTriggered')) {
+      if (event === 'primaryActionTriggered') this.#menuShownByPress = false;
+      return;
+    }
+    if (event === 'primaryActionTriggered' && this.menu && !this.primaryAction) presentMenu(this.menu, this);
     if (event === 'primaryActionTriggered' && this.changesSelectionAsPrimaryAction) this.isSelected = !this.isSelected;
     super.sendActions(event, detail);
   }
+
+  #menuShownByPress = false;
+  #onPressStart = (e: PointerEvent) => {
+    if (e.button !== 0 || !this.menu || !this.primaryAction) return;
+    const x0 = e.clientX, y0 = e.clientY;
+    const timer = setTimeout(() => { this.#menuShownByPress = true; presentMenu(this.menu!, this); }, 500);
+    const end = () => { clearTimeout(timer); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); window.removeEventListener('pointermove', move); };
+    const move = (ev: PointerEvent) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) end(); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('pointermove', move);
+  };
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);

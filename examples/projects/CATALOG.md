@@ -17,16 +17,16 @@ SR Search · SB sidebar · ALL app-wide.
 |---|---|---|---|---|
 | App, scenes, state | 3 | 0 | 0 | 3 |
 | Containers and presentation | 15 | 0 | 0 | 1 |
-| Bars and menus | 11 | 1 | 0 | 3 |
+| Bars and menus | 12 | 0 | 0 | 3 |
 | Collection views and cells | 19 | 1 | 0 | 1 |
 | Controls, text and services | 17 | 1 | 0 | 1 |
-| **Total** | **65** | **3** | **0** | **9** |
+| **Total** | **66** | **2** | **0** | **9** |
 
 No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
 view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
 - readable-content insets;
 - font APIs on arbitrary content;
-- verifying `UIBarButtonItem(primaryAction:menu:)` long-press.
+
 
 ## App, scenes and state (§7.1)
 
@@ -70,7 +70,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UINavigationItem.searchController`, `hidesSearchBarWhenScrolling`, stacked placement | SR, LP | ✅ | `new UISearchController(resultsController)`: `searchBar` (placeholder, scopeButtonTitles), `isActive`, `searchResultsUpdater`, `delegate`, `obscuresBackgroundDuringPresentation`, `hidesNavigationBarDuringPresentation`, `automaticallyShowsCancelButton`, `scopeBarActivation`, results controller over the content; `navigationItem.searchController`, `hidesSearchBarWhenScrolling` (false pins it), `preferredSearchBarPlacement` (integrated placements fall back to stacked). Search suggestions and tokens not yet |
 | `UIBarButtonItem` system items | PL, PT, ID, editors | ✅ | |
 | `UIBarButtonItem` image + `menu` (tap shows the menu) | PL, PH, ID, PG, BL, BD | ✅ | |
-| `UIBarButtonItem(primaryAction:menu:)` (tap acts, long-press shows the menu) | BL | 🟡 | To verify the long-press path |
+| `UIBarButtonItem(primaryAction:menu:)` (tap acts, long-press shows the menu) | BL | ✅ | `new UIBarButtonItem({ primaryAction, menu })`: a tap performs the action, a 0.5 s press shows the menu; with only a menu, a tap shows it |
 | `editButtonItem` + `setEditing(_:animated:)` | PT, PG, BL | ✅ | `editButtonItem` (Edit ⇄ Done), `isEditing`, `setEditing(_:animated:)` to override and propagate (e.g. `collectionView.isEditing`); `navigationItem` facade (`rightBarButtonItems`, `leftBarButtonItems`, `titleView`, …) and `toolbarItems` / `setToolbarItems` |
 | Title-only items, `flexibleSpace` | BL, PG | ✅ | |
 | `UIToolbar` (navigation toolbar) | BL edit | ✅ | |

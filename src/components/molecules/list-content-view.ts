@@ -15,6 +15,7 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { fontDeclarations } from '../shared.js';
 import '../atoms/image-view.js';
+import { toImage, type UIImage } from '../../foundation/image.js';
 import type { UIListContentConfiguration } from './list-content-configuration.js';
 
 export type UIListContentConfigurationName =
@@ -87,7 +88,7 @@ export class UIListContentView extends UIView {
   configuration: UIListContentConfigurationName = 'cell';
   text: string | null = null;
   secondaryText: string | null = null;
-  image: string | null = null;
+  image: string | UIImage | null = null;
   imageTintColor: string | null = null;
   imageCornerRadius = 0;
   imageReservedWidth: number | null = null;
@@ -173,11 +174,17 @@ export class UIListContentView extends UIView {
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
     // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
     const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
-    const isSymbol = !!this.image && !/^(https?:|data:|\/|\.)/.test(this.image);
-    const image = this.image ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
-        ${/^(https?:|data:|\/|\.)/.test(this.image)
-          ? html`<img src=${this.image} alt="" style="width:${this.imageMaximumSize ?? 29}px;height:${this.imageMaximumSize ?? 29}px;border-radius:${this.imageCornerRadius}px" />`
-          : html`<ui-image-view .image=${this.image} text-style="body" symbol-scale="large" tint-color=${imgTint}></ui-image-view>`}
+    const img = toImage(this.image);
+    const isSymbol = !!img?.isSymbolImage;
+    // Non-symbol images keep their size up to imageProperties.maximumSize (29 pt when the size is unknown).
+    const natural = img && !isSymbol ? img.size : null;
+    const max = this.imageMaximumSize;
+    const w = natural?.width ? (max ? Math.min(max, natural.width) : natural.width) : (max ?? 29);
+    const h = natural?.height ? (max ? Math.min(max, natural.height) : natural.height) : (max ?? 29);
+    const image = img ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${Math.max(reserved, isSymbol ? 0 : w)}px;">
+        ${isSymbol
+          ? html`<ui-image-view .image=${img} text-style="body" symbol-scale="large" tint-color=${imgTint}></ui-image-view>`
+          : html`<ui-image-view .image=${img} style="width:${w}px;height:${h}px;border-radius:${this.imageCornerRadius}px;overflow:hidden;display:block"></ui-image-view>`}
       </span>` : nothing;
     const hasSecondary = !!this.secondaryText;
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">

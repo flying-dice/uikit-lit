@@ -7,6 +7,7 @@
  *   content.secondaryTextProperties.color = 'secondaryLabel';
  *   cell.contentConfiguration = content;
  */
+import type { UIImage } from '../../foundation/image.js';
 import type { UIListContentConfigurationName, UIListContentTextTransform } from './list-content-view.js';
 
 /** UIListContentConfiguration.TextProperties */
@@ -35,7 +36,8 @@ export class UIListContentConfiguration {
   text: string | null = null;
   secondaryText: string | null = null;
   /** SF Symbol name or image URL. */
-  image: string | null = null;
+  /** An SF Symbol name, a URL, or a UIImage (e.g. drawn with UIGraphicsImageRenderer). */
+  image: string | UIImage | null = null;
   textProperties: UIListContentTextProperties = textProps();
   secondaryTextProperties: UIListContentTextProperties = textProps();
   imageProperties: UIListContentImageProperties = { tintColor: null, cornerRadius: 0, maximumSize: null, reservedLayoutWidth: null };

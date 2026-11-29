@@ -19,6 +19,7 @@
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { NSDirectionalEdgeInsets } from '../../foundation/geometry.js';
 import type { UICollectionLayoutListConfiguration } from './collection-view.js';
+import { listInsetForWidth } from '../../tokens/metrics.js';
 
 /** NSCollectionLayoutDimension */
 export class NSCollectionLayoutDimension {
@@ -77,9 +78,15 @@ export class NSCollectionLayoutSection {
   listConfiguration: UICollectionLayoutListConfiguration | null = null;
   constructor(readonly group: NSCollectionLayoutGroup | null) {}
   /** NSCollectionLayoutSection.list(using:layoutEnvironment:) */
-  static list(configuration: UICollectionLayoutListConfiguration, _environment?: NSCollectionLayoutEnvironment) {
+  static list(configuration: UICollectionLayoutListConfiguration, environment?: NSCollectionLayoutEnvironment) {
     const s = new NSCollectionLayoutSection(null);
     s.listConfiguration = configuration;
+    // Inset-grouped sections inset by the list's layout margin, which steps with the list's width (probe:
+    // list-width-* fixtures). Read it to line other sections up with the cards (the Swift Project Editor grids).
+    if (configuration.appearance === 'insetGrouped' && environment) {
+      const inset = listInsetForWidth(environment.traitCollection.metricIdiom, environment.container.contentSize.width);
+      s.contentInsets = { top: 0, leading: inset, bottom: 0, trailing: inset };
+    }
     return s;
   }
 }

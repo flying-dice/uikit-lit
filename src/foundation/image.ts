@@ -3,6 +3,9 @@
  */
 import type { UIFontTextStyle, UIFontWeightName, UIContentSizeCategory } from '../tokens/typography.js';
 import { preferredFontMetrics } from '../tokens/typography.js';
+import type { UIColor } from './color.js';
+import type { UITraitCollection } from './trait-collection.js';
+import type { UIImageAsset } from './graphics.js';
 import { lookupSymbol, probedExactSymbolBox, probedSymbolBox, registerSymbolProvider, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
 
 export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
@@ -67,12 +70,33 @@ export class UIImage {
     return new UIImage(null, src, null, 'alwaysOriginal', size ?? null);
   }
   withConfiguration(configuration: UIImageSymbolConfiguration): UIImage {
-    return new UIImage(this.systemName, this.src, (this.symbolConfiguration ?? new UIImageSymbolConfiguration()).applying(configuration), this.renderingMode, this.naturalSize);
+    return this.#copy(new UIImage(this.systemName, this.src, (this.symbolConfiguration ?? new UIImageSymbolConfiguration()).applying(configuration), this.renderingMode, this.naturalSize));
   }
   withRenderingMode(mode: UIImageRenderingMode): UIImage {
-    return new UIImage(this.systemName, this.src, this.symbolConfiguration, mode, this.naturalSize);
+    return this.#copy(new UIImage(this.systemName, this.src, this.symbolConfiguration, mode, this.naturalSize));
   }
+  /** withTintColor(_:renderingMode:) */
+  withTintColor(color: UIColor | string, renderingMode: UIImageRenderingMode = 'automatic'): UIImage {
+    const image = this.#copy(new UIImage(this.systemName, this.src, this.symbolConfiguration, renderingMode, this.naturalSize));
+    image.tintColor = color;
+    return image;
+  }
+  #copy(image: UIImage) { image.tintColor = this.tintColor; image.imageAsset = this.imageAsset; return image; }
   get isSymbolImage() { return this.systemName !== null; }
+  /** The colour withTintColor(_:) applied. */
+  tintColor: UIColor | string | null = null;
+  /** UIImage.imageAsset: set when the image is registered on a UIImageAsset (variants per appearance). */
+  imageAsset: UIImageAsset | null = null;
+  /** The variant for a trait collection (imageAsset?.image(with:)), or this image. */
+  resolved(traits: UITraitCollection): UIImage { return this.imageAsset ? this.imageAsset.image(traits) : this; }
+  /** UIImage.size in points (symbols: the configured glyph box). */
+  get size(): { width: number; height: number } {
+    if (this.systemName) {
+      const r = UIImage.renderSymbol(this.systemName, this.symbolConfiguration ?? new UIImageSymbolConfiguration());
+      return r ? { width: r.width, height: r.height } : { width: 0, height: 0 };
+    }
+    return this.naturalSize ?? { width: 0, height: 0 };
+  }
 
   static registerSymbols = registerSymbols;
   static registerSymbolProvider = registerSymbolProvider;

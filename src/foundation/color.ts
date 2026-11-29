@@ -8,7 +8,7 @@ import { UITraitCollection } from './trait-collection.js';
 
 type Provider = (traits: UITraitCollection) => UIColor | string;
 
-export class UIColor {
+class UIColorClass {
   private constructor(
     readonly systemName: UIColorName | null,
     private readonly literal: string | null,
@@ -16,22 +16,22 @@ export class UIColor {
     private readonly alphaMultiplier = 1,
   ) {}
 
-  static named(name: UIColorName) { return new UIColor(name, null, null); }
+  static named(name: UIColorName) { return new UIColorClass(name, null, null); }
   /** UIColor(red:green:blue:alpha:) with components 0–1 */
   static rgba(red: number, green: number, blue: number, alpha = 1) {
     const f = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 255);
-    return new UIColor(null, `rgba(${f(red)},${f(green)},${f(blue)},${alpha})`, null);
+    return new UIColorClass(null, `rgba(${f(red)},${f(green)},${f(blue)},${alpha})`, null);
   }
-  /** UIColor(white:alpha:) */
-  static white(white: number, alpha = 1) { return UIColor.rgba(white, white, white, alpha); }
+  /** UIColor(white:alpha:) (`UIColor.white` is the system colour, as in Swift) */
+  static withWhite(white: number, alpha = 1) { return UIColorClass.rgba(white, white, white, alpha); }
   /** Any CSS color literal. */
-  static css(value: string) { return new UIColor(null, value, null); }
+  static css(value: string) { return new UIColorClass(null, value, null); }
   /** UIColor(dynamicProvider:) */
-  static dynamic(provider: Provider) { return new UIColor(null, null, provider); }
+  static dynamic(provider: Provider) { return new UIColorClass(null, null, provider); }
 
   /** -[UIColor colorWithAlphaComponent:] */
   withAlphaComponent(alpha: number) {
-    return new UIColor(this.systemName, this.literal, this.provider, alpha);
+    return new UIColorClass(this.systemName, this.literal, this.provider, alpha);
   }
 
   /** -[UIColor resolvedColorWithTraitCollection:] → CSS color string */
@@ -63,19 +63,34 @@ export class UIColor {
   }
 
   toString() { return this.cssValue; }
+
+  /** -[UIColor setFill]: the fill colour for drawing in a UIGraphicsImageRenderer. */
+  setFill() { colorSetHook?.(this, 'fill'); }
+  /** -[UIColor setStroke] */
+  setStroke() { colorSetHook?.(this, 'stroke'); }
+  /** -[UIColor set] */
+  set() { this.setFill(); this.setStroke(); }
 }
+
+let colorSetHook: ((color: UIColor, kind: 'fill' | 'stroke') => void) | null = null;
+/** @internal Drawing (graphics.ts) receives setFill / setStroke. */
+export function registerColorSetHook(hook: (color: UIColor, kind: 'fill' | 'stroke') => void) { colorSetHook = hook; }
+
 
 function applyAlpha(color: string, alpha: number): string {
   return `color-mix(in srgb, ${color} ${Math.round(alpha * 1000) / 10}%, transparent)`;
 }
 
-// Static accessors mirroring `UIColor.systemBlue`, `UIColor.label`, …
+// Static accessors mirroring `UIColor.systemBlue`, `UIColor.label`, `UIColor.white`, …
 type ColorStatics = { readonly [K in UIColorName]: UIColor };
 for (const name of colorNames) {
-  Object.defineProperty(UIColor, name, { get: () => UIColor.named(name), enumerable: true });
+  Object.defineProperty(UIColorClass, name, { get: () => UIColorClass.named(name), enumerable: true, configurable: true });
 }
+export type UIColor = UIColorClass;
+export const UIColor = UIColorClass as typeof UIColorClass & ColorStatics;
 export interface UIColorConstructor extends ColorStatics {}
-export const SystemColor = UIColor as unknown as typeof UIColor & ColorStatics;
+/** @deprecated UIColor carries the system colours (UIColor.systemBlue). */
+export const SystemColor = UIColor;
 
 /**
  * Turn an attribute value into a CSS color expression:

@@ -64,8 +64,11 @@ export class UITraitCollection implements Readonly<UITraitValues> {
   readonly displayGamut!: UIDisplayGamut;
   readonly displayScale!: number;
 
-  constructor(values: Partial<UITraitValues> = {}) {
-    Object.assign(this, DEFAULTS, values);
+  /** UITraitCollection(_ values) or, as in Swift's UITraitCollection { traits in … }, a mutations closure. */
+  constructor(values: Partial<UITraitValues> | ((traits: Partial<UITraitValues>) => void) = {}) {
+    let v: Partial<UITraitValues>;
+    if (typeof values === 'function') { v = {}; values(v); } else v = values;
+    Object.assign(this, DEFAULTS, v);
     Object.freeze(this);
   }
 

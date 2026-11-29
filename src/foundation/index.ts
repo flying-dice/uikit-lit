@@ -4,6 +4,7 @@ export * from './color.js';
 export * from './font.js';
 export * from './geometry.js';
 export * from './image.js';
+export * from './graphics.js';
 export * from './symbols.js';
 export * from './timing.js';
 export * from './continuous-corners.js';

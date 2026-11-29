@@ -9,6 +9,7 @@ import { html, css, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { UIImage, UIImageSymbolConfiguration, toImage, type UIImageSymbolScale, type UIImageSymbolWeight } from '../../foundation/image.js';
 import { objectFitCSS, type UIViewContentMode } from '../../foundation/geometry.js';
 import type { UIFontTextStyle } from '../../tokens/typography.js';
@@ -51,8 +52,14 @@ export class UIImageView extends UIView {
     return (fromImage ?? new UIImageSymbolConfiguration()).applying(attrs).applying(this.preferredSymbolConfiguration);
   }
 
+  /** Images from a UIImageAsset switch variant when the view's appearance changes. */
+  protected override traitCollectionDidChange(previous: UITraitCollection) {
+    super.traitCollectionDidChange(previous);
+    if (toImage(this.image)?.imageAsset || toImage(this.highlightedImage)?.imageAsset) this.requestUpdate();
+  }
+
   protected override render() {
-    const img = toImage(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image);
+    const img = toImage(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
     if (!img) return html`<slot></slot>`;
     if (img.systemName) {
       const r = UIImage.renderSymbol(img.systemName, this.symbolConfiguration, this.traitCollection.preferredContentSizeCategory);

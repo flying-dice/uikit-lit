@@ -374,6 +374,7 @@ export class UIListSection extends UIView {
     collapsible: { type: Boolean },
     isExpanded: { type: Boolean, attribute: 'expanded', reflect: true },
     env: { state: true },
+    listConfiguration: { attribute: false },
   };
   header: string | null = null;
   footer: string | null = null;
@@ -384,6 +385,18 @@ export class UIListSection extends UIView {
   collapsible = false;
   isExpanded = true;
   env: ListEnvironment = defaultListEnvironment;
+  /**
+   * The section's own UICollectionLayoutListConfiguration, when a section provider returned
+   * NSCollectionLayoutSection.list(using:layoutEnvironment:): its appearance and separators apply to this section's
+   * cells, and its swipe-action providers to their swipes.
+   */
+  listConfiguration: UICollectionLayoutListConfiguration | null = null;
+  private sectionListProvider = new ContextProvider(this, { context: listContext, initialValue: defaultListEnvironment });
+  /** The list environment of this section's cells: the collection view's, with the section configuration applied. */
+  get sectionEnvironment(): ListEnvironment {
+    const c = this.listConfiguration;
+    return c ? { ...this.env, appearance: c.appearance, showsSeparators: c.showsSeparators } : this.env;
+  }
   private corners?: ContinuousCorners;
 
   constructor() {
@@ -410,17 +423,22 @@ export class UIListSection extends UIView {
     :host(:not([expanded])) .cells { display: none; }
   `];
 
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    this.sectionListProvider.setValue(this.sectionEnvironment);
+  }
+
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    this.setAttribute('appearance', this.env.appearance);
+    this.setAttribute('appearance', this.sectionEnvironment.appearance);
     const cells = this.renderRoot.querySelector('.cells') as HTMLElement | null;
-    if (cells && this.env.appearance === 'insetGrouped') {
+    if (cells && this.sectionEnvironment.appearance === 'insetGrouped') {
       if (!this.corners) { this.corners = new ContinuousCorners(cells, 10, 'continuous'); this.corners.attach(); }
     } else if (this.corners) { this.corners.detach(); this.corners = undefined; if (cells) cells.style.clipPath = ''; }
   }
 
   private headerConfig() {
-    const a = this.env.appearance;
+    const a = this.sectionEnvironment.appearance;
     if (a === 'sidebar' || a === 'sidebarPlain') return 'sidebarHeader';
     if (a === 'insetGrouped' && this.headerStyle === 'prominent') return 'prominentInsetGroupedHeader';
     if (a === 'insetGrouped' && this.headerStyle === 'extraProminent') return 'extraProminentInsetGroupedHeader';
@@ -429,7 +447,7 @@ export class UIListSection extends UIView {
   }
 
   protected override render() {
-    const a = this.env.appearance;
+    const a = this.sectionEnvironment.appearance;
     const grouped = a === 'grouped' || a === 'insetGrouped';
     const hasHeaderSlot = !!this.querySelector(':scope > [slot=header]');
     const headerCfg = this.headerConfig();

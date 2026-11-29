@@ -376,6 +376,9 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     const sections = snapshot.sectionIdentifiers;
     const live = new Set<I>();
     let previousSection: Element | null = null;
+    // The data source answers with the new snapshot while the layout and cells are updated, as in UIKit (a section
+    // provider may ask for dataSource.sectionIdentifier(for:)).
+    this.#snapshot = snapshot.copy();
     sections.forEach((sid, sIndex) => {
       // A section provider decides each section's layout; list layouts (and no provider) render as list sections.
       const provided = this.sectionLayout(sIndex);
@@ -388,7 +391,11 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
         this.#sections.set(sid, section);
       }
       if (section.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = provided;
-      else if (listConfig) (section as UIListSection).headerMode = listConfig.headerMode;
+      else {
+        // A list section keeps its configuration: appearance, separators, header mode and swipe-action providers.
+        (section as UIListSection).listConfiguration = provided ? listConfig : null;
+        if (listConfig) (section as UIListSection).headerMode = listConfig.headerMode;
+      }
       const after = previousSection ? previousSection.nextElementSibling : cv.firstElementChild;
       if (section !== after) cv.insertBefore(section, after);
       previousSection = section;
@@ -429,7 +436,6 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     });
     for (const [sid, section] of this.#sections) if (!sections.includes(sid)) { section.remove(); this.#sections.delete(sid); }
     for (const [id, cell] of this.#cells) if (!live.has(id)) { cell.remove(); this.#cells.delete(id); }
-    this.#snapshot = snapshot.copy();
   }
 
   /** The section provider's layout for a section index, if the layout has a provider. */
@@ -449,7 +455,9 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     if (!this.collectionView.collectionViewLayout?.sectionProvider) return;
     this.#snapshot.sectionIdentifiers.forEach((sid, i) => {
       const section = this.#sections.get(sid);
-      if (section?.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = this.sectionLayout(i);
+      const provided = this.sectionLayout(i);
+      if (section?.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = provided;
+      else if (section && provided?.listConfiguration) (section as UIListSection).listConfiguration = provided.listConfiguration;
     });
   }
 

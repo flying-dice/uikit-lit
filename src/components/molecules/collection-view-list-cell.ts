@@ -24,6 +24,12 @@ import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
 import { presentMenu } from '../../foundation/menu.js';
 
+/** The swipe-action providers of a UICollectionLayoutListConfiguration. */
+type SwipeProviders = {
+  leadingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null;
+  trailingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null;
+};
+
 export class UICollectionViewListCell extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -234,9 +240,11 @@ export class UICollectionViewListCell extends UIView {
     if (this.editing) return false;
     const list = this.closest('ui-collection-view') as (HTMLElement & {
       indexPathForCell(c: HTMLElement): unknown;
-      collectionViewLayout: { listConfiguration: { leadingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null; trailingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null } | null } | null;
+      collectionViewLayout: { listConfiguration: SwipeProviders | null } | null;
     }) | null;
-    const cfg = list?.collectionViewLayout?.listConfiguration;
+    // The section's own configuration (from a section provider), else the list layout's.
+    const sectionConfig = (this.closest('ui-list-section') as (HTMLElement & { listConfiguration?: SwipeProviders | null }) | null)?.listConfiguration;
+    const cfg = sectionConfig ?? list?.collectionViewLayout?.listConfiguration;
     const indexPath = list?.indexPathForCell(this);
     if (!cfg || !indexPath) return false;
     const trailing = offset * this.rtlSign < 0;

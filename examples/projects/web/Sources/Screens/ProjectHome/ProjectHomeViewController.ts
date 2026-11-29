@@ -27,6 +27,7 @@ import { PeopleViewController } from '../People/PeopleViewController.js';
 import { IssueMenu } from '../../Shared/IssueMenu.js';
 import { PageMenu } from '../../Shared/PageMenu.js';
 import { PagePreviewViewController } from '../PagePreview/PagePreviewViewController.js';
+import { AppClock } from '../../App/AppClock.js';
 
 type Section = 'summary' | 'work' | 'dueSoon' | 'inProgress' | 'recentPages';
 const Section = {
@@ -239,7 +240,7 @@ export class ProjectHomeViewController extends UIViewController implements UICol
   // MARK: - Data
 
   /** Open issues overdue or due within 7 days, by due date (§4.5). */
-  private dueSoonIssues(today: Date = new Date(), calendar: Calendar = Calendar.current): Issue[] {
+  private dueSoonIssues(today: Date = AppClock.now, calendar: Calendar = Calendar.current): Issue[] {
     const start = calendar.startOfDay(today);
     const limit = calendar.date({ byAdding: 'day', value: 7, to: start });
     if (!limit) return [];

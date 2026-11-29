@@ -24,6 +24,7 @@ import { LabelsPickerViewController } from '../LabelsPicker/LabelsPickerViewCont
 import { DatePickerCell } from './DatePickerCell.js';
 import { SegmentedControlCell } from './SegmentedControlCell.js';
 import { TextViewCell } from './TextViewCell.js';
+import { AppClock } from '../../App/AppClock.js';
 
 /** Swift's `enum Section { case project, main, description, details }`. */
 type Section = 'project' | 'main' | 'description' | 'details';
@@ -207,7 +208,7 @@ export class IssueEditorViewController extends UIViewController
 
     const datePickerRegistration = new UICollectionView.CellRegistration<DatePickerCell, Item>((cell) => {
       const picker = cell.datePicker;
-      picker.date = (this.draft.dueDate !== null ? DateOnly.date(this.draft.dueDate) : null) ?? new Date();
+      picker.date = (this.draft.dueDate !== null ? DateOnly.date(this.draft.dueDate) : null) ?? AppClock.now;
       picker.removeTarget(null, { action: null, for: 'allEvents' });
       picker.addTarget(this, { action: this.dueDatePicked, for: 'valueChanged' });
     }, DatePickerCell);
@@ -399,7 +400,7 @@ export class IssueEditorViewController extends UIViewController
   /** Turning the switch on inserts an inline date picker row, defaulting to tomorrow. */
   private setHasDueDate(hasDueDate: boolean) {
     if (hasDueDate) {
-      const tomorrow = Calendar.current.date({ byAdding: 'day', value: 1, to: new Date() }) ?? new Date();
+      const tomorrow = Calendar.current.date({ byAdding: 'day', value: 1, to: AppClock.now }) ?? AppClock.now;
       this.draft.dueDate = DateOnly.string(tomorrow);
     } else {
       this.draft.dueDate = null;

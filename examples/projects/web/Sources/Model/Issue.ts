@@ -4,6 +4,7 @@ import { IssueType } from './IssueType.js';
 import { IssueStatus } from './IssueStatus.js';
 import { IssuePriority } from './IssuePriority.js';
 import { decodeDate, decodeOptionalDate, type Fields, type JSONObject, type UUID } from './StoreDocument.js';
+import { AppClock } from '../App/AppClock.js';
 
 /** Any tracked item (§2.3). The displayed key is derived: `"${project.key}-${number}"`. */
 export class Issue {
@@ -31,7 +32,7 @@ export class Issue {
   copy(): Issue { return new Issue({ ...this, labelIds: [...this.labelIds] }); }
 
   /** Overdue = `dueDate < today && status != done`. */
-  isOverdue(today: Date = new Date(), calendar: Calendar = Calendar.current): boolean {
+  isOverdue(today: Date = AppClock.now, calendar: Calendar = Calendar.current): boolean {
     const due = this.dueDate ? DateOnly.date(this.dueDate, calendar) : null;
     if (!this.status.isOpen || !due) return false;
     return due < calendar.startOfDay(today);

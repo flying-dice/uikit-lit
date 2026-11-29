@@ -10,6 +10,7 @@ import { IssueStatus } from '../Model/IssueStatus.js';
 import { IssuePriority } from '../Model/IssuePriority.js';
 import { ProjectColor } from '../Model/ProjectColor.js';
 import { DateOnly } from '../Model/DateOnly.js';
+import { AppClock } from '../App/AppClock.js';
 
 /**
  * The sample data from §9. Dates are offsets from the moment of seeding, so the sample
@@ -17,7 +18,7 @@ import { DateOnly } from '../Model/DateOnly.js';
  */
 export abstract class SeedData {
   /** A fresh document containing only the sample data. */
-  static document(now: Date = new Date(), calendar: Calendar = Calendar.current): StoreDocument {
+  static document(now: Date = AppClock.now, calendar: Calendar = Calendar.current): StoreDocument {
     const document = new StoreDocument();
     SeedData.add(document, now, calendar);
     document.seededAt = now;
@@ -29,7 +30,7 @@ export abstract class SeedData {
    * Existing people and labels with the same names are reused. A project key that is
    * already taken gets a numeric suffix (MOB → MOB2).
    */
-  static add(document: StoreDocument, now: Date = new Date(), calendar: Calendar = Calendar.current) {
+  static add(document: StoreDocument, now: Date = AppClock.now, calendar: Calendar = Calendar.current) {
     const offsets = new Offsets(now, calendar);
 
     const personIDs = new Map<string, UUID>();

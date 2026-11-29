@@ -3,7 +3,7 @@
  * text, placeholder, prompt, showsCancelButton, showsBookmarkButton, scopeButtonTitles,
  * selectedScopeButtonIndex, showsScopeBar, searchBarStyle (default | prominent | minimal).
  * Events: textDidChange, searchButtonClicked, cancelButtonClicked, selectedScopeButtonIndexDidChange
- * (UISearchBarDelegate method names).
+ * (UISearchBarDelegate method names); `delegate` receives the same calls.
  */
 import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
@@ -11,6 +11,23 @@ import { sysFont } from '../shared.js';
 import '../atoms/search-text-field.js';
 import '../atoms/segmented-control.js';
 import type { UISearchTextField } from '../atoms/search-text-field.js';
+import type { UITextAutocapitalizationType } from '../atoms/text-field.js';
+
+/** UISearchBarDelegate. Method names follow the selector after the search bar argument. */
+export interface UISearchBarDelegate {
+  /** searchBar(_:textDidChange:) */
+  textDidChange?(searchBar: UISearchBar, searchText: string): void;
+  /** searchBarSearchButtonClicked(_:) — Return in the search field. */
+  searchBarSearchButtonClicked?(searchBar: UISearchBar): void;
+  /** searchBarCancelButtonClicked(_:) */
+  searchBarCancelButtonClicked?(searchBar: UISearchBar): void;
+  /** searchBarTextDidBeginEditing(_:) */
+  searchBarTextDidBeginEditing?(searchBar: UISearchBar): void;
+  /** searchBarTextDidEndEditing(_:) */
+  searchBarTextDidEndEditing?(searchBar: UISearchBar): void;
+  /** searchBar(_:selectedScopeButtonIndexDidChange:) */
+  selectedScopeButtonIndexDidChange?(searchBar: UISearchBar, selectedScope: number): void;
+}
 
 export class UISearchBar extends UIView {
   static override properties = {
@@ -36,6 +53,10 @@ export class UISearchBar extends UIView {
   showsScopeBar = false;
   searchBarStyle: 'default' | 'prominent' | 'minimal' = 'default';
   isEnabled = true;
+  /** UISearchBar.delegate */
+  delegate: UISearchBarDelegate | null = null;
+  /** UITextInputTraits.autocapitalizationType of the search field (none by default, as UISearchBar's). */
+  autocapitalizationType: UITextAutocapitalizationType = 'none';
 
   get searchTextField(): UISearchTextField | null { return this.renderRoot.querySelector('ui-search-text-field'); }
   override get canBecomeFirstResponder() { return true; }
@@ -59,15 +80,16 @@ export class UISearchBar extends UIView {
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="row">
         <ui-search-text-field part="search-field" .text=${this.text} .placeholder=${this.placeholder} ?disabled=${!this.isEnabled}
-          @editingChanged=${(e: CustomEvent) => { e.stopPropagation(); this.text = e.detail.text; this.dispatchEvent(new CustomEvent('textDidChange', { detail: { text: this.text }, bubbles: true, composed: true })); }}
-          @primaryActionTriggered=${(e: Event) => { e.stopPropagation(); this.dispatchEvent(new CustomEvent('searchButtonClicked', { bubbles: true, composed: true })); }}
-          @editingDidBegin=${() => this.dispatchEvent(new CustomEvent('textDidBeginEditing', { bubbles: true, composed: true }))}
-          @editingDidEnd=${() => this.dispatchEvent(new CustomEvent('textDidEndEditing', { bubbles: true, composed: true }))}></ui-search-text-field>
-        ${this.showsCancelButton ? html`<button class="cancel" part="cancel-button" @click=${() => this.dispatchEvent(new CustomEvent('cancelButtonClicked', { bubbles: true, composed: true }))}>Cancel</button>` : nothing}
+          .autocapitalizationType=${this.autocapitalizationType}
+          @editingChanged=${(e: CustomEvent) => { e.stopPropagation(); this.text = e.detail.text; this.delegate?.textDidChange?.(this, this.text); this.dispatchEvent(new CustomEvent('textDidChange', { detail: { text: this.text }, bubbles: true, composed: true })); }}
+          @primaryActionTriggered=${(e: Event) => { e.stopPropagation(); this.delegate?.searchBarSearchButtonClicked?.(this); this.dispatchEvent(new CustomEvent('searchButtonClicked', { bubbles: true, composed: true })); }}
+          @editingDidBegin=${() => { this.delegate?.searchBarTextDidBeginEditing?.(this); this.dispatchEvent(new CustomEvent('textDidBeginEditing', { bubbles: true, composed: true })); }}
+          @editingDidEnd=${() => { this.delegate?.searchBarTextDidEndEditing?.(this); this.dispatchEvent(new CustomEvent('textDidEndEditing', { bubbles: true, composed: true })); }}></ui-search-text-field>
+        ${this.showsCancelButton ? html`<button class="cancel" part="cancel-button" @click=${() => { this.delegate?.searchBarCancelButtonClicked?.(this); this.dispatchEvent(new CustomEvent('cancelButtonClicked', { bubbles: true, composed: true })); }}>Cancel</button>` : nothing}
       </div>
       ${this.showsScopeBar && this.scopeButtonTitles.length ? html`<div class="scope" part="scope-bar">
         <ui-segmented-control .items=${this.scopeButtonTitles.map((title) => ({ title }))} .selectedSegmentIndex=${this.selectedScopeButtonIndex}
-          @valueChanged=${(e: CustomEvent) => { e.stopPropagation(); this.selectedScopeButtonIndex = e.detail.selectedSegmentIndex; this.dispatchEvent(new CustomEvent('selectedScopeButtonIndexDidChange', { detail: { selectedScope: this.selectedScopeButtonIndex }, bubbles: true, composed: true })); }}></ui-segmented-control></div>` : nothing}`;
+          @valueChanged=${(e: CustomEvent) => { e.stopPropagation(); this.selectedScopeButtonIndex = e.detail.selectedSegmentIndex; this.delegate?.selectedScopeButtonIndexDidChange?.(this, this.selectedScopeButtonIndex); this.dispatchEvent(new CustomEvent('selectedScopeButtonIndexDidChange', { detail: { selectedScope: this.selectedScopeButtonIndex }, bubbles: true, composed: true })); }}></ui-segmented-control></div>` : nothing}`;
   }
 }
 define('ui-search-bar', UISearchBar);

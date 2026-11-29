@@ -1,5 +1,5 @@
 /** Helpers shared by component implementations. */
-import { unsafeCSS } from 'lit';
+import { html, unsafeCSS, type TemplateResult } from 'lit';
 import { cssColor } from '../foundation/color.js';
 import type { NSAttributes, NSParagraphStyle } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
@@ -36,6 +36,12 @@ export function paragraphStrutCSS(runs: readonly { attributes: NSAttributes }[])
     if (f instanceof UIFont && (!largest || f.pointSize > largest.pointSize)) largest = f;
   }
   return largest ? fontDeclarations(largest) : '';
+}
+
+/** A run's text with U+2028 LINE SEPARATOR as a line break (a break inside a paragraph, which CSS doesn't honour). */
+export function lineSeparated(text: string): string | (string | TemplateResult)[] {
+  if (!text.includes('\u2028')) return text;
+  return text.split('\u2028').flatMap((part, n) => (n === 0 ? [part] : [html`<br>`, part]));
 }
 
 /** Inline CSS for a paragraph of an attributed string: indents, spacing, alignment, line breaking. */

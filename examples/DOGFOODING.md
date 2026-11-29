@@ -142,6 +142,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 148 | A scrolling UITextView pinned to view.topAnchor under the navigation bar (the page reader and editor) | The text started under the bar: only collection views adjusted their content inset for the safe area | UITextView has contentInsetAdjustmentBehavior and adjustedContentInset; under the bars its text is padded by the overlap, as UIKit's scroll views are |
 | 149 | Links in a text view whose runs set .foregroundColor (the page breadcrumb: secondaryLabel plus .link) | A link run kept its own colour, so the breadcrumb's page links drew grey | UITextView.linkTextAttributes; by default link runs draw in the tint colour over their own foreground colour, as in UIKit |
 | 150 | A footnote paragraph (the page breadcrumb and Updated line) above body text in one attributed string | Each paragraph's line boxes also counted the text view's own font, so footnote lines were as tall as body lines and the page sat about 4 pt low | A paragraph's line boxes take its largest run font, as UIKit's line height is the tallest run's |
+| 151 | U+2028 line breaks inside a paragraph (the markdown renderer's single newlines) | CSS doesn't break at U+2028, so "signal, so they can keep / navigating" ran on as one line | A run's U+2028 renders as a line break inside its paragraph |
 
 ## Open gaps
 

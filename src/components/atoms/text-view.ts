@@ -19,7 +19,7 @@ import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -256,13 +256,13 @@ export class UITextView extends UIView {
         offset += r.text.length;
         const a = r.attributes;
         if (a.attachment) return this.renderAttachment(a);
-        if (!a.link) return html`<span style=${this.runStyle(a)}>${r.text}</span>`;
+        if (!a.link) return html`<span style=${this.runStyle(a)}>${lineSeparated(r.text)}</span>`;
         const item: UITextItem = { content: { kind: 'link', url: a.link }, range, text: r.text, link: a.link };
         // linkTextAttributes win over the run's own (UIKit draws links in the tint colour by default).
         const linkStyle = this.runStyle({ ...a, foregroundColor: undefined, ...(this.linkTextAttributes ?? {}) });
         return html`<a href=${a.link} style=${linkStyle} @click=${(e: Event) => this.onLink(e, item)}
           @pointerdown=${(e: PointerEvent) => this.linkPressStart(e, item)}
-          @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${r.text}</a>`;
+          @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${lineSeparated(r.text)}</a>`;
       });
       offset += 1; // the newline
       return p.headingLevel

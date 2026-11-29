@@ -171,7 +171,8 @@ export class UIListContentView extends UIView {
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
-    const imgTint = sel ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
+    // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
+    const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
     const isSymbol = !!this.image && !/^(https?:|data:|\/|\.)/.test(this.image);
     const image = this.image ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
         ${/^(https?:|data:|\/|\.)/.test(this.image)

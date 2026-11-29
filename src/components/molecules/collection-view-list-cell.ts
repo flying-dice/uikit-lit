@@ -119,7 +119,8 @@ export class UICollectionViewListCell extends UIView {
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
     :host(:last-child) .separator { display: none; }
     :host([sidebar]) { padding-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
-    :host([sidebar]) .bg { inset: 0 var(--ui-m-sidebar-cell-horizontal-inset); border-radius: var(--ui-m-sidebar-cell-corner-radius); }
+    /* probe: the selection pill spans the row inside the host's 16 pt inset (the .slide box), not a second inset */
+    :host([sidebar]) .bg { inset: 0; border-radius: var(--ui-m-sidebar-cell-corner-radius); }
     :host([sidebar]) .bg.selected { box-shadow: 0 var(--ui-m-sidebar-selection-shadow-offset-y) var(--ui-m-sidebar-selection-shadow-radius) rgba(0,0,0,var(--_sel-shadow-opacity, 0.08)); }
     /* probe: glyph centred 22 pt in, text at 46 pt */
     :host([sidebar]) .row { min-height: var(--ui-m-sidebar-cell-min-height); padding-inline: calc(var(--ui-m-sidebar-image-center-x) - 12px) 12px; }

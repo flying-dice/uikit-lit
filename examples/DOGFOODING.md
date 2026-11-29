@@ -35,6 +35,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 25 | `dragDelegate` / `dropDelegate` with `UIDragItem` and drop proposals; `reorderingHandlers` | Missing | In-app drag and drop across collection views: long-press lift (mouse: drag on move), preview copy, collapsing source, insertion gap, auto-scroll; reordering within a list through the data source |
 | 26 | `UITabBarController.sidebar` delegate (item tint, context menus, visibility) and footer | Missing; context menus from shadow-DOM lists mounted outside the window | Sidebar API; `closestComposed` for every window lookup |
 | 27 | `registerForTraitChanges`, `interactivePopGestureRecognizer.isEnabled`, child containment, `backgroundView`, `UIContentUnavailableView(configuration:)` | Missing, or the view took only a preset string | Added with UIKit names; child view controllers inherit the parent's bar insets |
+| 28 | The Swift `RootTabBarController` (M1): `UITab` / `UITabGroup` / `UISearchTab` initializers, `selectedTab` as a tab, per-level `displayedViewControllersFor`, `compactTabIdentifiers`, `UITabSidebarItem` with `itemFor` / `update` / `reconfigureItem`, footer after the list, sidebar animator | Identifier-based selection, `[root, child]` stacks fixed by the kit, a simplified item hook, footer pinned to the bottom | The tab API rebuilt on the Swift object model; selection pill inset fixed against the probe (16 pt, was 32) and explicit image tints survive selection |
 
 ## Open gaps
 

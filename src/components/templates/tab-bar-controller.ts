@@ -1,20 +1,30 @@
 /**
- * <ui-tab-bar-controller> — UITabBarController (UITabBarController.h) with the iOS 18 tab API:
- * <ui-tab>       — UITab (UITab.h): identifier, title, image, subtitle, badge-value, is-hidden,
- *                  preferred-placement. Its content is its children, or `viewControllerProvider` (built on first use).
- * <ui-tab-group> — UITabGroup (UITabGroup.h): a sidebar section of tabs; children are <ui-tab>s. With a
- *                  <ui-navigation-controller> child (managingNavigationController), the group shows that stack: its root
- *                  is the group's own screen, and selecting a child tab puts the child's view controller on top of it.
- *                  `sidebarActions` (UIActions) appear as rows after the group's tabs in the sidebar.
- * <ui-search-tab>— UISearchTab (UISearchTab.h).
+ * <ui-tab-bar-controller> — UITabBarController (UITabBarController.h) with the iOS 18 tab API. Build it in code as in
+ * Swift, or in markup:
  *
- * mode: automatic | tabBar | tabSidebar (UITabBarController.Mode)
- * selected-tab: identifier (UITabBarController.selectedTab); sidebar-hidden (sidebar.isHidden)
+ *   const group = new UITabGroup({ title: 'Projects', image: 'square.stack.3d.up', identifier: 'projects', children: [],
+ *     viewControllerProvider: () => projectsList });
+ *   group.managingNavigationController = projectsNavigationController;
+ *   const recent = new UITab({ title: 'Recent', image: 'clock', identifier: 'recent', viewControllerProvider: () => nav(new RecentViewController()) });
+ *   const search = new UISearchTab(() => nav(new SearchViewController()));
+ *   tabBarController.mode = 'tabSidebar';
+ *   tabBarController.tabs = [group, recent, search, settings];
+ *   tabBarController.compactTabIdentifiers = ['projects', 'recent', search.identifier];
+ *   tabBarController.selectedTab = recent;
  *
- * Compact width → bottom UITabBar. Regular width (iPadOS 18) → floating tab bar centered in
- * the navigation bar row; with mode .tabSidebar/.automatic a sidebar button toggles the
- * sidebar (UITabBarControllerSidebar), which lists tabs and tab groups.
- * Events: didSelectTab { identifier }.
+ * <ui-tab>       — UITab: identifier, title, image, subtitle, badge-value, is-hidden, preferred-placement. Its content
+ *                  is `viewControllerProvider` (built on first use) or its first element child.
+ * <ui-tab-group> — UITabGroup: a sidebar section of tabs (`childTabs`, Swift's `children`). With a
+ *                  managingNavigationController, the group shows that one stack, built level by level from the
+ *                  selected tree: the group's own view controller, then the selected child's
+ *                  (UITabBarControllerDelegate.displayedViewControllersFor can drop or replace a level).
+ *                  `sidebarActions` appear as rows after the group's tabs in the sidebar.
+ * <ui-search-tab>— UISearchTab (identifier `com.apple.UIKit.Search`, as the system assigns on iOS 18).
+ *
+ * mode: automatic | tabBar | tabSidebar. selected-tab: an identifier (markup form of selectedTab).
+ * Compact width → bottom UITabBar (filtered by compactTabIdentifiers). Regular width on iPad → floating tab bar in
+ * the navigation bar row and, with .tabSidebar / .automatic, a sidebar (tabBarController.sidebar).
+ * Events: didSelectTab { identifier, tab }.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
@@ -23,8 +33,9 @@ import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { FloatingTab } from '../organisms/tab-bar.js';
 import type { UIMenuAction, UIContextMenuConfiguration } from '../../foundation/menu.js';
-import type { UIListContentConfiguration } from '../molecules/list-content-configuration.js';
-import '../molecules/list-content-view.js';
+import { UIListContentConfiguration } from '../molecules/list-content-configuration.js';
+import type { UICellAccessory } from '../molecules/cell-accessory.js';
+import type { UIBackgroundConfiguration } from '../molecules/collection-view-cell.js';
 import type { UINavigationController } from './navigation-controller.js';
 import type { UIViewController } from './view-controller.js';
 import '../organisms/tab-bar.js';
@@ -33,6 +44,14 @@ import '../molecules/collection-view-list-cell.js';
 
 export type UITabPlacement = 'automatic' | 'default' | 'optional' | 'movable' | 'pinned' | 'fixed' | 'sidebarOnly';
 export type UITabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
+
+/** UITab(title:image:identifier:viewControllerProvider:) */
+export interface UITabInit {
+  title?: string;
+  image?: string | null;
+  identifier?: string;
+  viewControllerProvider?: ((tab: UITab) => HTMLElement) | null;
+}
 
 export class UITab extends UIView {
   static override properties = {
@@ -60,25 +79,52 @@ export class UITab extends UIView {
     :host { position: absolute; inset: 0; display: none; }
     :host([data-selected]) { display: block; }
   `];
-  /** UITab(title:image:identifier:viewControllerProvider:): builds the tab's view controller on first use. */
+
+  constructor(init: UITabInit = {}) {
+    super();
+    if (init.title !== undefined) this.title = init.title;
+    if (init.image !== undefined) this.image = init.image;
+    if (init.identifier !== undefined) this.identifier = init.identifier;
+    if (init.viewControllerProvider) this.viewControllerProvider = init.viewControllerProvider;
+  }
+
+  /** UITab.viewControllerProvider: builds the tab's view controller on first use. */
   viewControllerProvider: ((tab: UITab) => HTMLElement) | null = null;
   #providedViewController: HTMLElement | null = null;
   /** UITab.viewController: the provider's result (created once), else the tab's first element child. */
   get viewController(): HTMLElement | null {
     if (!this.#providedViewController && this.viewControllerProvider) this.#providedViewController = this.viewControllerProvider(this);
-    return this.#providedViewController ?? (this.firstElementChild as HTMLElement | null);
+    if (this.#providedViewController) return this.#providedViewController;
+    return this instanceof UITabGroup ? null : this.firstElementChild as HTMLElement | null;
   }
+  /** UITab.parent */
   get parentGroup(): UITabGroup | null { return this.parentElement instanceof UITabGroup ? this.parentElement : null; }
+  /** UITab.tabBarController */
+  get tabBarController(): UITabBarController | null { return this.closest('ui-tab-bar-controller'); }
   /** In a group with a managing navigation controller, the tab's view controller is shown on that stack. */
   get isManaged(): boolean { return !!this.parentGroup?.managingNavigationController; }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    // Titles, images, badges and visibility show in the bars and sidebar.
+    this.tabBarController?.requestUpdate();
+  }
   protected override render() { return html`<slot></slot>`; }
 }
 define('ui-tab', UITab);
 
 export class UISearchTab extends UITab {
-  constructor() { super(); this.title = 'Search'; this.image = 'magnifyingglass'; this.identifier = 'search'; }
+  /** The identifier UIKit assigns a search tab on iOS 18. */
+  static readonly identifier = 'com.apple.UIKit.Search';
+  /** UISearchTab(viewControllerProvider:) */
+  constructor(viewControllerProvider?: ((tab: UITab) => HTMLElement) | null) {
+    super({ title: 'Search', image: 'magnifyingglass', identifier: UISearchTab.identifier, viewControllerProvider: viewControllerProvider ?? null });
+  }
 }
 define('ui-search-tab', UISearchTab);
+
+/** UITabGroup(title:image:identifier:children:viewControllerProvider:) */
+export interface UITabGroupInit extends UITabInit { children?: UITab[] }
 
 export class UITabGroup extends UITab {
   static override properties = {
@@ -90,11 +136,59 @@ export class UITabGroup extends UITab {
   allowsReordering = false;
   /** UITabGroup.sidebarActions: rows after the group's tabs in the sidebar (e.g. "New Project"). */
   sidebarActions: UIMenuAction[] = [];
-  get children_(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }
-  /** UITabGroup.managingNavigationController: a <ui-navigation-controller> child. Its root is the group's screen. */
+  /** UITabGroup.displayOrderIdentifiers: the user's order for the children (sidebar reordering). */
+  displayOrderIdentifiers: string[] = [];
+
+  constructor(init: UITabGroupInit = {}) {
+    super(init);
+    if (init.children) this.childTabs = init.children;
+  }
+
+  /** UITabGroup.children (renamed: `children` is the DOM's). Assigning replaces the group's tabs, keeping instances. */
+  get childTabs(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }
+  set childTabs(tabs: UITab[]) {
+    for (const t of this.childTabs) if (!tabs.includes(t)) t.remove();
+    for (const t of tabs) this.append(t);
+    this.tabBarController?.requestUpdate();
+  }
+  /** UITabGroup.displayOrder: the children in displayOrderIdentifiers order. */
+  get displayOrder(): UITab[] {
+    const kids = this.childTabs;
+    if (!this.displayOrderIdentifiers.length) return kids;
+    const rank = new Map(this.displayOrderIdentifiers.map((id, i) => [id, i]));
+    return [...kids].sort((a, b) => (rank.get(a.identifier) ?? Infinity) - (rank.get(b.identifier) ?? Infinity));
+  }
+  /** UITabGroup.selectedChild */
+  get selectedChild(): UITab | null {
+    const sel = this.tabBarController?.selectedTab ?? null;
+    return sel && sel.parentGroup === this ? sel : null;
+  }
+  set selectedChild(tab: UITab | null) {
+    const tbc = this.tabBarController;
+    if (tbc) tbc.selectedTab = tab ?? this;
+  }
+  /** UITabGroup.managingNavigationController: one stack for the whole group (a <ui-navigation-controller> child). */
   get managingNavigationController(): UINavigationController | null {
     return this.querySelector(':scope > ui-navigation-controller');
   }
+  set managingNavigationController(nav: UINavigationController | null) {
+    const old = this.managingNavigationController;
+    if (old === nav) return;
+    old?.remove();
+    if (nav) this.prepend(nav);
+    this.tabBarController?.requestUpdate();
+  }
+  /**
+   * The group's own screen on its managing stack: viewControllerProvider's result, or (markup) the managing
+   * navigation controller's first view controller.
+   */
+  override get viewController(): HTMLElement | null {
+    const provided = super.viewController;
+    if (provided) return provided;
+    this.#markupRoot ??= this.managingNavigationController?.querySelector(':scope > ui-view-controller') as HTMLElement | null ?? null;
+    return this.#markupRoot;
+  }
+  #markupRoot: HTMLElement | null = null;
   static override styles = [UIView.baseStyles, css`
     :host { display: contents; }
     ::slotted(ui-navigation-controller) { position: absolute; inset: 0; display: none; }
@@ -103,68 +197,191 @@ export class UITabGroup extends UITab {
 }
 define('ui-tab-group', UITabGroup);
 
-/** UITabSidebarItem: what the sidebar delegate may customise for a tab's row (iOS 18 UITabSidebarItem). */
-export interface UITabSidebarItem { tab: UITab; imageTintColor?: string | null; accessories?: { type: 'label'; text: string }[] }
+/** UITabSidebarItem.Request */
+export interface UITabSidebarItemRequest { content: UITabSidebarItemContent }
+/** UITabSidebarItem.Content: `.tab(UITab)` or `.action(UIAction)`. */
+export type UITabSidebarItemContent = { kind: 'tab'; tab: UITab } | { kind: 'action'; action: UIMenuAction };
 
-/** UITabBarControllerSidebarDelegate */
+/** UITabSidebarItem (iOS 18): a sidebar row the delegate can customise. */
+export class UITabSidebarItem {
+  readonly content: UITabSidebarItemContent;
+  #content: UIListContentConfiguration | null = null;
+  /** UITabSidebarItem.backgroundConfiguration */
+  backgroundConfiguration: UIBackgroundConfiguration | null = null;
+  /** UITabSidebarItem.accessories (default: the tab's badge) */
+  accessories: UICellAccessory[] | null = null;
+  /** @internal */ configurationState: { isSelected: boolean } = { isSelected: false };
+  /** @internal */ needsUpdate = true;
+
+  /** UITabSidebarItem(request:) */
+  constructor(readonly request: UITabSidebarItemRequest) { this.content = request.content; }
+
+  /** UITabSidebarItem.defaultContentConfiguration(): a sidebar cell with the tab's title, subtitle and image. */
+  defaultContentConfiguration(): UIListContentConfiguration {
+    const c = UIListContentConfiguration.sidebarCell();
+    if (this.content.kind === 'tab') {
+      c.text = this.content.tab.title; c.secondaryText = this.content.tab.subtitle; c.image = this.content.tab.image;
+    } else {
+      c.text = this.content.action.title; c.image = this.content.action.image ?? null;
+      c.textProperties.color = 'tint'; c.imageProperties.tintColor = 'tint';
+    }
+    return c;
+  }
+  /** UITabSidebarItem.contentConfiguration: until set, the default configuration, kept current with the tab. */
+  get contentConfiguration(): UIListContentConfiguration { return this.#content?.copy() ?? this.defaultContentConfiguration(); }
+  set contentConfiguration(c: UIListContentConfiguration | null) { this.#content = c?.copy() ?? null; }
+}
+
+/** UITabBarController.Sidebar.Animating: run work alongside / after a sidebar show or hide. */
+export interface UITabBarControllerSidebarAnimating {
+  addAnimations(animations: () => void): void;
+  addCompletion(completion: () => void): void;
+}
+
+/** UITabBarController.Sidebar.Delegate */
 export interface UITabBarControllerSidebarDelegate {
-  /** tabBarController(_:sidebar:itemFor:): customise a tab's row, e.g. tint a project's symbol with its colour. */
-  itemFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, request: { tab: UITab }): Partial<UITabSidebarItem> | null;
+  /** tabBarController(_:sidebar:itemFor:): the row for a tab or action, on first display. */
+  itemFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, request: UITabSidebarItemRequest): UITabSidebarItem;
+  /** tabBarController(_:sidebar:update:): on state changes (selection) and after reconfigureItem(for:). */
+  update?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, item: UITabSidebarItem): void;
   /** tabBarController(_:sidebar:contextMenuConfigurationFor:): a context menu for a tab's row. */
   contextMenuConfigurationFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, tab: UITab): UIContextMenuConfiguration | null;
   /** tabBarController(_:sidebarVisibilityWillChange:animator:) */
-  sidebarVisibilityWillChange?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar): void;
+  sidebarVisibilityWillChange?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, animator: UITabBarControllerSidebarAnimating): void;
 }
 
 /** UITabBarController.Sidebar */
 export class UITabBarControllerSidebar {
   delegate: UITabBarControllerSidebarDelegate | null = null;
-  /** footerContentConfiguration (e.g. "On This Device") */
   #footer: UIListContentConfiguration | null = null;
+  #items = new Map<UITab | UIMenuAction, UITabSidebarItem>();
   constructor(private readonly tbc: UITabBarController) {}
+
+  /** isHidden (the sidebar's own toggle buttons go through it, so the delegate hears every change). */
   get isHidden() { return this.tbc.sidebarHidden; }
-  set isHidden(v: boolean) { if (v !== this.tbc.sidebarHidden) { this.delegate?.sidebarVisibilityWillChange?.(this.tbc, this); this.tbc.sidebarHidden = v; } }
-  get footerContentConfiguration() { return this.#footer; }
-  set footerContentConfiguration(c: UIListContentConfiguration | null) { this.#footer = c; this.tbc.requestUpdate(); }
+  set isHidden(v: boolean) {
+    if (v === this.tbc.sidebarHidden) return;
+    const completions: (() => void)[] = [];
+    const animations: (() => void)[] = [];
+    this.delegate?.sidebarVisibilityWillChange?.(this.tbc, this, { addAnimations: (a) => animations.push(a), addCompletion: (c) => completions.push(c) });
+    this.tbc.sidebarHidden = v;
+    animations.forEach((a) => a());
+    const { duration } = springEasing(systemTransitions.navigationPush);
+    void this.tbc.updateComplete.then(() => setTimeout(() => completions.forEach((c) => c()), duration));
+  }
+  /** footerContentConfiguration: a row after the list (e.g. "On This Device · 3 projects"). */
+  get footerContentConfiguration() { return this.#footer?.copy() ?? null; }
+  set footerContentConfiguration(c: UIListContentConfiguration | null) { this.#footer = c?.copy() ?? null; this.tbc.requestUpdate(); }
+
+  /** reconfigureItem(for:): asks the delegate to update the tab's row. */
+  reconfigureItem(tab: UITab) {
+    const item = this.#items.get(tab);
+    if (item) item.needsUpdate = true;
+    this.tbc.requestUpdate();
+  }
+
+  /** @internal The row for a tab or action: created through itemFor once, updated on state changes. */
+  item(content: UITabSidebarItemContent, isSelected: boolean): UITabSidebarItem {
+    const key = content.kind === 'tab' ? content.tab : content.action;
+    let item = this.#items.get(key);
+    if (!item) {
+      const request = { content };
+      item = this.delegate?.itemFor?.(this.tbc, this, request) ?? new UITabSidebarItem(request);
+      item.configurationState = { isSelected };
+      item.needsUpdate = false;
+      this.#items.set(key, item);
+    }
+    if (item.needsUpdate || item.configurationState.isSelected !== isSelected) {
+      item.configurationState = { isSelected };
+      item.needsUpdate = false;
+      this.delegate?.update?.(this.tbc, this, item);
+    }
+    return item;
+  }
+}
+
+/** UITabBarControllerDelegate (the iOS 18 tab methods). */
+export interface UITabBarControllerDelegate {
+  /** tabBarController(_:shouldSelectTab:) */
+  shouldSelectTab?(tabBarController: UITabBarController, tab: UITab): boolean;
+  /** tabBarController(_:didSelectTab:previousTab:) */
+  didSelectTab?(tabBarController: UITabBarController, selectedTab: UITab, previousTab: UITab | null): void;
+  /**
+   * tabBarController(_:displayedViewControllersFor:proposedViewControllers:): called once per level of the selected
+   * tree when a managing navigation controller's stack is built. Return [] to drop the level.
+   */
+  displayedViewControllersFor?(tabBarController: UITabBarController, tab: UITab, proposedViewControllers: HTMLElement[]): HTMLElement[];
+  /** tabBarController(_:displayOrderDidChangeFor:) */
+  displayOrderDidChangeFor?(tabBarController: UITabBarController, group: UITabGroup): void;
 }
 
 export class UITabBarController extends UIView {
   static override properties = {
     ...UIView.properties,
     mode: {},
-    selectedTab: { attribute: 'selected-tab' },
+    selectedTabIdentifier: { attribute: 'selected-tab' },
     sidebarHidden: { type: Boolean, attribute: 'sidebar-hidden' },
     isTabBarHidden: { type: Boolean, attribute: 'tab-bar-hidden' },
     sidebarPreferredLayout: { attribute: 'sidebar-preferred-layout' },
+    compactTabIdentifiers: { attribute: false },
   };
   mode: UITabBarControllerMode = 'automatic';
-  selectedTab: string | null = null;
+  /** The selected tab's identifier (markup: selected-tab). */
+  selectedTabIdentifier: string | null = null;
   sidebarHidden = true;
   isTabBarHidden = false;
   /** UITabBarControllerSidebar.preferredLayout */
   sidebarPreferredLayout: 'automatic' | 'overlap' | 'tile' = 'automatic';
+  /** UITabBarController.compactTabIdentifiers: the tabs the compact tab bar shows, in order (null: all). */
+  compactTabIdentifiers: string[] | null = null;
+  /** UITabBarController.delegate */
+  delegate: UITabBarControllerDelegate | null = null;
   private mo?: MutationObserver;
   /** UITabBarController.sidebar (iOS 18) */
   readonly sidebar = new UITabBarControllerSidebar(this);
 
-  /** UITabBarController.tabs (top level) */
+  /** UITabBarController.tabs (top level). Assigning replaces them, keeping instances. */
   get tabs(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }
-  /** Every leaf tab, flattening groups. */
-  get leafTabs(): UITab[] { return this.tabs.flatMap((t) => (t instanceof UITabGroup ? t.children_ : [t])); }
-  /** The selected tab: a leaf, or a managed group showing its own root screen. */
-  private get selected(): UITab | null {
-    const managedGroup = this.tabs.find((t): t is UITabGroup => t instanceof UITabGroup && !!t.managingNavigationController && t.identifier === this.selectedTab);
-    if (managedGroup && !managedGroup.isTabHidden) return managedGroup;
-    const leaves = this.leafTabs.filter((t) => !t.isTabHidden);
-    return leaves.find((t) => t.identifier === this.selectedTab) ?? leaves[0] ?? null;
+  set tabs(tabs: UITab[]) {
+    for (const t of this.tabs) if (!tabs.includes(t)) t.remove();
+    for (const t of tabs) this.append(t);
+    this.requestUpdate();
   }
+  /** Every leaf tab, flattening groups. */
+  get leafTabs(): UITab[] { return this.tabs.flatMap((t) => (t instanceof UITabGroup ? t.childTabs : [t])); }
+  /** tab(forIdentifier:) */
+  tab(forIdentifier: string): UITab | null {
+    for (const t of this.tabs) {
+      if (t.identifier === forIdentifier) return t;
+      if (t instanceof UITabGroup) { const c = t.childTabs.find((x) => x.identifier === forIdentifier); if (c) return c; }
+    }
+    return null;
+  }
+
+  /** UITabBarController.selectedTab: a leaf tab, or a group (a managed group shows its own screen). */
+  get selectedTab(): UITab | null {
+    const visible = (t: UITab | null) => (t && !t.isTabHidden ? t : null);
+    const picked = this.selectedTabIdentifier ? visible(this.tab(this.selectedTabIdentifier)) : null;
+    const resolve = (t: UITab | null): UITab | null => {
+      if (!t) return null;
+      if (t instanceof UITabGroup && !t.managingNavigationController) return t.childTabs.find((c) => !c.isTabHidden) ?? null;
+      return t;
+    };
+    return resolve(picked) ?? resolve(this.tabs.find((t) => !t.isTabHidden) ?? null);
+  }
+  set selectedTab(tab: UITab | null) { this.selectedTabIdentifier = tab?.identifier ?? null; }
+
+  /** setTabBarHidden(_:animated:) */
+  setTabBarHidden(hidden: boolean, _animated = true) { this.isTabBarHidden = hidden; }
+
   /** The group whose managing navigation controller is on screen, if any. */
   private get activeManagedGroup(): UITabGroup | null {
-    const sel = this.selected;
+    const sel = this.selectedTab;
     if (sel instanceof UITabGroup) return sel;
     return sel?.isManaged ? sel.parentGroup : null;
   }
   private shownInManaged: UITab | null = null;
+  private previousSelection: UITab | null = null;
   private get floating() { return this.traitCollection.horizontalSizeClass === 'regular' && this.traitCollection.userInterfaceIdiom === 'pad'; }
   /** .tabSidebar always offers the sidebar; .automatic only when there is something sidebar-only to show (tab groups). */
   private get sidebarAvailable() {
@@ -175,10 +392,9 @@ export class UITabBarController extends UIView {
     :host { display: block; position: relative; height: 100%; overflow: hidden; }
     .content { position: absolute; inset: 0; }
     .sidebar { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 20; background: var(--ui-color-secondary-system-background);
-      border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px); }
-    .sidebar { display: flex; flex-direction: column; }
+      border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px);
+      display: flex; flex-direction: column; }
     .sidebar ui-collection-view { flex: 1; min-height: 0; background: transparent !important; }
-    .sidebar .footer { flex: none; padding: 8px 20px calc(8px + var(--ui-safe-area-bottom, 0px)); }
     .sidebar .top { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; padding-inline: 16px; }
     ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
@@ -193,26 +409,48 @@ export class UITabBarController extends UIView {
   override disconnectedCallback() { super.disconnectedCallback(); this.mo?.disconnect(); this.removeEventListener('didShow', this.onDidShow); }
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
 
+  /** A user selection (bar, sidebar): asks the delegate, then selects. */
   private select(identifier: string) {
-    this.selectedTab = identifier;
-    this.dispatchEvent(new CustomEvent('didSelectTab', { bubbles: true, composed: true, detail: { identifier } }));
+    const tab = this.tab(identifier);
+    if (!tab || (this.delegate?.shouldSelectTab && !this.delegate.shouldSelectTab(this, tab))) return;
+    this.selectedTab = tab;
+    // A sidebar overlaying the content closes after a selection (§ probe: portrait 13" iPad).
+    if (this.floating && !this.sidebarHidden && !this.sidebarTiles) this.sidebar.isHidden = true;
   }
 
-  /** Popping a managed stack back to the group's root makes the group the selected tab, as in UIKit. */
+  /** Popping a managed stack back to the group's own screen makes the group the selected tab, as in UIKit. */
   private onDidShow = (e: Event) => {
     const group = this.activeManagedGroup;
     const nav = group?.managingNavigationController;
     const shown = (e as CustomEvent<{ viewController: UIViewController }>).detail?.viewController;
     if (!group || !nav || e.target !== nav || !shown) return;
-    if (shown === nav.viewControllers[0] && this.selectedTab !== group.identifier) {
+    if (shown === group.viewController && this.selectedTab !== group) {
       this.shownInManaged = group;
-      this.select(group.identifier);
+      this.selectedTab = group;
     }
   };
 
+  /** The managing stack for a selection, level by level (the group's screen, then the child's), through the delegate. */
+  private managedStack(group: UITabGroup, sel: UITab): HTMLElement[] {
+    const levels: UITab[] = sel === group ? [group] : [group, sel];
+    return levels.flatMap((level) => {
+      const vc = level.viewController;
+      const proposed = vc ? [vc] : [];
+      return this.delegate?.displayedViewControllersFor?.(this, level, proposed) ?? proposed;
+    });
+  }
+
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    const sel = this.selected;
+    const sel = this.selectedTab;
+    if (sel !== this.previousSelection) {
+      const previous = this.previousSelection;
+      this.previousSelection = sel;
+      if (sel && previous) {
+        this.delegate?.didSelectTab?.(this, sel, previous);
+        this.dispatchEvent(new CustomEvent('didSelectTab', { bubbles: true, composed: true, detail: { identifier: sel.identifier, tab: sel } }));
+      }
+    }
     const group = this.activeManagedGroup;
     for (const t of this.leafTabs) {
       const show = t === sel && !t.isManaged;
@@ -224,36 +462,46 @@ export class UITabBarController extends UIView {
       }
     }
     for (const g of this.tabs) if (g instanceof UITabGroup) g.managingNavigationController?.toggleAttribute('data-selected', g === group);
-    // Managed group: the stack is [group root] for the group itself, [group root, child] for a child tab.
     if (group && sel && sel !== this.shownInManaged) {
       const nav = group.managingNavigationController!;
-      const root = nav.viewControllers[0];
-      if (sel === group) { if (nav.viewControllers.length > 1) void nav.popToRootViewController(false); }
-      else {
-        const vc = sel.viewController as UIViewController | null;
-        if (root && vc) nav.setViewControllers(vc === root ? [root] : [root, vc]);
+      const stack = this.managedStack(group, sel) as UIViewController[];
+      const current = nav.viewControllers;
+      if (stack.length && (stack.length !== current.length || stack.some((v, i) => v !== current[i]))) {
+        // Back to the group's screen on the same stack: pop, as UIKit does.
+        if (sel === group && current[0] === stack[0] && stack.length === 1) void nav.popToRootViewController(false);
+        else nav.setViewControllers(stack);
       }
       this.shownInManaged = sel;
     }
   }
 
+  private get sidebarTiles() {
+    const winW = this.getBoundingClientRect().width || 1024;
+    // probe: .automatic overlaps (and dims) the content in portrait on a 13" iPad, tiles when the window is wide.
+    return this.sidebarPreferredLayout === 'tile' || (this.sidebarPreferredLayout === 'automatic' && winW >= 1100);
+  }
+
   protected override render() {
-    const sel = this.selected;
+    const sel = this.selectedTab;
     const floating = this.floating;
     const showSidebar = this.sidebarAvailable && !this.sidebarHidden;
     const sidebarW = metric('sidebarWidth', this.traitCollection.metricIdiom);
-    // probe: .automatic overlaps (and dims) the content in portrait on a 13" iPad, tiles when the window is wide.
-    const winW = this.getBoundingClientRect().width || 1024;
-    const tile = this.sidebarPreferredLayout === 'tile' || (this.sidebarPreferredLayout === 'automatic' && winW >= 1100);
+    const tile = this.sidebarTiles;
     const { easing, duration } = springEasing(systemTransitions.navigationPush);
-    // Top-level items shown in the bar: leaf tabs and groups (groups select their first child).
-    // A managed group is one item (its own screen); an unmanaged group selects its first child.
-    const barId = (t: UITab) => (t instanceof UITabGroup && !t.managingNavigationController ? (t.children_[0]?.identifier ?? t.identifier) : t.identifier);
-    const barTabs: FloatingTab[] = this.tabs.filter((t) => !t.isTabHidden && t.preferredPlacement !== 'sidebarOnly').map((t) => ({
+    // Top-level items shown in the bar: leaf tabs and groups. A managed group is one item (its own screen); an
+    // unmanaged group selects its first child.
+    const barId = (t: UITab) => (t instanceof UITabGroup && !t.managingNavigationController ? (t.childTabs[0]?.identifier ?? t.identifier) : t.identifier);
+    // probe (iOS 18.2): .sidebarOnly keeps a tab out of the floating bar only; compactTabIdentifiers filters the compact bar.
+    const compactIds = this.compactTabIdentifiers;
+    const barSource = floating
+      ? this.tabs.filter((t) => t.preferredPlacement !== 'sidebarOnly')
+      : compactIds ? compactIds.map((id) => this.tabs.find((t) => t.identifier === id)).filter((t): t is UITab => !!t) : this.tabs;
+    const barTabs: FloatingTab[] = barSource.filter((t) => !t.isTabHidden).map((t) => ({
       identifier: barId(t), title: t.title, image: t.image, badgeValue: t.badgeValue,
     }));
     const selectedBarId = sel ? (sel.parentGroup ? barId(sel.parentGroup) : sel.identifier) : null;
     const contentInset = showSidebar && tile ? `${sidebarW}px` : '0px';
+    const footer = this.sidebar.footerContentConfiguration;
     return html`
       <div class="content" part="content" style="inset-inline-start:${contentInset};transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && !showSidebar ? '--ui-nav-inline-title-display:none;' : ''}">
         <slot></slot>
@@ -269,11 +517,11 @@ export class UITabBarController extends UIView {
           <ui-collection-view list-appearance="sidebar" .scrolls=${true} .contextMenuProvider=${(cell: HTMLElement) => this.sidebarContextMenu(cell)}>
             <ui-list-section>${this.tabs.filter((t) => !(t instanceof UITabGroup) && !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}</ui-list-section>
             ${this.tabs.filter((t): t is UITabGroup => t instanceof UITabGroup && !t.isTabHidden).map((g) => html`<ui-list-section .header=${g.title} collapsible>
-              ${g.children_.filter((t) => !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}
-              ${g.sidebarActions.map((a) => html`<ui-collection-view-list-cell configuration="sidebarCell" .text=${a.title} .image=${a.image} text-color="tint" image-tint-color="tint"
-                  @didSelectItem=${(e: CustomEvent<{ cell: HTMLElement & { isSelected: boolean } }>) => { e.stopPropagation(); e.detail.cell.isSelected = false; a.handler?.(a); }}></ui-collection-view-list-cell>`)}</ui-list-section>`)}
-          </ui-collection-view>
-          ${this.sidebar.footerContentConfiguration ? html`<ui-list-content-view class="footer" part="sidebar-footer" .contentConfiguration=${this.sidebar.footerContentConfiguration}></ui-list-content-view>` : nothing}</div>` : nothing}
+              ${g.displayOrder.filter((t) => !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}
+              ${g.sidebarActions.map((a) => this.sidebarActionCell(a))}</ui-list-section>`)}
+            ${footer ? html`<ui-list-section><ui-collection-view-list-cell configuration="sidebarCell" part="sidebar-footer" selectable="false"
+                .contentConfiguration=${footer}></ui-collection-view-list-cell></ui-list-section>` : nothing}
+          </ui-collection-view></div>` : nothing}
       ${!floating && !this.isTabBarHidden ? html`<ui-tab-bar part="tab-bar" .selectedIndex=${Math.max(0, barTabs.findIndex((b) => b.identifier === selectedBarId))}
           @didSelectItem=${(e: CustomEvent) => { e.stopPropagation(); this.select(barTabs[e.detail.index].identifier); }}>
           ${barTabs.map((t) => html`<ui-tab-bar-item .title=${t.title} .image=${t.image ?? null} .badgeValue=${t.badgeValue ?? null}></ui-tab-bar-item>`)}
@@ -282,16 +530,22 @@ export class UITabBarController extends UIView {
 
   private sidebarContextMenu(cell: HTMLElement): UIContextMenuConfiguration | null {
     const id = (cell as HTMLElement & { dataset: DOMStringMap }).dataset.tab;
-    const tab = this.leafTabs.find((t) => t.identifier === id);
+    const tab = id ? this.tab(id) : null;
     return tab ? this.sidebar.delegate?.contextMenuConfigurationFor?.(this, this.sidebar, tab) ?? null : null;
   }
 
   private sidebarCell(t: UITab, sel: UITab | null) {
-    const custom = this.sidebar.delegate?.itemFor?.(this, this.sidebar, { tab: t }) ?? null;
-    return html`<ui-collection-view-list-cell configuration="sidebarCell" data-tab=${t.identifier} .text=${t.title} .image=${t.image} ?selected=${t === sel}
-      .imageTintColor=${custom?.imageTintColor ?? null}
-      .accessories=${custom?.accessories ?? (t.badgeValue ? [{ type: 'label', text: t.badgeValue }] : [])}
+    const item = this.sidebar.item({ kind: 'tab', tab: t }, t === sel);
+    const accessories = item.accessories ?? (t.badgeValue ? [{ type: 'label' as const, text: t.badgeValue }] : []);
+    return html`<ui-collection-view-list-cell configuration="sidebarCell" data-tab=${t.identifier} ?selected=${t === sel}
+      .contentConfiguration=${item.contentConfiguration} .accessories=${accessories}
       @didSelectItem=${(e: Event) => { e.stopPropagation(); this.select(t.identifier); }}></ui-collection-view-list-cell>`;
+  }
+
+  private sidebarActionCell(a: UIMenuAction) {
+    const item = this.sidebar.item({ kind: 'action', action: a }, false);
+    return html`<ui-collection-view-list-cell configuration="sidebarCell" .contentConfiguration=${item.contentConfiguration}
+      @didSelectItem=${(e: CustomEvent<{ cell: HTMLElement & { isSelected: boolean } }>) => { e.stopPropagation(); e.detail.cell.isSelected = false; a.handler?.(a); }}></ui-collection-view-list-cell>`;
   }
 }
 define('ui-tab-bar-controller', UITabBarController);

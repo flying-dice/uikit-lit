@@ -12,3 +12,7 @@ stories/fixtures/
 # Apple artwork extracted locally (SF Symbols outlines, SF fonts): never commit or publish. See README → Apple assets.
 apple-assets/
 scripts/fonts/.cache/
+
+# The parity screenshot sets (examples/projects/parity/uikit/capture.py, and the web capture): local only, ~230 MB,
+# regenerated deterministically (pinned clock). The manifest and capture scripts are committed.
+examples/projects/parity/**/*.png

@@ -382,6 +382,11 @@ export class UIView extends LitElement {
     if (mask.includes('flexibleHeight')) { st.height = 'auto'; st.bottom = `${H - r.origin.y - r.size.height}px`; } else { st.height = `${r.size.height}px`; st.bottom = 'auto'; }
   }
 
+  /** sizeThatFits(_:): the size the view needs within `size` (the width is kept, the height fits the content). */
+  sizeThatFits(size: CGSize): CGSize {
+    return this.systemLayoutSizeFitting({ width: size.width, height: 0 }, { withHorizontalFittingPriority: 1000, verticalFittingPriority: 50 });
+  }
+
   /** UIView.layoutFittingCompressedSize: the smallest size; pass its height to fit to the content's height. */
   static readonly layoutFittingCompressedSize: CGSize = { width: 0, height: 0 };
   /** UIView.layoutFittingExpandedSize: the largest size. */

@@ -68,6 +68,20 @@ export class UserDefaults {
   }
   /** removeObject(forKey:) */
   removeObject(forKey: string) { try { storage()?.removeItem(this.#key(forKey)); } catch { /* blocked */ } }
+  /** dictionaryRepresentation(): every key with its value — registered defaults, stored values, then arguments. */
+  dictionaryRepresentation(): Record<string, UserDefaultsValue> {
+    const out: Record<string, UserDefaultsValue> = Object.fromEntries(this.#registered);
+    const s = storage();
+    const prefix = this.#key('');
+    if (s) {
+      for (let i = 0; i < s.length; i++) {
+        const k = s.key(i);
+        if (k?.startsWith(prefix)) { const v = this.object(k.slice(prefix.length)); if (v !== undefined) out[k.slice(prefix.length)] = v; }
+      }
+    }
+    for (const [k, v] of this.#arguments) out[k] = v;
+    return out;
+  }
   /** register(defaults:): fallbacks for keys that have no value. */
   register(defaults: Record<string, UserDefaultsValue>) { for (const [k, v] of Object.entries(defaults)) this.#registered.set(k, v); }
 }

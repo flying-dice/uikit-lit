@@ -10,7 +10,8 @@
  * Anchors: where both sides exported element frames (`<id>.json`: the UIKit capture's XCUIElements, the web capture's
  * accessibility tree), text and controls are matched by type and label and compared in points: dx, dy, dw, dh, the
  * max |Δ| per shot for text and for controls, and the unmatched elements on either side. plan.md §4's bar is ≤ 1 pt;
- * states rank by their max anchor delta.
+ * states rank by their max anchor delta. Everything ranks on the default-size variants (light, dark and the Increase
+ * Contrast pair): parity is judged at the default text size for now; AX5 is reported separately.
  *
  * Keyboard-limited: the web simulator has no software keyboard, so a UIKit shot with the keyboard up can't match
  * (DOGFOODING open gap). Such shots are detected from the keyboard's background and key colours, flagged, and their
@@ -227,8 +228,13 @@ for (const device of ['iphone', 'ipad']) {
 // report.json (committed): numbers only.
 const compared = rows.filter((r) => r.mismatch !== null);
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 100) / 100 : null);
+// Parity is judged at the default text size (the user's call): the rankings, means and the anchor gate use the
+// default-size variants only. AX5 is still captured and compared, and reported on its own.
+const isDefaultSize = (r: Row) => r.variant.endsWith('-default');
 const byState = new Map<string, Row[]>();
-for (const r of compared) byState.set(r.id, [...(byState.get(r.id) ?? []), r]);
+for (const r of compared) if (isDefaultSize(r)) byState.set(r.id, [...(byState.get(r.id) ?? []), r]);
+const ax5ByState = new Map<string, Row[]>();
+for (const r of compared) if (!isDefaultSize(r)) ax5ByState.set(r.id, [...(ax5ByState.get(r.id) ?? []), r]);
 const states = [...byState].map(([id, rs]) => ({
   id, keyboardLimited: rs.some((r) => r.keyboard),
   meanLayoutMismatch: mean(rs.map((r) => r.layout!)), meanMismatch: mean(rs.map((r) => r.mismatch!)), worstLayout: Math.max(...rs.map((r) => r.layout!)),
@@ -239,9 +245,8 @@ const anchorStates = [...byState].map(([id, rs]) => {
   const withAnchors = rs.filter((r) => r.anchors);
   if (!withAnchors.length) return null;
   const maxOf = (xs: Row[], k: 'max' | 'maxText' | 'maxControl') => xs.length ? Math.max(...xs.map((r) => r.anchors![k])) : null;
-  const defaults = withAnchors.filter((r) => r.variant.endsWith('-default'));
   return { id, keyboardLimited: rs.some((r) => r.keyboard), shots: withAnchors.length, maxAnchor: maxOf(withAnchors, 'max'), maxText: maxOf(withAnchors, 'maxText'),
-    maxControl: maxOf(withAnchors, 'maxControl'), maxAnchorDefaultSize: maxOf(defaults, 'max'),
+    maxControl: maxOf(withAnchors, 'maxControl'),
     over1: withAnchors.reduce((n, r) => n + r.anchors!.over1, 0),
     unmatchedUIKit: withAnchors.reduce((n, r) => n + r.anchors!.unmatchedUIKit.length, 0), unmatchedWeb: withAnchors.reduce((n, r) => n + r.anchors!.unmatchedWeb.length, 0) };
 }).filter((s): s is NonNullable<typeof s> => s !== null).sort((x, y) => Number(x.keyboardLimited) - Number(y.keyboardLimited) || y.maxAnchor! - x.maxAnchor!);
@@ -255,7 +260,7 @@ for (const r of rows) {
   if (r.mismatch !== null) v.compared++;
 }
 for (const [device, vs] of Object.entries(summary)) for (const [variant, v] of Object.entries(vs)) {
-  const rs = compared.filter((r) => r.device === device && r.variant === variant && rankedIds.has(r.id));
+  const rs = compared.filter((r) => r.device === device && r.variant === variant && (rankedIds.has(r.id) || !variant.endsWith('-default')));
   (v as { meanMismatch: number | null }).meanMismatch = mean(rs.map((r) => r.mismatch!));
   (v as { meanLayoutMismatch: number | null }).meanLayoutMismatch = mean(rs.map((r) => r.layout!));
 }
@@ -266,8 +271,14 @@ const report = {
     layoutMismatch: 'differing pixels with no matching colour (pixelmatch YIQ distance, threshold 0.1) within 2 device pixels in the other image, either way / all pixels, in %',
     anchors: 'XCUIElement frames vs the web accessibility tree, matched by type and label (nearest of duplicates); max |dx|, |dy|, |dw|, |dh| in points, widths skipped for wrapped, centred or stretched text; bar ≤ 1 pt; ranks the states',
   },
+  ax5: (() => {
+    const rs = compared.filter((r) => !isDefaultSize(r) && !r.keyboard);
+    return { note: 'reported separately, not ranked (parity is judged at the default text size)', shots: rs.length,
+      meanLayoutMismatch: mean(rs.map((r) => r.layout!)), meanMismatch: mean(rs.map((r) => r.mismatch!)),
+      maxAnchor: rs.some((r) => r.anchors) ? Math.max(...rs.filter((r) => r.anchors).map((r) => r.anchors!.max)) : null };
+  })(),
   overall: (() => {
-    const rs = compared.filter((r) => rankedIds.has(r.id));
+    const rs = compared.filter((r) => isDefaultSize(r) && rankedIds.has(r.id));
     return { shots: rows.length, compared: compared.length, ranked: rs.length, keyboardLimitedStates: states.length - ranked.length,
       meanLayoutMismatch: mean(rs.map((r) => r.layout!)), meanMismatch: mean(rs.map((r) => r.mismatch!)) };
   })(),
@@ -287,7 +298,7 @@ writeFileSync(join(parity, 'report.json'), JSON.stringify(report, null, 2) + '\n
 // index.html (local): UIKit | web | diff, worst first.
 mkdirSync(reportDir, { recursive: true });
 const rel = (p: string) => relative(reportDir, p).split('\\').join('/');
-const sorted = [...rows].sort((x, y) => Number(x.keyboard) - Number(y.keyboard) || (y.anchors?.max ?? -1) - (x.anchors?.max ?? -1) || (y.layout ?? 101) - (x.layout ?? 101));
+const sorted = [...rows].sort((x, y) => Number(!isDefaultSize(x)) - Number(!isDefaultSize(y)) || Number(x.keyboard) - Number(y.keyboard) || (y.anchors?.max ?? -1) - (x.anchors?.max ?? -1) || (y.layout ?? 101) - (x.layout ?? 101));
 const fmt = (f: Frame) => f.map((n) => n.toFixed(1)).join(', ');
 const anchorTable = (a: AnchorResult) => {
   const worst = (x: Anchor) => Math.max(Math.abs(x.dx), Math.abs(x.dy), Math.abs(x.dw ?? 0), Math.abs(x.dh));
@@ -313,10 +324,10 @@ ${sorted.map((r) => `<div class="row"><h2>${esc(r.id)} · ${r.device} · ${r.var
 ${r.mismatch !== null ? `<figure><img loading="lazy" src="diff/${r.device}/${r.variant}/${r.id}.png"><figcaption>diff</figcaption></figure>` : ''}</div>
 ${r.anchors ? anchorTable(r.anchors) : ''}</div>`).join('\n')}`;
 writeFileSync(join(reportDir, 'index.html'), html);
-console.log(`compared ${compared.length}/${rows.length}; mean layout mismatch ${report.overall.meanLayoutMismatch}%, pixel mismatch ${report.overall.meanMismatch}%`);
+console.log(`compared ${compared.length}/${rows.length}; default sizes: mean layout mismatch ${report.overall.meanLayoutMismatch}%, pixel mismatch ${report.overall.meanMismatch}%; AX5 (not ranked): ${report.ax5.meanLayoutMismatch}% / ${report.ax5.meanMismatch}%`);
 console.log('worst states (layout):', ranked.slice(0, 20).map((s) => `${s.id} ${s.meanLayoutMismatch}%`).join(', '));
 console.log('keyboard-limited:', states.filter((s) => s.keyboardLimited).map((s) => s.id).join(', '));
 if (anchorStates.length) {
   console.log(`anchors: ${report.anchors.shotsWithFrames} shots with frames; ${report.anchors.within1pt} ranked states within 1 pt`);
-  console.log('worst states (max anchor Δ, pt):', anchorStates.filter((s) => !s.keyboardLimited).slice(0, 20).map((s) => `${s.id} ${s.maxAnchor} (default ${s.maxAnchorDefaultSize ?? '–'})`).join(', '));
+  console.log('worst states (max anchor Δ, pt):', anchorStates.filter((s) => !s.keyboardLimited).slice(0, 20).map((s) => `${s.id} ${s.maxAnchor}`).join(', '));
 }

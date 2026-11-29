@@ -597,7 +597,7 @@ Inside an open editor, `UITextView` keeps its own text undo stack. Saving collap
 
 | Section | Header | Rows |
 |---|---|---|
-| Summary | none | One custom list cell whose `contentView` hosts a `UIListContentView` (`subtitleCell`: tile, summary text or "No summary" in `tertiaryLabel`, secondary "3 of 9 done · 2 due soon") above a `UIProgressView` (`progressTintColor` = project colour). Not selectable. |
+| Summary | none | One custom list cell whose `contentView` hosts a `UIListContentView` (`subtitleCell`: tile, summary text or "No summary" in `tertiaryLabel`, secondary "3 of 9 done · 1 due soon") above a `UIProgressView` (`progressTintColor` = project colour). Not selectable. |
 | Work | none | `UIListContentConfiguration.valueCell()` ×3: **Board** `rectangle.split.3x1` "9" · **Backlog** `list.number` "6" · **Pages** `doc.on.doc` "8". Icons are tinted with the project colour. `.disclosureIndicator()`. |
 | Due Soon | "Due Soon" | Up to 5 IssueRows: open issues overdue or due within 7 days, by due date. Hidden if empty. |
 | In Progress | "In Progress" | Up to 5 IssueRows by rank. Hidden if empty. |
@@ -1115,7 +1115,7 @@ Every wireframe assumes today is **Sunday 29 November 2026** and uses the seed d
 │ ┌────────────────────────────────┐ │
 │ │[▣] Native iOS app for the      │ │
 │ │    Trailhead hiking guide.     │ │
-│ │    3 of 9 done · 2 due soon    │ │
+│ │    3 of 9 done · 1 due soon    │ │
 │ │████████████░░░░░░░░░░░░░░░░░░  │ │
 │ └────────────────────────────────┘ │
 │ ┌────────────────────────────────┐ │
@@ -1424,7 +1424,7 @@ The back button is hidden and swipe-back is disabled while editing. **Done** sav
 │                          │  Mobile App                                                               │
 │  ⌕ Search                │         ┌──────────────────────────────────────────────────────┐          │
 │  ◷ Recent                │         │[▣] Native iOS app for the Trailhead hiking guide.    │          │
-│                          │         │    3 of 9 done · 2 due soon                          │          │
+│                          │         │    3 of 9 done · 1 due soon                          │          │
 │  PROJECTS             ⌄  │         │████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░    │          │
 │▍[▣] Mobile App           │         └──────────────────────────────────────────────────────┘          │
 │▍    MOB                  │         ┌──────────────────────────────────────────────────────┐          │
@@ -2256,7 +2256,7 @@ Home Renovation:
 **Resulting first-launch state (used by the wireframes):**
 - Projects list counts: MOB 6 open, WEB 4, HOME 3.
 - Sidebar badge: Home Renovation shows 1 (HOME-3 overdue).
-- Project Home (MOB): "3 of 9 done · 2 due soon".
+- Project Home (MOB): "3 of 9 done · 1 due soon".
 - Recent: Today has MOB-4, Offline Maps and MOB-5. Yesterday has Release Plan. Previous 7 Days has WEB-2 and Budget.
 
 ---

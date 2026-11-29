@@ -131,6 +131,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 137 | textView.sizeThatFits(CGSize(width:, height: .greatestFiniteMagnitude)).height (the page preview sizes itself) | No sizeThatFits | UIView.sizeThatFits(size) keeps the width and fits the height to the content |
 | 138 | paragraph.lineBreakMode = .byCharWrapping (the markdown renderer's code blocks) | NSParagraphStyle had no lineBreakMode | NSParagraphStyle.lineBreakMode; the text view breaks anywhere for byCharWrapping and clips or truncates for the single-line modes |
 | 139 | previewController.loadViewIfNeeded() before reading its preferredContentSize (LinkRouter's issue-link preview) | viewDidLoad ran only on first connect; no loadViewIfNeeded or isViewLoaded | loadViewIfNeeded() runs viewDidLoad now if it hasn't run; isViewLoaded |
+| 140 | systemLayoutSizeFitting in viewDidLoad of a preview loaded before it's shown (loadViewIfNeeded in LinkRouter) | A view outside the document measured as zero | A view not yet in a window is measured offscreen in the window, as UIKit measures without one |
 
 ## Open gaps
 

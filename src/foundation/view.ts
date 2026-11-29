@@ -396,13 +396,26 @@ export class UIView extends LitElement {
    * systemLayoutSizeFitting(_:withHorizontalFittingPriority:verticalFittingPriority:) — the size the view's content
    * needs. A side whose fitting priority is required (1000) takes the target's value; a lower priority sizes that
    * side to the content. Pending renders in the view's subtree are flushed first, so it can run in viewDidLoad as in
-   * UIKit. A view that isn't in the document measures as zero.
+   * UIKit. A view that isn't in a window yet is measured offscreen in the window, as UIKit measures without one.
    *
    *   stack.systemLayoutSizeFitting({ width: 308, height: UIView.layoutFittingCompressedSize.height },
    *     { withHorizontalFittingPriority: UILayoutPriority.required, verticalFittingPriority: UILayoutPriority.fittingSizeLevel })
    */
   systemLayoutSizeFitting(targetSize: CGSize, o: { withHorizontalFittingPriority?: number; verticalFittingPriority?: number } = {}): CGSize {
-    if (!this.isConnected) return { width: 0, height: 0 };
+    // Like UIKit, it works before the view is in a window: measure it offscreen in the window (for its trait styles).
+    if (!this.isConnected) {
+      const host = typeof document !== 'undefined' ? document.querySelector('ui-window') ?? document.body : null;
+      if (!host) return { width: 0, height: 0 };
+      const parent = this.parentNode, next = this.nextSibling;
+      const box = document.createElement('div');
+      box.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden;contain:layout';
+      host.append(box);
+      box.append(this);
+      try { return this.systemLayoutSizeFitting(targetSize, o); } finally {
+        if (parent) parent.insertBefore(this, next); else this.remove();
+        box.remove();
+      }
+    }
     flushPendingRenders(this);
     const fixedWidth = (o.withHorizontalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.width);
     const fixedHeight = (o.verticalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.height);

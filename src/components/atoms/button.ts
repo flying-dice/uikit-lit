@@ -13,9 +13,9 @@ import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { parseDirectionalInsets, type NSDirectionalEdgeInsets, type NSLineBreakMode } from '../../foundation/geometry.js';
-import { presentMenu, type UIMenu } from '../../foundation/menu.js';
+import { presentMenu, type UIAction, type UIMenu } from '../../foundation/menu.js';
 import { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import { metric } from '../../tokens/metrics.js';
 import { behaviors, fontDeclarations } from '../shared.js';
@@ -53,8 +53,8 @@ export class UIButtonConfiguration {
   titleLineBreakMode: NSLineBreakMode = 'byTruncatingTail';
   buttonSize: UIButtonConfigurationSize = 'medium';
   cornerStyle: UIButtonConfigurationCornerStyle = 'dynamic';
-  baseForegroundColor: string | null = null;
-  baseBackgroundColor: string | null = null;
+  baseForegroundColor: string | UIColor | null = null;
+  baseBackgroundColor: string | UIColor | null = null;
   contentInsets: NSDirectionalEdgeInsets | null = null;
   showsActivityIndicator = false;
   indicator: UIButtonConfigurationIndicator = 'automatic';
@@ -121,8 +121,8 @@ export class UIButton extends UIControl {
   titleAlignment: UIButtonConfigurationTitleAlignment | null = null;
   buttonSize: UIButtonConfigurationSize | null = null;
   cornerStyle: UIButtonConfigurationCornerStyle | null = null;
-  baseForegroundColor: string | null = null;
-  baseBackgroundColor: string | null = null;
+  baseForegroundColor: string | UIColor | null = null;
+  baseBackgroundColor: string | UIColor | null = null;
   contentInsets: NSDirectionalEdgeInsets | null = null;
   showsActivityIndicator = false;
   indicator: UIButtonConfigurationIndicator | null = null;
@@ -134,6 +134,16 @@ export class UIButton extends UIControl {
   menu: UIMenu | null = null;
   showsMenuAsPrimaryAction = false;
   changesSelectionAsPrimaryAction = false;
+
+  /**
+   * UIButton(configuration:primaryAction:) — `new UIButton({ configuration: UIButtonConfiguration.plain(), primaryAction })`.
+   * With no arguments, a system button configured through its properties or attributes.
+   */
+  constructor(init: { configuration?: UIButtonConfiguration | null; primaryAction?: UIAction | null } = {}) {
+    super();
+    if (init.configuration) this.configuration = init.configuration;
+    if (init.primaryAction) this.primaryAction = init.primaryAction;
+  }
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-flex; position: relative; vertical-align: middle; cursor: default; user-select: none; -webkit-user-select: none; outline: none; min-width: 0; }

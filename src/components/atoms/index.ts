@@ -12,3 +12,4 @@ export * from './progress-view.js';
 export * from './page-control.js';
 export * from './text-field.js';
 export * from './search-text-field.js';
+export * from './stack-view.js';

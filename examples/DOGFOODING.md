@@ -21,6 +21,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 11 | `UICollectionViewDiffableDataSource`, `CellRegistration`, `defaultContentConfiguration()`, `UICellAccessory.disclosureIndicator()` | Cells were templates with attributes, a different shape from Swift | Snapshots, ID-keyed apply that keeps unchanged cells, `reconfigureItems` / `reloadItems`, registrations, `UIListContentConfiguration`, accessory factories, list layout configuration, `delegate.didSelectItemAt` |
 | 12 | `trailingSwipeActionsConfigurationProvider` with `UIContextualAction` | Missing | Swipe to reveal, snap open, full swipe performs the first action, tap outside closes, completion handler |
 | 13 | `contextMenuConfigurationForItemsAt` with a preview and `willPerformPreviewActionForMenuWith` | Menus could only be presented from buttons | Long-press and right-click on cells, preview card or sharp source over a blurred backdrop, commit with animator completions |
+| 14 | `navigationItem.rightBarButtonItems = [editButtonItem, add]`, `setEditing(_:animated:)`, `toolbarItems` | Bar items were slotted children; no editing state | `UINavigationItem` facade over the controller's slots, `editButtonItem`, `isEditing` / `setEditing`, `setToolbarItems` |
+| 15 | `UIBarButtonItem(systemItem: .add, primaryAction: UIAction { … })` | Create the element, then set properties; `UIAction` and `UIMenuAction` were separate types | `new UIBarButtonItem({ systemItem, primaryAction, menu })`, `UIBarButtonItem.flexibleSpace()`; `UIAction` is the one action class (`new UIAction({ title, image, handler })`) |
+| 16 | `contentUnavailableConfiguration = .empty()` | Only a standalone view | `UIContentUnavailableConfiguration` (`.empty()`, `.search()`, button with style and primary action) on view controllers |
+| 17 | `UIStackView` for custom cell content | Missing (would have needed app CSS) | `<ui-stack-view>` with axis, spacing, alignment, distribution, margins |
 
 ## Open gaps
 

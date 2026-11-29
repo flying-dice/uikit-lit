@@ -17,6 +17,7 @@ export class UIContentUnavailableView extends UIView {
     text: {},
     secondaryText: { attribute: 'secondary-text' },
     buttonTitle: { attribute: 'button-title' },
+    buttonStyle: { attribute: 'button-style' },
     secondaryButtonTitle: { attribute: 'secondary-button-title' },
     alignment: {},
   };
@@ -25,6 +26,8 @@ export class UIContentUnavailableView extends UIView {
   text: string | null = null;
   secondaryText: string | null = null;
   buttonTitle: string | null = null;
+  /** The button's UIButton.Configuration style. */
+  buttonStyle: 'plain' | 'filled' | 'tinted' | 'gray' = 'plain';
   secondaryButtonTitle: string | null = null;
   alignment: 'center' | 'natural' = 'center';
 
@@ -47,7 +50,7 @@ export class UIContentUnavailableView extends UIView {
       ${text ? html`<div part="text" style="${fontDeclarations(isLoading ? 'body' : 'title2.emphasized')};color:var(--ui-color-${isLoading ? 'secondary-label' : 'label'})">${text}</div>` : nothing}
       ${this.secondaryText ? html`<div class="sec" part="secondary-text" style="${fontDeclarations('subheadline')};color:var(--ui-color-secondary-label)">${this.secondaryText}</div>` : nothing}
       ${this.buttonTitle || this.secondaryButtonTitle ? html`<div class="btn">
-        ${this.buttonTitle ? html`<ui-button configuration="plain" .title=${this.buttonTitle} @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('buttonTapped', { bubbles: true, composed: true }))}></ui-button>` : nothing}
+        ${this.buttonTitle ? html`<ui-button configuration=${this.buttonStyle} .title=${this.buttonTitle} @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('buttonTapped', { bubbles: true, composed: true }))}></ui-button>` : nothing}
         ${this.secondaryButtonTitle ? html`<ui-button configuration="plain" button-size="small" .title=${this.secondaryButtonTitle}></ui-button>` : nothing}</div>` : nothing}
       <slot></slot>`;
   }

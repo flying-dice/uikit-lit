@@ -7,6 +7,7 @@
  */
 import type { PropertyValues } from 'lit';
 import { UIView } from './view.js';
+import type { UIAction } from './menu.js';
 
 export type UIControlEvent =
   | 'touchDown' | 'touchDownRepeat' | 'touchDragInside' | 'touchDragOutside' | 'touchDragEnter' | 'touchDragExit'
@@ -16,15 +17,8 @@ export type UIControlEvent =
 export type UIControlContentHorizontalAlignment = 'center' | 'left' | 'right' | 'fill' | 'leading' | 'trailing';
 export type UIControlContentVerticalAlignment = 'center' | 'top' | 'bottom' | 'fill';
 
-export interface UIAction {
-  title?: string;
-  subtitle?: string;
-  image?: string;
-  identifier?: string;
-  attributes?: Array<'disabled' | 'destructive' | 'hidden' | 'keepsMenuPresented'>;
-  state?: 'off' | 'on' | 'mixed';
-  handler?: (action: UIAction) => void;
-}
+/** UIControl.primaryAction: a UIAction, or any object with a handler. */
+export type UIControlPrimaryAction = UIAction | { title?: string; image?: string | null; handler?: ((action: never) => void) | null };
 
 export class UIControl extends UIView {
   static override properties = {
@@ -45,7 +39,7 @@ export class UIControl extends UIView {
   isHighlighted = false;
   contentHorizontalAlignment: UIControlContentHorizontalAlignment = 'center';
   contentVerticalAlignment: UIControlContentVerticalAlignment = 'center';
-  primaryAction: UIAction | null = null;
+  primaryAction: UIControlPrimaryAction | null = null;
 
   /** UIControl.State bits */
   get state(): { normal: boolean; highlighted: boolean; disabled: boolean; selected: boolean } {
@@ -66,7 +60,7 @@ export class UIControl extends UIView {
   /** -[UIControl sendActionsForControlEvents:] */
   sendActions(event: UIControlEvent, detail: unknown = undefined) {
     this.dispatchEvent(new CustomEvent(event, { bubbles: true, composed: true, detail }));
-    if (event === 'primaryActionTriggered' && this.primaryAction?.handler) this.primaryAction.handler(this.primaryAction);
+    if (event === 'primaryActionTriggered' && this.primaryAction?.handler) (this.primaryAction.handler as (a: unknown) => void)(this.primaryAction);
   }
 
   /** Whether touchUpInside should also fire primaryActionTriggered (buttons yes, value controls no). */

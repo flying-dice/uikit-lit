@@ -12,7 +12,7 @@ import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
-import { presentMenu, type UIMenu } from '../../foundation/menu.js';
+import { presentMenu, type UIMenu, type UIAction } from '../../foundation/menu.js';
 import { sysFont, behaviors } from '../shared.js';
 import '../atoms/image-view.js';
 import '../../foundation/shape.js';
@@ -55,6 +55,22 @@ export class UIBarButtonItem extends UIControl {
   menu: UIMenu | null = null;
   changesSelectionAsPrimaryAction = false;
   isHidden = false;
+
+  /** Swift's initializers as one options object: UIBarButtonItem(systemItem:primaryAction:menu:), (title:image:…). */
+  constructor(init: { title?: string; image?: string; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number } = {}) {
+    super();
+    if (init.title !== undefined) this.title = init.title;
+    if (init.image !== undefined) this.image = init.image;
+    if (init.systemItem !== undefined) this.systemItem = init.systemItem;
+    if (init.style !== undefined) this.itemStyle = init.style;
+    if (init.primaryAction !== undefined) this.primaryAction = init.primaryAction;
+    if (init.menu !== undefined) this.menu = init.menu;
+    if (init.width !== undefined) this.width = init.width;
+  }
+  /** UIBarButtonItem.flexibleSpace() */
+  static flexibleSpace() { return new UIBarButtonItem({ systemItem: 'flexibleSpace' }); }
+  /** UIBarButtonItem.fixedSpace(_:) */
+  static fixedSpace(width: number) { return new UIBarButtonItem({ systemItem: 'fixedSpace', width }); }
 
   get isSpace() { return this.systemItem === 'flexibleSpace' || this.systemItem === 'fixedSpace'; }
   /** True when the item shows a glyph and no title (navigation bars pad these on both sides). */

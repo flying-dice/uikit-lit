@@ -24,7 +24,10 @@ import type { UISplitViewController } from './split-view-controller.js';
 import type { UITabBarController } from './tab-bar-controller.js';
 import '../organisms/navigation-bar.js';
 import '../organisms/toolbar.js';
-import '../molecules/bar-button-item.js';
+import { UIBarButtonItem } from '../molecules/bar-button-item.js';
+import '../molecules/content-unavailable-view.js';
+import type { UIContentUnavailableConfiguration } from '../molecules/content-unavailable-configuration.js';
+import { UINavigationItem } from './navigation-item.js';
 
 export class UIViewController extends UIView {
   static override properties = {
@@ -46,6 +49,7 @@ export class UIViewController extends UIView {
     isToolbarHidden: { attribute: false },
     showsDisplayModeButton: { attribute: false },
     contentOffsetY: { state: true },
+    contentUnavailable: { state: true },
   };
   override title = '';
   prompt: string | null = null;
@@ -75,6 +79,7 @@ export class UIViewController extends UIView {
     ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)); --ui-safe-area-top-bar: var(--ui-m-navigation-bar-top); }
     ui-toolbar { position: absolute; left: 0; right: 0; bottom: 0; }
     .bar-layer { transition: opacity 0.25s; }
+    .unavailable { position: absolute; left: 0; right: 0; }
   `];
 
   private didLoadView = false;
@@ -98,6 +103,45 @@ export class UIViewController extends UIView {
   viewWillDisappear(_animated: boolean): void {}
   /** -[UIViewController viewDidDisappear:] */
   viewDidDisappear(_animated: boolean): void {}
+
+  /** UIViewController.navigationItem: title, bar button items and back-button state as one object. */
+  readonly navigationItem = new UINavigationItem(this);
+
+  /** UIViewController.toolbarItems: shown in the navigation controller's toolbar (isToolbarHidden = false). */
+  get toolbarItems(): HTMLElement[] { return [...this.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.slot === 'toolbar-items'); }
+  set toolbarItems(items: HTMLElement[]) { this.setToolbarItems(items, false); }
+  /** -[UIViewController setToolbarItems:animated:] */
+  setToolbarItems(items: HTMLElement[], _animated: boolean) {
+    for (const old of this.toolbarItems) if (!items.includes(old)) old.remove();
+    for (const item of items) { item.slot = 'toolbar-items'; this.append(item); }
+  }
+
+  // ── Editing ──
+  #editing = false;
+  #editButtonItem: UIBarButtonItem | null = null;
+  /** UIViewController.isEditing */
+  get isEditing() { return this.#editing; }
+  set isEditing(v: boolean) { this.setEditing(v, false); }
+  /** -[UIViewController setEditing:animated:]: override to propagate (e.g. collectionView.isEditing = editing), calling super. */
+  setEditing(editing: boolean, _animated: boolean) {
+    this.#editing = editing;
+    if (this.#editButtonItem) { this.#editButtonItem.systemItem = editing ? 'done' : 'edit'; }
+  }
+  /** UIViewController.editButtonItem: Edit ⇄ Done, toggling setEditing(_:animated:). */
+  get editButtonItem(): UIBarButtonItem {
+    if (!this.#editButtonItem) {
+      const item = new UIBarButtonItem({ systemItem: this.#editing ? 'done' : 'edit' });
+      item.addEventListener('primaryActionTriggered', () => this.setEditing(!this.#editing, true));
+      this.#editButtonItem = item;
+    }
+    return this.#editButtonItem;
+  }
+
+  // ── Empty states ──
+  contentUnavailable: UIContentUnavailableConfiguration | null = null;
+  /** UIViewController.contentUnavailableConfiguration: an empty state over the content; null hides it. */
+  get contentUnavailableConfiguration() { return this.contentUnavailable; }
+  set contentUnavailableConfiguration(c: UIContentUnavailableConfiguration | null) { this.contentUnavailable = c; }
 
   // ── Presentation (UIViewController.h) ──
   /** UIViewController.modalPresentationStyle */
@@ -170,7 +214,16 @@ export class UIViewController extends UIView {
           <slot name="title-view" slot="title-view"><span>${this.title}</span></slot>
           <slot name="center-items" slot="center"></slot>
         </ui-navigation-bar>` : nothing}
-      ${showToolbar ? html`<ui-toolbar class="bar-layer" part="toolbar" bar-position="bottom"><slot name="toolbar-items"></slot></ui-toolbar>` : nothing}`;
+      ${showToolbar ? html`<ui-toolbar class="bar-layer" part="toolbar" bar-position="bottom"><slot name="toolbar-items"></slot></ui-toolbar>` : nothing}
+      ${this.renderContentUnavailable(top, bottom)}`;
+  }
+
+  private renderContentUnavailable(top: string, bottom: string) {
+    const c = this.contentUnavailable;
+    if (!c) return nothing;
+    return html`<ui-content-unavailable-view class="unavailable" part="content-unavailable" style="top:${top};bottom:${bottom}"
+      .image=${c.image} .text=${c.text} .secondaryText=${c.secondaryText} .buttonTitle=${c.button.title} .buttonStyle=${c.button.style}
+      @buttonTapped=${(e: Event) => { e.stopPropagation(); const a = c.buttonProperties.primaryAction; a?.handler?.(a); }}></ui-content-unavailable-view>`;
   }
 }
 define('ui-view-controller', UIViewController);

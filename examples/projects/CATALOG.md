@@ -17,10 +17,10 @@ SR Search · SB sidebar · ALL app-wide.
 |---|---|---|---|---|
 | App, scenes, state | 0 | 1 | 2 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
-| Bars and menus | 8 | 2 | 2 | 3 |
+| Bars and menus | 9 | 2 | 1 | 3 |
 | Collection views and cells | 8 | 7 | 5 | 1 |
-| Controls, text and services | 6 | 4 | 4 | 1 |
-| **Total** | **34** | **16** | **14** | **9** |
+| Controls, text and services | 8 | 3 | 3 | 1 |
+| **Total** | **37** | **15** | **12** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -73,7 +73,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UIBarButtonItem` system items | PL, PT, ID, editors | ✅ | |
 | `UIBarButtonItem` image + `menu` (tap shows the menu) | PL, PH, ID, PG, BL, BD | ✅ | |
 | `UIBarButtonItem(primaryAction:menu:)` (tap acts, long-press shows the menu) | BL | 🟡 | To verify the long-press path |
-| `editButtonItem` + `setEditing(_:animated:)` | PT, PG, BL | ❌ | Collection view has `editing`; add the controller-level editing state, `editButtonItem` (Edit ⇄ Done), and propagation to lists |
+| `editButtonItem` + `setEditing(_:animated:)` | PT, PG, BL | ✅ | `editButtonItem` (Edit ⇄ Done), `isEditing`, `setEditing(_:animated:)` to override and propagate (e.g. `collectionView.isEditing`); `navigationItem` facade (`rightBarButtonItems`, `leftBarButtonItems`, `titleView`, …) and `toolbarItems` / `setToolbarItems` |
 | Title-only items, `flexibleSpace` | BL, PG | ✅ | |
 | `UIToolbar` (navigation toolbar) | BL edit | ✅ | |
 | `UIMenu` / `UIAction`: inline, single selection, destructive, disabled, `keepsMenuPresented`, `state` | ALL | ✅ | |
@@ -114,7 +114,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
-| `UIContentUnavailableConfiguration` `.empty()` / `.search()` with button; `contentUnavailableConfiguration` on controllers | PL, RC, BL, BD, PT, PG, SR, ST, LP | 🟡 | `<ui-content-unavailable-view>` with text, secondary text and button. Missing the controller property and `.search()` preset |
+| `UIContentUnavailableConfiguration` `.empty()` / `.search()` with button; `contentUnavailableConfiguration` on controllers | PL, RC, BL, BD, PT, PG, SR, ST, LP | ✅ | `UIContentUnavailableConfiguration.empty()` / `.search()` with image, text, secondary text, `button` (style) and `buttonProperties.primaryAction`; `contentUnavailableConfiguration` on view controllers overlays the content area |
 | `UIContentUnavailableView` as a collection view's `backgroundView` | BD | 🟡 | View exists; no `backgroundView` slot |
 | `UISearchBar` scopes | SR | ✅ | `scope-button-titles`, `selectedScopeButtonIndexDidChange` |
 | `UITextView` (editable / selectable, attributed text, links, non-scrolling in cells) | ID, IE, PG | ❌ | Needs multi-line editing, attributed (markdown-rendered) display, link activation and self-sizing |
@@ -123,7 +123,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UISwitch`, `UIButton.Configuration` (`.plain`, `.filled`), `UIProgressView` | IE, BD, ID, PH | ✅ | |
 | `UILabel` text style, colour, lines | ALL | ✅ | |
 | `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | Hierarchical rendering 🟡 (renders monochrome) |
-| `UIStackView` | BD cards, PE, PH | ❌ | Needed so custom content views build layout without CSS: axis, spacing, alignment, distribution |
+| `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out |
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
 | `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
 | Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ❌ | Components use ARIA internally; no UIKit-named API on `UIView`, and no custom actions |

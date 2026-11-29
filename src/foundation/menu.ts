@@ -79,6 +79,10 @@ export class UIMenu {
 
 export type UIMenuElement = UIMenu | UIMenuAction;
 
+/** UIAction (UIAction.h): `new UIAction({ title, image, handler })`. The same class menus use (UIMenuAction). */
+export const UIAction = UIMenuAction;
+export type UIAction = UIMenuAction;
+
 /** Convenience constructors matching Swift spelling: UIAction(title:image:handler:), UIMenu(title:children:) */
 export const action = (init: UIActionInit) => new UIMenuAction(init);
 export const menu = (init: UIMenuInit) => new UIMenu(init);

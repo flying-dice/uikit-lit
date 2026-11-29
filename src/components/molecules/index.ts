@@ -7,3 +7,4 @@ export * from './collection-view-list-cell.js';
 export * from './bar-button-item.js';
 export * from './search-bar.js';
 export * from './content-unavailable-view.js';
+export * from './content-unavailable-configuration.js';

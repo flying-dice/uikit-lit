@@ -31,7 +31,7 @@ DESIGN.md §0.
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
 | `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ✅ | `UIKeyCommand({ title, input, modifierFlags, action })` with `inputEscape` / arrows, `discoverabilityTitle`, `isEnabled`, `wantsPriorityOverSystemBehavior`; `keyCommands` on views and controllers, routed through the key window's responder chain; while a text input is editing it keeps plain keys and ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A unless a command `wantsPriorityOverSystemBehavior`; holding ⌘ shows the shortcuts HUD |
-| `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ✅ | `UndoManager` per window (`undoManager` on every view and controller): `registerUndo(target, handler)`, `setActionName`, grouping by event or explicit, undo / redo stacks with names, `levelsOfUndo`; ⌘Z / ⇧⌘Z |
+| `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ✅ | `UndoManager` per window (`undoManager` on every view and controller): `registerUndo(target, handler)`, `setActionName`, grouping by event or explicit, undo / redo stacks with names, `levelsOfUndo`; ⌘Z / ⇧⌘Z go to the first responder that can perform `undo` / `redo`; `UIApplication.shared.sendAction(action, { to, from, for })` sends an action to a target or up the key window's responder chain |
 | `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | ✅ | `view.registerForTraitChanges(['horizontalSizeClass'], (view, previous) => …)` on every view and view controller, `unregisterForTraitChanges` |
 | `UIMenuBuilder` main menu | ALL | ⏸ | §0 |
 | `UIWindowScene` state restoration, `NSUserActivity` | ALL | ⏸ | §0 |

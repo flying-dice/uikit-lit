@@ -24,7 +24,27 @@ export class UIApplication {
   get applicationState(): UIApplicationState {
     return typeof document !== 'undefined' && document.visibilityState === 'hidden' ? 'background' : 'active';
   }
+
+  /**
+   * sendAction(_:to:from:for:) — sends an action by name ('undo', 'redo', 'copy', …) to `to`, or with no target up the
+   * key window's responder chain to the first responder whose canPerformAction(action, sender) is true and that has
+   * a method of that name. The method is called with the sender. Returns whether a responder handled it.
+   *
+   *   UIApplication.shared.sendAction('undo', { to: null, from: null, for: null })
+   */
+  sendAction(action: string, options: { to?: object | null; from?: unknown; for?: unknown } = {}): boolean {
+    const target = options.to ?? firstResponderLookup?.(action) ?? null;
+    const method = target ? (target as Record<string, unknown>)[action] : undefined;
+    if (typeof method !== 'function') return false;
+    (method as (sender: unknown) => void).call(target, options.from ?? null);
+    return true;
+  }
 }
+
+/** The key window's responder for an action; installed by UIWindow (registerFirstResponderLookup). */
+let firstResponderLookup: ((action: string) => object | null) | null = null;
+/** @internal UIWindow installs the responder-chain lookup that sendAction(_:to:from:for:) uses with no target. */
+export function registerFirstResponderLookup(lookup: (action: string) => object | null) { firstResponderLookup = lookup; }
 
 export class UIScene {
   static readonly didEnterBackgroundNotification = NSNotification.Name('UISceneDidEnterBackgroundNotification');

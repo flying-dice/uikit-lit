@@ -20,6 +20,7 @@ import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
 import { UndoManager } from '../../foundation/undo-manager.js';
 import { UIKeyCommand } from '../../foundation/key-command.js';
+import { registerFirstResponderLookup } from '../../foundation/application.js';
 import { materialCSS } from '../../tokens/materials.js';
 
 /** A text system shortcut: ⌘Z, ⇧⌘Z, ⌘X, ⌘C, ⌘V or ⌘A with no other modifiers. */
@@ -293,6 +294,11 @@ export class UIWindow extends UIView {
   }
 }
 define('ui-window', UIWindow);
+// UIApplication.sendAction(_:to:from:for:) with no target goes up the key window's responder chain.
+registerFirstResponderLookup((action) => {
+  const win = UIWindow.keyWindow?.isConnected ? UIWindow.keyWindow : (typeof document !== 'undefined' ? document.querySelector('ui-window') : null);
+  return win?.responderFor(action) ?? null;
+});
 
 /**
  * UIDevice (UIDevice.h): the device the app runs on. On the web that's the window's device: the key window's, else

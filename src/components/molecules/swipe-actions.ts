@@ -8,6 +8,8 @@
  *     return new UISwipeActionsConfiguration([remove]);
  *   };
  */
+import type { UIColor } from '../../foundation/color.js';
+
 export type UIContextualActionStyle = 'normal' | 'destructive';
 
 export type UIContextualActionHandler = (action: UIContextualAction, sourceView: HTMLElement, completion: (actionPerformed: boolean) => void) => void;
@@ -16,7 +18,7 @@ export class UIContextualAction {
   /** SF Symbol name; when set, the button shows the image (the title stays its accessibility label). */
   image: string | null = null;
   /** Defaults: systemRed for .destructive, systemGray for .normal. */
-  backgroundColor: string | null = null;
+  backgroundColor: string | UIColor | null = null;
   constructor(readonly style: UIContextualActionStyle, public title: string | null, readonly handler: UIContextualActionHandler) {}
 }
 

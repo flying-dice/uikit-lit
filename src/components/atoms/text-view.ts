@@ -10,13 +10,13 @@
  * delegate: textViewDidBeginEditing / textViewDidChange / textViewDidEndEditing (textView) and
  * primaryActionFor(textView, textItem, defaultAction) for link taps (return null to do nothing).
  */
-import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { UIAction } from '../../foundation/menu.js';
 import type { NSAttributedString, NSAttributes } from '../../foundation/attributed-string.js';
 import { fontDeclarations } from '../shared.js';
+import type { UIFont } from '../../foundation/font.js';
 
 /** UITextItem: what was tapped. */
 export interface UITextItem { link: string | null; text: string }
@@ -46,7 +46,7 @@ export class UITextView extends UIView {
   text = '';
   attributedText: NSAttributedString | null = null;
   font: string | UIFont | null = null;
-  textColor: string | null = null;
+  textColor: string | UIColor | null = null;
   textAlignment: 'natural' | 'left' | 'center' | 'right' | 'justified' = 'natural';
   isEditable = true;
   isSelectable = true;

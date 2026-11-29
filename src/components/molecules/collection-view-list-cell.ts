@@ -12,7 +12,7 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer } from '@lit/context';
 import { UIView, define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { listContext, defaultListEnvironment, cellBackgroundColor, type ListEnvironment } from './list-context.js';
 import { parseAccessories, renderAccessory, isAccessoryVisible, accessoryDefaults, type UICellAccessory } from './cell-accessory.js';
 import { behaviors } from '../shared.js';
@@ -59,11 +59,11 @@ export class UICollectionViewListCell extends UIView {
   text: string | null = null;
   secondaryText: string | null = null;
   image: string | null = null;
-  imageTintColor: string | null = null;
+  imageTintColor: string | UIColor | null = null;
   /** contentConfiguration.textProperties.color */
-  textColor: string | null = null;
+  textColor: string | UIColor | null = null;
   /** contentConfiguration.secondaryTextProperties.color */
-  secondaryTextColor: string | null = null;
+  secondaryTextColor: string | UIColor | null = null;
   /** contentConfiguration.imageProperties.cornerRadius */
   imageCornerRadius = 0;
   /** contentConfiguration.imageProperties.maximumSize (square) */
@@ -81,7 +81,7 @@ export class UICollectionViewListCell extends UIView {
   indentationWidth = 10;
   separatorHidden = false;
   /** backgroundConfiguration.backgroundColor override */
-  cellBackgroundColor: string | null = null;
+  cellBackgroundColor: string | UIColor | null = null;
   env: ListEnvironment = defaultListEnvironment;
   separatorInset = 0;
   /** Horizontal offset of the content while swiping: negative reveals trailing actions, positive leading ones. */
@@ -403,7 +403,7 @@ export class UICollectionViewListCell extends UIView {
       ${ordered.map((a) => {
         const first = a === cfg.actions[0];
         const grow = full ? (first ? 1 : 0) : 1;
-        const bg = a.backgroundColor ?? (a.style === 'destructive' ? 'var(--ui-color-system-red)' : 'var(--ui-color-system-gray)');
+        const bg = cssColor(a.backgroundColor, a.style === 'destructive' ? 'var(--ui-color-system-red)' : 'var(--ui-color-system-gray)');
         return html`<button class="swipe-action" style="flex-grow:${grow};background:${bg}" aria-label=${a.title ?? ''}
             @click=${(e: Event) => { e.stopPropagation(); this.perform(a); }}>
           ${a.image ? html`<ui-image-view .image=${a.image} point-size="20" tint-color="#fff"></ui-image-view>` : html`<span>${a.title}</span>`}</button>`;

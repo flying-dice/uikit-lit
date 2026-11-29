@@ -15,7 +15,7 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { UIView, define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import '../../foundation/shape.js';
 
 /** UICellConfigurationState (UIConfigurationState): what content and background configurations react to. */
@@ -38,9 +38,9 @@ export interface UIContentView { configuration: UIContentConfiguration }
 
 /** UIBackgroundConfiguration */
 export class UIBackgroundConfiguration {
-  backgroundColor: string | null = null;
+  backgroundColor: string | UIColor | null = null;
   cornerRadius = 0;
-  strokeColor: string | null = null;
+  strokeColor: string | UIColor | null = null;
   strokeWidth = 0;
   /** Inset from the cell's edges (backgroundInsets). */
   backgroundInsets = { top: 0, leading: 0, bottom: 0, trailing: 0 };

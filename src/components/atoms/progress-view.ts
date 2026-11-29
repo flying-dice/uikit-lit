@@ -5,7 +5,7 @@
 import { html, css } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { metric } from '../../tokens/metrics.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 
 export class UIProgressView extends UIView {
   static override properties = {
@@ -26,8 +26,8 @@ export class UIProgressView extends UIView {
     super();
     if (progressViewStyle) this.progressViewStyle = progressViewStyle;
   }
-  progressTintColor: string | null = null;
-  trackTintColor: string | null = null;
+  progressTintColor: string | UIColor | null = null;
+  trackTintColor: string | UIColor | null = null;
 
   /** -[UIProgressView setProgress:animated:] */
   setProgress(p: number, _animated = false) { this.progress = Math.min(1, Math.max(0, p)); }

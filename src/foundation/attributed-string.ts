@@ -10,6 +10,7 @@
  *   textView.attributedText = s;
  */
 import type { UIFont } from './font.js';
+import type { UIColor } from './color.js';
 
 /** NSParagraphStyle (immutable in use: create a new one per style). */
 export class NSParagraphStyle {
@@ -26,8 +27,8 @@ export class NSParagraphStyle {
 /** NSAttributedString.Key → value. Fonts are text styles ('body', 'title2.emphasized'), 'system:17:semibold', 'monospaced:15' or a UIFont. */
 export interface NSAttributes {
   font?: string | UIFont;
-  foregroundColor?: string;
-  backgroundColor?: string;
+  foregroundColor?: string | UIColor;
+  backgroundColor?: string | UIColor;
   link?: string;
   underlineStyle?: boolean;
   strikethroughStyle?: boolean;

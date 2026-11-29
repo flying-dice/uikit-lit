@@ -16,7 +16,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 import type { UINavigationController } from './navigation-controller.js';
 import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIViewControllerPresentationStyle } from './presentation-controller.js';
@@ -81,7 +81,7 @@ export class UIViewController extends UIView {
     this.requestUpdate();
   }
   itemStyle: UINavigationItemStyle = 'navigator';
-  viewBackgroundColor: string | null = null;
+  viewBackgroundColor: string | UIColor | null = null;
   scrolls = true;
   inNavigationController = false;
   resolvedBackTitle: string | null = null;

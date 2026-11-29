@@ -56,6 +56,8 @@ class UIColorClass {
 
   /** CSS expression that stays dynamic (resolves through custom properties). */
   get cssValue(): string {
+    // UIColor.tintColor resolves to the tint of the view it is set on.
+    if (this.systemName === 'tintColor' && this.alphaMultiplier === 1) return 'var(--ui-tint)';
     if (this.systemName && this.alphaMultiplier === 1) return `var(${colorVar(this.systemName)})`;
     if (this.systemName) return `color-mix(in srgb, var(${colorVar(this.systemName)}) ${this.alphaMultiplier * 100}%, transparent)`;
     if (this.provider) return this.resolvedColor();

@@ -7,15 +7,16 @@
  *   content.secondaryTextProperties.color = 'secondaryLabel';
  *   cell.contentConfiguration = content;
  */
-import type { UIFont } from '../../foundation/font.js';
 import type { UIImage } from '../../foundation/image.js';
+import type { UIColor } from '../../foundation/color.js';
+import type { UIFont } from '../../foundation/font.js';
 import type { UIListContentConfigurationName, UIListContentTextTransform } from './list-content-view.js';
 
 /** UIListContentConfiguration.TextProperties */
 export interface UIListContentTextProperties {
   /** A text style ('body', 'title2', …) or 'system:<size>:<weight>'. */
   font: string | UIFont | null;
-  color: string | null;
+  color: string | UIColor | null;
   /** 0 = unlimited */
   numberOfLines: number | null;
   transform: UIListContentTextTransform | null;
@@ -23,7 +24,7 @@ export interface UIListContentTextProperties {
 
 /** UIListContentConfiguration.ImageProperties */
 export interface UIListContentImageProperties {
-  tintColor: string | null;
+  tintColor: string | UIColor | null;
   cornerRadius: number;
   /** maximumSize (square) */
   maximumSize: number | null;

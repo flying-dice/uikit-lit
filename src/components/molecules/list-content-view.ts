@@ -10,11 +10,11 @@
  * Each configuration's defaults (fonts, colors, transforms, paddings) live in
  * `listContentDefaults` below so the probe/generator can replace them wholesale.
  */
-import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { fontDeclarations } from '../shared.js';
+import type { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
 import type { UIListContentConfiguration } from './list-content-configuration.js';
@@ -103,14 +103,14 @@ export class UIListContentView extends UIView {
   text: string | null = null;
   secondaryText: string | null = null;
   image: string | UIImage | null = null;
-  imageTintColor: string | null = null;
+  imageTintColor: string | UIColor | null = null;
   imageCornerRadius = 0;
   imageReservedWidth: number | null = null;
   imageMaximumSize: number | null = null;
   textFont: string | UIFont | null = null;
-  textColor: string | null = null;
+  textColor: string | UIColor | null = null;
   secondaryTextFont: string | UIFont | null = null;
-  secondaryTextColor: string | null = null;
+  secondaryTextColor: string | UIColor | null = null;
   textTransform: UIListContentTextTransform | null = null;
   numberOfLines: number | null = null;
   prefersSideBySideTextAndSecondaryText: boolean | null = null;

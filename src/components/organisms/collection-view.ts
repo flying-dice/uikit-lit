@@ -16,7 +16,7 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer, ContextProvider } from '@lit/context';
 import { UIView, define, closestComposed } from '../../foundation/view.js';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
@@ -39,7 +39,7 @@ export class UICollectionLayoutListConfiguration {
   headerMode: 'none' | 'supplementary' | 'firstItemInSection' = 'none';
   footerMode: 'none' | 'supplementary' = 'none';
   showsSeparators = true;
-  backgroundColor: string | null = null;
+  backgroundColor: string | UIColor | null = null;
   /** leadingSwipeActionsConfigurationProvider: actions revealed by swiping toward the trailing edge. */
   leadingSwipeActionsConfigurationProvider: ((indexPath: IndexPath) => UISwipeActionsConfiguration | null) | null = null;
   /** trailingSwipeActionsConfigurationProvider: actions revealed by swiping toward the leading edge. */
@@ -103,7 +103,7 @@ export class UICollectionView extends UIView {
   };
   listAppearance: UICollectionLayoutListAppearance = 'insetGrouped';
   showsSeparators = true;
-  listBackgroundColor: string | null = null;
+  listBackgroundColor: string | UIColor | null = null;
   isEditing = false;
   scrolls = true;
   /** UICollectionView.allowsMultipleSelection: when false (the default), selecting a cell deselects the others. */

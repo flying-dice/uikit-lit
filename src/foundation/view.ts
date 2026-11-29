@@ -14,7 +14,7 @@ import {
   type TraitEnvironment, type UITraitValues, type UIUserInterfaceStyle,
 } from './trait-collection.js';
 import { applyTraitVariables, traitVariables } from './trait-variables.js';
-import { cssColor } from './color.js';
+import { cssColor, type UIColor } from './color.js';
 import { ContinuousCorners } from './continuous-corners.js';
 import type { UndoManager } from './undo-manager.js';
 import type { UIKeyCommand } from './key-command.js';
@@ -77,8 +77,8 @@ export class UIView extends LitElement {
     accessibilityContainerType: { attribute: false },
   };
 
-  backgroundColor: string | null = null;
-  tintColor: string | null = null;
+  backgroundColor: string | UIColor | null = null;
+  tintColor: string | UIColor | null = null;
   tintAdjustmentMode: UIViewTintAdjustmentMode = 'automatic';
   alpha = 1;
   cornerRadius = 0;

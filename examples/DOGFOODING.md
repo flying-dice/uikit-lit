@@ -49,6 +49,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 39 | `UserDefaults.standard.bool(forKey: "sidebarHidden")`; `-route` / `-resetStore` launch arguments (LaunchRoute) | Missing | `UserDefaults` over localStorage; the query string is the argument domain and wins over stored values |
 | 40 | `UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"` in footers | Missing | `UIDevice.current` reads the window's device |
 | 41 | `UIPasteboard.general.string = json` (Export Data) | Missing (catalog said use `navigator.clipboard`) | `UIPasteboard.general` over the Clipboard API |
+| 42 | `content.imageProperties.tintColor = project.color.uiColor`, `action.backgroundColor = .systemPurple`, `progressView.progressTintColor = project.color.uiColor` | Colour properties typed as strings (`UIColor` didn't typecheck); swipe-action colour names rendered as invalid CSS | Those properties take `UIColor`; `UIColor.tintColor` follows the view's tint |
 
 ## Open gaps
 

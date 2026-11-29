@@ -4,7 +4,7 @@
  * reorder, multiselect, popUpMenu, label, customView.
  */
 import { html, nothing, type TemplateResult } from 'lit';
-import { cssColor } from '../../foundation/color.js';
+import { cssColor, type UIColor } from '../../foundation/color.js';
 import { fontDeclarations } from '../shared.js';
 import type { UIMenu } from '../../foundation/menu.js';
 import '../atoms/image-view.js';
@@ -19,13 +19,13 @@ export interface UICellAccessory {
   type: UICellAccessoryType;
   displayed?: UICellAccessoryDisplayedState;
   isHidden?: boolean;
-  tintColor?: string | null;
+  tintColor?: string | UIColor | null;
   reservedLayoutWidth?: number;
   /** label */
   text?: string;
   font?: string;
   /** delete / insert / multiselect */
-  backgroundColor?: string | null;
+  backgroundColor?: string | UIColor | null;
   /** outlineDisclosure */
   style?: 'automatic' | 'header' | 'cell';
   /** popUpMenu: tapping the cell shows the menu; a single-selection menu shows its selected element. */

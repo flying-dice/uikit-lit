@@ -91,10 +91,12 @@ export class UIMenuView extends UIPresentedView {
       }
       if (e.kind === 'menu') {
         const open = this.expanded.has(e.identifier);
+        // iOS 18: a submenu row leads with its chevron (turning down when open) and ends with the submenu's image.
         out.push(html`<button class="row" @click=${() => { const s = new Set(this.expanded); open ? s.delete(e.identifier) : s.add(e.identifier); this.expanded = s; }}>
+          <span class="check"><ui-image-view image="chevron.forward" point-size="13" symbol-weight="semibold" tint-color="label"
+            style="transition:transform .2s;transform:rotate(${open ? 90 : 0}deg)"></ui-image-view></span>
           <span class="text">${e.title}</span>
-          <ui-image-view image="chevron.forward" point-size="13" symbol-weight="semibold" tint-color="secondaryLabel"
-            style="transition:transform .2s;transform:rotate(${open ? 90 : 0}deg)"></ui-image-view></button>`);
+          ${e.image ? html`<ui-image-view .image=${e.image} point-size="17" tint-color="label"></ui-image-view>` : nothing}</button>`);
         if (open) out.push(html`<div class="sub">${this.renderElements(e.children, e, depth + 1)}</div>`);
         return;
       }

@@ -112,6 +112,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 102 | Selected rows in the Backlog's multi-select edit mode | Selected cells showed no selection background while editing | Selected cells keep the systemGray4 selection background in edit mode, as the Swift build shows (209, 209, 214) |
 | 103 | Official SF Symbol names (HIG Icons → Standard icons) everywhere; the real glyphs locally | Mixed old and new names (`doc.on.doc`); the simulator lacked 28 standard and app symbols; no way to use SF Symbols exports with their weights | Renames resolve both ways; the simulator maps every HIG standard name and every Swift-app symbol, without replacing the kit's measured stand-ins; `UIImage.registerSymbolTemplate` reads SF Symbols export templates (all weights and scales, matched to adjacent text); a git-ignored, dev-only folder for local exports |
 | 104 | The issue context menu with its preview on iPhone (Backlog, Project Home, Recent) | The menu drew its anchor, the preview, at 50% (the treatment for a button's menu), and a long menu ran off the bottom of the screen | The preview stays opaque; it moves up so the preview and the menu fit between the safe areas, as UIKit lifts it |
+| 105 | Submenus in the issue menu (Status, Priority, Assignee) and the filter menu (Type, Assignee) | Submenu rows ended with a chevron and showed no image | Submenu rows lead with the chevron (turning down when open) and end with the submenu's image, as iOS 18 draws them |
 
 ## Open gaps
 

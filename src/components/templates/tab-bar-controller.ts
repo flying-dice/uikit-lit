@@ -423,7 +423,10 @@ export class UITabBarController extends UIView {
   }
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: block; position: relative; height: 100%; overflow: hidden; }
+    :host { display: block; position: relative; height: 100%; overflow: hidden; --_tbc-safe-area-bottom: var(--ui-safe-area-bottom, 0px); }
+    /* The bottom tab bar extends the children's bottom safe area (UIKit adds it to their safeAreaInsets), so content
+       scrolls clear of it and empty states centre above it. */
+    .content.bottom-bar { --ui-safe-area-bottom: calc(var(--_tbc-safe-area-bottom) + var(--ui-m-tab-bar-height)); }
     .content { position: absolute; inset: 0; }
     .sidebar { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 20; background: var(--ui-color-secondary-system-background);
       border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px);
@@ -550,7 +553,7 @@ export class UITabBarController extends UIView {
     const contentInset = showSidebar && tile ? `${sidebarW}px` : '0px';
     const footer = this.sidebar.footerContentConfiguration;
     return html`
-      <div class="content" part="content" style="inset-inline-start:${contentInset};transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && !showSidebar ? '--ui-nav-inline-title-display:none;' : ''}">
+      <div class="content ${!floating && !this.isTabBarHidden ? 'bottom-bar' : ''}" part="content" style="inset-inline-start:${contentInset};transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && !showSidebar ? '--ui-nav-inline-title-display:none;' : ''}">
         <slot></slot>
       </div>
       ${floating && !this.isTabBarHidden && !showSidebar ? html`<ui-floating-tab-bar part="tab-bar" .tabs=${barTabs} .selectedIdentifier=${selectedBarId}

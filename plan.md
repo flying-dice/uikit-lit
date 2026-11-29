@@ -113,22 +113,22 @@ Expected work, confirmed against the catalog in phase 0:
 
 | Behaviour | Swift | Web |
 |---|---|---|
-| Large-title collapse, back button, swipe-back | ✅ Swipe-back is off in Page edit mode, as specified | |
-| iPhone tab bar ↔ iPad sidebar; size-class change keeps selection | ⚠️ Tab bar, sidebar and floating bar ✅; the sidebar toggle keeps the stack. A live size-class change (Split View, Stage Manager) isn't available on these simulators | |
-| List selection; deselects when you come back | ✅ Rows push through the primary action, so no selection lingers (§4.1.1); selection is only for edit-mode multi-select | |
-| Swipe actions (leading and trailing, full swipe) | ✅ | |
-| Context menu with preview; bar button menus | ✅ Single-item menus; the multi-item menu is deferred (§0) | |
-| Board: drag between columns; non-drag move | ✅ Drag between columns is UI-tested on iPad. On iPhone, cards move between columns through the menu, VoiceOver actions and keys (edge auto-paging is a cut line) | |
-| Backlog: reorder | ✅ Edit-mode reorder is UI-tested; long-press drag reorder works but XCUITest can't drive it | |
-| Sheets: detents, form sheet, dismiss confirmation | ✅ | |
-| Search with scopes; empty and no-results states | ✅ Tokens and suggestions are a cut line | |
-| Issue editor: text fields, text view, date picker, pickers via menus | ✅ The formatting bar is deferred (§0) | |
-| Pages: tree, read ↔ edit, markdown rendering | ✅ | |
-| Keyboard shortcuts and discoverability overlay (iPad) | ⚠️ Shortcuts ✅ (UI-tested on iPhone). The HUD is a flat list, because the main menu is deferred, and can't be shown here: no hardware ⌘ in these simulators, and XCUITest drops ⌘ on iPad | |
-| Undo / redo | ✅ ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures can't be driven | |
-| Dark mode, Increase Contrast, Bold Text | ⚠️ Dark and Increase Contrast ✅ (audit plus screenshots). Bold Text isn't checked: simctl has no switch for it | |
-| Dynamic Type up to accessibility sizes | ✅ AX5 on both devices (audit plus screenshots) | |
-| VoiceOver labels and actions on custom views | ✅ Labels, values and custom actions pass the audit. Spoken output isn't verified | |
+| Large-title collapse, back button, swipe-back | ✅ Swipe-back is off in Page edit mode, as specified | ⚠️ Back titles and pops ✅. While a page is edited, the back button hides and ⌘[ is off ✅. The suites don't drive large-title collapse or the swipe-back gesture; the shots cover expanded and inline titles |
+| iPhone tab bar ↔ iPad sidebar; size-class change keeps selection | ⚠️ Tab bar, sidebar and floating bar ✅; the sidebar toggle keeps the stack. A live size-class change (Split View, Stage Manager) isn't available on these simulators | ✅ Tab bar, sidebar, floating bar and the portrait overlay sidebar. Compact ↔ regular keeps the same controller instances and stack: the simulator can resize the window, so this one is tested live |
+| List selection; deselects when you come back | ✅ Rows push through the primary action, so no selection lingers (§4.1.1); selection is only for edit-mode multi-select | ✅ Rows push through the primary action. Selection is edit-mode multi-select (2 Selected, batch Done) |
+| Swipe actions (leading and trailing, full swipe) | ✅ | ✅ Archive, Delete and Top on projects, backlog and pages, driven by touch swipes |
+| Context menu with preview; bar button menus | ✅ Single-item menus; the multi-item menu is deferred (§0) | ✅ Issue previews, link previews and bar button menus. On iPhone, link previews were 0 pt wide until UIScreen.main (Phase 4). The menu sits 16 pt below the preview, as measured; previews are a few points taller than UIKit's |
+| Board: drag between columns; non-drag move | ✅ Drag between columns is UI-tested on iPad. On iPhone, cards move between columns through the menu, VoiceOver actions and keys (edge auto-paging is a cut line) | ✅ Drag between columns on iPad (mouse drag). On iPhone, Status ▸ moves keep rank and the board pages to the card |
+| Backlog: reorder | ✅ Edit-mode reorder is UI-tested; long-press drag reorder works but XCUITest can't drive it | ✅ Swipe Top, Move to Bottom and VoiceOver Move Down, each undoable. Drag reorder works but isn't in the suites |
+| Sheets: detents, form sheet, dismiss confirmation | ✅ | ✅ Editors, Settings and the labels picker as sheets on iPhone and as form sheets or popovers on iPad. Discard Changes is captured. The suites don't drag the grabber between detents. Large sheets on iPhone recede the presenting app over the black window |
+| Search with scopes; empty and no-results states | ✅ Tokens and suggestions are a cut line | ✅ Scopes, snippets, Go To, No Results, recents and Show All, on both devices |
+| Issue editor: text fields, text view, date picker, pickers via menus | ✅ The formatting bar is deferred (§0) | ⚠️ Fields, the status pop-up and ⌘Z restoring every field ✅. The date picker starts its week on Monday in en-GB ✅; its calendar opens in an arrowed popover where UIKit uses an arrowless overlay (open) |
+| Pages: tree, read ↔ edit, markdown rendering | ✅ | ✅ The tree with menu moves and drops, read ↔ edit surviving a relaunch, links, and subtree delete with undo |
+| Keyboard shortcuts and discoverability overlay (iPad) | ⚠️ Shortcuts ✅ (UI-tested on iPhone). The HUD is a flat list, because the main menu is deferred, and can't be shown here: no hardware ⌘ in these simulators, and XCUITest drops ⌘ on iPad | ⚠️ Shortcuts ✅ on both devices (⌘, ⇧⌘R ⌃⌘N ⌘1–3 ⌘[ ⌘0 ⌘N), following the screen. The HUD shows while ⌘ is held but isn't checked |
+| Undo / redo | ✅ ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures can't be driven | ✅ ⌘Z / ⇧⌘Z through the responder chain on both devices, and the undo: route step. While typing, ⌘Z belongs to the field |
+| Dark mode, Increase Contrast, Bold Text | ⚠️ Dark and Increase Contrast ✅ (audit plus screenshots). Bold Text isn't checked: simctl has no switch for it | ⚠️ Every suite runs light and dark ✅, and Increase Contrast is in the screenshot set. Bold Text is wired (legibility weight) but not checked |
+| Dynamic Type up to accessibility sizes | ✅ AX5 on both devices (audit plus screenshots) | ⚠️ AX5 is captured on both devices, and the suite checks the AX5 issue rows. AX5 gaps remain open (list image wrap, large title); see DOGFOODING |
+| VoiceOver labels and actions on custom views | ✅ Labels, values and custom actions pass the audit. Spoken output isn't verified | ⚠️ Custom actions and announcements ✅ (Move Down / Move to Top). Labels come from the UIKit accessibility properties as ARIA. No screen-reader audit, and spoken output isn't checked |
 
 ## Status
 

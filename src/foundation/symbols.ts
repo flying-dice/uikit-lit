@@ -96,7 +96,7 @@ export const standInStroke: Record<UIFontWeightName, number> = {
 export const symbolScaleFactor = { small: 0.783, medium: 1, large: 1.29 } as const;
 
 type Box = [number, number];
-type SymbolBoxes = Record<string, Box | Partial<Record<'medium' | 'large' | 'small' | 'semibold', Box>>>;
+type SymbolBoxes = Record<string, Box | (Partial<Record<'medium' | 'large' | 'small' | 'semibold', Box>> & { exact?: Record<string, Box> })>;
 const rawBoxes = ((generatedMetrics as Record<string, unknown>).symbolBoxes ?? {}) as SymbolBoxes;
 const boxesFor = (name: string) => {
   const b = rawBoxes[name];
@@ -115,6 +115,12 @@ export function probedSymbolBox(name: string, scale: 'small' | 'medium' | 'large
   const heavy = weight === 'semibold' || weight === 'bold' || weight === 'heavy' || weight === 'black';
   if (!heavy || !b.semibold) return base;
   return [base[0] * (b.semibold[0] / b.medium[0]), base[1] * (b.semibold[1] / b.medium[1])];
+}
+
+/** UIImage.size probed at exactly this point size, weight and scale (configurations UIKit's bars use), if measured. */
+export function probedExactSymbolBox(name: string, size: number, scale: 'small' | 'medium' | 'large', weight: UIFontWeightName): Box | undefined {
+  const b = boxesFor(aliases[name] ?? name) ?? boxesFor(name);
+  return b?.exact?.[`${size}-${weight}-${scale}`];
 }
 
 const registry = new Map<string, SymbolGlyph>();

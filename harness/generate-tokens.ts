@@ -82,11 +82,16 @@ const typography = { styles, tracking: typo.tracking, sampleWidths: typo.sampleW
 // ── symbol boxes at 17 pt: UIImage.size per scale (and semibold at medium) ───
 // A UIImageView displaying a symbol is sized to the image rendered with its preferredSymbolConfiguration,
 // so these are the layout boxes of image views in buttons, bars and cells (probe: frame == box).
-const symbolBoxes: Record<string, Partial<Record<'medium' | 'large' | 'small' | 'semibold', [number, number]>>> = {};
+// `exact` holds boxes probed at the full configurations bars ask for ("<size>-<weight>-<scale>", e.g. UITabBar's
+// 18-medium-large); renderSymbol uses one of those as-is instead of scaling the 17 pt box.
+type BoxEntry = Partial<Record<'medium' | 'large' | 'small' | 'semibold', [number, number]>> & { exact?: Record<string, [number, number]> };
+const symbolBoxes: Record<string, BoxEntry> = {};
 const boxKeys = { medium: '17', large: '17-large', small: '17-small', semibold: '17-semibold' } as const;
+const exactKey = /^\d+(\.\d+)?-[a-zA-Z]+-(small|medium|large)$/;
 for (const [name, cfgs] of Object.entries<any>((dumps.pad ?? dumps.phone).symbolBoxes)) {
-  const entry: (typeof symbolBoxes)[string] = {};
+  const entry: BoxEntry = {};
   for (const [k, src] of Object.entries(boxKeys)) if (cfgs[src]) entry[k as keyof typeof boxKeys] = [cfgs[src][0], cfgs[src][1]];
+  for (const [k, box] of Object.entries<number[]>(cfgs)) if (exactKey.test(k)) (entry.exact ??= {})[k] = [box[0], box[1]];
   if (entry.medium) symbolBoxes[name] = entry;
 }
 

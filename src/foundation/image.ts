@@ -3,7 +3,7 @@
  */
 import type { UIFontTextStyle, UIFontWeightName, UIContentSizeCategory } from '../tokens/typography.js';
 import { preferredFontMetrics } from '../tokens/typography.js';
-import { lookupSymbol, probedSymbolBox, registerSymbolProvider, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
+import { lookupSymbol, probedExactSymbolBox, probedSymbolBox, registerSymbolProvider, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
 
 export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
 export type UIImageSymbolWeight = 'unspecified' | UIFontWeightName;
@@ -82,11 +82,13 @@ export class UIImage {
     const glyph: SymbolGlyph | undefined = lookupSymbol(name);
     if (!glyph) return null;
     const { size, weight, scale } = config.resolve(category);
-    // The probe measured UIImage.size per scale at 17 pt; sizes scale linearly with point size.
-    const probed = probedSymbolBox(name, scale, weight);
+    // The probe measured UIImage.size per scale at 17 pt; sizes scale linearly with point size. Configurations
+    // probed exactly (UITabBar's 18 pt medium large, the floating tab bar's 17 pt medium) are used as measured.
+    const exact = probedExactSymbolBox(name, size, scale, weight);
+    const probed = exact ? undefined : probedSymbolBox(name, scale, weight);
     const k = (size / 17) * symbolScaleFactor[scale];
-    const width = round(probed ? probed[0] * (size / 17) : glyph.width * k);
-    const height = round(probed ? probed[1] * (size / 17) : glyph.height * k);
+    const width = round(exact ? exact[0] : probed ? probed[0] * (size / 17) : glyph.width * k);
+    const height = round(exact ? exact[1] : probed ? probed[1] * (size / 17) : glyph.height * k);
     const viewBox = glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
     const inner = glyph.svg ?? glyph.draw(standInStroke[weight]);
     return {

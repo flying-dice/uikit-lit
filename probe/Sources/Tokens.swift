@@ -170,6 +170,10 @@ enum Tokens {
             ("17-small", UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: .small)),
             ("17-large", UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: .large)),
             ("body-large", UIImage.SymbolConfiguration(textStyle: .body, scale: .large)),
+            // Exact configurations bars ask for (<size>-<weight>-<scale>, from preferredSymbolConfiguration in the dumps):
+            // UITabBar item images (pointSize 18, medium, large) and the floating tab bar's (body = 17, medium).
+            ("18-medium-large", UIImage.SymbolConfiguration(pointSize: 18, weight: .medium, scale: .large)),
+            ("17-medium-medium", UIImage.SymbolConfiguration(pointSize: 17, weight: .medium, scale: .medium)),
         ]
         for name in names {
             var entry: [String: Any] = [:]

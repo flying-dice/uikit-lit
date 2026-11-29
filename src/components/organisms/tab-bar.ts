@@ -121,8 +121,9 @@ export class UITabBar extends UIView {
       <div class="items" part="items"><slot></slot>${this.items.map((it, i) => {
         const selected = i === this.selectedIndex;
         const color = selected ? 'var(--ui-tint)' : unsel;
-        // probe: UITabBar renders SF Symbols in their .fill variant (house → house.fill); its image views
-        // measure the large-scale box × 18/17 in both layouts (house.fill 33.33 × 28, compact and regular)
+        // probe: UITabBar renders SF Symbols in their .fill variant (house → house.fill). Its image views'
+        // preferredSymbolConfiguration is pointSize 18, medium, large in both layouts, and that exact box is probed
+        // (symbolBoxes[name].exact['18-medium-large'], house.fill 33.33 × 28).
         const raw = selected && it.selectedImage ? it.selectedImage : it.image;
         const image = raw && !/^(https?:|data:|\/|\.)/.test(raw) ? fillVariant(raw) : raw;
         return html`<button class="item" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>

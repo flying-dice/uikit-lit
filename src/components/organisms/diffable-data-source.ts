@@ -274,6 +274,8 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
   #items = new WeakMap<HTMLElement, I>();
   #sections = new Map<S, UIListSection | UICollectionLayoutSectionView>();
   #sectionSnapshots = new Map<S, NSDiffableDataSourceSectionSnapshot<I>>();
+  /** The outline level each cell was last given, so a kept cell's level is only reset when the tree moved it. */
+  #levels = new WeakMap<Element, number>();
   /** UICollectionViewDiffableDataSource.sectionSnapshotHandlers: expansion in hierarchical sections. */
   sectionSnapshotHandlers: UICollectionViewDiffableDataSourceSectionSnapshotHandlers<I> = {};
 
@@ -412,22 +414,32 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
         live.add(id);
         const ip = new IndexPath(sIndex, iIndex);
         let cell = this.#cells.get(id) ?? null;
+        const tree = trees.get(sid);
+        const level = tree ? tree.level(id) : trees.size ? 0 : null;
+        // The outline level reaches the cell before its registration handler, which may change it (UIKit order); a
+        // kept cell takes a new level only when its level in the tree changed.
+        let configured = false;
         if (!cell || snapshot.reloadedItems.has(id)) {
           cell?.remove();
+          cv.indentationLevelForNextDequeue = level;
           cell = this.cellProvider(cv, ip, id);
+          configured = true;
         } else if (snapshot.reconfiguredItems.has(id)) {
           cv.reusableCellForNextDequeue = cell;
+          cv.indentationLevelForNextDequeue = level;
           cell = this.cellProvider(cv, ip, id) ?? cell;
+          configured = true;
         }
         cv.reusableCellForNextDequeue = null;
+        cv.indentationLevelForNextDequeue = null;
         if (!cell) return;
         this.#cells.set(id, cell);
         this.#items.set(cell, id);
         // Hierarchical sections indent cells by level and show their expansion state.
-        const tree = trees.get(sid);
         const listCell = cell as HTMLElement & { indentationLevel?: number; isExpanded?: boolean };
-        if (tree) { listCell.indentationLevel = tree.level(id); listCell.isExpanded = tree.isExpanded(id); }
-        else if ('indentationLevel' in listCell && trees.size) listCell.indentationLevel = 0;
+        if (level !== null && 'indentationLevel' in listCell && !configured && this.#levels.get(cell) !== level) listCell.indentationLevel = level;
+        if (level !== null) this.#levels.set(cell, level);
+        if (tree) listCell.isExpanded = tree.isExpanded(id);
         const at = previousCell ? previousCell.nextElementSibling : section!.firstElementChild;
         if (cell !== at) section!.insertBefore(cell, at);
         placed.add(cell);

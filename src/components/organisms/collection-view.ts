@@ -183,12 +183,20 @@ export class UICollectionView extends UIView {
   }
   /** @internal Set by the data source while reconfiguring, so dequeue hands back the item's existing cell. */
   reusableCellForNextDequeue: HTMLElement | null = null;
+  /**
+   * @internal Set by the data source for an item in a hierarchical section: dequeue gives the cell its outline level
+   * before the registration handler runs, so the handler can still change it (`cell.indentationLevel = min(level, 6)`).
+   */
+  indentationLevelForNextDequeue: number | null = null;
 
   /** -[UICollectionView dequeueConfiguredReusableCellWithRegistration:forIndexPath:item:] */
   dequeueConfiguredReusableCell<C extends HTMLElement, I>(registration: UICollectionViewCellRegistration<C, I>, indexPath: IndexPath, item: I): C {
     const reuse = this.reusableCellForNextDequeue;
     this.reusableCellForNextDequeue = null;
     const cell = (reuse && registration.accepts(reuse) ? reuse : registration.makeCell()) as C;
+    const level = this.indentationLevelForNextDequeue;
+    this.indentationLevelForNextDequeue = null;
+    if (level !== null && 'indentationLevel' in cell) (cell as C & { indentationLevel: number }).indentationLevel = level;
     registration.handler(cell, indexPath, item);
     return cell;
   }

@@ -21,7 +21,7 @@ import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -384,9 +384,9 @@ export class UITextView extends UIView {
   /** An NSTextAttachment: its image inline, sized to the line's font unless the attachment has bounds. */
   private renderAttachment(a: NSAttributes) {
     const att = a.attachment!;
-    const size = att.bounds.width && att.bounds.height ? `width:${att.bounds.width}px;height:${att.bounds.height}px;` : 'width:1.15em;height:1.15em;';
+    const size = attachmentBoundsCSS(att.bounds) || 'width:1.15em;height:1.15em;vertical-align:-0.2em;';
     return html`<ui-image-view .image=${att.image} role=${att.accessibilityLabel ? 'img' : 'presentation'} aria-label=${att.accessibilityLabel ?? ''}
-      style="display:inline-flex;vertical-align:-0.2em;${size}${a.font ? fontDeclarations(a.font) : ''}" text-style="body" symbol-scale="medium"></ui-image-view>`;
+      style="display:inline-flex;${size}${a.font ? fontDeclarations(a.font) : ''}" text-style="body" symbol-scale="medium"></ui-image-view>`;
   }
 
   protected override render() {

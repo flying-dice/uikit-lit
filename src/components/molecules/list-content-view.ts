@@ -13,7 +13,7 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
-import { fontDeclarations, attributedRunStyle, wrappingLineCSS } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, wrappingLineCSS, attachmentBoundsCSS } from '../shared.js';
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import type { UIFont } from '../../foundation/font.js';
@@ -200,6 +200,7 @@ export class UIListContentView extends UIView {
       const attachment = r.attributes.attachment;
       if (attachment) {
         return html`<ui-image-view class="attachment" .image=${attachment.image} role="img" aria-label=${attachment.accessibilityLabel ?? nothing}
+          style=${attachmentBoundsCSS(attachment.bounds) || nothing}
           tint-color=${r.attributes.foregroundColor ? cssColor(r.attributes.foregroundColor) : 'currentColor'}></ui-image-view>`;
       }
       return html`<span style=${attributedRunStyle(r.attributes)}>${r.text}</span>`;

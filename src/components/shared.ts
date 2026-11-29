@@ -1,6 +1,7 @@
 /** Helpers shared by component implementations. */
 import { html, unsafeCSS, type TemplateResult } from 'lit';
 import { cssColor } from '../foundation/color.js';
+import type { CGRect } from '../foundation/geometry.js';
 import type { NSAttributes, NSParagraphStyle } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
 import { pixelCeil, preferredFontMetrics, systemFontMetrics, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
@@ -42,6 +43,12 @@ export function paragraphStrutCSS(runs: readonly { attributes: NSAttributes }[])
 export function lineSeparated(text: string): string | (string | TemplateResult)[] {
   if (!text.includes('\u2028')) return text;
   return text.split('\u2028').flatMap((part, n) => (n === 0 ? [part] : [html`<br>`, part]));
+}
+
+/** Inline CSS for an attachment's box from NSTextAttachment.bounds: its size, and its bottom raised by bounds.origin.y. */
+export function attachmentBoundsCSS(bounds: CGRect): string {
+  const { width, height } = bounds.size;
+  return width && height ? `width:${width}px;height:${height}px;vertical-align:${bounds.origin.y}px;` : '';
 }
 
 /** Inline CSS for a paragraph of an attributed string: indents, spacing, alignment, line breaking. */

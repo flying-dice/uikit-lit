@@ -9,7 +9,7 @@ import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
-import { fontDeclarations, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS } from '../shared.js';
+import { fontDeclarations, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS } from '../shared.js';
 import { NSAttributedString } from '../../foundation/attributed-string.js';
 import './image-view.js';
 import { UIFont } from '../../foundation/font.js';
@@ -76,7 +76,7 @@ export class UILabel extends UIView {
         const a = r.attributes;
         if (a.attachment) {
           return html`<ui-image-view class="attachment" .image=${a.attachment.image} role=${a.attachment.accessibilityLabel ? 'img' : 'presentation'}
-            aria-label=${a.attachment.accessibilityLabel ?? nothing} style=${a.font ? fontDeclarations(a.font) : nothing}></ui-image-view>`;
+            aria-label=${a.attachment.accessibilityLabel ?? nothing} style=${`${attachmentBoundsCSS(a.attachment.bounds)}${a.font ? fontDeclarations(a.font) : ''}` || nothing}></ui-image-view>`;
         }
         return html`<span class=${a.link && !a.foregroundColor ? 'link' : nothing} style=${attributedRunStyle(a)}>${r.text}</span>`;
       });

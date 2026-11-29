@@ -16,19 +16,22 @@ SR Search · SB sidebar · ALL app-wide.
 | Area | ✅ | 🟡 | ❌ | ⏸ |
 |---|---|---|---|---|
 | App, scenes, state | 2 | 1 | 0 | 3 |
-| Containers and presentation | 12 | 2 | 1 | 1 |
+| Containers and presentation | 13 | 2 | 0 | 1 |
 | Bars and menus | 10 | 2 | 0 | 3 |
 | Collection views and cells | 18 | 2 | 0 | 1 |
 | Controls, text and services | 12 | 2 | 0 | 1 |
-| **Total** | **54** | **9** | **1** | **9** |
+| **Total** | **55** | **9** | **0** | **9** |
 
-The ❌ rows cluster in four areas, roughly in build order:
-1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
-   sections.
-2. **List interactions:** swipe actions, context menus with previews, drag and drop, reordering.
-3. **Text and input:** `UITextView`, `UIDatePicker`, `UIStackView`, key commands, `UndoManager`.
-4. **View-controller plumbing:** `present(_:animated:)`, `editButtonItem` / `setEditing`,
-   `contentUnavailableConfiguration`, and the accessibility API.
+No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
+view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
+- `registerForTraitChanges` and `interactivePopGestureRecognizer.isEnabled`;
+- child view-controller containment API (`addChild`, `transition(from:to:)`);
+- `UISearchController` behaviour;
+- hierarchical section snapshots;
+- readable-content insets;
+- a collection view `backgroundView`;
+- font APIs on arbitrary content;
+- verifying `UIBarButtonItem(primaryAction:menu:)` long-press.
 
 ## App, scenes and state (§7.1)
 
@@ -50,7 +53,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UITab` identifier, title, image, subtitle, badgeValue, `preferredPlacement` | Recent, Settings, projects | ✅ | `.sidebarOnly` behaviour to verify |
 | `UITabGroup` | Projects | ✅ | `managingNavigationController` (a `<ui-navigation-controller>` child: its root is the group's screen; selecting a child tab shows `[root, child]`; popping to the root reselects the group), `sidebarActions`, `allows-reordering`. Rebuilding children with stable identifiers works by replacing `<ui-tab>` elements |
 | `UISearchTab` | Search | ✅ | |
-| Sidebar delegate hooks (item tint, context menu), footer | SB | ❌ | Needed for project icon tints and Edit / Archive from the sidebar |
+| Sidebar delegate hooks (item tint, context menu), footer | SB | ✅ | `tabBarController.sidebar`: `delegate` (`itemFor` → image tint / accessories, `contextMenuConfigurationFor`, `sidebarVisibilityWillChange`), `isHidden`, `footerContentConfiguration` |
 | `UINavigationController` push / pop / large titles / toolbar / appearance callbacks | each tab, sheets | ✅ | Appearance callbacks added during dogfooding |
 | `interactivePopGestureRecognizer.isEnabled` | PG edit | 🟡 | Edge swipe always on; add a switch |
 | `UIViewController.present(_:animated:)` / `dismiss(animated:)` | IE, PE, LP, MP, alerts | ✅ | `present(vc)` / `dismiss()` on view and navigation controllers, configured by `modalPresentationStyle`, `sheetPresentationController`, `popoverPresentationController`, `isModalInPresentation`. `presentedViewController` / `presentingViewController`. Sheets and popovers reset safe areas for their content |

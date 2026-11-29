@@ -6,7 +6,7 @@
  * In compact width UIKit adapts popovers to sheets — so does this (adaptive=false disables).
  */
 import { html, css, nothing, svg, type PropertyValues } from 'lit';
-import { define } from '../../foundation/view.js';
+import { define, closestComposed } from '../../foundation/view.js';
 import { continuousRoundedRectPath } from '../../foundation/continuous-corners.js';
 import { cssColor } from '../../foundation/color.js';
 import { UIPresentedView } from './presentation.js';
@@ -45,7 +45,7 @@ export class UIPopover extends UIPresentedView {
 
   private resolveSource(): HTMLElement | null {
     if (this.source) return this.source;
-    if (this.sourceSelector) return (this.closest('ui-window') ?? document).querySelector(this.sourceSelector) as HTMLElement | null;
+    if (this.sourceSelector) return (closestComposed(this, 'ui-window') ?? document).querySelector(this.sourceSelector) as HTMLElement | null;
     return null;
   }
 

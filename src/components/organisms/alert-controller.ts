@@ -11,7 +11,7 @@
  * Events: actionTriggered { title, style, index }.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, closestComposed } from '../../foundation/view.js';
 import { materialCSS } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
@@ -176,7 +176,7 @@ export class UIAlertController extends UIPresentedView {
       </div>`;
     if (pad) {
       const r = this.source?.getBoundingClientRect();
-      const win = (this.closest('ui-window') as HTMLElement | null)?.getBoundingClientRect();
+      const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect();
       const left = r && win ? Math.max(8, r.left - win.left + r.width / 2 - 152) : 40;
       const top = r && win ? r.bottom - win.top + 13 : 80;
       return html`<div class="popover" style="left:${left}px;top:${top}px">${group}</div>`;

@@ -9,7 +9,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
-import { define } from '../../foundation/view.js';
+import { define, closestComposed } from '../../foundation/view.js';
 import { styleFont, sysFont } from '../shared.js';
 import type { UIPopover } from '../organisms/popover.js';
 import '../organisms/popover.js';
@@ -81,7 +81,7 @@ export class UIDatePicker extends UIControl {
 
   /** Compact style: present the inline calendar in a popover anchored to the capsule. */
   private openPopover() {
-    const win = this.closest('ui-window');
+    const win = closestComposed(this, 'ui-window');
     if (!win || this.calendarPopover) return;
     const pop = document.createElement('ui-popover') as UIPopover;
     const cal = document.createElement('ui-date-picker') as UIDatePicker;

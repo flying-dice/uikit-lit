@@ -16,6 +16,7 @@
  * the source cell collapses and a gap opens where the item will land. A diffable data source's reorderingHandlers
  * reorder within one collection view without a drop delegate.
  */
+import { closestComposed } from '../../foundation/view.js';
 import type { UICollectionView } from './collection-view.js';
 import { IndexPath, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
 
@@ -127,7 +128,7 @@ class DragController {
   constructor(private source: DragHost, private cell: HTMLElement, start: PointerEvent, private items: UIDragItem[], session: UIDragSession) {
     this.session = session;
     this.session.items = items;
-    this.win = cell.closest('ui-window') as HTMLElement ?? document.body;
+    this.win = closestComposed(cell, 'ui-window') as HTMLElement ?? document.body;
     const w = this.win.getBoundingClientRect();
     this.scale = w.width / (this.win.offsetWidth || w.width) || 1;
     const r = cell.getBoundingClientRect();

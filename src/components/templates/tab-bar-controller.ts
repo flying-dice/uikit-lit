@@ -22,7 +22,9 @@ import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { FloatingTab } from '../organisms/tab-bar.js';
-import type { UIMenuAction } from '../../foundation/menu.js';
+import type { UIMenuAction, UIContextMenuConfiguration } from '../../foundation/menu.js';
+import type { UIListContentConfiguration } from '../molecules/list-content-configuration.js';
+import '../molecules/list-content-view.js';
 import type { UINavigationController } from './navigation-controller.js';
 import type { UIViewController } from './view-controller.js';
 import '../organisms/tab-bar.js';
@@ -101,6 +103,31 @@ export class UITabGroup extends UITab {
 }
 define('ui-tab-group', UITabGroup);
 
+/** UITabSidebarItem: what the sidebar delegate may customise for a tab's row (iOS 18 UITabSidebarItem). */
+export interface UITabSidebarItem { tab: UITab; imageTintColor?: string | null; accessories?: { type: 'label'; text: string }[] }
+
+/** UITabBarControllerSidebarDelegate */
+export interface UITabBarControllerSidebarDelegate {
+  /** tabBarController(_:sidebar:itemFor:): customise a tab's row, e.g. tint a project's symbol with its colour. */
+  itemFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, request: { tab: UITab }): Partial<UITabSidebarItem> | null;
+  /** tabBarController(_:sidebar:contextMenuConfigurationFor:): a context menu for a tab's row. */
+  contextMenuConfigurationFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, tab: UITab): UIContextMenuConfiguration | null;
+  /** tabBarController(_:sidebarVisibilityWillChange:animator:) */
+  sidebarVisibilityWillChange?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar): void;
+}
+
+/** UITabBarController.Sidebar */
+export class UITabBarControllerSidebar {
+  delegate: UITabBarControllerSidebarDelegate | null = null;
+  /** footerContentConfiguration (e.g. "On This Device") */
+  #footer: UIListContentConfiguration | null = null;
+  constructor(private readonly tbc: UITabBarController) {}
+  get isHidden() { return this.tbc.sidebarHidden; }
+  set isHidden(v: boolean) { if (v !== this.tbc.sidebarHidden) { this.delegate?.sidebarVisibilityWillChange?.(this.tbc, this); this.tbc.sidebarHidden = v; } }
+  get footerContentConfiguration() { return this.#footer; }
+  set footerContentConfiguration(c: UIListContentConfiguration | null) { this.#footer = c; this.tbc.requestUpdate(); }
+}
+
 export class UITabBarController extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -117,6 +144,8 @@ export class UITabBarController extends UIView {
   /** UITabBarControllerSidebar.preferredLayout */
   sidebarPreferredLayout: 'automatic' | 'overlap' | 'tile' = 'automatic';
   private mo?: MutationObserver;
+  /** UITabBarController.sidebar (iOS 18) */
+  readonly sidebar = new UITabBarControllerSidebar(this);
 
   /** UITabBarController.tabs (top level) */
   get tabs(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }
@@ -147,7 +176,9 @@ export class UITabBarController extends UIView {
     .content { position: absolute; inset: 0; }
     .sidebar { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 20; background: var(--ui-color-secondary-system-background);
       border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px); }
-    .sidebar ui-collection-view { height: 100%; background: transparent !important; }
+    .sidebar { display: flex; flex-direction: column; }
+    .sidebar ui-collection-view { flex: 1; min-height: 0; background: transparent !important; }
+    .sidebar .footer { flex: none; padding: 8px 20px calc(8px + var(--ui-safe-area-bottom, 0px)); }
     .sidebar .top { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; padding-inline: 16px; }
     ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
@@ -230,27 +261,36 @@ export class UITabBarController extends UIView {
       ${floating && !this.isTabBarHidden && !showSidebar ? html`<ui-floating-tab-bar part="tab-bar" .tabs=${barTabs} .selectedIdentifier=${selectedBarId}
           ?shows-sidebar-button=${this.sidebarAvailable}
           @didSelectTab=${(e: CustomEvent) => { e.stopPropagation(); this.select(e.detail.identifier); }}
-          @sidebarButtonTapped=${() => { this.sidebarHidden = false; }}></ui-floating-tab-bar>` : nothing}
-      ${showSidebar && !tile ? html`<div part="sidebar-dimming" style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,0.2)" @click=${() => { this.sidebarHidden = true; }}></div>` : nothing}
+          @sidebarButtonTapped=${() => { this.sidebar.isHidden = false; }}></ui-floating-tab-bar>` : nothing}
+      ${showSidebar && !tile ? html`<div part="sidebar-dimming" style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,0.2)" @click=${() => { this.sidebar.isHidden = true; }}></div>` : nothing}
       ${showSidebar ? html`<div class="sidebar" part="sidebar" style="width:${sidebarW}px">
-          <div class="top"><ui-bar-button-item image="sidebar.leading" @primaryActionTriggered=${() => { this.sidebarHidden = true; }}></ui-bar-button-item>
+          <div class="top"><ui-bar-button-item image="sidebar.leading" @primaryActionTriggered=${() => { this.sidebar.isHidden = true; }}></ui-bar-button-item>
             <span style="flex:1"></span><ui-bar-button-item system-item="edit"></ui-bar-button-item></div>
-          <ui-collection-view list-appearance="sidebar" .scrolls=${true}>
+          <ui-collection-view list-appearance="sidebar" .scrolls=${true} .contextMenuProvider=${(cell: HTMLElement) => this.sidebarContextMenu(cell)}>
             <ui-list-section>${this.tabs.filter((t) => !(t instanceof UITabGroup) && !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}</ui-list-section>
             ${this.tabs.filter((t): t is UITabGroup => t instanceof UITabGroup && !t.isTabHidden).map((g) => html`<ui-list-section .header=${g.title} collapsible>
               ${g.children_.filter((t) => !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}
               ${g.sidebarActions.map((a) => html`<ui-collection-view-list-cell configuration="sidebarCell" .text=${a.title} .image=${a.image} text-color="tint" image-tint-color="tint"
                   @didSelectItem=${(e: CustomEvent<{ cell: HTMLElement & { isSelected: boolean } }>) => { e.stopPropagation(); e.detail.cell.isSelected = false; a.handler?.(a); }}></ui-collection-view-list-cell>`)}</ui-list-section>`)}
-          </ui-collection-view></div>` : nothing}
+          </ui-collection-view>
+          ${this.sidebar.footerContentConfiguration ? html`<ui-list-content-view class="footer" part="sidebar-footer" .contentConfiguration=${this.sidebar.footerContentConfiguration}></ui-list-content-view>` : nothing}</div>` : nothing}
       ${!floating && !this.isTabBarHidden ? html`<ui-tab-bar part="tab-bar" .selectedIndex=${Math.max(0, barTabs.findIndex((b) => b.identifier === selectedBarId))}
           @didSelectItem=${(e: CustomEvent) => { e.stopPropagation(); this.select(barTabs[e.detail.index].identifier); }}>
           ${barTabs.map((t) => html`<ui-tab-bar-item .title=${t.title} .image=${t.image ?? null} .badgeValue=${t.badgeValue ?? null}></ui-tab-bar-item>`)}
         </ui-tab-bar>` : nothing}`;
   }
 
+  private sidebarContextMenu(cell: HTMLElement): UIContextMenuConfiguration | null {
+    const id = (cell as HTMLElement & { dataset: DOMStringMap }).dataset.tab;
+    const tab = this.leafTabs.find((t) => t.identifier === id);
+    return tab ? this.sidebar.delegate?.contextMenuConfigurationFor?.(this, this.sidebar, tab) ?? null : null;
+  }
+
   private sidebarCell(t: UITab, sel: UITab | null) {
-    return html`<ui-collection-view-list-cell configuration="sidebarCell" .text=${t.title} .image=${t.image} ?selected=${t === sel}
-      .accessories=${t.badgeValue ? [{ type: 'label', text: t.badgeValue }] : []}
+    const custom = this.sidebar.delegate?.itemFor?.(this, this.sidebar, { tab: t }) ?? null;
+    return html`<ui-collection-view-list-cell configuration="sidebarCell" data-tab=${t.identifier} .text=${t.title} .image=${t.image} ?selected=${t === sel}
+      .imageTintColor=${custom?.imageTintColor ?? null}
+      .accessories=${custom?.accessories ?? (t.badgeValue ? [{ type: 'label', text: t.badgeValue }] : [])}
       @didSelectItem=${(e: Event) => { e.stopPropagation(); this.select(t.identifier); }}></ui-collection-view-list-cell>`;
   }
 }

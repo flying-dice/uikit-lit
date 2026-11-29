@@ -7,6 +7,7 @@
  * isModalInPresentation. present() wraps it in the matching presented view (<ui-sheet> or <ui-popover>) inside the
  * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
  */
+import { closestComposed } from '../../foundation/view.js';
 import type { UIModalPresentationStyle } from '../organisms/sheet.js';
 import type { UISheet } from '../organisms/sheet.js';
 import type { UIPopover, UIPopoverArrowDirection } from '../organisms/popover.js';
@@ -71,7 +72,7 @@ function containingPresentation(el: HTMLElement): Presentation | undefined {
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 export async function presentController(presenter: HTMLElement, vc: UIPresentable, _animated = true): Promise<void> {
-  const win = presenter.closest('ui-window');
+  const win = closestComposed(presenter, 'ui-window');
   if (!win) throw new Error('present(): the presenting controller is not in a <ui-window>');
   if (byPresenter.has(presenter)) throw new Error('present(): this controller is already presenting a view controller');
   let container: UIPresentedView;

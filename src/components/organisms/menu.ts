@@ -9,7 +9,7 @@
  * with `menu` + showsMenuAsPrimaryAction). Events: menuActionTriggered { identifier, title }.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { define } from '../../foundation/view.js';
+import { define, closestComposed } from '../../foundation/view.js';
 import { materialCSS } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
@@ -153,7 +153,7 @@ export class UIMenuView extends UIPresentedView {
 define('ui-menu', UIMenuView);
 
 setMenuPresenter((menu, source, options) => {
-  const win = source.closest('ui-window') ?? (source.getRootNode() as ShadowRoot).host?.closest?.('ui-window') ?? document.body;
+  const win = closestComposed(source, 'ui-window') ?? document.body;
   const el = document.createElement('ui-menu') as UIMenuView;
   el.dataset.transient = 'true';
   const resolve = () => { el.menu = resolveDeferredElements(menu, resolve); };

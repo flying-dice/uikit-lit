@@ -15,7 +15,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer, ContextProvider } from '@lit/context';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, closestComposed } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { listInsetForWidth } from '../../tokens/metrics.js';
@@ -171,6 +171,9 @@ export class UICollectionView extends UIView {
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
+  /** @internal Context menus for template-rendered lists (no data source), e.g. a tab bar controller's sidebar. */
+  contextMenuProvider: ((cell: HTMLElement) => UIContextMenuConfiguration | null) | null = null;
+
   /** Whether a cell of this collection view can be dragged (drag delegate + dragInteractionEnabled, or reordering handlers). */
   canBeginDrag(cell: HTMLElement): boolean { return dragHostFor(cell) === this; }
   /** Starts dragging a cell once its gesture is recognised (called by cells). */
@@ -182,7 +185,8 @@ export class UICollectionView extends UIView {
    */
   presentContextMenu(cell: HTMLElement, point: { x: number; y: number } | null = null): boolean {
     const indexPath = this.indexPathForCell(cell);
-    const config = indexPath ? this.delegate?.contextMenuConfigurationForItemsAt?.(this, [indexPath], point) : null;
+    const config = this.contextMenuProvider ? this.contextMenuProvider(cell)
+      : indexPath ? this.delegate?.contextMenuConfigurationForItemsAt?.(this, [indexPath], point) : null;
     if (!config) return false;
     const view = document.createElement('ui-context-menu') as UIContextMenuView;
     view.configuration = config;
@@ -191,7 +195,7 @@ export class UICollectionView extends UIView {
     const highlight = cell as HTMLElement & { isHighlighted?: boolean };
     highlight.isHighlighted = true;
     view.addEventListener('didDismiss', () => { highlight.isHighlighted = false; }, { once: true });
-    (cell.closest('ui-window') ?? document.body).append(view);
+    (closestComposed(cell, 'ui-window') ?? document.body).append(view);
     requestAnimationFrame(() => view.present());
     return true;
   }

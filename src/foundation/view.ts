@@ -105,7 +105,7 @@ export class UIView extends LitElement {
   get keyCommands(): UIKeyCommand[] { return []; }
   /** UIResponder.undoManager: the window's undo manager. */
   get undoManager(): UndoManager | null {
-    return (this.closest('ui-window') as (HTMLElement & { windowUndoManager?: UndoManager }) | null)?.windowUndoManager ?? null;
+    return (closestComposed(this, 'ui-window') as (HTMLElement & { windowUndoManager?: UndoManager }) | null)?.windowUndoManager ?? null;
   }
 
   protected parentEnvironment: TraitEnvironment | null = null;
@@ -246,6 +246,18 @@ export class UIView extends LitElement {
   `;
 
   static override styles: CSSResultGroup = UIView.baseStyles;
+}
+
+/** Element.closest across shadow roots, so a view rendered inside a container's shadow root still finds its window. */
+export function closestComposed<E extends Element = HTMLElement>(from: Element, selector: string): E | null {
+  let el: Element | null = from;
+  while (el) {
+    const hit = el.closest(selector);
+    if (hit) return hit as E;
+    const root = el.getRootNode();
+    el = root instanceof ShadowRoot ? root.host : null;
+  }
+  return null;
 }
 
 export function define(name: string, ctor: CustomElementConstructor) {

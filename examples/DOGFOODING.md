@@ -33,6 +33,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 23 | `accessibilityLabel` / `Traits` / `CustomActions`, `UIAccessibility.post(.announcement)` | Components used ARIA internally; apps had no UIKit-named API | UIKit accessibility properties on every view, mapped to ARIA; custom actions as a keyboard-opened menu; announcements through a live region |
 | 24 | `UICollectionViewCompositionalLayout(sectionProvider:)` with orthogonal paging (the board), `UICollectionViewCell` + `UIContentConfiguration`, `UIBackgroundConfiguration` | Only list layouts | Layout model (sizes, items, groups, sections, decoration background) rendered with CSS grid / flex / snap scrolling; generic subclassable cells with content and background configurations |
 | 25 | `dragDelegate` / `dropDelegate` with `UIDragItem` and drop proposals; `reorderingHandlers` | Missing | In-app drag and drop across collection views: long-press lift (mouse: drag on move), preview copy, collapsing source, insertion gap, auto-scroll; reordering within a list through the data source |
+| 26 | `UITabBarController.sidebar` delegate (item tint, context menus, visibility) and footer | Missing; context menus from shadow-DOM lists mounted outside the window | Sidebar API; `closestComposed` for every window lookup |
 
 ## Open gaps
 

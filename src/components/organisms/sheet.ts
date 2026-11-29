@@ -12,7 +12,7 @@
  * Events: didChangeSelectedDetentIdentifier, didDismiss, didAttemptToDismiss (blocked by isModalInPresentation).
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { define } from '../../foundation/view.js';
+import { define, closestComposed } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { UIPresentedView } from './presentation.js';
@@ -123,7 +123,7 @@ export class UISheet extends UIPresentedView {
 
   /** At the large detent on phones the presenting content scales back (UIKit's "card stack"). */
   private updatePresentingRecession() {
-    const win = this.closest('ui-window');
+    const win = closestComposed(this, 'ui-window');
     const presenting = win?.querySelector(':scope > :not(ui-sheet):not(ui-alert-controller):not(ui-menu):not(ui-popover)') as HTMLElement | null;
     if (!presenting) return;
     const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';

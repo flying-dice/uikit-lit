@@ -5,7 +5,7 @@
  * animator's completions run after dismissal). Usually created by a collection view on long-press or right-click.
  */
 import { html, css, nothing } from 'lit';
-import { define } from '../../foundation/view.js';
+import { define, closestComposed } from '../../foundation/view.js';
 import { presentMenu, UIContextMenuInteractionCommitAnimator, type UIContextMenuConfiguration } from '../../foundation/menu.js';
 import { UIPresentedView } from './presentation.js';
 
@@ -40,7 +40,7 @@ export class UIContextMenuView extends UIPresentedView {
 
   override present() {
     const cfg = this.configuration;
-    const win = this.closest('ui-window') as HTMLElement | null;
+    const win = closestComposed(this, 'ui-window') as HTMLElement | null;
     const winRect = win?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
     const src = this.source?.getBoundingClientRect();
     this.preview = cfg?.previewProvider?.() ?? null;

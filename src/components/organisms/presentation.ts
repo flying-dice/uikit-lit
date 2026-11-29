@@ -8,7 +8,7 @@
  * sheets, popovers, alerts and menus) and dim the presenting window's tint.
  */
 import { css, type PropertyValues } from 'lit';
-import { UIView } from '../../foundation/view.js';
+import { UIView, closestComposed } from '../../foundation/view.js';
 import type { UITraitValues } from '../../foundation/trait-collection.js';
 
 export class UIPresentedView extends UIView {
@@ -65,7 +65,7 @@ export class UIPresentedView extends UIView {
   protected get dimsPresentingTint() { return false; }
   private setPresentingTintDimmed(dim: boolean) {
     if (!this.dimsPresentingTint) return;
-    const win = this.closest('ui-window') as UIView | null;
+    const win = closestComposed(this, 'ui-window') as UIView | null;
     const content = win?.querySelector(':scope > :not(ui-alert-controller):not(ui-sheet):not(ui-menu):not(ui-popover)') as UIView | null;
     if (content && 'tintAdjustmentMode' in content) content.tintAdjustmentMode = dim ? 'dimmed' : 'automatic';
   }

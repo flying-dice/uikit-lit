@@ -67,7 +67,8 @@ export class UIViewController extends UIView {
     :host([scrolls=false]) .scroller { overflow: hidden; }
     .inset { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
     ::slotted(:not([slot])) { flex: none; }
-    ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-safe-area-top, 0px); }
+    /* probe: the bar's origin is navigationBarTop (56.33 on iPhone 16 Pro — not the 62 pt safe-area inset); its background extends up behind the status bar */
+    ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)); --ui-safe-area-top-bar: var(--ui-m-navigation-bar-top); }
     ui-toolbar { position: absolute; left: 0; right: 0; bottom: 0; }
     .bar-layer { transition: opacity 0.25s; }
   `];
@@ -95,7 +96,7 @@ export class UIViewController extends UIView {
     const progress = large ? Math.min(1, Math.max(0, this.contentOffsetY / largeH)) : 0;
     const hasSearch = !!this.querySelector(':scope > [slot=search]');
     const top = showBar
-      ? `calc(var(--ui-safe-area-top, 0px) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
+      ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
       : 'var(--ui-safe-area-top, 0px)';
     const bottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))' : 'var(--ui-safe-area-bottom, 0px)';
     return html`

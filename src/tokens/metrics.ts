@@ -26,6 +26,9 @@ const shared = {
 
   // ── UINavigationBar ───────────────────────────────────────────────────────
   navigationBarHeight: { phone: v(44, 'RT'), pad: v(50, 'RT') },
+  navigationBarTop: { phone: v(56.333, 'EST'), pad: v(24, 'EST') },
+  tabBarItemMinWidth: { phone: v(0, 'EST'), pad: v(215, 'EST') },
+  tabBarItemSpacing: { phone: v(4, 'EST'), pad: v(4, 'EST') },
   navigationBarCompactHeight: { phone: v(32, 'RT (landscape phone)'), pad: v(50, 'RT') },
   navigationBarLargeTitleHeight: { phone: v(52, 'RT'), pad: v(52, 'EST') },
   navigationBarLargeTitleBottomInset: v(8, 'EST'),

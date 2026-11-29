@@ -25,6 +25,18 @@ const generated: Record<string, unknown> = {
       50,
       "probe:nav-bar-standard:UINavigationBar.height"
     ],
+    "navigationBarTop": [
+      24,
+      "probe:tab-bar-controller:full-screen UINavigationBar.minY"
+    ],
+    "tabBarItemMinWidth": [
+      215,
+      "probe:tab-bar:narrowest UITabBarButton width"
+    ],
+    "tabBarItemSpacing": [
+      4,
+      "probe:tab-bar:gap between UITabBarButtons"
+    ],
     "navigationBarLargeTitleHeight": [
       52,
       "probe:nav-bar-large:height − standard"
@@ -445,6 +457,40 @@ const generated: Record<string, unknown> = {
       5,
       "probe:sheet-medium:_UIGrabber minY − sheet.minY"
     ],
+    "listInsetByWidth": [
+      [
+        320,
+        16
+      ],
+      [
+        375,
+        16
+      ],
+      [
+        414,
+        16
+      ],
+      [
+        500,
+        16
+      ],
+      [
+        600,
+        16
+      ],
+      [
+        700,
+        16
+      ],
+      [
+        834,
+        16
+      ],
+      [
+        1032,
+        16
+      ]
+    ],
     "alertWidth": [
       270,
       "probe:alert-two-actions:card width"
@@ -498,6 +544,18 @@ const generated: Record<string, unknown> = {
     "navigationBarHeight": [
       44,
       "probe:nav-bar-standard:UINavigationBar.height"
+    ],
+    "navigationBarTop": [
+      56.333,
+      "probe:tab-bar-controller:full-screen UINavigationBar.minY"
+    ],
+    "tabBarItemMinWidth": [
+      96,
+      "probe:tab-bar:narrowest UITabBarButton width"
+    ],
+    "tabBarItemSpacing": [
+      4,
+      "probe:tab-bar:gap between UITabBarButtons"
     ],
     "navigationBarLargeTitleHeight": [
       52,
@@ -842,6 +900,40 @@ const generated: Record<string, unknown> = {
     "sheetGrabberTop": [
       5,
       "probe:sheet-medium:_UIGrabber minY − sheet.minY"
+    ],
+    "listInsetByWidth": [
+      [
+        320,
+        16
+      ],
+      [
+        375,
+        20
+      ],
+      [
+        402,
+        20
+      ],
+      [
+        414,
+        20
+      ],
+      [
+        500,
+        20
+      ],
+      [
+        600,
+        20
+      ],
+      [
+        700,
+        20
+      ],
+      [
+        834,
+        20
+      ]
     ],
     "alertWidth": [
       270,

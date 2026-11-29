@@ -71,7 +71,7 @@ export class UINavigationBar extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; z-index: 10; }
     .bg { position: absolute; inset: 0; z-index: -1; transition: opacity 0.2s; }
-    :host([extends-into-safe-area]) .bg { top: calc(-1 * var(--ui-safe-area-top, 0px)); }
+    :host([extends-into-safe-area]) .bg { top: calc(-1 * var(--ui-safe-area-top-bar, var(--ui-safe-area-top, 0px))); }
     .shadow { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ui-hairline); transition: opacity 0.2s; }
     .prompt { height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
     .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }

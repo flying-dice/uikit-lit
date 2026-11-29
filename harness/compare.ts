@@ -22,7 +22,7 @@ const webDir = args.web ?? join(uikitDir, 'web');
 const reportDir = args.report ?? join(uikitDir, 'report');
 
 type Rect = [number, number, number, number];
-interface UINode { class: string; frame: Rect; label?: { text: string; font: { pointSize: number; weight: number; lineHeight: number }; textColor?: { hex: string } };
+interface UINode { class: string; frame: Rect; label?: { text: string; textAlignment?: number; font: { pointSize: number; weight: number; lineHeight: number }; textColor?: { hex: string } };
   image?: { description: string; size: [number, number] }; subviews?: UINode[]; hidden?: boolean; alpha?: number }
 interface WebText { text: string; rect: Rect; fontSize: number; fontWeight: number; color: string; letterSpacing: string }
 interface WebImage { name: string | null; rect: Rect }
@@ -99,9 +99,11 @@ for (const idiom of ['pad', 'phone']) {
       if (idx < 0) return { kind: 'label', text: l.label!.text, missing: true, uikit: l.frame };
       used.add(idx);
       const t = web.texts[idx] as WebText;
+      // Centre-aligned labels are wider than their text in UIKit; compare their centres instead.
+      const centred = l.label!.textAlignment === 1 && l.frame[2] - t.rect[2] > 2;
       return {
         kind: 'label', text: l.label!.text, uikit: l.frame, web: t.rect,
-        dx: +(t.rect[0] - l.frame[0]).toFixed(2), dy: +(t.rect[1] - l.frame[1]).toFixed(2), dw: +(t.rect[2] - l.frame[2]).toFixed(2), dh: +(t.rect[3] - l.frame[3]).toFixed(2),
+        dx: centred ? +((t.rect[0] + t.rect[2] / 2) - (l.frame[0] + l.frame[2] / 2)).toFixed(2) : +(t.rect[0] - l.frame[0]).toFixed(2), dy: +(t.rect[1] - l.frame[1]).toFixed(2), dw: centred ? 0 : +(t.rect[2] - l.frame[2]).toFixed(2), dh: +(t.rect[3] - l.frame[3]).toFixed(2),
         fontSize: [l.label!.font.pointSize, t.fontSize], fontWeight: [uikitWeightToCSS(l.label!.font.weight), t.fontWeight],
         color: [l.label!.textColor?.hex ?? null, cssToHex(t.color)],
       };

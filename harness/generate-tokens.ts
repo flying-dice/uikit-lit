@@ -141,6 +141,13 @@ for (const idiom of ['pad', 'phone'] as const) {
   const navStd = tree(idiom, 'nav-bar-standard');
   const bar = find(navStd, byClass('UINavigationBar'));
   set(idiom, 'navigationBarHeight', bar?.frame[3], 'nav-bar-standard:UINavigationBar.height');
+  const fullNav = find(tree(idiom, 'tab-bar-controller'), byClass('UINavigationBar'));
+  set(idiom, 'navigationBarTop', (fullNav ?? bar)?.frame[1], 'tab-bar-controller:full-screen UINavigationBar.minY');
+  const tbBtns = findAll(tree(idiom, 'tab-bar'), byClass('UITabBarButton'));
+  if (tbBtns.length >= 2) {
+    set(idiom, 'tabBarItemMinWidth', Math.min(...tbBtns.map((b) => b.frame[2])), 'tab-bar:narrowest UITabBarButton width');
+    set(idiom, 'tabBarItemSpacing', tbBtns[1].frame[0] - tbBtns[0].frame[0] - tbBtns[0].frame[2], 'tab-bar:gap between UITabBarButtons');
+  }
   const navLarge = find(tree(idiom, 'nav-bar-large'), byClass('UINavigationBar'));
   if (navLarge && bar) set(idiom, 'navigationBarLargeTitleHeight', navLarge.frame[3] - bar.frame[3], 'nav-bar-large:height − standard');
   const lt = find(tree(idiom, 'nav-bar-large'), byClass('_UINavigationBarLargeTitleView'));

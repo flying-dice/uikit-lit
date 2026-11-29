@@ -71,7 +71,10 @@ export class UITabBar extends UIView {
     .shadow { position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
     .items { display: flex; height: var(--ui-m-tab-bar-height); justify-content: center; }
     :host([inline]) .items { height: var(--ui-m-tab-bar-compact-height); }
-    :host([idiom=pad]) .items { height: var(--ui-m-tab-bar-height); }
+    /* probe (iPad): items form a centred group, each ≥ tabBarItemMinWidth, separated by tabBarItemSpacing; 13 pt regular titles */
+    :host([idiom=pad]) .items { height: var(--ui-m-tab-bar-height); gap: var(--ui-m-tab-bar-item-spacing); }
+    :host([idiom=pad]) .item { flex: 0 0 auto; max-width: none; min-width: var(--ui-m-tab-bar-item-min-width); }
+    :host([idiom=pad]) .title { ${sysFont(13)}; }
     /* probe: image view minY 4.67, label minY 35.33 (phone, stacked) */
     .item { all: unset; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: var(--ui-m-tab-bar-item-image-top);
       cursor: default; position: relative; }

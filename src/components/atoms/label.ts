@@ -9,7 +9,7 @@ import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
-import { fontDeclarations, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS } from '../shared.js';
+import { fontDeclarations, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS, lineSeparated } from '../shared.js';
 import { NSAttributedString } from '../../foundation/attributed-string.js';
 import './image-view.js';
 import { UIFont } from '../../foundation/font.js';
@@ -78,7 +78,7 @@ export class UILabel extends UIView {
           return html`<ui-image-view class="attachment" .image=${a.attachment.image} role=${a.attachment.accessibilityLabel ? 'img' : 'presentation'}
             aria-label=${a.attachment.accessibilityLabel ?? nothing} style=${`${attachmentBoundsCSS(a.attachment.bounds)}${a.font ? fontDeclarations(a.font) : ''}` || nothing}></ui-image-view>`;
         }
-        return html`<span class=${a.link && !a.foregroundColor ? 'link' : nothing} style=${attributedRunStyle(a)}>${r.text}</span>`;
+        return html`<span class=${a.link && !a.foregroundColor ? 'link' : nothing} style=${attributedRunStyle(a)}>${lineSeparated(r.text)}</span>`;
       });
       // On one line, paragraphs run on with a space, as UILabel draws a single line.
       return html`<div class="p" style=${paragraphStyleCSS(p.paragraphStyle)}>${this.numberOfLines === 1 && n > 0 ? ' ' : nothing}${runs}</div>`;
@@ -99,7 +99,8 @@ export class UILabel extends UIView {
       + (this.lineBreakMode === 'byCharWrapping' ? 'word-break: break-all;' : '')
       + (this.lineBreakMode === 'byTruncatingHead' ? 'direction: rtl; text-align: end;' : '');
     const own = this.#attributedText;
-    const content = own && own.string === (this.text ?? '') ? this.#renderAttributed(own) : this.text ?? nothing;
+    // U+2028 LINE SEPARATOR breaks the line inside a paragraph, as in UIKit (CSS doesn't honour it).
+    const content = own && own.string === (this.text ?? '') ? this.#renderAttributed(own) : this.text !== null ? lineSeparated(this.text) : nothing;
     return html`<span class=${cls} part="text" style=${style}>${content}<slot></slot></span>`;
   }
 }

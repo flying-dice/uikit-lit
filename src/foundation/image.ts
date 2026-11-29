@@ -26,6 +26,10 @@ export class UIImageSymbolConfiguration {
     return new UIImageSymbolConfiguration(null, 'unspecified', scale, textStyle);
   }
   static withWeight(weight: UIImageSymbolWeight) { return new UIImageSymbolConfiguration(null, weight); }
+  /** UIImage.SymbolConfiguration(font:): the font's text style (so it scales), else its size and weight. */
+  static withFont(font: { pointSize: number; weight: UIFontWeightName; textStyle: UIFontTextStyle | null }, scale: UIImageSymbolScale = 'unspecified') {
+    return font.textStyle ? new UIImageSymbolConfiguration(null, font.weight, scale, font.textStyle) : new UIImageSymbolConfiguration(font.pointSize, font.weight, scale);
+  }
   static withScale(scale: UIImageSymbolScale) { return new UIImageSymbolConfiguration(null, 'unspecified', scale); }
   /** -[UIImageSymbolConfiguration configurationByApplyingConfiguration:] */
   applying(other: UIImageSymbolConfiguration | null | undefined): UIImageSymbolConfiguration {

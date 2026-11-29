@@ -1,5 +1,7 @@
 /** Helpers shared by component implementations. */
 import { unsafeCSS } from 'lit';
+import { cssColor } from '../foundation/color.js';
+import type { NSAttributes } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
 import { textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
 
@@ -20,6 +22,16 @@ export function fontDeclarations(value: string | UIFont | null | undefined, fall
   if (head === 'boldSystem') return systemFontCSS(Number(a) || 17, 'bold');
   if (head === 'monospaced') return UIFont.monospacedSystemFont(Number(a) || 17, (b as UIFontWeightName) || 'regular').cssDeclarations;
   return textStyleCSS(fallback);
+}
+
+/** Inline CSS for an attributed run: font, colours, underline / strikethrough. */
+export function attributedRunStyle(a: NSAttributes): string {
+  return [
+    a.font ? fontDeclarations(a.font) : '',
+    a.foregroundColor ? `color:${cssColor(a.foregroundColor)}` : '',
+    a.backgroundColor ? `background:${cssColor(a.backgroundColor)};border-radius:3px` : '',
+    a.underlineStyle || a.strikethroughStyle ? `text-decoration:${[a.underlineStyle ? 'underline' : '', a.strikethroughStyle ? 'line-through' : ''].join(' ')}` : '',
+  ].filter(Boolean).join(';');
 }
 
 export const fontCSS = (value: string | null | undefined, fallback: UIFontTextStyle = 'body') => unsafeCSS(fontDeclarations(value, fallback));

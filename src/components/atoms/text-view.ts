@@ -15,7 +15,7 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { UIAction } from '../../foundation/menu.js';
 import type { NSAttributedString, NSAttributes } from '../../foundation/attributed-string.js';
-import { fontDeclarations } from '../shared.js';
+import { fontDeclarations, attributedRunStyle } from '../shared.js';
 import type { UIFont } from '../../foundation/font.js';
 
 /** UITextItem: what was tapped. */
@@ -94,14 +94,7 @@ export class UITextView extends UIView {
     action?.handler?.(action);
   }
 
-  private runStyle(a: NSAttributes): string {
-    return [
-      a.font ? fontDeclarations(a.font) : '',
-      a.foregroundColor ? `color:${cssColor(a.foregroundColor)}` : '',
-      a.backgroundColor ? `background:${cssColor(a.backgroundColor)};border-radius:3px` : '',
-      a.underlineStyle || a.strikethroughStyle ? `text-decoration:${[a.underlineStyle ? 'underline' : '', a.strikethroughStyle ? 'line-through' : ''].join(' ')}` : '',
-    ].filter(Boolean).join(';');
-  }
+  private runStyle(a: NSAttributes): string { return attributedRunStyle(a); }
 
   private renderAttributed(s: NSAttributedString) {
     return s.paragraphs().map((p) => {

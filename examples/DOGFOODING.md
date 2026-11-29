@@ -57,6 +57,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 47 | Header / footer registrations with `.header()` / `.footer()`, reconfigured through `visibleSupplementaryViews(ofKind:)` / `supplementaryView(forElementKind:at:)`; a red key-error footer | The view was dequeued for its text and dropped (no colour, no in-place update); `.header()` / `.footer()` always plain | Real header / footer views kept in their section; both lookups; `.header()` / `.footer()` adapt to the list appearance |
 | 48 | `UICollectionView(frame:collectionViewLayout:)`, `UIImageView(image:)`, `collectionView(_:canPerformPrimaryActionForItemAt:)` | Create, then assign; every tapped row acted | The initializers (no frame: the view fills its controller) and the delegate method |
 | 49 | `NSTextAttachment(image:)` in the issue row's due text; `addAttribute(_:value:range:)`; `NSAttributedString.size()` / `draw(at:)` for the initials avatar | No attachments; attributes applied to the whole string only; no text drawing; `withTintColor` ignored by image views | Attachments, ranged attribute edits, one-line text measurement and drawing in `UIGraphicsImageRenderer`; image tints kept |
+| 50 | `content.secondaryAttributedText`, `imageProperties.preferredSymbolConfiguration`, `secondaryTextProperties.numberOfLines`, `UIImage.SymbolConfiguration(font:)` (IssueRow) | Missing | Attributed runs and attachments in list content; the symbol configuration and secondary line limit; `withFont(_:)` |
 
 ## Open gaps
 

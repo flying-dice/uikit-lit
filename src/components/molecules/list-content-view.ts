@@ -13,7 +13,9 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
-import { fontDeclarations } from '../shared.js';
+import { fontDeclarations, attributedRunStyle } from '../shared.js';
+import type { NSAttributedString } from '../../foundation/attributed-string.js';
+import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import type { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
@@ -85,6 +87,10 @@ export class UIListContentView extends UIView {
     textToSecondaryTextHorizontalPadding: { type: Number, attribute: 'text-to-secondary-text-horizontal-padding' },
     textToSecondaryTextVerticalPadding: { type: Number, attribute: 'text-to-secondary-text-vertical-padding' },
     directionalLayoutMargins: { attribute: false },
+    attributedText: { attribute: false },
+    secondaryAttributedText: { attribute: false },
+    secondaryNumberOfLines: { attribute: false },
+    preferredSymbolConfiguration: { attribute: false },
     selectedForeground: { type: Boolean, attribute: 'selected-foreground' },
   };
 
@@ -120,6 +126,12 @@ export class UIListContentView extends UIView {
   textTransform: UIListContentTextTransform | null = null;
   numberOfLines: number | null = null;
   prefersSideBySideTextAndSecondaryText: boolean | null = null;
+  attributedText: NSAttributedString | null = null;
+  secondaryAttributedText: NSAttributedString | null = null;
+  /** secondaryTextProperties.numberOfLines (0 = unlimited) */
+  secondaryNumberOfLines: number | null = null;
+  /** imageProperties.preferredSymbolConfiguration */
+  preferredSymbolConfiguration: UIImageSymbolConfiguration | null = null;
   imageToTextPadding: number | null = null;
   textToSecondaryTextHorizontalPadding: number | null = null;
   textToSecondaryTextVerticalPadding: number | null = null;
@@ -131,6 +143,8 @@ export class UIListContentView extends UIView {
     this.configuration = c.style;
     this.text = c.text;
     this.secondaryText = c.secondaryText;
+    this.attributedText = c.attributedText;
+    this.secondaryAttributedText = c.secondaryAttributedText;
     this.image = c.image;
     this.textFont = c.textProperties.font;
     this.textColor = c.textProperties.color;
@@ -138,10 +152,12 @@ export class UIListContentView extends UIView {
     this.textTransform = c.textProperties.transform;
     this.secondaryTextFont = c.secondaryTextProperties.font;
     this.secondaryTextColor = c.secondaryTextProperties.color;
+    this.secondaryNumberOfLines = c.secondaryTextProperties.numberOfLines;
     this.imageTintColor = c.imageProperties.tintColor;
     this.imageCornerRadius = c.imageProperties.cornerRadius;
     this.imageMaximumSize = c.imageProperties.maximumSize;
     this.imageReservedWidth = c.imageProperties.reservedLayoutWidth;
+    this.preferredSymbolConfiguration = c.imageProperties.preferredSymbolConfiguration;
     this.imageToTextPadding = c.imageToTextPadding;
     this.textToSecondaryTextHorizontalPadding = c.textToSecondaryTextHorizontalPadding;
     this.textToSecondaryTextVerticalPadding = c.textToSecondaryTextVerticalPadding;
@@ -164,7 +180,20 @@ export class UIListContentView extends UIView {
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
     .texts.side .text { flex: 1 1 auto; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    .attachment { display: inline-flex; vertical-align: -0.12em; }
   `];
+
+  /** Attributed runs inline: styled spans, and image attachments as symbols sized like the text. */
+  private renderAttributed(s: NSAttributedString) {
+    return s.runs.map((r) => {
+      const attachment = r.attributes.attachment;
+      if (attachment) {
+        return html`<ui-image-view class="attachment" .image=${attachment.image} role="img" aria-label=${attachment.accessibilityLabel ?? nothing}
+          tint-color=${r.attributes.foregroundColor ? cssColor(r.attributes.foregroundColor) : 'currentColor'}></ui-image-view>`;
+      }
+      return html`<span style=${attributedRunStyle(r.attributes)}>${r.text}</span>`;
+    });
+  }
 
   get defaults(): ConfigDefaults {
     // iOS 18 .header() / .footer() adapt to the list they're in (grouped, plain or sidebar).
@@ -208,13 +237,15 @@ export class UIListContentView extends UIView {
     const h = natural?.height ? (max ? Math.min(max, natural.height) : natural.height) : (max ?? 29);
     const image = img ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${Math.max(reserved, isSymbol ? 0 : w)}px;">
         ${isSymbol
-          ? html`<ui-image-view .image=${img} text-style="body" symbol-scale="large" tint-color=${imgTint}></ui-image-view>`
+          ? html`<ui-image-view .image=${img} text-style="body" symbol-scale="large" .preferredSymbolConfiguration=${this.preferredSymbolConfiguration} tint-color=${imgTint}></ui-image-view>`
           : html`<ui-image-view .image=${img} style="width:${w}px;height:${h}px;border-radius:${this.imageCornerRadius}px;overflow:hidden;display:block"></ui-image-view>`}
       </span>` : nothing;
-    const hasSecondary = !!this.secondaryText;
+    const hasSecondary = !!this.secondaryText || !!this.secondaryAttributedText?.length;
+    const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
+    const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};${clamp}">${this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor}">${this.secondaryText}</span>` : nothing}
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }

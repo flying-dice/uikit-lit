@@ -7,7 +7,8 @@
  *   content.secondaryTextProperties.color = 'secondaryLabel';
  *   cell.contentConfiguration = content;
  */
-import type { UIImage } from '../../foundation/image.js';
+import type { UIImage, UIImageSymbolConfiguration } from '../../foundation/image.js';
+import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIColor } from '../../foundation/color.js';
 import type { UIFont } from '../../foundation/font.js';
 import type { UIListContentConfigurationName, UIListContentTextTransform } from './list-content-view.js';
@@ -28,6 +29,8 @@ export interface UIListContentImageProperties {
   cornerRadius: number;
   /** maximumSize (square) */
   maximumSize: number | null;
+  /** preferredSymbolConfiguration: applied to a symbol image over the cell's default (body text style, large scale). */
+  preferredSymbolConfiguration: UIImageSymbolConfiguration | null;
   /** reservedLayoutSize.width */
   reservedLayoutWidth: number | null;
 }
@@ -37,12 +40,16 @@ const textProps = (): UIListContentTextProperties => ({ font: null, color: null,
 export class UIListContentConfiguration {
   text: string | null = null;
   secondaryText: string | null = null;
+  /** attributedText: replaces `text` (runs with fonts, colours and image attachments). */
+  attributedText: NSAttributedString | null = null;
+  /** secondaryAttributedText: replaces `secondaryText`. */
+  secondaryAttributedText: NSAttributedString | null = null;
   /** SF Symbol name or image URL. */
   /** An SF Symbol name, a URL, or a UIImage (e.g. drawn with UIGraphicsImageRenderer). */
   image: string | UIImage | null = null;
   textProperties: UIListContentTextProperties = textProps();
   secondaryTextProperties: UIListContentTextProperties = textProps();
-  imageProperties: UIListContentImageProperties = { tintColor: null, cornerRadius: 0, maximumSize: null, reservedLayoutWidth: null };
+  imageProperties: UIListContentImageProperties = { tintColor: null, cornerRadius: 0, maximumSize: null, reservedLayoutWidth: null, preferredSymbolConfiguration: null };
   imageToTextPadding: number | null = null;
   textToSecondaryTextHorizontalPadding: number | null = null;
   textToSecondaryTextVerticalPadding: number | null = null;
@@ -71,6 +78,8 @@ export class UIListContentConfiguration {
     const c = new UIListContentConfiguration(this.style);
     c.text = this.text;
     c.secondaryText = this.secondaryText;
+    c.attributedText = this.attributedText;
+    c.secondaryAttributedText = this.secondaryAttributedText;
     c.image = this.image;
     c.textProperties = { ...this.textProperties };
     c.secondaryTextProperties = { ...this.secondaryTextProperties };

@@ -18,3 +18,4 @@ export * from './accessibility.js';
 export { NSLayoutConstraint, NSLayoutAnchor, UILayoutGuide, UILayoutPriority, type NSLayoutAttribute, type NSLayoutRelation, type UILayoutConstraintAxis, type NSLayoutAnchorConstraintOptions } from './auto-layout.js';
 export * from './notification-center.js';
 export * from './application.js';
+export * from './calendar.js';

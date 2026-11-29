@@ -102,6 +102,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 92 | UIBarButtonItem(primaryAction: UIAction(image: plus) { … }, menu: …) (the Backlog's + button) | The item drew only its own title or image, so an action-only item was blank | An item without its own title or image shows its primary action's image (or title), as UIKit does |
 | 93 | textField(_:shouldChangeCharactersIn:replacementString:) (Backlog quick add splits pasted lines into issues; the Issue Editor strips newlines from the title) | UITextFieldDelegate had no change-validation method | The delegate is asked before each typed, pasted or deleted change with an NSRange and the new string; false cancels it |
 | 94 | IssuePreviewViewController sizes itself: stack.systemLayoutSizeFitting(..., layoutFittingCompressedSize.height ...) and stack.setCustomSpacing(12, after: metaLabel) | Neither fitting sizes nor per-view stack spacing existed | systemLayoutSizeFitting measures the content (flushing pending renders so viewDidLoad can call it); UIStackView custom spacing after a view |
+| 95 | presenter.view.bounds.midX (SheetPresentation.presentPicker's sourceRect) and view.subviews (the launch route finds the top collection view) | UIView had no bounds, frame or subviews | UIView.bounds and frame (CGRect, in points, unaffected by transforms) and subviews |
 
 ## Open gaps
 

@@ -24,7 +24,7 @@ import {
   setContentHuggingPriority, setContentCompressionResistancePriority, contentHuggingPriority, contentCompressionResistancePriority,
   type UILayoutGuide, type UILayoutConstraintAxis,
 } from './auto-layout.js';
-import type { CGSize, NSDirectionalEdgeInsets } from './geometry.js';
+import type { CGRect, CGSize, NSDirectionalEdgeInsets } from './geometry.js';
 import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
@@ -339,6 +339,13 @@ export class UIView extends LitElement {
   get readableContentGuide(): UILayoutGuide { return systemGuide(this, 'readable'); }
   /** UIView.keyboardLayoutGuide (no on-screen keyboard on the web: it sits on the safe area's bottom edge). */
   get keyboardLayoutGuide(): UILayoutGuide { return systemGuide(this, 'keyboard'); }
+  /** UIView.subviews: the views it contains, in order (its element children). */
+  get subviews(): HTMLElement[] { return [...this.children].filter((c): c is HTMLElement => c instanceof HTMLElement); }
+  /** UIView.bounds: the view's own coordinate space, origin zero, in points (unaffected by transforms). */
+  get bounds(): CGRect { return { origin: { x: 0, y: 0 }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
+  /** UIView.frame: the view's rectangle in its offset parent's coordinates, in points. */
+  get frame(): CGRect { return { origin: { x: this.offsetLeft, y: this.offsetTop }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
+
   /** UIView.layoutFittingCompressedSize: the smallest size; pass its height to fit to the content's height. */
   static readonly layoutFittingCompressedSize: CGSize = { width: 0, height: 0 };
   /** UIView.layoutFittingExpandedSize: the largest size. */

@@ -110,13 +110,34 @@ export class UITextView extends UIView {
     if (this.isScrollEnabled) return;
     const ta = this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null;
     if (!ta) return;
+    // Not laid out yet (inside a sheet that isn't showing): measure when it gets a width instead of fixing 0.
+    if (!ta.offsetWidth) return;
     ta.style.height = 'auto';
     ta.style.height = `${ta.scrollHeight}px`;
+  }
+
+  /** Re-measures a non-scrolling text view when its width changes or it first gets laid out. */
+  #widthObserver: ResizeObserver | null = null;
+  #observedWidth = 0;
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#widthObserver?.disconnect();
+    this.#widthObserver = null;
   }
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.autoSize();
+    if (!this.#widthObserver && typeof ResizeObserver !== 'undefined') {
+      this.#widthObserver = new ResizeObserver(([entry]) => {
+        const width = entry.contentRect.width;
+        if (width === this.#observedWidth) return;
+        this.#observedWidth = width;
+        this.autoSize();
+      });
+      this.#widthObserver.observe(this);
+    }
   }
 
   private defaultLinkAction(item: UITextItem) {

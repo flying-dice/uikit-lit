@@ -52,7 +52,6 @@ export class UISheet extends UIPresentedView {
     :host([phase=shown]) .card.center { transform: translate(-50%, 0); }
     .grabber { position: absolute; top: var(--ui-m-sheet-grabber-top); left: 50%; transform: translateX(-50%); width: var(--ui-m-sheet-grabber-width);
       height: var(--ui-m-sheet-grabber-height); border-radius: 999px; background: var(--ui-color-tertiary-label); z-index: 5; touch-action: none; }
-    .drag-zone { position: absolute; top: 0; left: 0; right: 0; height: 24px; z-index: 4; touch-action: none; }
     .content { flex: 1; min-height: 0; overflow: auto; position: relative; }
     .dim.undimmed { opacity: 0 !important; pointer-events: none; }
   `];
@@ -78,6 +77,19 @@ export class UISheet extends UIPresentedView {
     if (id === 'large') return maximum;
     const n = Number(id);
     return Number.isFinite(n) ? Math.min(n, maximum) : maximum;
+  }
+
+  /**
+   * The top 24 pt of a compact sheet drags it, except over a control: the sheet's navigation bar items (Cancel, Done,
+   * Add) sit in that band and take their taps, as in UIKit.
+   */
+  private onCardPointerDown(e: PointerEvent) {
+    const card = e.currentTarget as HTMLElement;
+    if (e.button !== 0 || e.clientY - card.getBoundingClientRect().top > 24) return;
+    const controls = new Set(['ui-bar-button-item', 'ui-button', 'ui-text-field', 'ui-search-bar', 'button', 'input', 'textarea', 'a']);
+    if ((e.composedPath() as Element[]).some((el) => el instanceof Element && controls.has(el.localName))) return;
+    if ((e.composedPath() as Element[]).some((el) => el instanceof Element && el.classList?.contains('grabber'))) return;
+    this.onDragStart(e);
   }
 
   private onDragStart(e: PointerEvent) {
@@ -152,8 +164,8 @@ export class UISheet extends UIPresentedView {
       const maximum = this.maximumDetentValue(host.height || 800);
       const height = this.detentHeight(this.selectedDetent, maximum);
       return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', 'phone')})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
-        <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}">
-          <div class="drag-zone" @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>${grabber}
+        <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}"
+            @pointerdown=${(e: PointerEvent) => this.onCardPointerDown(e)}>${grabber}
           <div class="content" part="content"><slot></slot></div></div>`;
     }
     const idiom = this.traitCollection.metricIdiom;

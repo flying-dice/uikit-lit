@@ -107,7 +107,10 @@ function loadElements(path: string): FrameEl[] | null {
   return list.map((e) => {
     const f = e.frame as Frame | { x: number; y: number; width: number; height: number };
     const frame: Frame = Array.isArray(f) ? f : [f.x, f.y, f.width, f.height];
-    return { type: String(e.type ?? e.elementType ?? ''), label: String(e.label ?? ''), identifier: String(e.identifier ?? ''), value: (e.value ?? null) as string | null,
+    // A navigation bar's title is its identifier in XCUITest (its label is empty).
+    const type = String(e.type ?? e.elementType ?? '');
+    const label = String(e.label ?? '') || (type === 'navigationBar' ? String(e.identifier ?? '') : '');
+    return { type, label, identifier: String(e.identifier ?? ''), value: (e.value ?? null) as string | null,
       frame, lines: e.lines as number | undefined, align: e.align as string | undefined, covered: e.covered as boolean | undefined };
   }).filter((e) => anchorTypes.has(e.type) && e.frame.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5) && e.frame[2] > 0 && e.frame[3] > 0);
 }

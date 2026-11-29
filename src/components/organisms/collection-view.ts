@@ -56,6 +56,15 @@ export class UICollectionViewCompositionalLayout {
   static withSection(section: NSCollectionLayoutSection) { return new UICollectionViewCompositionalLayout(() => section); }
   /** Decoration view classes by element kind (register(_:forDecorationViewOfKind:)). */
   readonly decorationViewClasses = new Map<string, new () => HTMLElement>();
+  /** UICollectionViewLayout.collectionView: the collection view using this layout. */
+  collectionView: UICollectionView | null = null;
+  /**
+   * invalidateLayout() — lays the sections out again: a section provider runs again for every section (say, after
+   * the state it reads changed), as on a size or trait change.
+   */
+  invalidateLayout() {
+    (this.collectionView?.dataSource as { invalidateLayout?: () => void } | null | undefined)?.invalidateLayout?.();
+  }
   /**
    * register(_:forDecorationViewOfKind:) — the view class drawn for an NSCollectionLayoutDecorationItem of that kind
    * (e.g. a UICollectionReusableView subclass with a background colour and corner radius). Unregistered kinds
@@ -156,7 +165,9 @@ export class UICollectionView extends UIView {
   /** UICollectionView.collectionViewLayout: a list layout sets the appearance, separators and background. */
   get collectionViewLayout(): UICollectionViewCompositionalLayout | null { return this.#layout; }
   set collectionViewLayout(layout: UICollectionViewCompositionalLayout | null) {
+    if (this.#layout && this.#layout.collectionView === this) this.#layout.collectionView = null;
     this.#layout = layout;
+    if (layout) layout.collectionView = this;
     this.requestUpdate();
     const c = layout?.listConfiguration;
     if (c) { this.listAppearance = c.appearance; this.showsSeparators = c.showsSeparators; this.listBackgroundColor = c.backgroundColor; }

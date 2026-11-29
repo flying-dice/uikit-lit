@@ -1,5 +1,5 @@
 import {
-  IndexPath, UIApplication, UICollectionView, UIListContentConfiguration, UINavigationController, UIView, UserDefaults,
+  IndexPath, UIApplication, UICollectionView, UIListContentConfiguration, UINavigationController, UISegmentedControl, UIView, UserDefaults,
   type UIBarButtonItem, type UICollectionViewListCell, type UIViewController,
 } from 'uikit-lit';
 import type { UUID } from '../Model/StoreDocument.js';
@@ -28,7 +28,8 @@ import { ArchivedProjectsViewController } from '../Screens/ArchivedProjects/Arch
  * `editor=new|<KEY>`, `push=board|backlog|pages|people|labels|archived`,
  * `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
  * `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
- * `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows).
+ * `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
+ * `segment=<index>` (a segment of the compact board title).
  * (`orientation=` is the simulator's Rotate button on the web: apps can't rotate the page.)
  *
  * `?resetStore=YES` replaces the store with fresh sample data before the UI loads (UI tests).
@@ -133,6 +134,15 @@ export abstract class LaunchRoute {
         const items = viewController ? [...viewController.navigationItem.rightBarButtonItems, ...viewController.navigationItem.leftBarButtonItems] as UIBarButtonItem[] : [];
         const item = items.find((i) => i.accessibilityLabel === value || i.title === value);
         item?.primaryAction?.performWithSender(null, { target: null });
+        break;
+      }
+      case 'segment': {
+        // A tap on a segment of the top screen's segmented title (the compact board).
+        const titleView = LaunchRoute.topViewController(root).navigationItem.titleView;
+        const control = titleView instanceof UISegmentedControl ? titleView : null;
+        const index = Number.parseInt(value, 10) || 0;
+        if (control) control.selectedSegmentIndex = index;
+        control?.actionForSegment(index)?.performWithSender(control, { target: null });
         break;
       }
       case 'select': {

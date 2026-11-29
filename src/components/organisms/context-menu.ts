@@ -73,10 +73,27 @@ export class UIContextMenuView extends UIPresentedView {
     const menu = this.configuration?.actionProvider?.([]) ?? null;
     const anchor = (this.preview ? this.renderRoot.querySelector('.preview') : this.source) as HTMLElement | null;
     if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
-    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false });
+    // The preview (or the source, without one) stays opaque: only menu buttons dim their control.
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false });
     if (!el) return;
     this.menuEl = el;
     el.addEventListener('didDismiss', () => this.dismiss(), { once: true });
+    // UIKit lifts the preview so the preview and the menu below it fit between the safe areas.
+    requestAnimationFrame(() => { void this.fitPreviewAndMenu(el); });
+  }
+
+  private async fitPreviewAndMenu(menuEl: HTMLElement) {
+    const f = this.previewFrame;
+    const panel = menuEl.shadowRoot?.querySelector('.panel') as HTMLElement | null;
+    if (!this.preview || !f || !panel) return;
+    const style = getComputedStyle(this);
+    const safeTop = parseFloat(style.getPropertyValue('--ui-safe-area-top')) || 0;
+    const safeBottom = parseFloat(style.getPropertyValue('--ui-safe-area-bottom')) || 0;
+    const overflow = f.top + f.height + panel.offsetHeight + 8 - (this.offsetHeight - safeBottom);
+    if (overflow <= 0) return;
+    this.previewFrame = { ...f, top: Math.max(safeTop + 8, f.top - overflow) };
+    await this.updateComplete;
+    (menuEl as HTMLElement & { requestUpdate(): void }).requestUpdate();
   }
 
   private commit() {

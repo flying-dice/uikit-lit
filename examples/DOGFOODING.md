@@ -111,7 +111,16 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 101 | Multi-select checkmarks in the Backlog's select mode | A view whose tintColor went from a colour back to the inherited tint kept the old colour (Lit reuses the accessory's image view), so selected circles were grey | Going back to the inherited tint removes the earlier --ui-tint value |
 | 102 | Selected rows in the Backlog's multi-select edit mode | Selected cells showed no selection background while editing | Selected cells keep the systemGray4 selection background in edit mode, as the Swift build shows (209, 209, 214) |
 | 103 | Official SF Symbol names (HIG Icons → Standard icons) everywhere; the real glyphs locally | Mixed old and new names (`doc.on.doc`); the simulator lacked 28 standard and app symbols; no way to use SF Symbols exports with their weights | Renames resolve both ways; the simulator maps every HIG standard name and every Swift-app symbol, without replacing the kit's measured stand-ins; `UIImage.registerSymbolTemplate` reads SF Symbols export templates (all weights and scales, matched to adjacent text); a git-ignored, dev-only folder for local exports |
-| 110 | SF Symbols at UIKit's exact geometry; Apple's outlines locally, the closest open glyphs on GitHub | The kit drew geometric stand-ins sized from the probe's boxes, and the simulator mapped other names to Lucide, so every glyph differed from UIKit's | `npm run symbols:extract` reads the iOS 18 runtime's CoreGlyphs catalog. It commits each symbol's geometry for every weight and scale, matching the probe 714/714, and writes Apple's outlines (eraser layers, RTL) to the git-ignored apple-assets/, which the simulator, Storybook and harness load. Without them the kit draws Framework7 / Phosphor glyphs fitted to the same geometry and stem weight. Stand-ins, the Lucide map and the dev-only template loader are gone |
+| 104 | The issue context menu with its preview on iPhone (Backlog, Project Home, Recent) | The menu drew its anchor, the preview, at 50% (the treatment for a button's menu), and a long menu ran off the bottom of the screen | The preview stays opaque; it moves up so the preview and the menu fit between the safe areas, as UIKit lifts it |
+| 105 | Submenus in the issue menu (Status, Priority, Assignee) and the filter menu (Type, Assignee) | Submenu rows ended with a chevron and showed no image | Submenu rows lead with the chevron (turning down when open) and end with the submenu's image, as iOS 18 draws them |
+| 106 | An empty board column: UIContentUnavailableConfiguration with textProperties.font = subheadline, color = secondaryLabel | The configuration had no text properties; the title was always title2 emphasized in label colour | textProperties and secondaryTextProperties (font, colour), defaulting to the system styles |
+| 107 | boardView.alwaysBounceVertical = false (the board's horizontal paging row) | No alwaysBounceVertical / alwaysBounceHorizontal | Both exist; browsers never rubber-band content that fits, which is UIKit's false, and true has no visible effect |
+| 108 | UIView() as a flexible spacer in a stack (the board column header and card header) | The base UIView wasn't a registered element, so new UIView() threw Illegal constructor; a plain view was UIViewElement | UIView itself is <ui-view>, with a default render that shows its subviews; UIViewElement stays as an alias |
+| 109 | A segmented control as navigationItem.titleView on iPhone (the compact board) | The centred title was capped at half the bar, so the segments truncated ("In Pro…"), and the back button kept its full title over the control | The title gets the room between the bar's items; a back button that would overlap it drops to "Back", then to the chevron, as in UIKit |
+| 110 | UserDefaults.standard.stringArray(forKey:) (Search's recent queries) | Only array(forKey:), untyped | stringArray(forKey:) returns the array when every element is a string, as Foundation does |
+| 111 | field.selectAll(nil) when ⌘F focuses the search field (Search) | UITextField had no text selection action | selectAll(_:) selects the field's whole text |
+| 112 | collectionView.indexPath(forSupplementaryView: header) (Search updates its section headers' counts in place) | Supplementary views could be found by index path, but not the other way round | indexPathForSupplementaryView(view) returns a header or footer's section |
+| 113 | SF Symbols at UIKit's exact geometry; Apple's outlines locally, the closest open glyphs on GitHub | The kit drew geometric stand-ins sized from the probe's boxes, and the simulator mapped other names to Lucide, so every glyph differed from UIKit's | `npm run symbols:extract` reads the iOS 18 runtime's CoreGlyphs catalog. It commits each symbol's geometry for every weight and scale, matching the probe 714/714, and writes Apple's outlines (eraser layers, RTL) to the git-ignored apple-assets/, which the simulator, Storybook and harness load. Without them the kit draws Framework7 / Phosphor glyphs fitted to the same geometry and stem weight. Stand-ins, the Lucide map and the dev-only template loader are gone |
 
 ## Open gaps
 
@@ -135,6 +144,12 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   fill; the Swift build shows it in the label colour on a grey fill until it's tapped.
 - **Search field Cancel in a popover on iPad** (Labels Picker): focusing the search field shows Cancel; the Swift
   build's iPad popover shows none.
+- **Context menus on iPad** (Backlog rows): UIKit keeps the preview near its row, attaches the menu beside it and
+  leaves the background unblurred; the kit centres the preview, puts the menu below and blurs the screen as on iPhone.
+- **Pull-down menu material** (the Backlog's filter menu): more see-through than UIKit's; rows behind show through
+  clearly.
+- **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
+  button keeps "Back" where UIKit shows only the chevron.
 
 ## Developer-experience notes
 

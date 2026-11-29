@@ -84,11 +84,12 @@ export class UINavigationBar extends UIView {
     /* image items are padded on both sides; at the bar edge the glyph still sits at the edge inset */
     .leading.edge-image { margin-inline-start: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
     .trailing.edge-image { margin-inline-end: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
-    .title { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
+    /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
+    .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
     .title > * { pointer-events: auto; }
     .title span { overflow: hidden; text-overflow: ellipsis; }
-    :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline-start: 8px; flex: 0 1 auto; }
+    :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline: 8px 0; width: auto; flex: 0 1 auto; }
     .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; height: 100%; }
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(var(--ui-m-back-indicator-leading) - var(--ui-m-navigation-bar-edge-inset)); transition: opacity 0.15s linear; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
@@ -114,6 +115,60 @@ export class UINavigationBar extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('role', 'navigation');
+    if (changed.has('backButtonTitle') || changed.has('title') || changed.has('backButtonDisplayMode')) this.#backTitleStage = 0;
+    this.fitTitle();
+    if (!this.#barObserver && typeof ResizeObserver !== 'undefined') {
+      this.#barObserver = new ResizeObserver(() => {
+        const width = this.offsetWidth;
+        if (width === this.#observedWidth) return;
+        this.#observedWidth = width;
+        this.#backTitleStage = 0;
+        this.requestUpdate();
+      });
+      this.#barObserver.observe(this);
+    }
+  }
+
+  /**
+   * As UIKit makes room for the title (a wide titleView, such as the board's segmented control): the title gets the
+   * width between the leading and trailing items, and a back button that would overlap it drops its title, first to
+   * "Back", then to the chevron alone (0 full title, 1 "Back", 2 chevron).
+   */
+  #backTitleStage: 0 | 1 | 2 = 0;
+  #barObserver: ResizeObserver | null = null;
+  #observedWidth = 0;
+
+  private fitTitle() {
+    const bar = this.renderRoot.querySelector('.bar') as HTMLElement | null;
+    const title = this.renderRoot.querySelector('.title') as HTMLElement | null;
+    const leading = this.renderRoot.querySelector('.leading') as HTMLElement | null;
+    const trailing = this.renderRoot.querySelector('.trailing') as HTMLElement | null;
+    if (!bar || !title || !leading || !trailing || this.itemStyle === 'browser' || this.itemStyle === 'editor') return;
+    const width = bar.clientWidth;
+    if (!width) return;
+    // Measure the items themselves (not their containers' padding), in the bar's unscaled coordinates.
+    const barRect = bar.getBoundingClientRect();
+    const scale = barRect.width / width || 1;
+    const items = (name: 'leading' | 'trailing') => ((this.renderRoot.querySelector(`slot[name=${name}]`) as HTMLSlotElement | null)
+      ?.assignedElements({ flatten: true }) ?? []).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+    const trailingLeft = Math.min(width, ...items('trailing').map((r) => (r.left - barRect.left) / scale));
+    const back = this.renderRoot.querySelector('.back') as HTMLElement | null;
+    const leadingRects = [...items('leading'), ...(back && this.#backTitleStage === 2 ? [back.getBoundingClientRect()] : [])];
+    const leadingRight = Math.max(0, ...leadingRects.map((r) => (r.right - barRect.left) / scale));
+    const side = Math.max(width - trailingLeft, leadingRight);
+    title.style.maxWidth = `${Math.max(0, width - 2 * side - 12)}px`;
+    if (!back || this.#backTitleStage === 2) return;
+    const titleLeft = (width - title.offsetWidth) / 2;
+    if (back.offsetLeft + back.offsetWidth > titleLeft - 6) {
+      this.#backTitleStage = (this.#backTitleStage + 1) as 1 | 2;
+      this.requestUpdate();
+    }
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#barObserver?.disconnect();
+    this.#barObserver = null;
   }
 
   private measureEdges() {
@@ -133,7 +188,8 @@ export class UINavigationBar extends UIView {
     const edge = this.atScrollEdge;
     const appearance = edge ? (this.scrollEdgeAppearance ?? 'transparent') : this.appearance;
     const { bg, shadow } = this.backgroundFor(appearance);
-    const backTitle = this.backButtonDisplayMode === 'minimal' ? '' : this.backButtonDisplayMode === 'generic' ? 'Back' : this.backButtonTitle;
+    const mode = this.#backTitleStage === 2 ? 'minimal' : this.#backTitleStage === 1 && this.backButtonDisplayMode === 'default' ? 'generic' : this.backButtonDisplayMode;
+    const backTitle = mode === 'minimal' ? '' : mode === 'generic' ? 'Back' : this.backButtonTitle;
     const showBack = this.backButtonTitle !== null && !this.hidesBackButton;
     const hasLeadingSlot = !!this.querySelector(':scope > [slot=leading]');
     const inlineTitleOpacity = large ? (p >= 1 ? 1 : 0) : 1;
@@ -149,7 +205,7 @@ export class UINavigationBar extends UIView {
               ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}
           ${!showBack || hasLeadingSlot ? html`<slot name="leading"></slot>` : nothing}
         </div>
-        <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view"><span>${this.title}</span></slot></div>
+        <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
         <div class="trailing ${this.edgeImage.trailing ? 'edge-image' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>

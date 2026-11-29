@@ -111,6 +111,8 @@ export class UITextField extends UIControl {
   override get canBecomeFirstResponder() { return true; }
   override get isFirstResponder() { return this.shadowRoot?.activeElement?.tagName === 'INPUT'; }
   override focus() { this.becomeFirstResponder(); }
+  /** selectAll(_:) (UIResponderStandardEditActions): selects the field's whole text, as Select All does. */
+  selectAll(_sender: unknown) { this.inputElement?.select(); }
 
   protected visible(mode: UITextFieldViewMode, hasText = true) {
     switch (mode) {

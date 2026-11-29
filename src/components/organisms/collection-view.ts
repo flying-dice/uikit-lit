@@ -202,6 +202,15 @@ export class UICollectionView extends UIView {
   visibleSupplementaryViews(ofKind: string): HTMLElement[] {
     return this.sectionViews.map((_, section) => this.supplementaryView(ofKind, new IndexPath(section, 0))).filter((v): v is HTMLElement => !!v);
   }
+  /**
+   * indexPath(forSupplementaryView:) — `collectionView.indexPathForSupplementaryView(header)`: the section of a header
+   * or footer view (item 0), or null when the view isn't one of this collection view's supplementary views.
+   */
+  indexPathForSupplementaryView(view: HTMLElement): IndexPath | null {
+    const section = this.sectionViews.indexOf(view.parentElement as HTMLElement);
+    const slot = view.getAttribute('slot');
+    return section >= 0 && (slot === 'header' || slot === 'footer') ? new IndexPath(section, 0) : null;
+  }
   /** -[UICollectionView indexPathForCell:] */
   indexPathForCell(cell: HTMLElement): IndexPath | null {
     const id = this.dataSource?.itemForCell(cell);
@@ -306,6 +315,14 @@ export class UICollectionView extends UIView {
     this.#safeAreaOverlap = overlap;
     this.requestUpdate();
   }
+
+  /**
+   * UIScrollView.alwaysBounceVertical / alwaysBounceHorizontal: whether a scroll view rubber-bands on that axis when its
+   * content fits. Browsers never rubber-band content that fits, which is UIKit's behaviour with false (the board sets
+   * false so its paging row doesn't bounce vertically); true can't be shown here and changes nothing.
+   */
+  alwaysBounceVertical = false;
+  alwaysBounceHorizontal = false;
 
   /** UICollectionView.selfSizingInvalidation (cells always size to their content here; kept for parity). */
   selfSizingInvalidation: 'disabled' | 'enabled' | 'enabledIncludingConstraints' = 'enabled';

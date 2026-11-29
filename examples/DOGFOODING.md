@@ -78,6 +78,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 68 | Accessories `[.label(viewed), .customView(priority), .customView(avatar), .disclosureIndicator]` (Recent issue rows) | Laid out in array order (`13:15 !!! AS >`) | Custom views take the start of the trailing accessories, as UIKit's default placement does (`!!! AS 13:15 >`) |
 | 69 | Constraints to `contentView.layoutMarginsGuide` in list cells (TextFieldCell, ProjectSummaryCell) | Vertical margins 11 pt: rows 50 pt, summary 79 pt (Swift: 44, 76.7) | contentView margins 8 pt top and bottom |
 | 70 | Lists and empty states inside a tab bar controller on iPhone | The bottom tab bar overlaid the content: last rows under the bar, empty states 20 pt low | The bar's height is part of the children's bottom safe area, as in UIKit |
+| 71 | A screen in a tab presents a sheet (Settings from the Projects list's More menu) | present() ran on the asking controller: the root's presentedViewController stayed nil while the sheet was up | present() and dismiss() go through the presentation context, the outermost controller in the window or presentation, as in UIKit |
 
 ## Open gaps
 

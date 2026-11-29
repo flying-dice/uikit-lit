@@ -7,7 +7,7 @@
  * isModalInPresentation. present() wraps it in the matching presented view (<ui-sheet> or <ui-popover>) inside the
  * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
  */
-import { closestComposed, type UIView } from '../../foundation/view.js';
+import { closestComposed, isKind, type UIView } from '../../foundation/view.js';
 import type { UIModalPresentationStyle } from '../organisms/sheet.js';
 import type { UISheet } from '../organisms/sheet.js';
 import type { UIPopover, UIPopoverArrowDirection } from '../organisms/popover.js';
@@ -53,9 +53,26 @@ interface Presentation { container: UIPresentedView; presenter: HTMLElement; pre
 const byPresented = new WeakMap<HTMLElement, Presentation>();
 const byPresenter = new WeakMap<HTMLElement, Presentation>();
 
-/** The controller presented by `presenter` (UIViewController.presentedViewController). */
+/**
+ * The controller that performs a presentation asked of `vc`: UIKit presents from the presentation context, the
+ * outermost controller around `vc` in the same window or presentation (the root tab bar controller for a screen in
+ * one of its tabs; the presented navigation controller for a screen in a sheet). So the root's
+ * presentedViewController is the sheet a child presented, as in UIKit.
+ */
+export function presentationContext(vc: HTMLElement): HTMLElement {
+  const isController = (el: Element) => isKind(el, 'viewController') || isKind(el, 'navigationController') || isKind(el, 'tabBarController') || isKind(el, 'splitViewController');
+  let context = vc;
+  for (let el: Element | null = vc; el; el = el.parentElement ?? (el.getRootNode() instanceof ShadowRoot ? (el.getRootNode() as ShadowRoot).host : null)) {
+    if (el !== vc && (el.localName === 'ui-window' || el.localName === 'ui-sheet' || el.localName === 'ui-popover')) break;
+    if (isController(el)) context = el as HTMLElement;
+    if (byPresented.has(el as HTMLElement)) break;
+  }
+  return context;
+}
+
+/** The controller presented by `presenter` or its presentation context (UIViewController.presentedViewController). */
 export function presentedController(presenter: HTMLElement): UIPresentable | null {
-  return byPresenter.get(presenter)?.presented ?? null;
+  return (byPresenter.get(presenter) ?? byPresenter.get(presentationContext(presenter)))?.presented ?? null;
 }
 
 /** The controller that presented `presented`, or the one whose presentation contains it (presentingViewController). */
@@ -101,7 +118,8 @@ const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()
 /** What present(_:animated:) takes: a view controller, or a controller that presents itself (UIAlertController). */
 export type UIPresentableController = UIPresentable | UIPresentedView;
 
-export async function presentController(presenter: HTMLElement, vc: UIPresentableController, _animated = true): Promise<void> {
+export async function presentController(asker: HTMLElement, vc: UIPresentableController, _animated = true): Promise<void> {
+  const presenter = presentationContext(asker);
   const win = closestComposed(presenter, 'ui-window');
   if (!win) throw new Error('present(): the presenting controller is not in a <ui-window>');
   if (byPresenter.has(presenter)) throw new Error('present(): this controller is already presenting a view controller');
@@ -121,7 +139,7 @@ export async function presentController(presenter: HTMLElement, vc: UIPresentabl
   if (vc.modalPresentationStyle === 'popover') {
     const pop = document.createElement('ui-popover') as UIPopover;
     const cfg = vc.popoverPresentationController;
-    pop.source = cfg.sourceView ?? presenter;
+    pop.source = cfg.sourceView ?? asker;
     pop.permittedArrowDirections = cfg.permittedArrowDirections;
     pop.preferredContentWidth = cfg.preferredContentWidth;
     container = pop;
@@ -167,7 +185,7 @@ function finish(p: Presentation) {
 const dismissing = new WeakSet<HTMLElement>();
 
 export async function dismissController(vc: HTMLElement, _animated = true): Promise<void> {
-  const p = byPresenter.get(vc) ?? byPresented.get(vc) ?? containingPresentation(vc);
+  const p = byPresenter.get(vc) ?? byPresented.get(vc) ?? byPresenter.get(presentationContext(vc)) ?? containingPresentation(vc);
   if (!p) return;
   dismissing.add(p.presented);
   p.container.dismiss();

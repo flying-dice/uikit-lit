@@ -42,8 +42,7 @@ export class UIKeyCommand {
   /** Does this keyboard event trigger the command? */
   matches(e: KeyboardEvent): boolean {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    // "\r" is Return, as UIKit spells it (UIKeyCommand(input: "\r", modifierFlags: .command) is ⌘↩).
-    const raw = this.input === '\r' ? 'Enter' : this.input;
+    const raw = UIKeyCommand.domKey(this.input);
     const input = raw.length === 1 ? raw.toLowerCase() : raw;
     const has = (f: UIKeyModifierFlag) => this.modifierFlags.includes(f);
     return key === input && e.metaKey === has('command') && e.shiftKey === has('shift') && e.altKey === has('alternate') && e.ctrlKey === has('control');
@@ -53,6 +52,16 @@ export class UIKeyCommand {
   get shortcutDisplay(): string {
     const order: [UIKeyModifierFlag, string][] = [['control', '⌃'], ['alternate', '⌥'], ['shift', '⇧'], ['command', '⌘']];
     const glyph: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'esc', Backspace: '⌫', Enter: '↩', ' ': 'Space' };
-    return order.filter(([f]) => this.modifierFlags.includes(f)).map(([, g]) => g).join('') + (glyph[this.input === '\r' ? 'Enter' : this.input] ?? this.input.toUpperCase());
+    return order.filter(([f]) => this.modifierFlags.includes(f)).map(([, g]) => g).join('') + (glyph[UIKeyCommand.domKey(this.input)] ?? this.input.toUpperCase());
+  }
+
+  /**
+   * The KeyboardEvent.key for an input as UIKit spells it: "\r" is Return (UIKeyCommand(input: "\r", modifierFlags:
+   * .command) is ⌘↩) and "\u{8}" is Delete (⌘⌫), as in UIKit key commands.
+   */
+  private static domKey(input: string): string {
+    if (input === '\r') return 'Enter';
+    if (input === '\u{8}') return 'Backspace';
+    return input;
   }
 }

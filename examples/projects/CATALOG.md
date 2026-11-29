@@ -18,9 +18,9 @@ SR Search · SB sidebar · ALL app-wide.
 | App, scenes, state | 2 | 1 | 0 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 10 | 2 | 0 | 3 |
-| Collection views and cells | 15 | 4 | 1 | 1 |
+| Collection views and cells | 18 | 2 | 0 | 1 |
 | Controls, text and services | 12 | 2 | 0 | 1 |
-| **Total** | **51** | **11** | **2** | **9** |
+| **Total** | **54** | **9** | **1** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -88,7 +88,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
-| `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | 🟡 | Data source, snapshots (append / insert / move / delete, `reconfigureItems`, `reloadItems`) and an ID-keyed apply that keeps the cells of unchanged items. `reorderingHandlers` come with drag and drop; differences don't animate yet |
+| `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | ✅ | Data source, snapshots (append / insert / move / delete, `reconfigureItems`, `reloadItems`), ID-keyed apply that keeps the cells of unchanged items, `reorderingHandlers`. Differences don't animate yet |
 | `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ✅ | `new UICollectionView.CellRegistration(handler)`, `dequeueConfiguredReusableCell`, header and footer registrations (rendered as section header / footer text) |
 | `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ✅ | `new UICollectionViewCompositionalLayout((index, environment) => section)`, re-evaluated on resize; list sections (`NSCollectionLayoutSection.list`) and grid / column / orthogonal sections mixed per section |
@@ -99,13 +99,13 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ✅ | A grouped rounded background behind the section, with insets |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
 | `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing) |
-| `.reorder` accessory + reordering interaction | PL, BL, PT | 🟡 | Accessory renders; no reordering |
+| `.reorder` accessory + reordering interaction | PL, BL, PT | ✅ | `dataSource.reorderingHandlers` (`canReorderItem`, `didReorder` with initial / final snapshots) reorder by dragging, in or out of edit mode |
 | `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | ✅ | `allowsSelection`, `allowsSelectionDuringEditing`, `allowsMultipleSelectionDuringEditing` with UIKit's defaults; multiselect accessories; the batch-action toolbar is `setToolbarItems` + `setEditing` |
 | `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | ✅ | `<ui-collection-view-cell>` (subclassable) with `contentConfiguration` (`UIContentConfiguration.makeContentView()` → `UIContentView`, reused per configuration type) or subviews in `contentView`; tap selection and context menus |
 | `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | ✅ | `cell.defaultContentConfiguration()` / `cell.contentConfiguration`: text, secondary text and image properties (font, colour, lines, transform; tint, corner radius, maximum and reserved size), paddings, side by side |
 | `UIListContentView` standalone | PH | ✅ | |
 | `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | ✅ | `UIBackgroundConfiguration.listCell()` / `.clear()` with `backgroundColor`, `cornerRadius`, stroke, insets |
-| `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ❌ | In-app drag and drop between and within collection views, with insertion indicators and lift previews |
+| `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ✅ | `dragDelegate.itemsForBeginning`, `dropDelegate.dropSessionDidUpdate` / `performDrop` / `canHandle`, `UIDragItem.localObject`, `NSItemProvider`, `UICollectionViewDropProposal` (move / copy / forbidden; insert at / into), coordinator with source index paths; lifted preview, collapsing source, insertion gap, auto-scroll, Esc cancels; across collection views (board columns). Dragging to other apps is deferred (§0) |
 | `collectionView(_:performPrimaryActionForItemAt:)` | lists, BD | ✅ | Fires on tap outside editing, also with `allowsSelection = false` |
 | Single selection by default | lists | ✅ | Added during dogfooding |
 | Spring loading, multiple-selection pan | PT, BL | ⏸ | §0 |

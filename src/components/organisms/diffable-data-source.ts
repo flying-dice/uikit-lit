@@ -25,6 +25,7 @@ import type { UIListContentConfiguration } from '../molecules/list-content-confi
 import type { NSCollectionLayoutSection, NSCollectionLayoutEnvironment } from './compositional-layout.js';
 import type { UICollectionLayoutSectionView } from './collection-layout-section.js';
 import './collection-layout-section.js';
+import type { UICollectionViewDiffableDataSourceReorderingHandlers } from './drag-and-drop.js';
 
 export type ItemIdentifier = string | number;
 
@@ -155,6 +156,8 @@ export interface UICollectionViewDataSource {
 /** UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> */
 export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I extends ItemIdentifier> implements UICollectionViewDataSource {
   supplementaryViewProvider: UICollectionViewSupplementaryViewProvider | null = null;
+  /** UICollectionViewDiffableDataSource.reorderingHandlers: lets users reorder items by dragging within the collection view. */
+  reorderingHandlers: UICollectionViewDiffableDataSourceReorderingHandlers<I> = {};
   #snapshot = new NSDiffableDataSourceSnapshot<S, I>();
   #cells = new Map<I, HTMLElement>();
   #items = new WeakMap<HTMLElement, I>();

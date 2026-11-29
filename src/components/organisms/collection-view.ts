@@ -24,6 +24,7 @@ import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
+import { beginDrag, dragHostFor, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
 import type { NSCollectionLayoutSection, NSCollectionLayoutEnvironment, UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
@@ -112,6 +113,11 @@ export class UICollectionView extends UIView {
   dataSource: UICollectionViewDataSource | null = null;
   /** UICollectionView.delegate */
   delegate: UICollectionViewDelegate | null = null;
+  /** UICollectionView.dragDelegate / dropDelegate */
+  dragDelegate: UICollectionViewDragDelegate | null = null;
+  dropDelegate: UICollectionViewDropDelegate | null = null;
+  /** UICollectionView.dragInteractionEnabled (false by default here, as on iPhone; set true to drag). */
+  dragInteractionEnabled = false;
   #layout: UICollectionViewCompositionalLayout | null = null;
   /** UICollectionView.collectionViewLayout: a list layout sets the appearance, separators and background. */
   get collectionViewLayout(): UICollectionViewCompositionalLayout | null { return this.#layout; }
@@ -165,6 +171,11 @@ export class UICollectionView extends UIView {
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
+  /** Whether a cell of this collection view can be dragged (drag delegate + dragInteractionEnabled, or reordering handlers). */
+  canBeginDrag(cell: HTMLElement): boolean { return dragHostFor(cell) === this; }
+  /** Starts dragging a cell once its gesture is recognised (called by cells). */
+  beginDrag(cell: HTMLElement, start: PointerEvent): boolean { return beginDrag(cell, start); }
+
   /**
    * Shows the context menu the delegate configures for a cell (UIContextMenuInteraction on collection views).
    * Called by list cells on long-press and right-click; returns false when there is no menu.

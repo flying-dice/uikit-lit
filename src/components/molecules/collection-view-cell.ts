@@ -99,14 +99,38 @@ export class UICollectionViewCell extends UIView {
     }
   }
 
-  private onDown = () => {
+  private onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
     this.isHighlighted = true;
-    const press = setTimeout(() => { if (this.isHighlighted && this.requestContextMenu(null)) { this.isHighlighted = false; this.suppressClick = true; } }, 500);
-    const up = () => { clearTimeout(press); this.isHighlighted = false; window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('pointermove', moved); };
-    const moved = () => { clearTimeout(press); };
+    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean }) | null;
+    const draggable = !!list?.canBeginDrag?.(this);
+    const mouse = e.pointerType === 'mouse';
+    let lifted = false;
+    // Long press: lifts a draggable cell (move to drag, release for the menu), otherwise opens the context menu.
+    const press = setTimeout(() => {
+      if (!this.isHighlighted) return;
+      if (draggable && !mouse) { lifted = true; return; }
+      if (this.requestContextMenu(null)) { this.isHighlighted = false; this.suppressClick = true; }
+    }, 500);
+    const cleanup = () => { clearTimeout(press); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('pointermove', moved); };
+    const up = () => {
+      cleanup();
+      this.isHighlighted = false;
+      if (lifted) { this.suppressClick = true; this.requestContextMenu(null); }
+    };
+    const cancel = () => { cleanup(); this.isHighlighted = false; };
+    const moved = (ev: PointerEvent) => {
+      const d = Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY);
+      if (d > 10) clearTimeout(press);
+      if (draggable && (mouse || lifted) && d > 6) {
+        cleanup();
+        this.isHighlighted = false;
+        if (list?.beginDrag?.(this, e)) this.suppressClick = true;
+      } else if (d > 10 && !draggable) { this.isHighlighted = false; }
+    };
     window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    window.addEventListener('pointermove', moved, { once: true });
+    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('pointermove', moved);
   };
   private suppressClick = false;
 

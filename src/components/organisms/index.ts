@@ -3,6 +3,7 @@ export * from './collection-view.js';
 export * from './diffable-data-source.js';
 export * from './compositional-layout.js';
 export * from './collection-layout-section.js';
+export * from './drag-and-drop.js';
 export * from './navigation-bar.js';
 export * from './toolbar.js';
 export * from './tab-bar.js';

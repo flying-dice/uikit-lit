@@ -152,15 +152,25 @@ export class UICollectionViewListCell extends UIView {
     const startX = e.clientX, startY = e.clientY, startOffset = this.swipeOffset;
     let swiping = false;
     let longPressed = false;
-    // Long press opens the context menu (UIContextMenuInteraction's 0.5 s press).
+    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean }) | null;
+    const draggable = !!list?.canBeginDrag?.(this);
+    const mouse = e.pointerType === 'mouse';
+    let lifted = false;
+    // Long press: lifts a draggable cell (move to drag, release for the menu), otherwise opens the context menu.
     const press = setTimeout(() => {
       if (swiping || startOffset) return;
+      if (draggable && !mouse) { lifted = true; this.isHighlighted = false; return; }
       if (this.requestContextMenu({ x: startX, y: startY })) { longPressed = true; this.isHighlighted = false; cleanup(); }
     }, 500);
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(press);
-      if (!swiping && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.beginSwipe(startOffset + dx)) {
+      if (draggable && (mouse || lifted) && !swiping && Math.hypot(dx, dy) > 6) {
+        cleanup();
+        this.isHighlighted = false;
+        if (list?.beginDrag?.(this, e)) { longPressed = true; return; }
+      }
+      if (!swiping && !(mouse && draggable) && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.beginSwipe(startOffset + dx)) {
         swiping = true;
         this.isHighlighted = false;
       }
@@ -173,6 +183,7 @@ export class UICollectionViewListCell extends UIView {
       this.isHighlighted = false;
       cleanup();
       if (longPressed) return;
+      if (lifted) { this.requestContextMenu({ x: startX, y: startY }); return; }
       if (swiping) this.endSwipe();
       else if (startOffset) this.closeSwipe();
       else if (was) this.activate();

@@ -44,6 +44,18 @@ export interface UITextViewDelegate {
   menuConfigurationFor?(textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null;
 }
 
+/** UITextPosition: a place in a text input's text (here, a UTF-16 offset). */
+export class UITextPosition {
+  constructor(readonly offset: number) {}
+}
+
+/** UITextRange: a range of a text input's text, from start to end. */
+export class UITextRange {
+  constructor(readonly start: UITextPosition, readonly end: UITextPosition) {}
+  /** UITextRange.isEmpty: an insertion point. */
+  get isEmpty(): boolean { return this.start.offset === this.end.offset; }
+}
+
 /**
  * NSTextContainer (UITextView.textContainer): the region text lays out in. lineFragmentPadding insets every line from
  * the container's sides, 5 pt by default; set it to 0 to line text up with a label's.
@@ -74,6 +86,36 @@ export class UITextView extends UIView {
   text = '';
   attributedText: NSAttributedString | null = null;
   font: string | UIFont | null = null;
+  /**
+   * UIScrollView.alwaysBounceVertical / alwaysBounceHorizontal. A browser never rubber-bands content that fits, which
+   * is UIKit's false; true has no visible effect here.
+   */
+  alwaysBounceVertical = false;
+  alwaysBounceHorizontal = false;
+
+  // ── UITextInput (positions and the selection, for an editable text view) ──
+  /** UITextInput.beginningOfDocument */
+  get beginningOfDocument(): UITextPosition { return new UITextPosition(0); }
+  /** UITextInput.endOfDocument */
+  get endOfDocument(): UITextPosition { return new UITextPosition(this.text.length); }
+  /** textRange(from:to:) — `textView.textRange(start, { to: end })`. */
+  textRange(from: UITextPosition, options: { to: UITextPosition }): UITextRange | null {
+    const length = this.text.length;
+    if (from.offset < 0 || from.offset > length || options.to.offset < 0 || options.to.offset > length) return null;
+    return from.offset <= options.to.offset ? new UITextRange(from, options.to) : new UITextRange(options.to, from);
+  }
+  /** UITextInput.selectedTextRange: the selection or insertion point; setting it moves the caret (`textRange(end, { to: end })`). */
+  get selectedTextRange(): UITextRange | null {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (!ta) return null;
+    return new UITextRange(new UITextPosition(ta.selectionStart), new UITextPosition(ta.selectionEnd));
+  }
+  set selectedTextRange(range: UITextRange | null) {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (!ta || !range) return;
+    ta.setSelectionRange(range.start.offset, range.end.offset);
+  }
+
   /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the text view's content size category. */
   adjustsFontForContentSizeCategory = false;
   textColor: string | UIColor | null = null;

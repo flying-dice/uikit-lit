@@ -7,6 +7,7 @@ import { IssueStatus } from '../Model/IssueStatus.js';
 import { IssuePriority } from '../Model/IssuePriority.js';
 import { DateOnly } from '../Model/DateOnly.js';
 import type { Store } from '../Store/Store.js';
+import { SearchEngine } from '../Store/SearchEngine.js';
 import { DateText } from './DateText.js';
 import { InitialsAvatar } from './InitialsAvatar.js';
 
@@ -27,6 +28,11 @@ export abstract class IssueRow {
     content.imageProperties.preferredSymbolConfiguration = UIImageSymbolConfiguration.withTextStyle('body');
     content.text = issue.title;
     content.textProperties.font = UIFont.preferredFont('body');
+    if (typeof context === 'object' && 'search' in context) {
+      const { words } = context.search;
+      content.attributedText = SearchEngine.highlighted(issue.title, { words, font: UIFont.preferredFont('body'),
+        color: issue.status === IssueStatus.done ? UIColor.secondaryLabel : UIColor.label });
+    }
     content.textProperties.color = issue.status === IssueStatus.done ? UIColor.secondaryLabel : UIColor.label;
     content.textProperties.numberOfLines = isAccessibilitySize ? 0 : 2;
     content.secondaryAttributedText = IssueRow.secondaryText(issue, { key, context, store, traits });
@@ -36,7 +42,7 @@ export abstract class IssueRow {
     cell.contentConfiguration = content;
 
     const accessories: UICellAccessory[] = [];
-    if (typeof context === 'object') {
+    if (typeof context === 'object' && 'recent' in context) {
       accessories.push(UICellAccessory.label(DateText.viewed(context.recent.viewedAt)));
     }
     const symbol = issue.priority.symbolName;
@@ -68,12 +74,25 @@ export abstract class IssueRow {
     const keyFont = UIFont.monospacedDigitSystemFont(font.pointSize, 'regular');
     const parts: NSAttributedString[] = [new NSAttributedString(key, { font: keyFont })];
 
-    if (typeof context === 'object') {
+    if (typeof context === 'object' && 'recent' in context) {
       const project = store.project(issue.projectId);
       if (project) {
         parts.push(new NSAttributedString(project.name));
       }
       parts.push(new NSAttributedString(issue.status.title));
+    } else if (typeof context === 'object' && 'search' in context) {
+      const { words, snippet } = context.search;
+      if (snippet !== null) {
+        return SearchEngine.highlighted(snippet, { words, font, color: UIColor.secondaryLabel });
+      }
+      parts.push(new NSAttributedString(issue.status.title));
+      if (issue.dueDate) {
+        parts.push(IssueRow.dueText(issue.dueDate, { isDone: issue.status === IssueStatus.done, font }));
+      }
+      const labels = issue.labelIds.flatMap((id) => store.label(id) ?? []).map((label) => label.displayName).sort();
+      if (labels.length) {
+        parts.push(new NSAttributedString(labels.join(' ')));
+      }
     } else {
       if (issue.status === IssueStatus.inProgress) {
         parts.push(new NSAttributedString(issue.status.title, { foregroundColor: UIColor.systemBlue }));
@@ -146,7 +165,9 @@ export declare namespace IssueRow {
   /**
    * `projectHome`: key · status (In Progress only, tinted) · due · labels.
    * `backlog`: as Project Home, plus `.reorder` and a leading `.multiselect` while editing (§4.8).
+   * `{ search: { words, snippet } }`: title matches in bold; key · status (always) · due · labels, or a snippet when the
+   * match is in the description (§4.16).
    * `{ recent: { viewedAt } }`: key · project · status, plus a `.label` accessory with when it was viewed (§4.6).
    */
-  type Context = 'projectHome' | 'backlog' | { recent: { viewedAt: Date } };
+  type Context = 'projectHome' | 'backlog' | { search: { words: string[]; snippet: string | null } } | { recent: { viewedAt: Date } };
 }

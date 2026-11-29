@@ -108,6 +108,9 @@ export class UIListContentView extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: flex; align-items: center; min-width: 0; flex: 1; }
     .image { flex: none; display: flex; align-items: center; justify-content: center; }
+    /* probe (list-sidebar, list-inset-grouped): a large-scale symbol (26–26.7 pt) sits centred in a 44 pt row,
+       8.7–9 pt from its edges — inside the 11 pt text margins — without growing the row. */
+    .image.symbol { margin-block: calc(8.5px - var(--ui-m-list-cell-vertical-margin)); }
     .image img { display: block; object-fit: cover; }
     .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .texts.side { flex-direction: row; align-items: baseline; justify-content: space-between; }
@@ -144,7 +147,8 @@ export class UIListContentView extends UIView {
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
     const imgTint = sel ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
-    const image = this.image ? html`<span class="image" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
+    const isSymbol = !!this.image && !/^(https?:|data:|\/|\.)/.test(this.image);
+    const image = this.image ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
         ${/^(https?:|data:|\/|\.)/.test(this.image)
           ? html`<img src=${this.image} alt="" style="width:${this.imageMaximumSize ?? 29}px;height:${this.imageMaximumSize ?? 29}px;border-radius:${this.imageCornerRadius}px" />`
           : html`<ui-image-view .image=${this.image} text-style="body" symbol-scale="large" tint-color=${imgTint}></ui-image-view>`}

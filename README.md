@@ -98,7 +98,9 @@ A few UIKit members share a name with a built-in `HTMLElement` member and are re
 ```
 probe/ (Swift, XcodeGen)  ──►  dump.json + snapshots  (real UIKit, iOS 18.6 simulators: iPad Pro 13" M4, iPhone 16 Pro)
 harness/capture-web.ts     ──►  geometry.json + snapshots  (uikit-lit in WebKit on macOS, where system-ui is SF Pro)
+harness/capture-web.ts --browser chromium ──► the same in Chrome on that runner (materials; see below)
 harness/compare.ts         ──►  report/index.html  (label/symbol anchor deltas, root sizes, pixel diffs)
+harness/fidelity-summary.ts ──► gallery/fidelity.json (per-fixture score shown in the gallery)
 harness/generate-tokens.ts ──►  src/tokens/generated/*  (colors, Dynamic Type, SF tracking, materials, metrics)
 ```
 
@@ -117,7 +119,10 @@ npx tsx test/bezier.test.ts        # continuous-corner port vs UIBezierPath cont
 * Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.
 * `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's path elements in all 12 test cases (Hausdorff ≤ 0.006 pt). Non-clamped cases use UIKit's exact control-point table. The clamped (near-capsule) regime is interpolated bilinearly from a probed per-corner grid of 91 samples.
 * List section insets track the list's own width, as UIKit's layout margins do (probed width sweep 320–1032 pt).
-* Over 110 layout metrics per idiom, measured from real view trees: bars, controls, buttons by size, list cells/headers/footers, sidebar, the iPadOS 18 floating tab bar, alerts and safe areas.
+* Over 120 layout metrics per idiom, measured from real view trees: bars, controls, buttons by size, list cells/headers/footers, sidebar, the iPadOS 18 floating tab bar, alerts, sheets (including the receded presenting card) and safe areas.
+* Symbol image views are sized from the probed `UIImage.size` for each symbol scale and weight. Buttons, bars and cells display symbols at large scale (frame equals the probed box exactly), and tab bars at 18 pt large scale.
+
+**Why two engines.** `harness/web/backdrop-lab.html` checks which ancestor setups cut a `backdrop-filter` off from the content behind it, and the capture step writes the result to `web/backdrop-lab.json`. In Chrome it behaves as the Backdrop Root spec says: only `clip-path` and `opacity` cut it off. In Playwright's headless WebKit on the macOS runner, even an unstyled control case renders nothing behind the filter, so that screenshot path cannot measure materials at all. Text metrics are scored in WebKit. Any fixture whose UIKit tree contains a `_UIVisualEffectBackdropView` (bars, alerts, menus, sheets) is scored in Chrome, which also renders `system-ui` as SF Pro on macOS.
 
 ### Known limits
 

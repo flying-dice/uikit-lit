@@ -56,9 +56,25 @@ function padPNG(img: PNG, [l, t, r, b]: number[]): PNG {
   return o;
 }
 
-function pixelDiff(a: string, b: string, out: string, padB: number[] = [0, 0, 0, 0]): { mismatch: number; sizeA: [number, number]; sizeB: [number, number] } | null {
+/** Composite over an opaque colour: where a full-screen UIKit snapshot is transparent, the window has no
+ *  background and the device shows its (black) screen — pixelmatch would otherwise blend it with white. */
+function flatten(img: PNG, rgb: [number, number, number]): PNG {
+  for (let i = 0; i < img.data.length; i += 4) {
+    const a = img.data[i + 3] / 255;
+    if (a === 1) continue;
+    for (let c = 0; c < 3; c++) img.data[i + c] = Math.round(img.data[i + c] * a + rgb[c] * (1 - a));
+    img.data[i + 3] = 255;
+  }
+  return img;
+}
+
+/** Screen size in pixels (probe devices: iPad Pro 13" M4 @2x, iPhone 16 Pro @3x). */
+const DEVICE_PX = { pad: [2064, 2752], phone: [1206, 2622] } as const satisfies Record<string, [number, number]>;
+
+function pixelDiff(a: string, b: string, out: string, padB: number[] = [0, 0, 0, 0], screen?: [number, number]): { mismatch: number; sizeA: [number, number]; sizeB: [number, number] } | null {
   if (!existsSync(a) || !existsSync(b)) return null;
-  const A = PNG.sync.read(readFileSync(a));
+  let A = PNG.sync.read(readFileSync(a));
+  if (screen && A.width === screen[0] && A.height === screen[1]) A = flatten(A, [0, 0, 0]);
   const B = padPNG(PNG.sync.read(readFileSync(b)), padB);
   const w = Math.min(A.width, B.width), h = Math.min(A.height, B.height);
   const crop = (img: PNG) => {
@@ -125,7 +141,8 @@ for (const idiom of ['pad', 'phone']) {
       const base = `${idiom}-${id}-${style}`;
       const scale = idiom === 'pad' ? 2 : 3;
       const pad = ((web.clipPad ?? [0, 0, 0, 0]) as number[]).map((v) => Math.round(v * scale));
-      const d = pixelDiff(a, b, join(reportDir, 'img', `${base}-diff.png`), pad);
+      const scr = DEVICE_PX[idiom as 'pad' | 'phone'];
+      const d = pixelDiff(a, b, join(reportDir, 'img', `${base}-diff.png`), pad, scr);
       if (existsSync(a)) copyFileSync(a, join(reportDir, 'img', `${base}-uikit.png`));
       if (existsSync(b)) copyFileSync(b, join(reportDir, 'img', `${base}-web.png`));
       pix[style] = d;

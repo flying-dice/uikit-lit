@@ -152,7 +152,8 @@ export class UIFloatingTabBar extends UIView {
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
 
   protected override render() {
-    const m = materialCSS('systemThinMaterial', this.traitCollection.isDark);
+    // probe: the floating tab bar platter backdrop uses .systemMaterial
+    const m = materialCSS('systemMaterial', this.traitCollection.isDark);
     // probe: platter = material backdrop + rgba(0,0,64,0.06) overlay (light)
     const platterFill = this.traitCollection.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,64,0.059)';
     const selFill = this.traitCollection.isDark ? 'var(--ui-color-system-gray3)' : 'var(--ui-color-system-background)';

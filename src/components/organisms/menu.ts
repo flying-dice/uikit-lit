@@ -32,19 +32,23 @@ export class UIMenuView extends UIPresentedView {
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
   expanded = new Set<string>();
   private corners?: ContinuousCorners;
+  private matCorners?: ContinuousCorners;
 
   constructor() { super(); this.dimsBackground = false; }
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     .catcher { position: absolute; inset: 0; }
-    .panel { position: absolute; width: var(--ui-m-menu-width); filter: drop-shadow(0 8px 30px rgba(0,0,0,0.18)) drop-shadow(0 0 1px rgba(0,0,0,0.1));
-      opacity: 0; transform: scale(0.5); }
-    :host([phase=shown]) .panel { opacity: 1; transform: scale(1); }
-    .clip { position: relative; overflow: hidden; max-height: calc(100vh - 80px); overflow-y: auto; }
-    .material { position: absolute; inset: 0; z-index: -1; }
+    /* No filter/opacity/clip-path on ancestors of the material (each would create a CSS Backdrop Root). */
+    .panel { position: absolute; width: var(--ui-m-menu-width); transform: scale(0.5); }
+    :host([phase=shown]) .panel { transform: scale(1); }
+    .shadow, .material, .clip { opacity: 0; transition: opacity 0.2s ease; }
+    :host([phase=shown]) .shadow, :host([phase=shown]) .material, :host([phase=shown]) .clip { opacity: 1; }
+    .shadow { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.18), 0 0 1px rgba(0,0,0,0.12); }
+    .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; }
+    .material { position: absolute; inset: 0; }
     .title { padding: 10px var(--ui-m-menu-row-inset-h) 8px; ${styleFont('footnote')}; color: var(--ui-color-secondary-label); text-align: center; }
     .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--ui-m-menu-row-min-height);
-      padding: 11px var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: var(--ui-color-label); position: relative; cursor: default; }
+      padding: 11px var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
     .row:hover, .row:active { background: var(--ui-color-quaternary-system-fill); }
     .row.destructive { color: var(--ui-color-system-red); }
     .row[disabled] { color: var(--ui-color-tertiary-label); }
@@ -101,31 +105,38 @@ export class UIMenuView extends UIPresentedView {
     const src = this.source?.getBoundingClientRect();
     const w = 250;
     if (!src) return { left: (host.width - w) / 2, top: host.height / 3, origin: 'center' };
-    let left = src.left - host.left;
+    // probe: a pull-down menu opens flush under its button, leading edge aligned with the button content (+12.5 pt)
+    let left = src.left - host.left + 12.5;
     if (left + w > host.width - 8) left = src.right - host.left - w;
     left = Math.max(8, left);
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
-    const top = below ? src.bottom - host.top + 8 : src.top - host.top - 8;
+    const top = below ? src.bottom - host.top + 0.5 : src.top - host.top - 0.5;
     return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
   }
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
-    if (clip && !this.corners) { this.corners = new ContinuousCorners(clip, 13, 'continuous'); this.corners.attach(); }
-    if (!clip && this.corners) { this.corners.detach(); this.corners = undefined; }
+    const mat = this.renderRoot.querySelector('.material') as HTMLElement | null;
+    if (clip && mat && !this.corners) {
+      this.corners = new ContinuousCorners(clip, 13, 'continuous'); this.corners.attach();
+      this.matCorners = new ContinuousCorners(mat, 13, 'continuous'); this.matCorners.attach();
+    }
+    if (!clip && this.corners) { this.corners.detach(); this.matCorners?.detach(); this.corners = undefined; this.matCorners = undefined; }
     if (changed.has('isPresented') && !this.isPresented) setTimeout(() => { if (!this.isPresented && this.dataset.transient) this.remove(); }, 350);
   }
 
   protected override render() {
     if (!this.menu || (!this.isPresented && this.phase === 'hidden')) return nothing;
     const { left, top, origin } = this.position();
-    const m = materialCSS('systemThickMaterial', this.traitCollection.isDark);
+    // probe: context menus use .systemMaterial
+    const m = materialCSS('systemMaterial', this.traitCollection.isDark);
     const t = transitionCSS('menu', 'opacity, transform');
     const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
     return html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
       <div class="panel" part="menu" role="menu" style="left:${left}px;${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
-        <div class="clip"><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
+        <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
+        <div class="clip">
           ${this.menu.title ? html`<div class="title">${this.menu.title}</div>` : nothing}
           ${this.renderElements(this.menu.children, this.menu)}
         </div></div>`;

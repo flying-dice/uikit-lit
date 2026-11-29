@@ -24,7 +24,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gallery": "vite --open /gallery/",
-    "gallery:build": "vite build gallery --outDir ../dist-gallery --emptyOutDir",
+    "gallery:build": "tsx gallery/build-single.ts",
     "tokens:generate": "tsx harness/generate-tokens.ts",
     "harness:capture-web": "tsx harness/capture-web.ts",
     "harness:compare": "tsx harness/compare.ts"

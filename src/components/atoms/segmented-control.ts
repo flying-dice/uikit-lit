@@ -91,7 +91,8 @@ export class UISegmentedControl extends UIControl {
     const sel = this.isMomentary ? -1 : this.selectedSegmentIndex;
     const thumbFill = this.selectedSegmentTintColor
       ? cssColor(this.selectedSegmentTintColor)
-      : (this.traitCollection.isDark ? 'var(--ui-color-system-gray)' : '#FFFFFF');
+      // probe snapshot (dark): selected segment renders #5B5B60 over the track ≈ systemGray2 at 90%
+      : (this.traitCollection.isDark ? 'color-mix(in srgb, var(--ui-color-system-gray2) 90%, transparent)' : '#FFFFFF');
     const t = transitionCSS('segmentSelection', 'inset-inline-start, width, transform');
     const thumb = sel >= 0 && n > 0 && !this.apportionsSegmentWidthsByContent
       ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc((100% - 2 * var(--ui-m-segmented-control-inset)) / ${n});inset-inline-start:calc(var(--ui-m-segmented-control-inset) + (100% - 2 * var(--ui-m-segmented-control-inset)) * ${sel / n});transition:${t}">

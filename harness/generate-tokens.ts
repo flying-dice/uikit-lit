@@ -330,6 +330,22 @@ for (const idiom of ['pad', 'phone'] as const) {
   const sideHeadCell = sideCells.find((c) => !!find(c, byText('Library')));
   if (sideHead && sideHeadCell) set(idiom, 'sidebarHeaderTextLeading', sideHead.frame[0] - sideHeadCell.frame[0], 'list-sidebar:header text minX − cell.minX');
 
+  // Sheets (UISheetPresentationController, medium detent)
+  const sheetFx = d.fixtures?.['sheet-medium'];
+  if (sheetFx?.frame && sheetFx.tree) {
+    const [, y, w, h] = sheetFx.frame as Rect;
+    set(idiom, 'sheetMediumHeight', h, 'sheet-medium:presented view height');
+    set(idiom, 'sheetBottomInset', env.screen[1] - (y + h), 'sheet-medium:screen.height − sheet.maxY');
+    if (idiom === 'pad') set(idiom, 'formSheetWidth', w, 'sheet-medium:presented view width');
+    const dims = findAll(sheetFx.tree, byClass('UIDimmingView')).map((n) => n.backgroundColor?.hex).filter(Boolean) as string[];
+    const alpha = Math.max(0, ...dims.map((hx) => parseInt(hx.slice(7, 9), 16) / 255));
+    set(idiom, 'sheetDimmingAlpha', alpha, 'sheet-medium:UIDimmingView alpha');
+    const grab = find(sheetFx.tree, byClass('_UIGrabber'));
+    if (grab) { set(idiom, 'sheetGrabberWidth', grab.frame[2], 'sheet-medium:_UIGrabber width'); set(idiom, 'sheetGrabberTop', grab.frame[1] - y, 'sheet-medium:_UIGrabber minY − sheet.minY'); }
+  }
+  const sheetLarge = d.fixtures?.['sheet-large'];
+  if (sheetLarge?.frame) set(idiom, 'sheetLargeHeight', sheetLarge.frame[3], 'sheet-large:presented view height');
+
   // List layout margin as a function of list width (UIKit derives it from the collection view's layout margins)
   const widths: [number, number][] = [];
   for (const [id, fx] of Object.entries<any>(d.fixtures ?? {})) {
@@ -353,8 +369,11 @@ for (const idiom of ['pad', 'phone'] as const) {
       set(idiom, 'alertContentInsetTop', aTitle.frame[1] - card.frame[1], 'alert-two-actions:title minY − card.minY');
       const msg = find(alert, (n) => !!n.label?.text.startsWith('A message'));
       if (msg) set(idiom, 'alertTitleMessageSpacing', msg.frame[1] - aTitle.frame[1] - aTitle.frame[3], 'alert-two-actions:message.minY − title.maxY');
-      const ok = find(alert, byText('OK'));
-      if (ok) set(idiom, 'alertButtonHeight', 2 * (card.frame[1] + card.frame[3] - (ok.frame[1] + ok.frame[3] / 2)), 'alert-two-actions:2 × (card.maxY − OK.midY)');
+      const action = find(alert, byClass('_UIAlertControllerActionView'));
+      if (action) set(idiom, 'alertButtonHeight', action.frame[3], 'alert-two-actions:_UIAlertControllerActionView height');
+      const header = find(alert, byClass('_UIInterfaceActionGroupHeaderScrollView'));
+      const msgB = find(alert, (n) => !!n.label?.text.startsWith('A message'));
+      if (header && msgB) set(idiom, 'alertContentInsetBottom', header.frame[1] + header.frame[3] - (msgB.frame[1] + msgB.frame[3]), 'alert-two-actions:header.maxY − message.maxY');
       const msg2 = find(alert, (n) => !!n.label?.text.startsWith('A message'));
       if (msg2) set(idiom, 'alertContentInsetH', msg2.frame[0] - card.frame[0], 'alert-two-actions:message.minX − card.minX (centered text, lower bound)');
     }

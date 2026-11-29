@@ -449,7 +449,9 @@ final class Probe {
         case "sheet":
             let vc = UIViewController()
             vc.view.backgroundColor = .systemBackground
-            if let sheet = vc.sheetPresentationController {
+            if str(p, "detent") == "none" {
+                vc.modalPresentationStyle = .formSheet
+            } else if let sheet = vc.sheetPresentationController {
                 sheet.detents = str(p, "detent") == "large" ? [.large()] : [.medium(), .large()]
                 sheet.prefersGrabberVisible = bool(p, "grabber") ?? false
             }

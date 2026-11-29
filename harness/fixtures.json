@@ -666,6 +666,29 @@
       }
     },
     {
+      "id": "sheet-large",
+      "kind": "sheet",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "detent": "large",
+        "grabber": true
+      }
+    },
+    {
+      "id": "sheet-form",
+      "kind": "sheet",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "detent": "none",
+        "grabber": false
+      }
+    },
+    {
       "id": "menu",
       "kind": "menu",
       "width": "screen",

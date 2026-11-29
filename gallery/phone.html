@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="module" src="/src/index.ts"></script><style>body{margin:0;padding:30px;background:#777;display:flex;gap:40px}</style></head><body>
+<ui-window device="iPhone 16 Pro">
+  <ui-tab-bar-controller>
+    <ui-tab identifier="s" title="Settings" image="gear">
+      <ui-navigation-controller prefers-large-titles>
+        <ui-view-controller title="Settings" view-background-color="systemGroupedBackground">
+          <ui-search-bar slot="search"></ui-search-bar>
+          <ui-collection-view list-appearance="insetGrouped" scrolls="false">
+            <ui-list-section>
+              <ui-collection-view-list-cell text="Airplane Mode" image="arrow.up"><ui-switch slot="accessory"></ui-switch></ui-collection-view-list-cell>
+              <ui-collection-view-list-cell text="Wi-Fi" image="wifi" accessories="label:Home disclosureIndicator"></ui-collection-view-list-cell>
+              <ui-collection-view-list-cell text="Bluetooth" image="bell.fill" accessories="label:On disclosureIndicator"></ui-collection-view-list-cell>
+            </ui-list-section>
+            <ui-list-section header="General" footer="Footer text explaining something.">
+              <ui-collection-view-list-cell configuration="subtitleCell" text="Subtitle cell" secondary-text="Secondary" image="star.fill"></ui-collection-view-list-cell>
+              <ui-collection-view-list-cell text="Checked" accessories="checkmark"></ui-collection-view-list-cell>
+            </ui-list-section>
+          </ui-collection-view>
+        </ui-view-controller>
+      </ui-navigation-controller>
+    </ui-tab>
+    <ui-tab identifier="l" title="Library" image="folder.fill" badge-value="3"><ui-navigation-controller><ui-view-controller title="Library"></ui-view-controller></ui-navigation-controller></ui-tab>
+    <ui-search-tab><ui-navigation-controller><ui-view-controller title="Search"></ui-view-controller></ui-navigation-controller></ui-search-tab>
+  </ui-tab-bar-controller>
+</ui-window>
+<ui-window device="iPhone 16 Pro" user-interface-style="dark">
+  <ui-navigation-controller>
+    <ui-view-controller title="Settings" view-background-color="systemGroupedBackground"></ui-view-controller>
+    <ui-view-controller title="Detail" view-background-color="systemGroupedBackground">
+      <ui-bar-button-item slot="trailing-items" system-item="done"></ui-bar-button-item>
+      <ui-collection-view list-appearance="insetGrouped" scrolls="false">
+        <ui-list-section header="Section"><ui-collection-view-list-cell configuration="valueCell" text="Value cell" secondary-text="Value" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+        <ui-collection-view-list-cell text="Toggle"><ui-switch slot="accessory" on></ui-switch></ui-collection-view-list-cell></ui-list-section>
+      </ui-collection-view>
+      <div style="padding:20px;display:flex;gap:10px;flex-wrap:wrap"><ui-button configuration="filled" title="Filled"></ui-button><ui-button configuration="gray" title="Gray"></ui-button><ui-segmented-control items="One,Two,Three" selected-segment-index="1" style="width:250px"></ui-segmented-control></div>
+    </ui-view-controller>
+  </ui-navigation-controller>
+  <ui-alert-controller id="a" title="Title" message="A message should be a short, complete sentence." presented><ui-alert-action title="Cancel" action-style="cancel"></ui-alert-action><ui-alert-action title="OK"></ui-alert-action></ui-alert-controller>
+</ui-window>
+</body></html>

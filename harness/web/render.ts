@@ -140,7 +140,8 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       node = a; fullScreen = true; break;
     }
     case 'sheet': {
-      const s = el('ui-sheet', { detents: p.detent === 'large' ? 'large' : 'medium,large', 'prefers-grabber-visible': p.grabber });
+      const s = el('ui-sheet', { detents: p.detent === 'large' || p.detent === 'none' ? 'large' : 'medium,large', 'prefers-grabber-visible': p.grabber,
+        'modal-presentation-style': p.detent === 'none' ? 'formSheet' : undefined });
       win.append(s);
       await settle(50);
       (s as any).present();

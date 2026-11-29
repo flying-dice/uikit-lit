@@ -421,6 +421,30 @@ const generated: Record<string, unknown> = {
       8,
       "probe:list-sidebar:header text minX − cell.minX"
     ],
+    "sheetMediumHeight": [
+      358.5,
+      "probe:sheet-medium:presented view height"
+    ],
+    "sheetBottomInset": [
+      368,
+      "probe:sheet-medium:screen.height − sheet.maxY"
+    ],
+    "formSheetWidth": [
+      580,
+      "probe:sheet-medium:presented view width"
+    ],
+    "sheetDimmingAlpha": [
+      0.2,
+      "probe:sheet-medium:UIDimmingView alpha"
+    ],
+    "sheetGrabberWidth": [
+      36,
+      "probe:sheet-medium:_UIGrabber width"
+    ],
+    "sheetGrabberTop": [
+      5,
+      "probe:sheet-medium:_UIGrabber minY − sheet.minY"
+    ],
     "alertWidth": [
       270,
       "probe:alert-two-actions:card width"
@@ -438,8 +462,12 @@ const generated: Record<string, unknown> = {
       "probe:alert-two-actions:message.minY − title.maxY"
     ],
     "alertButtonHeight": [
-      43.5,
-      "probe:alert-two-actions:2 × (card.maxY − OK.midY)"
+      44,
+      "probe:alert-two-actions:_UIAlertControllerActionView height"
+    ],
+    "alertContentInsetBottom": [
+      20.5,
+      "probe:alert-two-actions:header.maxY − message.maxY"
     ],
     "alertContentInsetH": [
       16,
@@ -795,6 +823,26 @@ const generated: Record<string, unknown> = {
       3,
       "probe:list-prominent-header:label minX − cell.minX"
     ],
+    "sheetMediumHeight": [
+      464,
+      "probe:sheet-medium:presented view height"
+    ],
+    "sheetBottomInset": [
+      0,
+      "probe:sheet-medium:screen.height − sheet.maxY"
+    ],
+    "sheetDimmingAlpha": [
+      0.122,
+      "probe:sheet-medium:UIDimmingView alpha"
+    ],
+    "sheetGrabberWidth": [
+      36,
+      "probe:sheet-medium:_UIGrabber width"
+    ],
+    "sheetGrabberTop": [
+      5,
+      "probe:sheet-medium:_UIGrabber minY − sheet.minY"
+    ],
     "alertWidth": [
       270,
       "probe:alert-two-actions:card width"
@@ -812,8 +860,12 @@ const generated: Record<string, unknown> = {
       "probe:alert-two-actions:message.minY − title.maxY"
     ],
     "alertButtonHeight": [
-      43.667,
-      "probe:alert-two-actions:2 × (card.maxY − OK.midY)"
+      44,
+      "probe:alert-two-actions:_UIAlertControllerActionView height"
+    ],
+    "alertContentInsetBottom": [
+      20.666,
+      "probe:alert-two-actions:header.maxY − message.maxY"
     ],
     "alertContentInsetH": [
       16,

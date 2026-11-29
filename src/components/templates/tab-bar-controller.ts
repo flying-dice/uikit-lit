@@ -138,7 +138,9 @@ export class UITabBarController extends UIView {
     const floating = this.floating;
     const showSidebar = this.sidebarAvailable && !this.sidebarHidden;
     const sidebarW = metric('sidebarWidth', this.traitCollection.metricIdiom);
-    const tile = this.sidebarPreferredLayout !== 'overlap';
+    // probe: .automatic overlaps (and dims) the content in portrait on a 13" iPad, tiles when the window is wide.
+    const winW = this.getBoundingClientRect().width || 1024;
+    const tile = this.sidebarPreferredLayout === 'tile' || (this.sidebarPreferredLayout === 'automatic' && winW >= 1100);
     const { easing, duration } = springEasing(systemTransitions.navigationPush);
     // Top-level items shown in the bar: leaf tabs and groups (groups select their first child).
     const barTabs: FloatingTab[] = this.tabs.filter((t) => !t.isTabHidden && t.preferredPlacement !== 'sidebarOnly').map((t) => ({
@@ -155,8 +157,10 @@ export class UITabBarController extends UIView {
           ?shows-sidebar-button=${this.sidebarAvailable}
           @didSelectTab=${(e: CustomEvent) => { e.stopPropagation(); this.select(e.detail.identifier); }}
           @sidebarButtonTapped=${() => { this.sidebarHidden = false; }}></ui-floating-tab-bar>` : nothing}
+      ${showSidebar && !tile ? html`<div part="sidebar-dimming" style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,0.2)" @click=${() => { this.sidebarHidden = true; }}></div>` : nothing}
       ${showSidebar ? html`<div class="sidebar" part="sidebar" style="width:${sidebarW}px">
-          <div class="top"><ui-bar-button-item image="sidebar.left" @primaryActionTriggered=${() => { this.sidebarHidden = true; }}></ui-bar-button-item></div>
+          <div class="top"><ui-bar-button-item image="sidebar.left" @primaryActionTriggered=${() => { this.sidebarHidden = true; }}></ui-bar-button-item>
+            <span style="flex:1"></span><ui-bar-button-item system-item="edit"></ui-bar-button-item></div>
           <ui-collection-view list-appearance="sidebar" .scrolls=${true}>
             <ui-list-section>${this.tabs.filter((t) => !(t instanceof UITabGroup) && !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}</ui-list-section>
             ${this.tabs.filter((t): t is UITabGroup => t instanceof UITabGroup && !t.isTabHidden).map((g) => html`<ui-list-section .header=${g.title} collapsible>

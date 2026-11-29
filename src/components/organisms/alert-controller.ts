@@ -68,10 +68,13 @@ export class UIAlertController extends UIPresentedView {
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ui-safe-area-top, 0) 0 var(--ui-safe-area-bottom, 0); }
-    .card { width: var(--ui-m-alert-width); position: relative; overflow: hidden; opacity: 0; transform: scale(1.2); }
-    :host([phase=shown]) .card { opacity: 1; transform: scale(1); }
-    :host([phase=leaving]) .card { opacity: 0; transform: scale(1); }
+    /* clip-path and opacity create a CSS Backdrop Root, so they live on the material/body layers, never on an ancestor of the backdrop-filter. */
+    .card { width: var(--ui-m-alert-width); position: relative; transform: scale(1.2); }
+    :host([phase=shown]) .card, :host([phase=leaving]) .card { transform: scale(1); }
+    .material, .body { opacity: 0; transition: opacity 0.25s ease; }
+    :host([phase=shown]) .material, :host([phase=shown]) .body { opacity: 1; }
     .material { position: absolute; inset: 0; z-index: -1; }
+    .body { position: relative; }
     .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; }
     .title { ${styleFont('headline')}; color: var(--ui-color-label); }
     .message { ${styleFont('footnote')}; color: var(--ui-color-label); margin-top: var(--ui-m-alert-title-message-spacing); }
@@ -92,7 +95,7 @@ export class UIAlertController extends UIPresentedView {
     .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--ui-m-action-sheet-edge-inset) calc(var(--ui-safe-area-bottom, 0px) + var(--ui-m-action-sheet-edge-inset));
       display: flex; flex-direction: column; gap: var(--ui-m-action-sheet-cancel-spacing); transform: translateY(100%); }
     :host([phase=shown]) .sheet { transform: translateY(0); }
-    .group { position: relative; overflow: hidden; }
+    .group { position: relative; }
     .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: 0.38px; }
     .group .header { padding: var(--ui-m-action-sheet-header-inset-v) 16px; }
     .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
@@ -117,13 +120,14 @@ export class UIAlertController extends UIPresentedView {
     this.corners.forEach((c) => c.detach());
     this.corners = [];
     const radius = this.preferredStyle === 'alert' ? metric('alertCornerRadius', this.traitCollection.metricIdiom) : metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
-    this.renderRoot.querySelectorAll<HTMLElement>('.card, .group').forEach((el) => {
+    this.renderRoot.querySelectorAll<HTMLElement>('.card > .material, .card > .body, .group > .material, .group > .body').forEach((el) => {
       const cc = new ContinuousCorners(el, radius, 'continuous');
       cc.attach();
       this.corners.push(cc);
     });
   }
 
+  /** probe: UIAlertController / action sheets use .systemMaterial (luminanceCurveMap 0.9, 0.83, 0.925, 0.815). */
   private materialBg(style = 'systemMaterial') {
     const m = materialCSS(style as never, this.traitCollection.isDark);
     return `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
@@ -152,10 +156,10 @@ export class UIAlertController extends UIPresentedView {
         : [...actions.filter((a) => a.actionStyle !== 'cancel'), ...actions.filter((a) => a.actionStyle === 'cancel')];
       return html`<div class="dim instant" part="dimming-view"></div>
         <div class="center"><div class="card" part="alert" style="transition:${t}">
-          <div class="material" style=${this.materialBg('systemThickMaterial')}></div>
-          ${header}
+          <div class="material" style=${this.materialBg()}></div>
+          <div class="body">${header}
           ${this.textFields.length ? html`<div class="fields"><slot></slot></div>` : html`<slot hidden></slot>`}
-          <div class="actions ${row ? 'row' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div>
+          <div class="actions ${row ? 'row' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div></div>
         </div></div>`;
     }
 
@@ -163,9 +167,9 @@ export class UIAlertController extends UIPresentedView {
     const main = actions.filter((a) => a.actionStyle !== 'cancel');
     const cancel = actions.find((a) => a.actionStyle === 'cancel');
     const group = html`<div class="group" part="group">
-        <div class="material" style=${this.materialBg('systemThickMaterial')}></div>
-        ${header}
-        <div class="actions">${main.map((a, i) => html`${i === 0 && !header ? html`<style>.group .action:first-child::before{display:none}</style>` : nothing}${this.renderButton(a, actions.indexOf(a), { bold: a.preferred })}`)}</div>
+        <div class="material" style=${this.materialBg()}></div>
+        <div class="body">${header}
+        <div class="actions">${main.map((a, i) => html`${i === 0 && !header ? html`<style>.group .action:first-child::before{display:none}</style>` : nothing}${this.renderButton(a, actions.indexOf(a), { bold: a.preferred })}`)}</div></div>
       </div>`;
     if (pad) {
       const r = this.source?.getBoundingClientRect();
@@ -178,7 +182,7 @@ export class UIAlertController extends UIPresentedView {
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
         ${group}
         ${cancel ? html`<div class="group cancel-group"><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
-          <div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div>` : nothing}
+          <div class="body"><div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
       </div>`;
   }
 }

@@ -44,7 +44,9 @@ export abstract class InitialsAvatar {
       // setFill() resolves the dynamic colour for the format's traits (Swift: resolvedColor(with:) first).
       UIColor.tertiarySystemFill.setFill();
       new UIBezierPath({ ovalIn: bounds }).fill();
-      const base = UIFont.preferredFont('caption2', traits);
+      // `.caption2` at the default size, scaled with the circle: callers scale `size` for
+      // Dynamic Type, so the initials always fit.
+      const base = UIFont.preferredFont('caption2', new UITraitCollection({ preferredContentSizeCategory: 'large' }));
       const font = UIFont.systemFont(base.pointSize * size / InitialsAvatar.baseSize, 'semibold');
       const text = new NSAttributedString(initials, {
         font,

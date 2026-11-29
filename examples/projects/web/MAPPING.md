@@ -1,8 +1,9 @@
 # Projects (web) — mapping to the UIKit build
 
 The TypeScript mirror of `examples/projects/uikit`, built on uikit-lit, file for file against the Swift sources.
-It covers M0 (store and seed) and M1 (shell and navigation) at **b17778d**, and M2 (issues) at **9a4d918**, including
-M2's edits to M1 files (launch-route steps, issue rows, swipe actions, rank helpers, screens taking first responder).
+It covers M0 (store and seed) and M1 (shell and navigation) at **b17778d**, M2 (issues) at **9a4d918** and M3 (board) at
+**57ba335**, including each milestone's edits to earlier files (launch-route steps, issue rows, swipe actions, rank
+helpers, screens taking first responder, the issue menu's status hook).
 
 ```
 npm run projects:test        # the ported unit tests (node:test via tsx)
@@ -61,10 +62,11 @@ Every Swift file has a TypeScript file of the same name and folder. The notes li
 | `Sources/Screens/IssueEditor/*.swift` (4 files) | same names | `init(projectID:issueID:draft:focus:)` is `new IssueEditorViewController({ projectID, issueID, draft, focus })`. The stored `focus` is `#focus`: a view controller is an HTML element, and `focus` is its `focus()` method |
 | `Sources/Screens/IssuePreview/IssuePreviewViewController.swift` | same name | The screen width comes from `view.window.bounds` (`<ui-window>` is the window, its scene and its screen; there's no `UIScreen.main`) |
 | `Sources/Screens/LabelsPicker/LabelsPickerViewController.swift` | same name | `localizedStandardContains` is a local case- and diacritic-folding helper |
-| `Sources/Screens/Board/BoardViewController.swift`, `Pages/…`, `Page/…` | same names | M1 placeholders, as in Swift |
+| `Sources/Screens/Board/*.swift` (5 files) | same names | `BoardViewController`, `BoardColumnCell` (a column per cell, each with its own collection view), `IssueCardCell` with the custom `IssueCardContentConfiguration` / `IssueCardContentView`. The board's diffable items are `IssueStatus` raw values (identifiers must be primitives). `didMove(_:)` is `#didMove`: it would clash with `UIViewController.didMove(toParent:)`. `focusedIssueID` stays null (focus system deferred), so the ⌥⌘ arrow moves don't appear; the menu, VoiceOver actions and drag and drop are the move routes |
+| `Sources/Screens/Pages/…`, `Page/…` | same names | M1 placeholders, as in Swift |
 | `Tests/RankTests.swift` | `Tests/RankTests.test.ts` | XCTest → `node:test` + `node:assert/strict`, one `test()` per `func test…` |
 | `Tests/StoreTests.swift` | `Tests/StoreTests.test.ts` | The temporary-directory store is an in-memory `localStorage` (`MemoryStorage`) for the disk round trip. Model and store import no DOM |
-| `Tests/IssueCommandTests.swift` | `Tests/IssueCommandTests.test.ts` | `setUp()` returns the store, undo manager and helpers each test destructures |
+| `Tests/IssueCommandTests.swift`, `BoardMoveTests.swift` | same names (`.test.ts`) | `setUp()` returns the store, undo manager and helpers each test destructures |
 
 Every `UIView` subclass also calls `define('projects-…', Class)`: custom elements need a tag name, and Swift has no
 equivalent line.

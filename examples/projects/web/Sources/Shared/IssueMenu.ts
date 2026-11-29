@@ -25,7 +25,7 @@ export abstract class IssueMenu {
       sections.push(new UIAction({ title: 'Open', image: 'arrow.right.circle', handler: () => open() }));
     }
     sections.push(new UIMenu({ options: ['displayInline'], children: [
-      IssueMenu.statusMenu(issue, { store, undoManager }),
+      IssueMenu.statusMenu(issue, { store, undoManager, onChange: handlers.statusChanged ?? null }),
       IssueMenu.priorityMenu(issue, { store, undoManager }),
       IssueMenu.assigneeMenu(issue, { store, undoManager, managePeople: handlers.managePeople }),
     ] }));
@@ -74,13 +74,18 @@ export abstract class IssueMenu {
   }
 
   /** `○ To Do  ◐ In Progress  ✓ Done`, single selection, keeping rank (D8). */
-  static statusMenu(issue: Issue, options: { store: Store; undoManager: UndoManager | null; inline?: boolean }): UIMenu {
+  static statusMenu(issue: Issue, options: { store: Store; undoManager: UndoManager | null; inline?: boolean; onChange?: ((status: IssueStatus) => void) | null }): UIMenu {
     const { store, undoManager } = options;
+    const onChange = options.onChange ?? null;
     const actions = IssueStatus.allCases.map((status) => new UIAction({
       title: status.title, image: status.symbolName, state: issue.status === status ? 'on' : 'off', handler: () => {
         if (store.issue(issue.id)?.status === status) return;
         store.setStatus(status, { forIssue: issue.id, undoManager });
-        IssueMenu.announceMove(issue, { to: status, store });
+        if (onChange) {
+          onChange(status);
+        } else {
+          IssueMenu.announceMove(issue, { to: status, store });
+        }
       },
     }));
     return new UIMenu({ title: 'Status', image: issue.status.symbolName,
@@ -195,5 +200,10 @@ export declare namespace IssueMenu {
     managePeople: () => void;
     /** Replaces the immediate delete (Issue Detail confirms first). */
     delete?: (() => void) | null;
+    /**
+     * Called after a status change instead of the default announcement (the board pages to
+     * the card and announces its position).
+     */
+    statusChanged?: ((status: IssueStatus) => void) | null;
   }
 }

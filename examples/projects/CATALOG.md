@@ -18,13 +18,12 @@ SR Search · SB sidebar · ALL app-wide.
 | App, scenes, state | 3 | 0 | 0 | 3 |
 | Containers and presentation | 15 | 0 | 0 | 1 |
 | Bars and menus | 11 | 1 | 0 | 3 |
-| Collection views and cells | 18 | 2 | 0 | 1 |
+| Collection views and cells | 19 | 1 | 0 | 1 |
 | Controls, text and services | 17 | 1 | 0 | 1 |
-| **Total** | **64** | **4** | **0** | **9** |
+| **Total** | **65** | **3** | **0** | **9** |
 
 No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
 view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
-- hierarchical section snapshots;
 - readable-content insets;
 - font APIs on arbitrary content;
 - verifying `UIBarButtonItem(primaryAction:menu:)` long-press.
@@ -89,7 +88,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 |---|---|---|---|
 | `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | ✅ | Data source, snapshots (append / insert / move / delete, `reconfigureItems`, `reloadItems`), ID-keyed apply that keeps the cells of unchanged items, `reorderingHandlers`. Differences don't animate yet |
 | `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ✅ | `new UICollectionView.CellRegistration(handler)`, `dequeueConfiguredReusableCell`, header and footer registrations (rendered as section header / footer text) |
-| `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
+| `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | ✅ | `NSDiffableDataSourceSectionSnapshot` (append to parent, insert, delete, expand / collapse, level, parent, visibleItems, snapshot(of:)), `dataSource.apply(sectionSnapshot, { to })`, `snapshot({ for })`, `sectionSnapshotHandlers` (should / will expand and collapse, `snapshotForExpandingParent`); cells indent by level; the chevron (and ← / →) toggles, the row selects; header-style rows toggle |
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ✅ | `new UICollectionViewCompositionalLayout((index, environment) => section)`, re-evaluated on resize; list sections (`NSCollectionLayoutSection.list`) and grid / column / orthogonal sections mixed per section |
 | `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItemAt` |
 | `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ✅ | Providers on `UICollectionLayoutListConfiguration`; drag to reveal, snap open, full swipe performs the first action, tap outside closes; `UIContextualAction` style, image, background colour, completion handler |

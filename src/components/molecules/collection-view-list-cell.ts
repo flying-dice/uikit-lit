@@ -97,7 +97,13 @@ export class UICollectionViewListCell extends UIView {
     this.addEventListener('contextmenu', (e) => {
       if (this.requestContextMenu({ x: e.clientX, y: e.clientY })) e.preventDefault();
     });
-    this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.activate(); } });
+    this.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.activate(); }
+      // Outline rows: → expands, ← collapses (list keyboard navigation).
+      else if (this.accessories.some((a) => a.type === 'outlineDisclosure') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault(); this.setExpanded((e.key === 'ArrowRight') !== this.traitCollection.isRTL);
+      }
+    });
   }
 
   static override styles = [UIView.baseStyles, css`
@@ -148,6 +154,8 @@ export class UICollectionViewListCell extends UIView {
     if (e.button !== 0) return;
     const path = e.composedPath() as HTMLElement[];
     if (path.some((el) => el instanceof HTMLElement && el.classList?.contains('swipe-action'))) return;
+    // Accessories with their own action (an outline chevron, a detail button) don't select the row.
+    if (path.some((el) => el instanceof HTMLElement && el.hasAttribute?.('data-action'))) return;
     if (path.some((el) => el instanceof HTMLElement && (el.tagName === 'UI-SWITCH' || el.tagName === 'UI-BUTTON' || el.tagName === 'INPUT'))) return;
     const selectable = this.isSelectable && !this.swipeOffset;
     if (selectable) {
@@ -281,6 +289,26 @@ export class UICollectionViewListCell extends UIView {
     action.handler(action, this, () => this.closeSwipe());
   }
 
+  /** The outline disclosure accessory's style resolves to .header (explicitly, or a header content configuration). */
+  private get outlineIsHeaderStyle(): boolean {
+    const outline = this.accessories.find((a) => a.type === 'outlineDisclosure');
+    if (!outline) return false;
+    if (outline.style === 'header') return true;
+    if (outline.style === 'cell') return false;
+    return /header/i.test(this.contentConfiguration?.style ?? this.configuration ?? '');
+  }
+  /** Expands or collapses (an outline row): a hierarchical data source updates its section snapshot. */
+  private setExpanded(expanded: boolean) {
+    if (expanded === this.isExpanded) return;
+    this.isExpanded = expanded;
+    this.dispatchEvent(new CustomEvent(expanded ? 'didExpandItem' : 'didCollapseItem', { bubbles: true, composed: true }));
+  }
+
+  /** An outline chevron toggles expansion when tapped (unless the app gave it its own actionHandler). */
+  private withOutlineToggle(a: UICellAccessory): UICellAccessory {
+    return a.type === 'outlineDisclosure' && !a.actionHandler ? { ...a, actionHandler: () => this.setExpanded(!this.isExpanded) } : a;
+  }
+
   private activate() {
     if (!this.isSelectable) return;
     // UICellAccessory.popUpMenu: the cell acts as a pop-up button, showing the menu from the accessory.
@@ -294,10 +322,8 @@ export class UICollectionViewListCell extends UIView {
       });
       return;
     }
-    if (this.accessories.some((a) => a.type === 'outlineDisclosure')) {
-      this.isExpanded = !this.isExpanded;
-      this.dispatchEvent(new CustomEvent(this.isExpanded ? 'didExpandItem' : 'didCollapseItem', { bubbles: true, composed: true }));
-    }
+    // Header-style outline rows toggle when tapped (and don't select); cell-style rows select, and their chevron toggles.
+    if (this.outlineIsHeaderStyle) { this.setExpanded(!this.isExpanded); return; }
     this.isSelected = this.editing ? !this.isSelected : true;
     this.dispatchEvent(new CustomEvent(this.isSelected ? 'didSelectItem' : 'didDeselectItem', { bubbles: true, composed: true, detail: { cell: this } }));
   }
@@ -348,7 +374,7 @@ export class UICollectionViewListCell extends UIView {
       <div class="slide" style="transform:translateX(${this.swipeOffset}px);transition:${swipeTransition}">
       <div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
       <div class="row" style="--_margin:${margin}">
-        <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
+        <span class="leading">${leading.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>
         <span class="content" part="content">${cfg
           ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
           : hasContent
@@ -357,7 +383,7 @@ export class UICollectionViewListCell extends UIView {
               .textColor=${this.textColor} .secondaryTextColor=${this.secondaryTextColor}
               .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
           : nothing}<slot></slot></span>
-        ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(a, state))}</span>` : nothing}
+        ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>` : nothing}
         <slot name="accessory"></slot>
       </div>
       ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}

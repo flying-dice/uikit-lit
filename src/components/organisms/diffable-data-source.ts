@@ -126,6 +126,99 @@ export class NSDiffableDataSourceSnapshot<S extends ItemIdentifier, I extends It
 }
 
 /** UICollectionView.CellRegistration<Cell, Item>: configures a dequeued cell for an item. */
+/**
+ * NSDiffableDataSourceSectionSnapshot: one section's items as a tree, with expansion state (outline lists such as the
+ * Pages tree). Apply it with `dataSource.apply(sectionSnapshot, { to: section })`.
+ */
+export class NSDiffableDataSourceSectionSnapshot<I extends ItemIdentifier> {
+  #roots: I[] = [];
+  #children = new Map<I, I[]>();
+  #parent = new Map<I, I | null>();
+  #expanded = new Set<I>();
+
+  /** append(_:to:) */
+  append(items: I[], to: I | null = null) {
+    const list = to === null ? this.#roots : this.#kids(to);
+    for (const i of items) { list.push(i); this.#parent.set(i, to); }
+  }
+  /** insert(_:before:) / insert(_:after:) */
+  insert(items: I[], at: { before?: I; after?: I }) {
+    const anchor = (at.before ?? at.after)!;
+    const parent = this.#parent.get(anchor) ?? null;
+    const list = parent === null ? this.#roots : this.#kids(parent);
+    const index = list.indexOf(anchor) + (at.after !== undefined ? 1 : 0);
+    list.splice(index, 0, ...items);
+    for (const i of items) this.#parent.set(i, parent);
+  }
+  /** delete(_:) — removes the items and their descendants. */
+  delete(items: I[]) {
+    for (const i of items) {
+      if (!this.#parent.has(i)) continue;
+      for (const d of this.#descendants(i)) { this.#parent.delete(d); this.#children.delete(d); this.#expanded.delete(d); }
+      const parent = this.#parent.get(i) ?? null;
+      const list = parent === null ? this.#roots : this.#kids(parent);
+      list.splice(list.indexOf(i), 1);
+      this.#parent.delete(i); this.#children.delete(i); this.#expanded.delete(i);
+    }
+  }
+  /** deleteAll() */
+  deleteAll() { this.#roots = []; this.#children.clear(); this.#parent.clear(); this.#expanded.clear(); }
+  expand(items: I[]) { for (const i of items) if (this.#parent.has(i)) this.#expanded.add(i); }
+  collapse(items: I[]) { for (const i of items) this.#expanded.delete(i); }
+  isExpanded(item: I) { return this.#expanded.has(item); }
+  contains(item: I) { return this.#parent.has(item); }
+  /** parent(of:) */
+  parent(of: I): I | null { return this.#parent.get(of) ?? null; }
+  /** level(of:) — 0 for root items. */
+  level(of: I): number { let n = 0; for (let p = this.parent(of); p !== null; p = this.parent(p)) n++; return n; }
+  /** The direct children of an item (or the root items). */
+  children(of: I | null): I[] { return [...(of === null ? this.#roots : this.#children.get(of) ?? [])]; }
+  get rootItems(): I[] { return [...this.#roots]; }
+  /** Every item, depth first. */
+  get items(): I[] { return this.#walk(this.#roots, false); }
+  /** The items on screen: depth first, skipping the children of collapsed items. */
+  get visibleItems(): I[] { return this.#walk(this.#roots, true); }
+  /** isVisible(_:) */
+  isVisible(item: I) { for (let p = this.parent(item); p !== null; p = this.parent(p)) if (!this.#expanded.has(p)) return false; return this.contains(item); }
+  /** index(of:) among all items, depth first. */
+  index(of: I): number | null { const i = this.items.indexOf(of); return i < 0 ? null : i; }
+  /** snapshot(of:includingParent:) */
+  snapshot(of: I, includingParent = false): NSDiffableDataSourceSectionSnapshot<I> {
+    const out = new NSDiffableDataSourceSectionSnapshot<I>();
+    const copy = (items: I[], parent: I | null) => {
+      out.append(items, parent);
+      for (const i of items) { if (this.#expanded.has(i)) out.#expanded.add(i); copy(this.children(i), i); }
+    };
+    if (includingParent) copy([of], null); else copy(this.children(of), null);
+    return out;
+  }
+  copy(): NSDiffableDataSourceSectionSnapshot<I> {
+    const out = new NSDiffableDataSourceSectionSnapshot<I>();
+    out.#roots = [...this.#roots];
+    out.#children = new Map([...this.#children].map(([k, v]) => [k, [...v]]));
+    out.#parent = new Map(this.#parent);
+    out.#expanded = new Set(this.#expanded);
+    return out;
+  }
+  #kids(of: I): I[] { let l = this.#children.get(of); if (!l) { l = []; this.#children.set(of, l); } return l; }
+  #descendants(of: I): I[] { return this.#walk(this.#children.get(of) ?? [], false); }
+  #walk(items: I[], visibleOnly: boolean): I[] {
+    const out: I[] = [];
+    for (const i of items) { out.push(i); if (!visibleOnly || this.#expanded.has(i)) out.push(...this.#walk(this.#children.get(i) ?? [], visibleOnly)); }
+    return out;
+  }
+}
+
+/** UICollectionViewDiffableDataSource.SectionSnapshotHandlers */
+export interface UICollectionViewDiffableDataSourceSectionSnapshotHandlers<I extends ItemIdentifier> {
+  shouldExpandItem?: (item: I) => boolean;
+  willExpandItem?: (item: I) => void;
+  shouldCollapseItem?: (item: I) => boolean;
+  willCollapseItem?: (item: I) => void;
+  /** Children to show when a parent expands (lazy trees). */
+  snapshotForExpandingParent?: (parent: I, currentSnapshot: NSDiffableDataSourceSectionSnapshot<I>) => NSDiffableDataSourceSectionSnapshot<I>;
+}
+
 export class UICollectionViewCellRegistration<Cell extends HTMLElement = UICollectionViewListCell, Item = ItemIdentifier> {
   /**
    * `cellClass` is the cell class (Swift's CellRegistration<Cell, Item> type parameter): a custom cell class such as
@@ -180,13 +273,62 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
   #cells = new Map<I, HTMLElement>();
   #items = new WeakMap<HTMLElement, I>();
   #sections = new Map<S, UIListSection | UICollectionLayoutSectionView>();
+  #sectionSnapshots = new Map<S, NSDiffableDataSourceSectionSnapshot<I>>();
+  /** UICollectionViewDiffableDataSource.sectionSnapshotHandlers: expansion in hierarchical sections. */
+  sectionSnapshotHandlers: UICollectionViewDiffableDataSourceSectionSnapshotHandlers<I> = {};
 
   constructor(readonly collectionView: UICollectionView, readonly cellProvider: UICollectionViewCellProvider<I>) {
     collectionView.dataSource = this;
+    // Outline disclosure in a hierarchical section expands / collapses through the section snapshot.
+    const toggle = (expand: boolean) => (e: Event) => {
+      const cell = e.target as HTMLElement;
+      const item = this.#items.get(cell);
+      if (item === undefined) return;
+      const sid = this.#snapshot.sectionIdentifierContainingItem(item);
+      const tree = sid === null ? undefined : this.#sectionSnapshots.get(sid);
+      if (!tree || sid === null) return;
+      const h = this.sectionSnapshotHandlers;
+      if (expand ? h.shouldExpandItem?.(item) === false : h.shouldCollapseItem?.(item) === false) {
+        (cell as HTMLElement & { isExpanded?: boolean }).isExpanded = !expand;
+        return;
+      }
+      const next = tree.copy();
+      if (expand) {
+        h.willExpandItem?.(item);
+        const lazy = h.snapshotForExpandingParent?.(item, next.snapshot(item, false));
+        if (lazy) { next.delete(next.children(item)); this.#graft(next, lazy, item); }
+        next.expand([item]);
+      } else {
+        h.willCollapseItem?.(item);
+        next.collapse([item]);
+      }
+      this.apply(next, { to: sid });
+    };
+    collectionView.addEventListener('didExpandItem', toggle(true));
+    collectionView.addEventListener('didCollapseItem', toggle(false));
   }
 
-  /** A copy of the current snapshot, to modify and apply. */
-  snapshot(): NSDiffableDataSourceSnapshot<S, I> { return this.#snapshot.copy(); }
+  /** Copies `from`'s tree under `parent` in `into`. */
+  #graft(into: NSDiffableDataSourceSectionSnapshot<I>, from: NSDiffableDataSourceSectionSnapshot<I>, parent: I | null) {
+    const walk = (items: I[], p: I | null) => { into.append(items, p); for (const i of items) { if (from.isExpanded(i)) into.expand([i]); walk(from.children(i), i); } };
+    walk(from.rootItems, parent);
+  }
+
+  /** snapshot(for:) — a copy of a section's section snapshot (flat sections give a flat one). */
+  snapshotForSection(section: S): NSDiffableDataSourceSectionSnapshot<I> {
+    const stored = this.#sectionSnapshots.get(section);
+    if (stored) return stored.copy();
+    const flat = new NSDiffableDataSourceSectionSnapshot<I>();
+    if (this.#snapshot.indexOfSection(section) !== null) flat.append(this.#snapshot.itemIdentifiersInSection(section));
+    return flat;
+  }
+
+  /** snapshot(): a copy of the current snapshot, to modify and apply. snapshot({ for: section }): that section's section snapshot. */
+  snapshot(): NSDiffableDataSourceSnapshot<S, I>;
+  snapshot(o: { for: S }): NSDiffableDataSourceSectionSnapshot<I>;
+  snapshot(o?: { for: S }): NSDiffableDataSourceSnapshot<S, I> | NSDiffableDataSourceSectionSnapshot<I> {
+    return o ? this.snapshotForSection(o.for) : this.#snapshot.copy();
+  }
 
   /** itemIdentifier(for:) */
   itemIdentifier(indexPath: IndexPath): I | null {
@@ -208,7 +350,28 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
   cellForItem(item: I): HTMLElement | null { return this.#cells.get(item) ?? null; }
 
   /** -[UICollectionViewDiffableDataSource applySnapshot:animatingDifferences:] */
-  apply(snapshot: NSDiffableDataSourceSnapshot<S, I>, _animatingDifferences = true) {
+  apply(snapshot: NSDiffableDataSourceSnapshot<S, I> | NSDiffableDataSourceSectionSnapshot<I>, options: boolean | { to?: S; animatingDifferences?: boolean } = true) {
+    // apply(_:to:animatingDifferences:) — a section snapshot: its visible items become the section's items.
+    if (snapshot instanceof NSDiffableDataSourceSectionSnapshot) {
+      const to = typeof options === 'object' ? options.to : undefined;
+      if (to === undefined) throw new Error('apply(sectionSnapshot) needs { to: sectionIdentifier }');
+      const full = this.#snapshot.copy();
+      if (full.indexOfSection(to) === null) full.appendSections([to]);
+      full.deleteItems(full.itemIdentifiersInSection(to));
+      full.appendItems(snapshot.visibleItems, to);
+      this.#applyFull(full, new Map([...this.#sectionSnapshots, [to, snapshot.copy()]]));
+      return;
+    }
+    // A plain snapshot makes its sections flat, as in UIKit.
+    const kept = new Map([...this.#sectionSnapshots].filter(([sid, tree]) => {
+      const items = snapshot.indexOfSection(sid) === null ? null : snapshot.itemIdentifiersInSection(sid);
+      return items !== null && items.length === tree.visibleItems.length && items.every((i, n) => i === tree.visibleItems[n]);
+    }));
+    this.#applyFull(snapshot, kept);
+  }
+
+  #applyFull(snapshot: NSDiffableDataSourceSnapshot<S, I>, trees: Map<S, NSDiffableDataSourceSectionSnapshot<I>>) {
+    this.#sectionSnapshots = trees;
     const cv = this.collectionView;
     const sections = snapshot.sectionIdentifiers;
     const live = new Set<I>();
@@ -251,6 +414,11 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
         if (!cell) return;
         this.#cells.set(id, cell);
         this.#items.set(cell, id);
+        // Hierarchical sections indent cells by level and show their expansion state.
+        const tree = trees.get(sid);
+        const listCell = cell as HTMLElement & { indentationLevel?: number; isExpanded?: boolean };
+        if (tree) { listCell.indentationLevel = tree.level(id); listCell.isExpanded = tree.isExpanded(id); }
+        else if ('indentationLevel' in listCell && trees.size) listCell.indentationLevel = 0;
         const at = previousCell ? previousCell.nextElementSibling : section!.firstElementChild;
         if (cell !== at) section!.insertBefore(cell, at);
         placed.add(cell);

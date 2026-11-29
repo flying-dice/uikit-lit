@@ -352,6 +352,15 @@ for (const idiom of ['pad', 'phone'] as const) {
   }
   const sheetLarge = d.fixtures?.['sheet-large'];
   if (sheetLarge?.frame) set(idiom, 'sheetLargeHeight', sheetLarge.frame[3], 'sheet-large:presented view height');
+  if (sheetLarge?.tree && idiom === 'phone') {
+    // At the large detent the presenting view recedes into its own UIDropShadowView "card".
+    const card = findAll(sheetLarge.tree, byClass('UIDropShadowView')).find((n: Node) => n.frame[1] !== sheetLarge.frame[1]);
+    if (card) {
+      set(idiom, 'sheetRecededInsetH', card.frame[0], 'sheet-large:presenting UIDropShadowView minX');
+      set(idiom, 'sheetRecededTop', card.frame[1] - env.windowSafeArea[0], 'sheet-large:presenting UIDropShadowView minY − safeArea.top');
+      if (card.cornerRadius !== undefined) set(idiom, 'sheetRecededCornerRadius', card.cornerRadius, 'sheet-large:presenting UIDropShadowView cornerRadius');
+    }
+  }
 
   // List layout margin as a function of list width (UIKit derives it from the collection view's layout margins)
   const widths: [number, number][] = [];

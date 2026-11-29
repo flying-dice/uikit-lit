@@ -145,7 +145,10 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
     case 'sheet': {
       const s = el('ui-sheet', { detents: p.detent === 'large' || p.detent === 'none' ? 'large' : 'medium,large', 'prefers-grabber-visible': p.grabber,
         'modal-presentation-style': p.detent === 'none' ? 'formSheet' : undefined });
-      win.append(s);
+      // The probe presents over a root view controller whose view is a plain systemBackground UIView.
+      const root = el('ui-view', { 'background-color': 'systemBackground' });
+      Object.assign(root.style, { position: 'absolute', inset: '0' });
+      win.append(root, s);
       await settle(50);
       (s as any).present();
       node = s; fullScreen = true; break;

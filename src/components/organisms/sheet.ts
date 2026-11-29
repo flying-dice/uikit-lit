@@ -121,11 +121,17 @@ export class UISheet extends UIPresentedView {
     if (!presenting) return;
     const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
     const { easing, duration } = springEasing(systemTransitions.sheet);
+    // probe (sheet-large): the presenting view becomes a card inset by sheetRecededInsetH on each side,
+    // its top at the safe-area top, with sheetRecededCornerRadius; the bare window (black) shows around it.
+    const idiom = this.traitCollection.metricIdiom;
+    const W = win!.getBoundingClientRect().width || 1;
+    const scale = (W - 2 * metric('sheetRecededInsetH', idiom)) / W;
     presenting.style.transition = `transform ${duration}ms ${easing}, border-radius ${duration}ms ${easing}`;
     presenting.style.transformOrigin = 'center top';
-    presenting.style.transform = recede ? 'translateY(calc(var(--ui-safe-area-top, 0px) - 10px)) scale(0.92)' : '';
-    presenting.style.borderRadius = recede ? '10px' : '';
+    presenting.style.transform = recede ? `translateY(calc(var(--ui-safe-area-top, 0px) + ${metric('sheetRecededTop', idiom)}px)) scale(${scale})` : '';
+    presenting.style.borderRadius = recede ? `${metric('sheetRecededCornerRadius', idiom) / scale}px` : '';
     presenting.style.overflow = recede ? 'hidden' : '';
+    win!.style.background = recede ? '#000' : '';
   }
 
   protected override render() {

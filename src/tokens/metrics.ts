@@ -139,6 +139,7 @@ const shared = {
   sheetMediumHeight: { phone: v(464, 'EST'), pad: v(358.5, 'EST') },
   sheetLargeHeight: { phone: v(802, 'EST'), pad: v(717, 'EST') },
   sheetBottomInset: { phone: v(0, 'EST'), pad: v(368, 'EST') },
+  sheetRecededInsetH: v(16, 'EST'), sheetRecededTop: v(0, 'EST'), sheetRecededCornerRadius: v(10, 'EST'),
   sheetDimmingAlpha: { phone: v(0.12, 'EST'), pad: v(0.2, 'EST') }, sheetGrabberWidth: v(36, 'RT'), sheetGrabberHeight: v(5, 'RT'),
   sheetGrabberTop: v(5, 'RT'),
   sheetPhoneTopInset: v(10, 'EST: gap between status bar and stacked large sheet'),

@@ -45,8 +45,11 @@ export class UINavigationBar extends UIView {
     barTintColor: { attribute: 'bar-tint-color' },
     isTranslucent: { type: Boolean, attribute: 'is-translucent', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     extendsIntoSafeArea: { type: Boolean, attribute: 'extends-into-safe-area' },
+    edgeImage: { state: true },
   };
   override title = '';
+  /** Whether the outermost leading / trailing item is an image item (its edge-side padding is taken back). */
+  edgeImage = { leading: false, trailing: false };
   prompt: string | null = null;
   backButtonTitle: string | null = null;
   backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
@@ -76,7 +79,11 @@ export class UINavigationBar extends UIView {
     .prompt { height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
     .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }
     .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: 100%; position: relative; z-index: 1; min-width: 0; }
-    .trailing { margin-inline-start: auto; }
+    /* rightBarButtonItems[0] is the outermost item */
+    .trailing { margin-inline-start: auto; flex-direction: row-reverse; }
+    /* image items are padded on both sides; at the bar edge the glyph still sits at the edge inset */
+    .leading.edge-image { margin-inline-start: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
+    .trailing.edge-image { margin-inline-end: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
     .title { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
     .title > * { pointer-events: auto; }
@@ -107,6 +114,18 @@ export class UINavigationBar extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('role', 'navigation');
+    this.measureEdges();
+  }
+
+  private measureEdges() {
+    const outermost = (name: 'leading' | 'trailing') => {
+      const slot = this.renderRoot.querySelector<HTMLSlotElement>(`slot[name=${name}]`);
+      const items = (slot?.assignedElements({ flatten: true }) ?? []).filter((el) => (el as HTMLElement).style.display !== 'none');
+      return items[0] as (HTMLElement & { displaysImageOnly?: boolean }) | undefined;
+    };
+    const backShown = this.backButtonTitle !== null && !this.hidesBackButton;
+    const next = { leading: !backShown && !!outermost('leading')?.displaysImageOnly, trailing: !!outermost('trailing')?.displaysImageOnly };
+    if (next.leading !== this.edgeImage.leading || next.trailing !== this.edgeImage.trailing) this.edgeImage = next;
   }
 
   protected override render() {
@@ -125,7 +144,7 @@ export class UINavigationBar extends UIView {
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="bar" part="bar">
-        <div class="leading" part="leading">
+        <div class="leading ${this.edgeImage.leading ? 'edge-image' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
           ${showBack ? html`<button class="back" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
               <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>
@@ -134,7 +153,7 @@ export class UINavigationBar extends UIView {
         </div>
         <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view"><span>${this.title}</span></slot></div>
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
-        <div class="trailing" part="trailing"><slot name="trailing"></slot></div>
+        <div class="trailing ${this.edgeImage.trailing ? 'edge-image' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>
       ${large ? html`<div class="large" part="large-title" style="height:${largeHeight};opacity:${1 - p}"><span>${this.title}</span></div>` : nothing}
       <div class="search"><slot name="search"></slot></div>

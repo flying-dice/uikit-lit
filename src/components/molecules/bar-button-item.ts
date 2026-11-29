@@ -57,15 +57,27 @@ export class UIBarButtonItem extends UIControl {
   isHidden = false;
 
   get isSpace() { return this.systemItem === 'flexibleSpace' || this.systemItem === 'fixedSpace'; }
+  /** True when the item shows a glyph and no title (navigation bars pad these on both sides). */
+  get displaysImageOnly(): boolean {
+    if (this.isSpace) return false;
+    const sys = this.systemItem ? systemItemContent[this.systemItem] : {};
+    return !!(this.image ?? sys.image) && !(this.title || sys.title);
+  }
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-flex; align-items: center; justify-content: center; min-width: 0; height: 100%; outline: none; flex: none; }
     :host([space=flexible]) { flex: 1 1 0; }
+    /* probe (nav-bar-items): in navigation bars an image item pads its glyph on both sides; text items don't */
+    :host([image-only][slot=leading]), :host([image-only][slot=trailing]),
+    :host([image-only][slot=leading-items]), :host([image-only][slot=trailing-items]) { padding-inline: var(--ui-m-bar-button-item-image-padding-h); }
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
     /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
     .item.image::after { content: ''; position: absolute; inset: 0 -10px; }
     :host([highlighted]) .item { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
-    .title { ${sysFont(17)} }
+    /* probe (nav-bar-items, nav-bar-back): a title item is as wide as its title in the semibold Done style
+       ("Edit" 29.5 → 32.5), so switching styles doesn't move it; the title sits at the leading edge */
+    .title { ${sysFont(17)} display: inline-flex; flex-direction: column; }
+    .title::after { content: attr(data-title); ${sysFont(17, 'semibold')} height: 0; overflow: hidden; visibility: hidden; }
     .title.done { ${sysFont(17, 'semibold')} }
     :host([selected]) .item { --_fg: #fff; }
     .sel { position: absolute; inset: 7px -6px; }
@@ -85,6 +97,7 @@ export class UIBarButtonItem extends UIControl {
     else this.removeAttribute('space');
     this.style.display = this.isHidden ? 'none' : '';
     if (!this.isSpace) this.setAttribute('role', 'button'); else this.removeAttribute('role');
+    this.toggleAttribute('image-only', this.displaysImageOnly);
     if (this.systemItem === 'fixedSpace') this.style.width = `${this.width}px`;
   }
 
@@ -99,7 +112,7 @@ export class UIBarButtonItem extends UIControl {
     return html`<span class="item ${showImage ? 'image' : ''}" part="item" style="--_fg:${fg};${this.width && !this.isSpace ? `width:${this.width}px` : ''}">
       ${this.isSelected ? html`<ui-shape class="sel" radius="8" fill=${fg}></ui-shape>` : nothing}
       ${showImage ? html`<ui-image-view .image=${image} text-style="body" symbol-scale="large" tint-color=${this.isSelected ? '#fff' : fg}></ui-image-view>` : nothing}
-      ${title ? html`<span class="title ${done ? 'done' : ''}" part="title">${title}</span>` : nothing}<slot></slot></span>`;
+      ${title ? html`<span class="title ${done ? 'done' : ''}" part="title" data-title=${title}>${title}</span>` : nothing}<slot></slot></span>`;
   }
 }
 define('ui-bar-button-item', UIBarButtonItem);

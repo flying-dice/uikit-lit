@@ -28,7 +28,7 @@ export class UISearchTextField extends UITextField {
   }
 
   protected override renderLeading() {
-    return html`<span class="glass"><ui-image-view image="magnifyingglass" point-size="17" symbol-weight="medium" tint-color="secondaryLabel"></ui-image-view></span>`;
+    return html`<span class="glass"><ui-image-view image="magnifyingglass" point-size="17" symbol-weight="regular" tint-color="secondaryLabel"></ui-image-view></span>`;
   }
 }
 define('ui-search-text-field', UISearchTextField);

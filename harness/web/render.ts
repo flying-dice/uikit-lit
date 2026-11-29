@@ -137,6 +137,13 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
     case 'alert': case 'actionSheet': {
       const a = el('ui-alert-controller', { title: p.title, message: p.message, 'preferred-style': f.kind === 'alert' ? 'alert' : 'actionSheet' });
       for (const d of p.actions ?? []) a.append(el('ui-alert-action', { title: d.title, 'action-style': d.style }));
+      if (f.kind === 'actionSheet') {
+        // The probe anchors iPad action sheets to a 1 × 1 sourceRect at (midX, 200) of the root view.
+        const anchor = el('div', {});
+        anchor.style.cssText = `position:absolute;left:${screenW / 2}px;top:200px;width:1px;height:1px`;
+        win.append(anchor);
+        (a as any).source = anchor;
+      }
       win.append(a);
       await settle(50);
       (a as any).present();

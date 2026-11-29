@@ -41,6 +41,7 @@ const shared = {
   navigationBarItemFontSize: v(17, 'RT'),
   navigationBarEdgeInset: { phone: v(16, 'RT'), pad: v(20, 'EST') },
   navigationBarInterItemSpacing: { phone: v(8, 'EST'), pad: v(16, 'EST') },
+  barButtonItemImagePaddingH: v(11, 'EST: navigation bar image items pad their glyph on both sides'),
   navigationBarImageItemSize: v(44, 'HIG: 44pt hit target'),
   backIndicatorLeading: { phone: v(8, 'RT'), pad: v(8, 'EST') },
   backIndicatorWidth: v(13, 'EST: chevron.backward 17pt semibold'),
@@ -67,7 +68,7 @@ const shared = {
   floatingTabBarItemPaddingH: v(14, 'EST'),
   floatingTabBarPlatterPadding: v(4, 'EST'),
   floatingTabBarItemFontSize: v(15, 'EST'),
-  floatingTabBarSidebarButtonSize: v(38, 'EST'),
+  floatingTabBarSidebarButtonWidth: v(56, 'EST: first item inside the platter in tabSidebar mode'),
 
   // ── Sidebar (UICollectionLayoutListConfiguration.Appearance.sidebar / UITabBarController sidebar) ──
   sidebarWidth: v(320, 'EST: UISplitViewController automatic primary width on 13" iPad'),
@@ -94,6 +95,8 @@ const shared = {
   listAccessorySpacing: v(8, 'EST'),
   disclosureIndicatorWidth: v(8, 'EST: chevron.forward, footnote semibold'),
   disclosureIndicatorHeight: v(14, 'EST'),
+  disclosureAccessoryWidth: v(14, 'EST: _UICollectionViewListAccessoryDisclosure box, chevron centred'),
+  detailAccessorySize: v(26, 'EST: _UICollectionViewListAccessoryControl box'),
   checkmarkWidth: v(15, 'EST'),
   checkmarkHeight: v(14, 'EST'),
   editAccessorySize: v(22, 'EST: minus.circle.fill / plus.circle.fill'),

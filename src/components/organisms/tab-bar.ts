@@ -149,11 +149,12 @@ export class UIFloatingTabBar extends UIView {
   showsSidebarButton = false;
 
   static override styles = [UIView.baseStyles, css`
-    /* probe: the platter is centred on its own; the sidebar button sits at the leading edge of the bar row */
+    /* probe (tab-bar-controller-sidebar-hidden): the platter is centred; in tabSidebar mode the sidebar button is its
+       first item (56 × item height, glyph centred) and the tabs follow it */
     :host { display: flex; align-items: center; justify-content: center; pointer-events: none; position: relative; }
-    .platter, .sidebar { pointer-events: auto; position: relative; display: flex; align-items: center; height: var(--ui-m-floating-tab-bar-platter-height); }
-    .platter { padding: 0 var(--ui-m-floating-tab-bar-platter-padding); gap: 0; }
-    .sidebar { all: unset; pointer-events: auto; position: absolute; inset-inline-start: var(--ui-m-navigation-bar-edge-inset); top: 50%; transform: translateY(-50%); width: var(--ui-m-floating-tab-bar-sidebar-button-size); height: var(--ui-m-floating-tab-bar-sidebar-button-size); display: flex; align-items: center; justify-content: center; }
+    .platter { pointer-events: auto; position: relative; display: flex; align-items: center; height: var(--ui-m-floating-tab-bar-platter-height);
+      padding: 0 var(--ui-m-floating-tab-bar-platter-padding); gap: 0; }
+    .sidebar { all: unset; pointer-events: auto; position: relative; flex: none; width: var(--ui-m-floating-tab-bar-sidebar-button-width); height: var(--ui-m-floating-tab-bar-item-height); display: flex; align-items: center; justify-content: center; }
     /* probe: 17 pt items — selected semibold in tint, others medium in label; selection pill = systemBackground + shadow 0 2 16 @ 8% */
     .tab { all: unset; position: relative; height: var(--ui-m-floating-tab-bar-item-height); padding: 0 var(--ui-m-floating-tab-bar-item-padding-h); display: flex; align-items: center; gap: 6px;
       ${sysFont(17, 'medium')}; color: var(--ui-color-label); cursor: default; white-space: nowrap; }
@@ -171,12 +172,11 @@ export class UIFloatingTabBar extends UIView {
     const platterFill = this.traitCollection.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,64,0.059)';
     const selFill = this.traitCollection.isDark ? 'var(--ui-color-system-gray3)' : 'var(--ui-color-system-background)';
     return html`
-      ${this.showsSidebarButton ? html`<button class="sidebar" part="sidebar-button" aria-label="Show Sidebar"
-          @click=${() => this.dispatchEvent(new CustomEvent('sidebarButtonTapped', { bubbles: true, composed: true }))}>
-          <ui-shape radius="capsule" fill=${platterFill} style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop}"></ui-shape>
-          <ui-image-view image="sidebar.leading" point-size="17" symbol-weight="medium"></ui-image-view></button>` : nothing}
       <div class="platter" part="platter" role="tablist">
         <ui-shape radius="capsule" fill=${platterFill} style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};border-radius:999px"></ui-shape>
+        ${this.showsSidebarButton ? html`<button class="sidebar" part="sidebar-button" aria-label="Show Sidebar"
+            @click=${() => this.dispatchEvent(new CustomEvent('sidebarButtonTapped', { bubbles: true, composed: true }))}>
+            <ui-image-view image="sidebar.leading" point-size="17" symbol-weight="medium"></ui-image-view></button>` : nothing}
         ${this.tabs.map((t) => {
           const selected = t.identifier === this.selectedIdentifier;
           return html`<button class="tab ${selected ? 'selected' : ''}" role="tab" aria-selected=${selected}

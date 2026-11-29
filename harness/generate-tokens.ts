@@ -21,7 +21,7 @@ interface Node {
   class: string; frame: Rect; hidden?: boolean; alpha?: number; cornerRadius?: number; cornerCurve?: string;
   backgroundColor?: { hex: string }; tintColor?: { hex: string }; shadow?: { color: { hex: string }; opacity: number; offset: [number, number]; radius: number };
   label?: { text: string; font: { pointSize: number; weight: number; lineHeight: number }; textColor?: { hex: string } };
-  image?: { description: string; size: [number, number] }; filters?: Record<string, unknown>[]; compositingFilter?: string;
+  image?: { description: string; size: [number, number]; paintedBounds?: number[] }; filters?: Record<string, unknown>[]; compositingFilter?: string;
   subviews?: Node[];
 }
 
@@ -177,6 +177,15 @@ for (const idiom of ['pad', 'phone'] as const) {
   if (chevron) { set(idiom, 'backIndicatorWidth', chevron.frame[2], 'nav-bar-back:chevron view width'); set(idiom, 'backIndicatorHeight', chevron.frame[3], 'nav-bar-back:chevron view height'); }
   if (chevron && backLabel) set(idiom, 'backIndicatorTitleSpacing', backLabel.frame[0] - (chevron.frame[0] + chevron.frame[2]), 'nav-bar-back:label.minX − chevron.maxX');
   if (done && backBar) set(idiom, 'navigationBarEdgeInset', backBar.frame[0] + backBar.frame[2] - (done.frame[0] + done.frame[2]), 'nav-bar-back:bar.maxX − Done.maxX');
+  // Bar button items (nav-bar-items: Cancel, Edit leading; add, action trailing). Hit areas are spaced evenly; text items
+  // have no padding toward their neighbour, image items have the same padding on both sides of the glyph.
+  const navButtons = findAll(tree(idiom, 'nav-bar-items'), byClass('_UIButtonBarButton')).sort((a, b) => a.frame[0] - b.frame[0]);
+  if (navButtons.length === 4) {
+    const [cancel, edit, share] = navButtons;
+    set(idiom, 'navigationBarInterItemSpacing', edit.frame[0] - (cancel.frame[0] + cancel.frame[2]), 'nav-bar-items:Edit button.minX − Cancel button.maxX');
+    const shareGlyph = find(share, byClass('_UIModernBarButton'));
+    if (shareGlyph) set(idiom, 'barButtonItemImagePaddingH', shareGlyph.frame[0] - share.frame[0], 'nav-bar-items:share glyph.minX − button.minX');
+  }
 
   // Toolbar
   set(idiom, 'toolbarHeight', tree(idiom, 'toolbar')?.frame[3], 'toolbar:UIToolbar.height');
@@ -241,6 +250,10 @@ for (const idiom of ['pad', 'phone'] as const) {
       set(idiom, 'floatingTabBarSelectionShadowOpacity', sel.shadow.opacity, 'tab-bar-controller:selection shadowOpacity');
     }
   }
+  // tabSidebar mode with the sidebar hidden: the sidebar button is the first item inside the floating platter.
+  const sbHidden = find(tree(idiom, 'tab-bar-controller-sidebar-hidden'), byClass('_UIFloatingTabBar'));
+  const sbButton = findAll(sbHidden, byClass('UIButton')).find((n) => !!find(n, (m) => symbol(m) === 'sidebar.leading'));
+  if (sbButton) set(idiom, 'floatingTabBarSidebarButtonWidth', sbButton.frame[2], 'tab-bar-controller-sidebar-hidden:sidebar UIButton width');
 
   // Controls
   const sizeOf = (id: string, i: 2 | 3) => tree(idiom, id)?.frame[i];
@@ -260,6 +273,14 @@ for (const idiom of ['pad', 'phone'] as const) {
   if (seg?.cornerRadius !== undefined) set(idiom, 'segmentedControlCornerRadius', seg.cornerRadius, 'segmented:cornerRadius');
   const segLabel = find(seg, (n) => !!n.label);
   if (segLabel) set(idiom, 'segmentedControlFontSize', segLabel.label!.font.pointSize, 'segmented:UISegmentLabel pointSize');
+  // At its intrinsic size every segment is as wide as the widest label plus padding on both sides.
+  const fitSegs = findAll(tree(idiom, 'segmented-fit'), byClass('UISegment'));
+  const widest = fitSegs.map((sg) => ({ sg, l: find(sg, (n) => !!n.label) })).filter((x) => x.l).sort((a, b) => b.l!.frame[2] - a.l!.frame[2])[0];
+  if (widest) set(idiom, 'segmentedControlSegmentPaddingH', (widest.sg.frame[2] - widest.l!.frame[2]) / 2, 'segmented-fit:(segment width − widest label width) / 2');
+  // Dividers are 1 pt resizable images stretched to the control's height; only the painted part is visible.
+  const dividerHeights = findAll(seg, (n) => n.class === 'UIImageView' && n.frame[2] <= 1 && (n.image?.paintedBounds?.length ?? 0) === 4)
+    .map((n) => n.image!.paintedBounds![3]).filter((h) => h > 0 && seg && h < seg.frame[3]);
+  if (dividerHeights.length) set(idiom, 'segmentedControlDividerHeight', Math.min(...dividerHeights), 'segmented:divider image painted height');
   set(idiom, 'progressViewHeight', sizeOf('progress-default', 3), 'progress-default:height');
   set(idiom, 'progressViewBarHeight', sizeOf('progress-bar', 3), 'progress-bar:height');
   set(idiom, 'activityIndicatorMedium', sizeOf('activity-medium', 3), 'activity-medium:height');
@@ -341,6 +362,11 @@ for (const idiom of ['pad', 'phone'] as const) {
   if (discImg) { set(idiom, 'disclosureIndicatorWidth', discImg.frame[2], 'list:chevron width'); set(idiom, 'disclosureIndicatorHeight', discImg.frame[3], 'list:chevron height'); }
   const check = find(ig, byClass('_UICollectionViewListAccessoryCheckmark'));
   if (check) { set(idiom, 'checkmarkWidth', check.frame[2], 'list:checkmark width'); set(idiom, 'checkmarkHeight', check.frame[3], 'list:checkmark height'); }
+  const accDetail = find(tree(idiom, 'list-accessories'), byClass('_UICollectionViewListAccessoryControl'));
+  const accDisc = find(tree(idiom, 'list-accessories'), byClass('_UICollectionViewListAccessoryDisclosure'));
+  if (accDetail && accDisc) set(idiom, 'listAccessorySpacing', accDisc.frame[0] - (accDetail.frame[0] + accDetail.frame[2]), 'list-accessories:disclosure.minX − detail.maxX');
+  if (accDisc) set(idiom, 'disclosureAccessoryWidth', accDisc.frame[2], 'list-accessories:_UICollectionViewListAccessoryDisclosure width');
+  if (accDetail) set(idiom, 'detailAccessorySize', accDetail.frame[2], 'list-accessories:_UICollectionViewListAccessoryControl width');
   const plain = tree(idiom, 'list-plain');
   const plainHeadCell = findAll(plain, byClass('UICollectionViewListCell')).find((c) => !!find(c, byText('Header')));
   if (plainHeadCell) { set(idiom, 'listPlainHeaderHeight', plainHeadCell.frame[3], 'list-plain:header height'); set(idiom, 'listPlainHeaderTopPadding', plainHeadCell.frame[1], 'list-plain:first header minY'); }
@@ -375,6 +401,11 @@ for (const idiom of ['pad', 'phone'] as const) {
   const sideHead = find(side, byText('Library'));
   const sideHeadCell = sideCells.find((c) => !!find(c, byText('Library')));
   if (sideHead && sideHeadCell) set(idiom, 'sidebarHeaderTextLeading', sideHead.frame[0] - sideHeadCell.frame[0], 'list-sidebar:header text minX − cell.minX');
+  // The dump flags the sidebar's _UITabOutlineView hidden although the snapshot shows it, so search hidden subtrees too.
+  const everything = function* (n: Node): Generator<Node> { yield n; for (const c of n.subviews ?? []) yield* everything(c); };
+  const tbcSide = tree(idiom, 'tab-bar-controller-sidebar');
+  const tabSidebar = tbcSide ? [...everything(tbcSide)].find((n) => n.class === 'UICollectionView' && n.frame[0] === 0 && [...everything(n)].some(byClass('_UITabSidebarCell'))) : undefined;
+  if (tabSidebar) set(idiom, 'sidebarWidth', tabSidebar.frame[2], 'tab-bar-controller-sidebar:sidebar UICollectionView width');
 
   // Sheets (UISheetPresentationController, medium detent)
   const sheetFx = d.fixtures?.['sheet-medium'];
@@ -409,6 +440,16 @@ for (const idiom of ['pad', 'phone'] as const) {
     if (c) widths.push([fx.tree.frame[2], c.frame[0]]);
   }
   if (widths.length) (metrics[idiom] as Record<string, unknown>).listInsetByWidth = widths.sort((a, b) => a[0] - b[0]);
+
+  // Menu (UIContextMenu): row label inset from the platter edge
+  const menuFx = tree(idiom, 'menu');
+  const menuList = find(menuFx, byClass('_UIContextMenuListView'));
+  const menuLabel = find(menuList, byText('Copy'));
+  if (menuList && menuLabel) set(idiom, 'menuRowInsetH', menuLabel.frame[0] - menuList.frame[0], 'menu:row label minX − platter minX');
+
+  // iPad action sheet: popover width
+  const sheetPop = find(tree(idiom, 'action-sheet-popover'), byClass('_UIPopoverView'));
+  if (sheetPop) set(idiom, 'actionSheetPopoverWidth', sheetPop.frame[2], 'action-sheet-popover:_UIPopoverView width');
 
   // Alerts
   const alert = tree(idiom, 'alert-two-actions');

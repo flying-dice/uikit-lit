@@ -70,7 +70,11 @@ export function renderAccessory(a: UICellAccessory, state: { selected: boolean; 
   const tint = (fallback: string) => fg ?? cssColor(a.tintColor ?? fallback);
   const sym = (name: string, size: number, weight: string, color: string, extra = '') =>
     html`<ui-image-view .image=${name} point-size=${size} symbol-weight=${weight} tint-color=${color} style=${extra}></ui-image-view>`;
-  const wrap = (content: unknown, cls = '') => html`<span class="accessory ${cls}" part="accessory" style=${a.reservedLayoutWidth ? `min-width:${a.reservedLayoutWidth}px` : ''}
+  // probe (list-accessories): the disclosure chevron is centred in a fixed box and the detail button is a square
+  // control; accessory spacing is measured between those boxes.
+  const box = a.type === 'disclosureIndicator' || a.type === 'outlineDisclosure' ? 'var(--ui-m-disclosure-accessory-width)'
+    : a.type === 'detail' ? 'var(--ui-m-detail-accessory-size)' : null;
+  const wrap = (content: unknown, cls = '') => html`<span class="accessory ${cls}" part="accessory" style=${a.reservedLayoutWidth ? `min-width:${a.reservedLayoutWidth}px` : box ? `min-width:${box};justify-content:center` : ''}
       @click=${(e: Event) => { if (a.actionHandler) { e.stopPropagation(); a.actionHandler(); } }}>${content}</span>`;
   switch (a.type) {
     case 'disclosureIndicator': return wrap(sym('chevron.forward', 14, 'semibold', tint('tertiaryLabel')));

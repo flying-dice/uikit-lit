@@ -155,6 +155,19 @@
       }
     },
     {
+      "id": "segmented-fit",
+      "kind": "segmented",
+      "props": {
+        "items": [
+          "Day",
+          "Week",
+          "Month",
+          "Year"
+        ],
+        "selected": 1
+      }
+    },
+    {
       "id": "progress-default",
       "kind": "progress",
       "width": 300,
@@ -304,6 +317,29 @@
       }
     },
     {
+      "id": "list-accessories",
+      "kind": "list",
+      "width": 390,
+      "height": 160,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "detail",
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "list-grouped",
       "kind": "list",
       "width": 390,
@@ -424,6 +460,31 @@
         "leftItems": [
           {
             "systemItem": "edit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-items",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Title",
+        "leftItems": [
+          {
+            "title": "Cancel"
+          },
+          {
+            "title": "Edit"
+          }
+        ],
+        "rightItems": [
+          {
+            "systemItem": "add"
+          },
+          {
+            "systemItem": "action"
           }
         ]
       }
@@ -561,6 +622,33 @@
       }
     },
     {
+      "id": "tab-bar-controller-sidebar-hidden",
+      "kind": "tabBarController",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "tabs": [
+          {
+            "title": "Home",
+            "image": "house"
+          },
+          {
+            "title": "Search",
+            "image": "magnifyingglass"
+          },
+          {
+            "title": "Library",
+            "image": "folder"
+          }
+        ],
+        "mode": "tabSidebar",
+        "sidebarVisible": false
+      }
+    },
+    {
       "id": "split-view-double",
       "kind": "splitView",
       "width": "screen",
@@ -635,6 +723,33 @@
       "height": "screen",
       "idioms": [
         "phone"
+      ],
+      "props": {
+        "title": "Title",
+        "message": "Message",
+        "actions": [
+          {
+            "title": "Action",
+            "style": "default"
+          },
+          {
+            "title": "Delete",
+            "style": "destructive"
+          },
+          {
+            "title": "Cancel",
+            "style": "cancel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "action-sheet-popover",
+      "kind": "actionSheet",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
       ],
       "props": {
         "title": "Title",

@@ -102,6 +102,33 @@ enum Dump {
         return d
     }
 
+    /// Where a (resizable) image actually paints inside its image view: the bounding box of pixels with
+    /// alpha ≥ 16/255 (separators are drawn translucent), in root coordinates. Frames alone don't say this (a segmented control's 1 × 16 divider image
+    /// is stretched into a 1 × 32 view). Skipped for large views.
+    static func paintedBounds(_ iv: UIImageView, root: UIView) -> [Double]? {
+        let size = iv.bounds.size
+        let scale = iv.traitCollection.displayScale
+        guard size.width > 0, size.height > 0, size.width * size.height <= 200_000 else { return nil }
+        let w = Int((size.width * scale).rounded(.up)), h = Int((size.height * scale).rounded(.up))
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let drawn: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.translateBy(x: 0, y: CGFloat(h)); ctx.scaleBy(x: scale, y: -scale)
+            iv.layer.render(in: ctx)
+            return true
+        }
+        guard drawn else { return nil }
+        var minX = w, minY = h, maxX = -1, maxY = -1
+        for y in 0..<h { for x in 0..<w where px[(y * w + x) * 4 + 3] >= 16 {
+            minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+        } }
+        guard maxX >= 0 else { return [] }
+        let local = CGRect(x: CGFloat(minX) / scale, y: CGFloat(minY) / scale,
+                           width: CGFloat(maxX - minX + 1) / scale, height: CGFloat(maxY - minY + 1) / scale)
+        return rect(iv.convert(local, to: root))
+    }
+
     static func view(_ v: UIView, root: UIView, depth: Int = 0) -> [String: Any] {
         var d: [String: Any] = ["class": NSStringFromClass(type(of: v))]
         d["frame"] = rect(v.convert(v.bounds, to: root))
@@ -139,6 +166,7 @@ enum Dump {
             if let b = img.baselineOffsetFromBottom { info["baselineOffsetFromBottom"] = r(b) }
             if let sc = iv.preferredSymbolConfiguration { info["preferredSymbolConfiguration"] = sc.description }
             if let sc = img.symbolConfiguration { info["symbolConfiguration"] = sc.description }
+            if !img.isSymbolImage, let pb = paintedBounds(iv, root: root) { info["paintedBounds"] = pb }
             d["image"] = info
         }
         if let ve = v as? UIVisualEffectView { d["effect"] = String(describing: ve.effect) }

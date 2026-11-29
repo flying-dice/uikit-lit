@@ -43,16 +43,19 @@ export class UISegmentedControl extends UIControl {
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-flex; height: var(--ui-m-segmented-control-height); position: relative; user-select: none; -webkit-user-select: none; min-width: 0; }
-    .track { position: relative; display: flex; flex: 1; padding: var(--ui-m-segmented-control-inset); isolation: isolate; }
-    .seg { all: unset; position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center;
+    /* probe: segments sit edge to edge, 1 pt apart (the divider column); only the selection is inset. A grid of
+       minmax(0, 1fr) columns sizes every segment to the widest at intrinsic size (UIKit's equal widths) and still
+       shrinks below that when the control is given a width. */
+    .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1px; flex: 1; isolation: isolate; }
+    .seg { all: unset; position: relative; min-width: 0; display: flex; align-items: center; justify-content: center;
       padding: 0 var(--ui-m-segmented-control-segment-padding-h); color: var(--ui-color-label); ${sysFont(13, 'regular')} }
-    :host([apportions]) .seg { flex: 1 1 auto; }
+    :host([apportions]) .track { grid-auto-columns: auto; }
     .seg.selected { ${sysFont(13, 'semibold')} }
     .seg[disabled] { color: var(--ui-color-tertiary-label); }
     .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .seg.pressed:not(.selected) span, .seg.pressed:not(.selected) ui-image-view { opacity: 0.2; transition: none; }
     .seg span, .seg ui-image-view { transition: opacity 0.2s; }
-    .divider { position: absolute; inset-inline-start: 0; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translate(-50%, -50%);
+    .divider { position: absolute; inset-inline-start: -1px; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translateY(-50%);
       background: var(--ui-color-opaque-separator); opacity: 1; transition: opacity 0.2s; }
     .divider.hidden { opacity: 0; }
     .thumb { position: absolute; top: var(--ui-m-segmented-control-inset); bottom: var(--ui-m-segmented-control-inset); z-index: -1;
@@ -94,8 +97,10 @@ export class UISegmentedControl extends UIControl {
       // probe snapshot (dark): selected segment renders #5B5B60 over the track ≈ systemGray2 at 90%
       : (this.traitCollection.isDark ? 'color-mix(in srgb, var(--ui-color-system-gray2) 90%, transparent)' : '#FFFFFF');
     const t = transitionCSS('segmentSelection', 'inset-inline-start, width, transform');
+    // probe: the selection is its segment inset by segmentedControlInset (Week 90…179 → pill 92…177)
+    const seg = `((100% - ${Math.max(0, n - 1)}px) / ${n})`;
     const thumb = sel >= 0 && n > 0 && !this.apportionsSegmentWidthsByContent
-      ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc((100% - 2 * var(--ui-m-segmented-control-inset)) / ${n});inset-inline-start:calc(var(--ui-m-segmented-control-inset) + (100% - 2 * var(--ui-m-segmented-control-inset)) * ${sel / n});transition:${t}">
+      ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc(${seg} - 2 * var(--ui-m-segmented-control-inset));inset-inline-start:calc(${seg} * ${sel} + ${sel}px + var(--ui-m-segmented-control-inset));transition:${t}">
           <ui-shape .radius=${this.cornerRadiusMetric - 2} fill=${thumbFill} stroke="rgba(0,0,0,0.04)" stroke-width="0.5"></ui-shape></div>`
       : nothing;
     return html`<ui-shape part="background" .radius=${this.cornerRadiusMetric} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
@@ -103,7 +108,7 @@ export class UISegmentedControl extends UIControl {
         const selected = i === sel;
         const hideDivider = i === 0 || i === sel || i - 1 === sel;
         const apportionedThumb = selected && this.apportionsSegmentWidthsByContent
-          ? html`<div class="thumb" style="inset:0;top:0;bottom:0"><ui-shape radius="7" fill=${thumbFill}></ui-shape></div>` : nothing;
+          ? html`<div class="thumb" style="inset:var(--ui-m-segmented-control-inset)"><ui-shape radius="7" fill=${thumbFill}></ui-shape></div>` : nothing;
         return html`<button class="seg ${selected ? 'selected' : ''} ${this.pressedIndex === i ? 'pressed' : ''}" data-index=${i} role="tab" aria-selected=${selected}
             ?disabled=${item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}>
           ${apportionedThumb}<span class="divider ${hideDivider ? 'hidden' : ''}"></span>

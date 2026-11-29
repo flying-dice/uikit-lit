@@ -418,7 +418,7 @@ final class Probe {
             default: tbc.mode = .automatic
             }
             let built = asRoot(tbc)
-            if bool(p, "sidebarVisible") == true { tbc.sidebar.isHidden = false }
+            if let visible = bool(p, "sidebarVisible") { tbc.sidebar.isHidden = !visible }
             return built
         case "splitView":
             let style: UISplitViewController.Style = str(p, "style") == "tripleColumn" ? .tripleColumn : .doubleColumn

@@ -70,7 +70,8 @@ export class UIStepper extends UIControl {
   protected override render() {
     const atMin = !this.wraps && this.value <= this.minimumValue;
     const atMax = !this.wraps && this.value >= this.maximumValue;
-    const glyph = (name: string) => html`<ui-image-view image=${name} point-size="17" symbol-weight="medium" tint-color="label"></ui-image-view>`;
+    // probe: the stepper's plus / minus image views have no symbol weight (regular, 17 pt boxes 18 × 16 / 18 × 3.5)
+    const glyph = (name: string) => html`<ui-image-view image=${name} point-size="17" symbol-weight="regular" tint-color="label"></ui-image-view>`;
     return html`<ui-shape part="background" .radius=${metric('stepperCornerRadius', this.traitCollection.metricIdiom)} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
       <button part="decrement" aria-label="Decrement" ?disabled=${atMin || !this.effectivelyEnabled} @pointerdown=${() => this.press('minus')}>
         ${this.pressedSide === 'minus' ? html`<ui-shape radius="8" corners="9" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>` : null}${glyph('minus')}</button>

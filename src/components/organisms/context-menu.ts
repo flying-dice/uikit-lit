@@ -40,6 +40,7 @@ export class UIContextMenuView extends UIPresentedView {
       box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: scale(0.9); opacity: 0; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
       --ui-safe-area-top: 0px; --ui-safe-area-bottom: 0px; --ui-m-navigation-bar-top: 0px; }
     :host([phase=shown]) .preview { transform: scale(1); opacity: 1; }
+    .anchor { position: absolute; pointer-events: none; visibility: hidden; }
   `];
 
   override present() {
@@ -74,10 +75,12 @@ export class UIContextMenuView extends UIPresentedView {
 
   private showMenu() {
     const menu = this.configuration?.actionProvider?.([]) ?? null;
-    const anchor = (this.preview ? this.renderRoot.querySelector('.preview') : this.source) as HTMLElement | null;
+    // The menu hangs off the preview's final frame (.anchor), not the preview itself while it scales in.
+    const anchor = (this.preview ? this.renderRoot.querySelector('.anchor') : this.source) as HTMLElement | null;
     if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
     // The preview (or the source, without one) stays opaque: only menu buttons dim their control.
-    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false });
+    // simulator shots (iPhone): the menu sits 16 pt below the preview.
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : 0.5 });
     if (!el) return;
     this.menuEl = el;
     el.addEventListener('didDismiss', () => this.dismiss(), { once: true });
@@ -92,7 +95,8 @@ export class UIContextMenuView extends UIPresentedView {
     const style = getComputedStyle(this);
     const safeTop = parseFloat(style.getPropertyValue('--ui-safe-area-top')) || 0;
     const safeBottom = parseFloat(style.getPropertyValue('--ui-safe-area-bottom')) || 0;
-    const overflow = f.top + f.height + panel.offsetHeight + 8 - (this.offsetHeight - safeBottom);
+    // simulator shots (iPhone): the menu ends 20 pt above the bottom safe area, 16 pt below the lifted preview.
+    const overflow = f.top + f.height + 16 + panel.offsetHeight + 20 - (this.offsetHeight - safeBottom);
     if (overflow <= 0) return;
     this.previewFrame = { ...f, top: Math.max(safeTop + 8, f.top - overflow) };
     await this.updateComplete;
@@ -120,6 +124,7 @@ export class UIContextMenuView extends UIPresentedView {
     const h = this.sourceHole;
     const hole = h ? `clip-path:path(evenodd, 'M0 0H${h.W}V${h.H}H0Z M${h.x} ${h.y}h${h.w}v${h.h}h${-h.w}Z')` : '';
     return html`<div class="backdrop" style=${hole} @pointerdown=${() => { (this.menuEl as (HTMLElement & { dismiss(): void }) | null)?.dismiss(); this.dismiss(); }}></div>
+      ${this.preview && f ? html`<div class="anchor" style="left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px"></div>` : nothing}
       ${this.preview && f ? html`<div class="preview" part="preview" style="left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px"
           @click=${() => this.commit()}><slot name="preview"></slot></div>` : nothing}`;
   }

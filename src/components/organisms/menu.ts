@@ -35,6 +35,8 @@ export class UIMenuView extends UIPresentedView {
   menu: UIMenu | null = null;
   source: HTMLElement | null = null;
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
+  /** Space between the source and the menu (MenuPresentationOptions.spacing). */
+  spacing = 0.5;
   dismissesOnOutsideTap = true;
   /** Draw the source control at 50% while the menu shows (not for a context menu's preview). */
   dimsSource = true;
@@ -126,7 +128,7 @@ export class UIMenuView extends UIPresentedView {
     if (left + w > host.width - 8) left = src.right - host.left - w;
     left = Math.max(8, left);
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
-    const top = below ? src.bottom - host.top + 0.5 : src.top - host.top - 0.5;
+    const top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;
     return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
   }
 
@@ -172,6 +174,7 @@ setMenuPresenter((menu, source, options) => {
   if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
   if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }
   if (options?.dimsSource === false) el.dimsSource = false;
+  if (options?.spacing !== undefined) el.spacing = options.spacing;
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
   return el;

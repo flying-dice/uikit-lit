@@ -201,6 +201,20 @@ export class UINavigationController extends UIView {
     return top;
   }
 
+  /**
+   * popToViewController(_:animated:) — pops the controllers above `viewController` (the top one animates out) and
+   * returns them, or null when it isn't in the stack.
+   */
+  async popToViewController(viewController: UIViewController, animated = true): Promise<UIViewController[] | null> {
+    const vcs = this.viewControllers;
+    const index = vcs.indexOf(viewController);
+    if (index < 0) return null;
+    const popped = vcs.slice(index + 1);
+    for (const vc of popped.slice(0, -1)) vc.remove();
+    if (popped.length) await this.popViewController(animated);
+    return popped;
+  }
+
   /** -[UINavigationController popToRootViewControllerAnimated:] */
   async popToRootViewController(animated = true) {
     const vcs = this.viewControllers;

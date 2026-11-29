@@ -18,14 +18,12 @@ SR Search · SB sidebar · ALL app-wide.
 | App, scenes, state | 3 | 0 | 0 | 3 |
 | Containers and presentation | 15 | 0 | 0 | 1 |
 | Bars and menus | 12 | 0 | 0 | 3 |
-| Collection views and cells | 19 | 1 | 0 | 1 |
-| Controls, text and services | 17 | 1 | 0 | 1 |
-| **Total** | **66** | **2** | **0** | **9** |
+| Collection views and cells | 20 | 0 | 0 | 1 |
+| Controls, text and services | 18 | 0 | 0 | 1 |
+| **Total** | **68** | **0** | **0** | **9** |
 
-No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
-view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
-- readable-content insets;
-- font APIs on arbitrary content;
+No ❌ or 🟡 rows remain: every API the parity build uses is in the kit. ⏸ rows are deferred on both platforms by
+DESIGN.md §0.
 
 
 ## App, scenes and state (§7.1)
@@ -92,7 +90,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ✅ | `new UICollectionViewCompositionalLayout((index, environment) => section)`, re-evaluated on resize; list sections (`NSCollectionLayoutSection.list`) and grid / column / orthogonal sections mixed per section |
 | `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItemAt` |
 | `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ✅ | Providers on `UICollectionLayoutListConfiguration`; drag to reveal, snap open, full swipe performs the first action, tap outside closes; `UIContextualAction` style, image, background colour, completion handler |
-| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | `orthogonalScrollingBehavior` (continuous, paging, groupPaging, groupPagingCentered with snap), `interGroupSpacing`, `contentInsets` ✅; `.readableContent` insets and `visibleItemsInvalidationHandler` missing |
+| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | ✅ | `orthogonalScrollingBehavior` (continuous, paging, groupPaging, groupPagingCentered with snap), `interGroupSpacing`, `contentInsets`, `contentInsetsReference` (`layoutMargins`, `readableContent`: a centred 672 pt column scaled with Dynamic Type); `UIView.readableContentGuide` for constraints. `visibleItemsInvalidationHandler` not yet |
 | `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ✅ | Fractional / absolute / estimated dimensions; horizontal groups (grid rows, `count`), vertical groups; `interItemSpacing`, `interGroupSpacing`, `contentInsets` |
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ✅ | A grouped rounded background behind the section, with insets |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
@@ -123,7 +121,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | Hierarchical rendering 🟡 (renders monochrome) |
 | `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out |
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
-| `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
+| `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | ✅ | `UIFont.preferredFont(forTextStyle:)`, `systemFont`, `monospacedSystemFont`, `monospacedDigitSystemFont` / `withMonospacedDigits()` (tabular figures), `withWeight` / `withDesign` / `withSize`, `UIFontMetrics.scaledFont`; labels, text fields, text views, buttons and list content take a `UIFont` or a font name |
 | Auto Layout: `NSLayoutConstraint.activate`, layout anchors, `layoutMarginsGuide` / `safeAreaLayoutGuide` / `keyboardLayoutGuide`, priorities, hugging / compression, `intrinsicContentSize` | PE cells, PH summary, QuickAdd | ✅ | Built-in prioritised solver (lexicographic simplex) per layout host; intrinsic sizes measured (or declared); self-sizing cells; constant sizes inside stack views size in place; `addSubview` / `superview`. Cells are built with `new`, so their initializers can add subviews; `CellRegistration` takes the cell class |
 | `UIGraphicsImageRenderer`, `UIBezierPath`, `UIColor.setFill()`, `UIImage.draw(in:)` / `withTintColor` / `size` | project tiles, avatars | ✅ | Records vector drawing into an SVG image (symbols draw synchronously); colours resolve against the format's traits; `UITraitCollection { traits in … }` mutations closure |
 | `UIImageAsset` (variants per appearance and contrast) | project tiles, avatars | ✅ | `register(_:with:)`, `image(with:)`; image views and list content switch variants when their appearance changes |

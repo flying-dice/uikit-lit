@@ -66,6 +66,9 @@ export class NSCollectionLayoutDecorationItem {
   static background(elementKind: string) { return new NSCollectionLayoutDecorationItem(elementKind); }
 }
 
+/** UIContentInsetsReference: what a section's contentInsets are measured from. */
+export type UIContentInsetsReference = 'automatic' | 'none' | 'safeArea' | 'layoutMargins' | 'readableContent';
+
 export type UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none' | 'continuous' | 'continuousGroupLeadingBoundary' | 'paging' | 'groupPaging' | 'groupPagingCentered';
 
 /** NSCollectionLayoutSection(group:), or a list section (NSCollectionLayoutSection.list(using:layoutEnvironment:)). */
@@ -74,6 +77,8 @@ export class NSCollectionLayoutSection {
   interGroupSpacing = 0;
   orthogonalScrollingBehavior: UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none';
   decorationItems: NSCollectionLayoutDecorationItem[] = [];
+  /** NSCollectionLayoutSection.contentInsetsReference: layoutMargins adds the layout margins; readableContent centres a readable-width column. */
+  contentInsetsReference: UIContentInsetsReference = 'automatic';
   /** Set for list sections. */
   listConfiguration: UICollectionLayoutListConfiguration | null = null;
   constructor(readonly group: NSCollectionLayoutGroup | null) {}

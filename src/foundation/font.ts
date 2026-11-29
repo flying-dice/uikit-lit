@@ -22,6 +22,11 @@ export class UIFont {
     readonly descender: number,
     readonly tracking: number,
   ) {}
+  /** Monospaced (tabular) digits: monospacedDigitSystemFont, or withMonospacedDigits(). */
+  monospacedDigits = false;
+  #derive(f: UIFont): UIFont { f.monospacedDigits = this.monospacedDigits; return f; }
+  /** The same font with monospaced digits (UIFontDescriptor's monospaced-number feature). */
+  withMonospacedDigits(): UIFont { const f = this.#derive(this.withSize(this.pointSize)); f.monospacedDigits = true; return f; }
 
   /** +[UIFont preferredFontForTextStyle:compatibleWithTraitCollection:] */
   static preferredFont(textStyle: UIFontTextStyle, traits: UITraitCollection = UITraitCollection.current): UIFont {
@@ -42,7 +47,9 @@ export class UIFont {
   }
   /** +[UIFont monospacedDigitSystemFontOfSize:weight:] */
   static monospacedDigitSystemFont(size: number, weight: UIFontWeightName = 'regular') {
-    return UIFont.systemFont(size, weight);
+    const f = UIFont.systemFont(size, weight);
+    f.monospacedDigits = true;
+    return f;
   }
   static get labelFontSize() { return 17; }
   static get buttonFontSize() { return 18; }
@@ -53,18 +60,18 @@ export class UIFont {
   bold(): UIFont {
     if (!this.textStyle) return UIFont.systemFont(this.pointSize, 'bold');
     const m = preferredFontMetrics(this.textStyle, 'large', true);
-    return new UIFont(this.pointSize, m.weight, this.textStyle, true, this.design, this.lineHeight, this.ascender, this.descender, this.tracking);
+    return this.#derive(new UIFont(this.pointSize, m.weight, this.textStyle, true, this.design, this.lineHeight, this.ascender, this.descender, this.tracking));
   }
   withWeight(weight: UIFontWeightName): UIFont {
-    return new UIFont(this.pointSize, weight, this.textStyle, this.emphasized, this.design, this.lineHeight, this.ascender, this.descender, this.tracking);
+    return this.#derive(new UIFont(this.pointSize, weight, this.textStyle, this.emphasized, this.design, this.lineHeight, this.ascender, this.descender, this.tracking));
   }
   withDesign(design: UIFontDescriptorSystemDesign): UIFont {
-    return new UIFont(this.pointSize, this.weight, this.textStyle, this.emphasized, design, this.lineHeight, this.ascender, this.descender, this.tracking);
+    return this.#derive(new UIFont(this.pointSize, this.weight, this.textStyle, this.emphasized, design, this.lineHeight, this.ascender, this.descender, this.tracking));
   }
   /** -[UIFont fontWithSize:] */
   withSize(size: number): UIFont {
     const m = systemFontMetrics(size, this.weight);
-    return new UIFont(size, this.weight, null, this.emphasized, this.design, m.lineHeight, m.ascender, m.descender, m.tracking);
+    return this.#derive(new UIFont(size, this.weight, null, this.emphasized, this.design, m.lineHeight, m.ascender, m.descender, m.tracking));
   }
 
   /** CSS `font` shorthand (static values). */
@@ -80,9 +87,9 @@ export class UIFont {
   get cssDeclarations(): string {
     if (this.textStyle && this.design === 'default') {
       const v = textStyleVar(this.textStyle) + (this.emphasized ? '-emphasized' : '');
-      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));`;
+      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}`;
     }
-    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};`;
+    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}`;
   }
 }
 

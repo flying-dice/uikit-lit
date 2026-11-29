@@ -278,6 +278,8 @@ export class UIView extends LitElement {
   get layoutMarginsGuide(): UILayoutGuide { return systemGuide(this, 'margins'); }
   /** UIView.safeAreaLayoutGuide */
   get safeAreaLayoutGuide(): UILayoutGuide { return systemGuide(this, 'safeArea'); }
+  /** UIView.readableContentGuide: the layout margins, narrowed to a readable-width column on wide views. */
+  get readableContentGuide(): UILayoutGuide { return systemGuide(this, 'readable'); }
   /** UIView.keyboardLayoutGuide (no on-screen keyboard on the web: it sits on the safe area's bottom edge). */
   get keyboardLayoutGuide(): UILayoutGuide { return systemGuide(this, 'keyboard'); }
   /** addLayoutGuide(_:) */

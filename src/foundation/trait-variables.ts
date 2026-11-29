@@ -37,6 +37,8 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
   // letter-spacing double-tracks (body text came out 0.43 pt/char narrow). Set to 1 for engines that don't.
   out['--ui-tracking-scale'] = '0';
   out['--ui-scale-factor-body'] = String(r(preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17));
+  // readableContentGuide width: 672 pt at the default text size (EST), scaling with the body font.
+  out['--ui-readable-width'] = `${Math.round(672 * preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17)}px`;
   out['color-scheme'] = tc.isDark ? 'dark' : 'light';
   return out;
 }

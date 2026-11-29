@@ -6,6 +6,7 @@
  * "right-view". Fires editingDidBegin, editingChanged, editingDidEnd, editingDidEndOnExit,
  * primaryActionTriggered (return key).
  */
+import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
@@ -49,7 +50,7 @@ export class UITextField extends UIControl {
   };
   text = '';
   placeholder: string | null = null;
-  font: string | null = 'body';
+  font: string | UIFont | null = 'body';
   textColor: string | null = null;
   textAlignment: NSTextAlignment = 'natural';
   borderStyle: UITextBorderStyle = 'none';

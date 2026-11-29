@@ -9,6 +9,7 @@
  * Every UIButton.Configuration property is settable either on a configuration object
  * (`el.configuration = UIButtonConfiguration.filled()`) or as a flattened attribute.
  */
+import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
@@ -127,7 +128,7 @@ export class UIButton extends UIControl {
   symbolWeight: string | null = null;
   symbolScale: string | null = null;
   /** Legacy (non-configuration) titleLabel.font */
-  font: string | null = null;
+  font: string | UIFont | null = null;
   menu: UIMenu | null = null;
   showsMenuAsPrimaryAction = false;
   changesSelectionAsPrimaryAction = false;

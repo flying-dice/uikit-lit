@@ -5,6 +5,7 @@
  * numberOfLines (0 = unlimited), adjustsFontForContentSizeCategory, isEnabled.
  * Line height is UIFont.lineHeight (not HIG leading), matching UILabel's layout.
  */
+import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
@@ -24,7 +25,8 @@ export class UILabel extends UIView {
   };
 
   text: string | null = null;
-  font: string | null = 'body';
+  /** UILabel.font: a UIFont, or a text-style / system font name ('body', 'headline.emphasized', 'system:15:semibold'). */
+  font: string | UIFont | null = 'body';
   textColor: string | null = 'label';
   textAlignment: NSTextAlignment = 'natural';
   lineBreakMode: NSLineBreakMode = 'byTruncatingTail';

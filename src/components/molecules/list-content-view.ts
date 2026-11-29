@@ -10,6 +10,7 @@
  * Each configuration's defaults (fonts, colors, transforms, paddings) live in
  * `listContentDefaults` below so the probe/generator can replace them wholesale.
  */
+import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
@@ -106,9 +107,9 @@ export class UIListContentView extends UIView {
   imageCornerRadius = 0;
   imageReservedWidth: number | null = null;
   imageMaximumSize: number | null = null;
-  textFont: string | null = null;
+  textFont: string | UIFont | null = null;
   textColor: string | null = null;
-  secondaryTextFont: string | null = null;
+  secondaryTextFont: string | UIFont | null = null;
   secondaryTextColor: string | null = null;
   textTransform: UIListContentTextTransform | null = null;
   numberOfLines: number | null = null;

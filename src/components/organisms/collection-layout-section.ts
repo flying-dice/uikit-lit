@@ -46,7 +46,12 @@ export class UICollectionLayoutSectionView extends UIView {
     const s = this.layoutSection;
     if (!s) return;
     const i = s.contentInsets;
-    this.style.padding = `${px(i.top)} ${px(i.trailing)} ${px(i.bottom)} ${px(i.leading)}`;
+    // contentInsetsReference: layout margins (16 / 20 pt), or the readable-content column (672 pt at the default text
+    // size, scaled with Dynamic Type) centred within them.
+    const margin = 'var(--ui-m-layout-margin-horizontal, 16px)';
+    const edge = s.contentInsetsReference === 'layoutMargins' ? margin
+      : s.contentInsetsReference === 'readableContent' ? `max(${margin}, (100% - var(--ui-readable-width, 672px)) / 2)` : '0px';
+    this.style.padding = `${px(i.top)} calc(${edge} + ${px(i.trailing)}) ${px(i.bottom)} calc(${edge} + ${px(i.leading)})`;
     // Section height for groups sized to the collection view's height (board columns).
     const gh = s.group?.layoutSize.heightDimension;
     this.style.height = gh?.kind === 'fractionalHeight' && s.orthogonalScrollingBehavior !== 'none' ? `calc(var(--_cv-h, 100vh) * ${gh.value})` : '';

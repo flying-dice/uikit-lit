@@ -113,7 +113,7 @@ export class NSLayoutConstraint {
 /** UILayoutGuide: a rectangle in a view's layout (layoutMarginsGuide, safeAreaLayoutGuide, keyboardLayoutGuide, or addLayoutGuide). */
 export class UILayoutGuide {
   identifier = '';
-  /** @internal */ kind: 'margins' | 'safeArea' | 'keyboard' | 'custom' = 'custom';
+  /** @internal */ kind: 'margins' | 'safeArea' | 'keyboard' | 'readable' | 'custom' = 'custom';
   owningView: HTMLElement | null = null;
   get leadingAnchor() { return anchorFor(this, 'leading'); }
   get trailingAnchor() { return anchorFor(this, 'trailing'); }
@@ -139,7 +139,7 @@ export function anchorFor(item: LayoutItem, attribute: NSLayoutAttribute): NSLay
 
 const systemGuides = new WeakMap<HTMLElement, Map<UILayoutGuide['kind'], UILayoutGuide>>();
 /** A view's layoutMarginsGuide / safeAreaLayoutGuide / keyboardLayoutGuide. */
-export function systemGuide(view: HTMLElement, kind: 'margins' | 'safeArea' | 'keyboard'): UILayoutGuide {
+export function systemGuide(view: HTMLElement, kind: 'margins' | 'safeArea' | 'keyboard' | 'readable'): UILayoutGuide {
   let m = systemGuides.get(view);
   if (!m) { m = new Map(); systemGuides.set(view, m); }
   let g = m.get(kind);
@@ -331,6 +331,13 @@ function layoutHost(host: LayoutHost) {
       });
       if (g.kind === 'margins') return inset(g.owningView === host ? margins : (g.owningView as LayoutHost).autoLayoutMargins?.() ?? margins);
       if (g.kind === 'safeArea') return inset(g.owningView === host ? safe : zero);
+      if (g.kind === 'readable') {
+        // readableContentGuide: the layout margins, narrowed to a centred readable-width column on wide views.
+        const m = g.owningView === host ? margins : (g.owningView as LayoutHost).autoLayoutMargins?.() ?? margins;
+        const readable = parseFloat(getComputedStyle(host).getPropertyValue('--ui-readable-width')) || 672;
+        const side = Math.max(0, (W - readable) / 2);
+        return inset({ top: m.top, bottom: m.bottom, leading: Math.max(m.leading, side), trailing: Math.max(m.trailing, side) });
+      }
       if (g.kind === 'keyboard') return { x: base.x, y: add(base.y, add(base.h, k(-safe.bottom))), w: base.w, h: k(safe.bottom) };
       const f: Frame = { x: v(s.addVariable()), y: v(s.addVariable()), w: v(s.addVariable()), h: v(s.addVariable()) };
       return f;

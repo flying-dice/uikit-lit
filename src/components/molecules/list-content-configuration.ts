@@ -7,13 +7,14 @@
  *   content.secondaryTextProperties.color = 'secondaryLabel';
  *   cell.contentConfiguration = content;
  */
+import type { UIFont } from '../../foundation/font.js';
 import type { UIImage } from '../../foundation/image.js';
 import type { UIListContentConfigurationName, UIListContentTextTransform } from './list-content-view.js';
 
 /** UIListContentConfiguration.TextProperties */
 export interface UIListContentTextProperties {
   /** A text style ('body', 'title2', …) or 'system:<size>:<weight>'. */
-  font: string | null;
+  font: string | UIFont | null;
   color: string | null;
   /** 0 = unlimited */
   numberOfLines: number | null;

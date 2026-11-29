@@ -116,6 +116,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 106 | An empty board column: UIContentUnavailableConfiguration with textProperties.font = subheadline, color = secondaryLabel | The configuration had no text properties; the title was always title2 emphasized in label colour | textProperties and secondaryTextProperties (font, colour), defaulting to the system styles |
 | 107 | boardView.alwaysBounceVertical = false (the board's horizontal paging row) | No alwaysBounceVertical / alwaysBounceHorizontal | Both exist; browsers never rubber-band content that fits, which is UIKit's false, and true has no visible effect |
 | 108 | UIView() as a flexible spacer in a stack (the board column header and card header) | The base UIView wasn't a registered element, so new UIView() threw Illegal constructor; a plain view was UIViewElement | UIView itself is <ui-view>, with a default render that shows its subviews; UIViewElement stays as an alias |
+| 109 | A segmented control as navigationItem.titleView on iPhone (the compact board) | The centred title was capped at half the bar, so the segments truncated ("In Pro…"), and the back button kept its full title over the control | The title gets the room between the bar's items; a back button that would overlap it drops to "Back", then to the chevron, as in UIKit |
 
 ## Open gaps
 

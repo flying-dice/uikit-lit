@@ -156,6 +156,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 162 | content.textProperties.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: .systemFont(ofSize: 22, weight: .semibold)) (Issue Detail's title at AX5) | List content drew a scaled font at the size it was scaled for at configuration (the default), so the title stayed 22 pt at AX5 | List text and secondary text re-scale UIFontMetrics fonts for the view's content size category (TextProperties.adjustsFontForContentSizeCategory, true by default) |
 | 163 | valueCell rows at AX5 (Issue Detail: Status / In Progress) | Side-by-side text broke words to fit ("Sta tus" beside "In Progre ss") | Side by side when both fit unbroken; otherwise the secondary text wraps under the text, leading-aligned, as UIKit stacks them |
 | 164 | Bar button symbols at AX5 (the Backlog's filter and + buttons) | Bar symbols used the body text style, which follows Dynamic Type, so they grew to AX5 size and crowded the bar | Bar symbols are pinned at 17 pt (large scale), fixed like the bar's 17 pt text, as UIKit's bars don't scale |
+| 165 | Long words in list rows at AX5 ("downloads", "VoiceOver" in the Backlog and Issue Detail) | Words broke anywhere to fit ("download s") | At accessibility sizes list text and secondary text hyphenate ("down-loads"), as in the Swift AX5 shots |
 
 ## Open gaps
 

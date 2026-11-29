@@ -129,6 +129,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   the token generator weren't touched here).
 - **Empty state under a navigation search field** (Search tab on iPhone): the content-unavailable view sits about
   27 pt higher than UIKit's, and the search field about 7 pt lower.
+- **Compact date picker** (Issue Detail's Due Date): the web capsule draws the date in the tint colour on a tinted
+  fill; the Swift build shows it in the label colour on a grey fill until it's tapped.
+- **Search field Cancel in a popover on iPad** (Labels Picker): focusing the search field shows Cancel; the Swift
+  build's iPad popover shows none.
 
 ## Developer-experience notes
 

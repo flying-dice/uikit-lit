@@ -114,6 +114,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 104 | The issue context menu with its preview on iPhone (Backlog, Project Home, Recent) | The menu drew its anchor, the preview, at 50% (the treatment for a button's menu), and a long menu ran off the bottom of the screen | The preview stays opaque; it moves up so the preview and the menu fit between the safe areas, as UIKit lifts it |
 | 105 | Submenus in the issue menu (Status, Priority, Assignee) and the filter menu (Type, Assignee) | Submenu rows ended with a chevron and showed no image | Submenu rows lead with the chevron (turning down when open) and end with the submenu's image, as iOS 18 draws them |
 | 106 | An empty board column: UIContentUnavailableConfiguration with textProperties.font = subheadline, color = secondaryLabel | The configuration had no text properties; the title was always title2 emphasized in label colour | textProperties and secondaryTextProperties (font, colour), defaulting to the system styles |
+| 107 | boardView.alwaysBounceVertical = false (the board's horizontal paging row) | No alwaysBounceVertical / alwaysBounceHorizontal | Both exist; browsers never rubber-band content that fits, which is UIKit's false, and true has no visible effect |
 
 ## Open gaps
 

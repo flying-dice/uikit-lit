@@ -307,6 +307,14 @@ export class UICollectionView extends UIView {
     this.requestUpdate();
   }
 
+  /**
+   * UIScrollView.alwaysBounceVertical / alwaysBounceHorizontal: whether a scroll view rubber-bands on that axis when its
+   * content fits. Browsers never rubber-band content that fits, which is UIKit's behaviour with false (the board sets
+   * false so its paging row doesn't bounce vertically); true can't be shown here and changes nothing.
+   */
+  alwaysBounceVertical = false;
+  alwaysBounceHorizontal = false;
+
   /** UICollectionView.selfSizingInvalidation (cells always size to their content here; kept for parity). */
   selfSizingInvalidation: 'disabled' | 'enabled' | 'enabledIncludingConstraints' = 'enabled';
 

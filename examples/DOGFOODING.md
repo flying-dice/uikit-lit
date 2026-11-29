@@ -1,0 +1,37 @@
+# Dogfooding log
+
+What building real apps with uikit-lit turned up: the simulator's built-in apps (`examples/simulator`) and the
+Projects app, which is built twice: native UIKit in `examples/projects/uikit` and uikit-lit in `examples/projects/web`.
+Each entry gives the UIKit API a developer reached for, what the kit had, and what changed.
+
+## Fixed in the kit
+
+| # | UIKit habit | Kit before | Now |
+|---|---|---|---|
+| 1 | Build a screen in `viewDidLoad()` | No view-controller lifecycle | `UIViewController.viewDidLoad()` runs once on first connect |
+| 2 | `navigationController?.pushViewController(…)` | Had to find the container with `closest()` | `navigationController`, `splitViewController`, `tabBarController` accessors |
+| 3 | `splitViewController?.showDetailViewController(vc)` | Missing | Pushes onto the primary stack when collapsed; replaces the secondary column otherwise |
+| 4 | `content.imageProperties.cornerRadius = 7` (Settings-style icons) | List cells didn't pass image properties through | `image-corner-radius`, `image-maximum-size`, `image-reserved-width` on cells |
+| 5 | Single selection by default (`allowsMultipleSelection = false`) | Every tapped cell stayed selected | Collection view deselects the others; `selectedCells`, `deselectItem()` |
+| 6 | Navigation push animates | `springEasing()` produced `-Infinity` for overdamped springs, so `animate()` threw and pushes didn't animate. The push spring (3/1000/500) would also have taken 3.4 s to settle | Overdamped springs solved as two exponentials; push spring is critically damped with a 0.35 s response (EST until probed) |
+| 7 | `viewWillAppear` / `viewDidAppear` (refresh data, clear selection on return) | No appearance callbacks | All four, called by `UINavigationController` around push, pop and `setViewControllers` (tab bar and split view controllers don't call them yet) |
+
+## Open gaps
+
+- **Appearance callbacks from tab and split containers**: switching tabs or replacing a split column doesn't call
+  `viewWillAppear` / `viewDidAppear` yet.
+- **Symbols**: the kit bundles 54 stand-in glyphs. Apps need a symbol provider for everything else. The simulator
+  registers Lucide icons (ISC) under SF Symbol names through `UIImage.registerSymbolProvider()`, and that API worked
+  as intended.
+- **Search bar in a navigation bar**: the field starts 8 pt from the edge; UIKit aligns it with the large title.
+- **Subtitle cell with a large leading image** (the Settings account row): there's no way to size a symbol image
+  beyond the default.
+
+## Developer-experience notes
+
+- View controllers are classes with constructor-injected dependencies (`new GeneralViewController(system)`), as in
+  UIKit. Each subclass also needs a custom-element name: `define('settings-general-view-controller', …)`.
+- Content is a lit template rendered into the controller's light DOM. Re-rendering after a state change plays the role
+  of applying a new diffable snapshot.
+- Events replace delegates: `@didSelectItem` on a cell where UIKit has `collectionView(_:didSelectItemAt:)`, and
+  `@valueChanged` on controls where UIKit uses target–action.

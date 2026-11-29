@@ -115,7 +115,8 @@ npx tsx test/bezier.test.ts        # continuous-corner port vs UIBezierPath cont
 * All 54 UIColors × 8 trait variants (light/dark × normal/high contrast × base/elevated).
 * Dynamic Type for 11 text styles × 12 content size categories (point size, weight, `lineHeight`, ascender, descender, emphasized weight). SF tracking comes from the font's `trak` table.
 * Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.
-* `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's control points to 0.0000 pt for all non-clamped cases. The clamped (near-capsule) regime is interpolated from a probed grid.
+* `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's path elements in all 12 test cases (Hausdorff ≤ 0.006 pt). Non-clamped cases use UIKit's exact control-point table. The clamped (near-capsule) regime is interpolated bilinearly from a probed per-corner grid of 91 samples.
+* List section insets track the list's own width, as UIKit's layout margins do (probed width sweep 320–1032 pt).
 * Over 110 layout metrics per idiom, measured from real view trees: bars, controls, buttons by size, list cells/headers/footers, sidebar, the iPadOS 18 floating tab bar, alerts and safe areas.
 
 ### Known limits

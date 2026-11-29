@@ -37,7 +37,7 @@ function foundations() {
   <p class="lead">Every UIColor from UIInterface.h, resolved through the trait collection (style × contrast × level). Dynamic Type follows the content size category; line heights are UIFont.lineHeight, which is what UILabel lays out with.</p>
   <div class="grid">
     <div class="card"><h3>System colors</h3><div class="swatches">${systemColors.map((n) => html`<span class="swatch"><i style="background:var(${colorVar(n)})"></i>${n}</span>`)}</div></div>
-    <div class="card"><h3>Semantic colors</h3><div class="swatches">${semantic.map((n) => html`<span class="swatch"><i style="background:var(${colorVar(n)})"></i>${n}</span>`)}</div></div>
+    <div class="card" style="grid-column: span 2"><h3>Semantic colors</h3><div class="swatches" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))">${semantic.map((n) => html`<span class="swatch"><i style="background:var(${colorVar(n)})"></i>${n}</span>`)}</div></div>
     <div class="card"><h3>UIFont.TextStyle</h3>${textStyles.map((s) => html`<ui-label font=${s} text=${s}></ui-label>`)}
       <ui-label font="body.emphasized" text="body + traitBold"></ui-label></div>
     <div class="card"><h3>UIBlurEffect.Style</h3>
@@ -127,10 +127,12 @@ function organisms() {
       <ui-toolbar bar-position="any"><ui-bar-button-item system-item="trash"></ui-bar-button-item><ui-bar-button-item system-item="flexibleSpace"></ui-bar-button-item>
         <ui-bar-button-item system-item="action"></ui-bar-button-item><ui-bar-button-item system-item="flexibleSpace"></ui-bar-button-item><ui-bar-button-item system-item="compose"></ui-bar-button-item></ui-toolbar>
     </div>
-    <div class="card" style="gap:16px"><h3>UITabBar (phone) · floating tab bar (iPadOS 18)</h3>
+    <div class="card" style="gap:16px"><h3>UITabBar (phone)</h3>
       <ui-view .traitOverrides=${{ userInterfaceIdiom: 'phone', verticalSizeClass: 'regular' }}><ui-tab-bar selected-index="0" style="--ui-safe-area-bottom:0px">
         <ui-tab-bar-item title="Home" image="house.fill"></ui-tab-bar-item><ui-tab-bar-item title="Search" image="magnifyingglass"></ui-tab-bar-item>
         <ui-tab-bar-item title="Library" image="folder.fill" badge-value="3"></ui-tab-bar-item><ui-tab-bar-item title="Settings" image="gear"></ui-tab-bar-item></ui-tab-bar></ui-view>
+    </div>
+    <div class="card" style="grid-column: 1 / -1"><h3>Floating tab bar (iPadOS 18, regular width)</h3>
       <ui-floating-tab-bar shows-sidebar-button .tabs=${[{ identifier: 'a', title: 'Home' }, { identifier: 'b', title: 'Browse' }, { identifier: 'c', title: 'Library' }]} selected-identifier="a"></ui-floating-tab-bar>
     </div>
     ${(['insetGrouped', 'grouped', 'plain'] as const).map((a) => html`<div class="card" style="padding:0;overflow:hidden"><ui-collection-view list-appearance=${a} scrolls="false">

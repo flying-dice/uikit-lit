@@ -18,7 +18,13 @@
   ],
   "sideEffects": [
     "./dist/index.js",
-    "./dist/components/**/*.js"
+    "./dist/components/**/*.js",
+    "./dist/foundation/shape.js",
+    "./dist/foundation/view.js",
+    "./src/index.ts",
+    "./src/components/**/*.ts",
+    "./src/foundation/shape.ts",
+    "./src/foundation/view.ts"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

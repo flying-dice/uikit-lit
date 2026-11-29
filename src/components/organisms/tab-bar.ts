@@ -145,10 +145,9 @@ export class UIFloatingTabBar extends UIView {
   static override styles = [UIView.baseStyles, css`
     /* probe: the platter is centred on its own; the sidebar button sits at the leading edge of the bar row */
     :host { display: flex; align-items: center; justify-content: center; pointer-events: none; position: relative; }
-    .sidebar { position: absolute !important; inset-inline-start: var(--ui-m-navigation-bar-edge-inset); top: 50%; transform: translateY(-50%); }
     .platter, .sidebar { pointer-events: auto; position: relative; display: flex; align-items: center; height: var(--ui-m-floating-tab-bar-platter-height); }
     .platter { padding: 0 var(--ui-m-floating-tab-bar-platter-padding); gap: 0; }
-    .sidebar { all: unset; pointer-events: auto; position: relative; width: var(--ui-m-floating-tab-bar-sidebar-button-size); height: var(--ui-m-floating-tab-bar-sidebar-button-size); display: flex; align-items: center; justify-content: center; }
+    .sidebar { all: unset; pointer-events: auto; position: absolute; inset-inline-start: var(--ui-m-navigation-bar-edge-inset); top: 50%; transform: translateY(-50%); width: var(--ui-m-floating-tab-bar-sidebar-button-size); height: var(--ui-m-floating-tab-bar-sidebar-button-size); display: flex; align-items: center; justify-content: center; }
     /* probe: 17 pt items — selected semibold in tint, others medium in label; selection pill = systemBackground + shadow 0 2 16 @ 8% */
     .tab { all: unset; position: relative; height: var(--ui-m-floating-tab-bar-item-height); padding: 0 var(--ui-m-floating-tab-bar-item-padding-h); display: flex; align-items: center; gap: 6px;
       ${sysFont(17, 'medium')}; color: var(--ui-color-label); cursor: default; white-space: nowrap; }

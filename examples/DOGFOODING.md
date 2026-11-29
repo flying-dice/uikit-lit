@@ -81,6 +81,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 71 | A screen in a tab presents a sheet (Settings from the Projects list's More menu) | present() ran on the asking controller: the root's presentedViewController stayed nil while the sheet was up | present() and dismiss() go through the presentation context, the outermost controller in the window or presentation, as in UIKit |
 | 72 | An alert action whose handler dismisses its controller (Discard Changes in the editor) or presents again | The handler ran while the alert was still presented: dismiss(animated:) hit the alert and a new present() threw | The alert dismisses first, then runs the handler, as UIKit does |
 | 73 | Done, Cancel and Add in a sheet's navigation bar on iPhone | A transparent drag zone over the sheet's top 24 pt swallowed their taps | The top band drags the sheet only outside controls; bar items get their taps |
+| 74 | becomeFirstResponder() in viewDidAppear of a presented editor | Presented controllers got no appearance calls; a presented stack's root 'appeared' before the sheet was up, so the field never focused | viewWillAppear / viewDidAppear around the presentation transition, and the disappear pair around dismissal, as in UIKit |
 
 ## Open gaps
 

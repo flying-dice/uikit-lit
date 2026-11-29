@@ -29,6 +29,8 @@ export class UINavigationController extends UIView {
   showsDisplayModeButton = false;
   private transitioning = false;
   private mo?: MutationObserver;
+  /** @internal Set while presented: the presentation calls the appearance methods. */
+  appearanceDrivenByPresentation = false;
   /** The controller that has received viewDidAppear (UIKit's appearance bookkeeping). */
   private appeared: UIViewController | null = null;
 
@@ -102,9 +104,10 @@ export class UINavigationController extends UIView {
     super.updated(changed);
     this.configureChildren();
     // First appearance of the root controller, once the stack is on screen (a stack in an unselected tab appears
-    // when its tab is selected: the tab bar controller forwards the appearance calls below).
+    // when its tab is selected: the tab bar controller forwards the appearance calls below; a presented stack appears
+    // when its presentation transition ends, and the presentation calls them).
     const top = this.topViewController;
-    if (!this.appeared && top && this.checkVisibility()) { top.viewWillAppear(false); top.viewDidAppear(false); this.appeared = top; }
+    if (!this.appeared && top && this.checkVisibility() && !this.appearanceDrivenByPresentation) { top.viewWillAppear(false); top.viewDidAppear(false); this.appeared = top; }
   }
 
   // Appearance forwarded from a container (a tab bar controller switching tabs), as UINavigationController forwards

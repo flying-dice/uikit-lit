@@ -8,6 +8,7 @@
  * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
  */
 import { closestComposed, isKind, type UIView } from '../../foundation/view.js';
+import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import type { UIModalPresentationStyle } from '../organisms/sheet.js';
 import type { UISheet } from '../organisms/sheet.js';
 import type { UIPopover, UIPopoverArrowDirection } from '../organisms/popover.js';
@@ -158,6 +159,8 @@ export async function presentController(asker: HTMLElement, vc: UIPresentableCon
   const p: Presentation = { container, presenter, presented: vc };
   byPresented.set(vc, p);
   byPresenter.set(presenter, p);
+  // The presentation drives the presented controller's appearance callbacks (not its first render).
+  (vc as Appearing).appearanceDrivenByPresentation = true;
   container.append(vc);
   // A dismissal from the sheet itself (swipe down, tap outside) tears the presentation down too.
   container.addEventListener('didDismiss', () => finish(p), { once: true });
@@ -168,10 +171,21 @@ export async function presentController(asker: HTMLElement, vc: UIPresentableCon
   win.append(container);
   await container.updateComplete;
   await nextFrame();
+  (vc as Appearing).viewWillAppear?.(true);
   container.present();
+  // viewDidAppear once the presentation transition has finished.
+  await new Promise((r) => setTimeout(r, springEasing(systemTransitions.sheet).duration));
+  if (byPresented.get(vc) === p) (vc as Appearing).viewDidAppear?.(true);
 }
 
+/** The appearance callbacks of a presented view or navigation controller. */
+type Appearing = HTMLElement & { appearanceDrivenByPresentation?: boolean; viewWillAppear?(a: boolean): void; viewDidAppear?(a: boolean): void; viewWillDisappear?(a: boolean): void; viewDidDisappear?(a: boolean): void };
+
 function finish(p: Presentation) {
+  // viewWillDisappear ran when the dismissal began; viewDidDisappear once the sheet has gone.
+  const presented = p.presented as Appearing;
+  if (!dismissing.has(p.presented)) presented.viewWillDisappear?.(true);
+  setTimeout(() => presented.viewDidDisappear?.(true), 350);
   byPresented.delete(p.presented);
   if (byPresenter.get(p.presenter) === p) byPresenter.delete(p.presenter);
   setTimeout(() => p.container.remove(), 350);
@@ -188,6 +202,7 @@ export async function dismissController(vc: HTMLElement, _animated = true): Prom
   const p = byPresenter.get(vc) ?? byPresented.get(vc) ?? byPresenter.get(presentationContext(vc)) ?? containingPresentation(vc);
   if (!p) return;
   dismissing.add(p.presented);
+  (p.presented as Appearing).viewWillDisappear?.(true);
   p.container.dismiss();
   await new Promise((r) => setTimeout(r, 350));
 }

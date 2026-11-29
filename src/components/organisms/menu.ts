@@ -20,6 +20,7 @@ import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import '../atoms/image-view.js';
 
 export class UIMenuView extends UIPresentedView {
+  protected override get dismissesOnEscape() { return true; }
   static override properties = {
     ...UIPresentedView.properties,
     menu: { attribute: false },

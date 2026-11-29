@@ -34,10 +34,23 @@ export class UIPresentedView extends UIView {
     return { ...super.ownTraitOverrides(), userInterfaceLevel: 'elevated' };
   }
 
+  /** Whether Esc on a hardware keyboard dismisses this presentation (menus and context menus do). */
+  protected get dismissesOnEscape() { return false; }
+  #onEscape = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !this.isPresented) return;
+    e.preventDefault(); e.stopPropagation();
+    this.dismiss();
+  };
   /** -[UIViewController presentViewController:animated:completion:] */
-  present() { this.isPresented = true; }
+  present() {
+    this.isPresented = true;
+    if (this.dismissesOnEscape) window.addEventListener('keydown', this.#onEscape, true);
+  }
   /** -[UIViewController dismissViewControllerAnimated:completion:] */
-  dismiss() { this.isPresented = false; }
+  dismiss() {
+    this.isPresented = false;
+    window.removeEventListener('keydown', this.#onEscape, true);
+  }
 
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);

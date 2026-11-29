@@ -14,12 +14,25 @@ import type { UIFont } from '../../foundation/font.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
-import { UIAction } from '../../foundation/menu.js';
-import type { NSAttributedString, NSAttributes } from '../../foundation/attributed-string.js';
+import { UIAction, UIMenu, UIContextMenuConfiguration } from '../../foundation/menu.js';
+import type { NSAttributedString, NSAttributes, NSRange, NSTextAttachment } from '../../foundation/attributed-string.js';
+import { closestComposed } from '../../foundation/view.js';
+import { UIPasteboard } from '../../foundation/pasteboard.js';
+import type { UIContextMenuView } from '../organisms/context-menu.js';
+import './image-view.js';
 import { fontDeclarations } from '../shared.js';
 
-/** UITextItem: what was tapped. */
-export interface UITextItem { link: string | null; text: string }
+/** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
+export type UITextItemContent = { kind: 'link'; url: string } | { kind: 'textAttachment'; attachment: NSTextAttachment } | { kind: 'tag'; tag: string };
+/** UITextItem: what was tapped (`textItem.content`), with the text it covers. */
+export interface UITextItem { content: UITextItemContent; range: NSRange; text: string; /** The link URL, for `.link` content. */ link: string | null }
+
+/** UITextItem.MenuConfiguration(preview:menu:) — preview 'default' (the link text) or { view } (e.g. an issue preview). */
+export class UITextItemMenuConfiguration {
+  readonly preview: 'default' | { view: HTMLElement } | null;
+  readonly menu: UIMenu;
+  constructor(init: { preview?: 'default' | { view: HTMLElement } | null; menu: UIMenu }) { this.preview = init.preview ?? 'default'; this.menu = init.menu; }
+}
 
 export interface UITextViewDelegate {
   textViewDidBeginEditing?(textView: UITextView): void;
@@ -27,6 +40,8 @@ export interface UITextViewDelegate {
   textViewDidEndEditing?(textView: UITextView): void;
   /** textView(_:primaryActionFor:defaultAction:) — the action for a tapped link; null cancels it. */
   primaryActionFor?(textView: UITextView, textItem: UITextItem, defaultAction: UIAction): UIAction | null;
+  /** textView(_:menuConfigurationFor:defaultMenu:) — the menu (and preview) for a long-pressed or right-clicked link; null: none. */
+  menuConfigurationFor?(textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null;
 }
 
 export class UITextView extends UIView {
@@ -87,11 +102,43 @@ export class UITextView extends UIView {
     this.autoSize();
   }
 
+  private defaultLinkAction(item: UITextItem) {
+    return new UIAction({ title: 'Open Link', image: 'safari', handler: () => { if (item.link) window.open(item.link, '_blank', 'noopener'); } });
+  }
+
   private onLink(e: Event, item: UITextItem) {
     e.preventDefault();
-    const fallback = new UIAction({ title: 'Open Link', handler: () => { if (item.link) window.open(item.link, '_blank', 'noopener'); } });
+    if (this.#menuShown) { this.#menuShown = false; return; }
+    const fallback = this.defaultLinkAction(item);
     const action = this.delegate?.primaryActionFor ? this.delegate.primaryActionFor(this, item, fallback) : fallback;
     action?.handler?.(action);
+  }
+
+  #menuShown = false;
+  /** A link's context menu (long press or right click): textView(_:menuConfigurationFor:defaultMenu:). */
+  private showLinkMenu(anchor: HTMLElement, item: UITextItem): boolean {
+    const defaultMenu = new UIMenu({ children: [
+      this.defaultLinkAction(item),
+      new UIAction({ title: 'Copy Link', image: 'doc.on.doc', handler: () => { UIPasteboard.general.string = item.link ?? item.text; } }),
+    ] });
+    const cfg = this.delegate?.menuConfigurationFor ? this.delegate.menuConfigurationFor(this, item, defaultMenu) : new UITextItemMenuConfiguration({ menu: defaultMenu });
+    if (!cfg) return false;
+    const preview = cfg.preview && cfg.preview !== 'default' ? cfg.preview.view : null;
+    const view = document.createElement('ui-context-menu') as UIContextMenuView;
+    view.configuration = new UIContextMenuConfiguration({ previewProvider: preview ? () => preview : null, actionProvider: () => cfg.menu });
+    view.source = anchor;
+    (closestComposed(this, 'ui-window') ?? document.body).append(view);
+    requestAnimationFrame(() => view.present());
+    this.#menuShown = true;
+    return true;
+  }
+
+  private linkPressStart(e: PointerEvent, item: UITextItem) {
+    if (e.button !== 0) return;
+    const anchor = e.currentTarget as HTMLElement;
+    const timer = setTimeout(() => { this.showLinkMenu(anchor, item); }, 500);
+    const end = () => { clearTimeout(timer); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
 
   private runStyle(a: NSAttributes): string {
@@ -104,21 +151,43 @@ export class UITextView extends UIView {
   }
 
   private renderAttributed(s: NSAttributedString) {
+    let offset = 0;
     return s.paragraphs().map((p) => {
       const ps = p.paragraphStyle;
+      // A tab stop at the head indent: tab-size wider than any marker sends the tab to the next stop at the content
+      // edge (the head indent), giving the hanging indent of a list item.
+      const hanging = ps?.tabStops.some((t) => Math.abs(t.location - ps.headIndent) < 0.5) ? 'tab-size:100000px' : '';
       const style = ps ? [
+        hanging,
         `text-indent:${ps.firstLineHeadIndent - ps.headIndent}px`, `padding-inline-start:${ps.headIndent}px`,
         `margin-top:${ps.paragraphSpacingBefore}px`, `margin-bottom:${ps.paragraphSpacing}px`,
         ps.lineSpacing ? `line-height:calc(1lh + ${ps.lineSpacing}px)` : '',
         ps.alignment !== 'natural' ? `text-align:${ps.alignment === 'justified' ? 'justify' : ps.alignment}` : '',
       ].filter(Boolean).join(';') : '';
-      const runs = p.runs.map((r) => r.attributes.link
-        ? html`<a href=${r.attributes.link} style=${this.runStyle(r.attributes)} @click=${(e: Event) => this.onLink(e, { link: r.attributes.link!, text: r.text })}>${r.text}</a>`
-        : html`<span style=${this.runStyle(r.attributes)}>${r.text}</span>`);
+      const runs = p.runs.map((r) => {
+        const range = { location: offset, length: r.text.length };
+        offset += r.text.length;
+        const a = r.attributes;
+        if (a.attachment) return this.renderAttachment(a);
+        if (!a.link) return html`<span style=${this.runStyle(a)}>${r.text}</span>`;
+        const item: UITextItem = { content: { kind: 'link', url: a.link }, range, text: r.text, link: a.link };
+        return html`<a href=${a.link} style=${this.runStyle(a)} @click=${(e: Event) => this.onLink(e, item)}
+          @pointerdown=${(e: PointerEvent) => this.linkPressStart(e, item)}
+          @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${r.text}</a>`;
+      });
+      offset += 1; // the newline
       return p.headingLevel
         ? html`<div class="p" role="heading" aria-level=${p.headingLevel} style=${style}>${runs}</div>`
         : html`<div class="p" style=${style}>${runs}</div>`;
     });
+  }
+
+  /** An NSTextAttachment: its image inline, sized to the line's font unless the attachment has bounds. */
+  private renderAttachment(a: NSAttributes) {
+    const att = a.attachment!;
+    const size = att.bounds.width && att.bounds.height ? `width:${att.bounds.width}px;height:${att.bounds.height}px;` : 'width:1.15em;height:1.15em;';
+    return html`<ui-image-view .image=${att.image} role=${att.accessibilityLabel ? 'img' : 'presentation'} aria-label=${att.accessibilityLabel ?? ''}
+      style="display:inline-flex;vertical-align:-0.2em;${size}${a.font ? fontDeclarations(a.font) : ''}" text-style="body" symbol-scale="medium"></ui-image-view>`;
   }
 
   protected override render() {

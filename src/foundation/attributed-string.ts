@@ -10,6 +10,29 @@
  *   textView.attributedText = s;
  */
 import type { UIFont } from './font.js';
+import type { UIImage } from './image.js';
+import type { UIColor } from './color.js';
+
+/** NSRange */
+export interface NSRange { location: number; length: number }
+/** NSMakeRange(location, length) / NSRange(location:length:) */
+export const NSMakeRange = (location: number, length: number): NSRange => ({ location, length });
+
+/** NSTextTab(textAlignment:location:) */
+export class NSTextTab {
+  constructor(readonly textAlignment: 'natural' | 'left' | 'center' | 'right' = 'natural', readonly location = 0) {}
+}
+
+/** NSTextAttachment: an inline image (a symbol tinted with withTintColor, a checkbox glyph) in attributed text. */
+export class NSTextAttachment {
+  image: UIImage | string | null = null;
+  /** bounds; zero size sizes the image to the line's font. */
+  bounds = { x: 0, y: 0, width: 0, height: 0 };
+  accessibilityLabel: string | null = null;
+}
+
+/** The object replacement character an attachment occupies. */
+export const NSAttachmentCharacter = '\uFFFC';
 
 /** NSParagraphStyle (immutable in use: create a new one per style). */
 export class NSParagraphStyle {
@@ -19,15 +42,25 @@ export class NSParagraphStyle {
   paragraphSpacing = 0;
   paragraphSpacingBefore = 0;
   lineSpacing = 0;
-  constructor(init: Partial<Omit<NSParagraphStyle, 'copy'>> = {}) { Object.assign(this, init); }
-  copy() { return new NSParagraphStyle({ ...this }); }
+  /** tabStops: a tab at the head indent gives a hanging indent (list markers). */
+  tabStops: NSTextTab[] = [];
+  constructor(init: Partial<Omit<NSParagraphStyle, 'copy' | 'mutableCopy'>> = {}) { Object.assign(this, init); }
+  copy() { return new NSParagraphStyle({ ...this, tabStops: [...this.tabStops] }); }
+  mutableCopy() { return new NSMutableParagraphStyle({ ...this, tabStops: [...this.tabStops] }); }
 }
+
+/** NSMutableParagraphStyle (NSParagraphStyle is already settable here; the name keeps Swift code the same). */
+export class NSMutableParagraphStyle extends NSParagraphStyle {}
 
 /** NSAttributedString.Key → value. Fonts are text styles ('body', 'title2.emphasized'), 'system:17:semibold', 'monospaced:15' or a UIFont. */
 export interface NSAttributes {
   font?: string | UIFont;
-  foregroundColor?: string;
-  backgroundColor?: string;
+  foregroundColor?: string | UIColor;
+  backgroundColor?: string | UIColor;
+  /** NSTextAttachment (the run is the object replacement character). */
+  attachment?: NSTextAttachment;
+  kern?: number;
+  baselineOffset?: number;
   link?: string;
   underlineStyle?: boolean;
   strikethroughStyle?: boolean;
@@ -40,8 +73,38 @@ export interface NSAttributedRun { text: string; attributes: NSAttributes }
 
 export class NSAttributedString {
   protected _runs: NSAttributedRun[] = [];
-  constructor(string = '', attributes: NSAttributes = {}) {
-    if (string) this._runs.push({ text: string, attributes: { ...attributes } });
+  /** NSAttributedString(string:attributes:), or NSAttributedString(attachment:) as `new NSAttributedString({ attachment })`. */
+  constructor(string: string | { attachment: NSTextAttachment } = '', attributes: NSAttributes = {}) {
+    if (typeof string === 'object') this._runs.push({ text: NSAttachmentCharacter, attributes: { ...attributes, attachment: string.attachment } });
+    else if (string) this._runs.push({ text: string, attributes: { ...attributes } });
+  }
+  /** attribute(_:at:effectiveRange:) */
+  attribute<K extends keyof NSAttributes>(key: K, at: number): NSAttributes[K] | undefined { return this.attributes(at)[key]; }
+  /** attributes(at:effectiveRange:) */
+  attributes(at: number): NSAttributes {
+    let i = 0;
+    for (const r of this._runs) { if (at < i + r.text.length) return { ...r.attributes }; i += r.text.length; }
+    return {};
+  }
+  /** attributedSubstring(from:) */
+  attributedSubstring(range: NSRange): NSAttributedString {
+    const out = new NSAttributedString();
+    let i = 0;
+    for (const r of this._runs) {
+      const a = Math.max(range.location, i), b = Math.min(range.location + range.length, i + r.text.length);
+      if (a < b) out._runs.push({ text: r.text.slice(a - i, b - i), attributes: { ...r.attributes } });
+      i += r.text.length;
+    }
+    return out;
+  }
+  /** enumerateAttribute(_:in:) — calls back for each run with its value of the attribute. */
+  enumerateAttribute<K extends keyof NSAttributes>(key: K, range: NSRange, block: (value: NSAttributes[K] | undefined, range: NSRange) => void) {
+    let i = 0;
+    for (const r of this._runs) {
+      const a = Math.max(range.location, i), b = Math.min(range.location + range.length, i + r.text.length);
+      if (a < b) block(r.attributes[key], { location: a, length: b - a });
+      i += r.text.length;
+    }
   }
   /** The plain characters. */
   get string() { return this._runs.map((r) => r.text).join(''); }
@@ -77,6 +140,59 @@ export class NSMutableAttributedString extends NSAttributedString {
     if (typeof other === 'string') { if (other) this._runs.push({ text: other, attributes: { ...attributes } }); return; }
     for (const r of other.runs) this._runs.push({ text: r.text, attributes: { ...r.attributes } });
   }
-  /** addAttributes(_:range:) over the whole string (ranged edits aren't modelled). */
-  addAttributes(attributes: NSAttributes) { for (const r of this._runs) Object.assign(r.attributes, attributes); }
+  /** addAttribute(_:value:range:) */
+  addAttribute<K extends keyof NSAttributes>(key: K, value: NSAttributes[K], range?: NSRange) {
+    for (const r of this.#runsIn(range ?? { location: 0, length: this.length })) r.attributes[key] = value;
+  }
+  /** addAttributes(_:range:) — the whole string when no range is given. */
+  addAttributes(attributes: NSAttributes, range?: NSRange) {
+    for (const r of this.#runsIn(range ?? { location: 0, length: this.length })) Object.assign(r.attributes, attributes);
+  }
+  /** setAttributes(_:range:) */
+  setAttributes(attributes: NSAttributes, range: NSRange) { for (const r of this.#runsIn(range)) r.attributes = { ...attributes }; }
+  /** removeAttribute(_:range:) */
+  removeAttribute(key: keyof NSAttributes, range: NSRange) { for (const r of this.#runsIn(range)) delete r.attributes[key]; }
+  /** replaceCharacters(in:with:) — a string keeps the attributes at the range's start. */
+  replaceCharacters(range: NSRange, replacement: string | NSAttributedString) {
+    const attrs = this.attributes(range.location);
+    const inserted = typeof replacement === 'string' ? [{ text: replacement, attributes: attrs }] : replacement.runs.map((r) => ({ text: r.text, attributes: { ...r.attributes } }));
+    this.#split(range.location); this.#split(range.location + range.length);
+    let i = 0, start = -1, end = -1;
+    this._runs.forEach((r, n) => {
+      if (i === range.location && start < 0) start = n;
+      if (i < range.location + range.length) end = n;
+      i += r.text.length;
+    });
+    const at = start < 0 ? this._runs.length : start;
+    const count = range.length ? end - at + 1 : 0;
+    this._runs.splice(at, count, ...inserted.filter((r) => r.text));
+  }
+  /** insert(_:at:) */
+  insert(string: NSAttributedString, at: number) { this.replaceCharacters({ location: at, length: 0 }, string); }
+  /** deleteCharacters(in:) */
+  deleteCharacters(range: NSRange) { this.replaceCharacters(range, ''); }
+
+  /** Splits runs so `index` falls on a run boundary. */
+  #split(index: number) {
+    let i = 0;
+    for (let n = 0; n < this._runs.length; n++) {
+      const r = this._runs[n];
+      if (index > i && index < i + r.text.length) {
+        this._runs.splice(n, 1, { text: r.text.slice(0, index - i), attributes: { ...r.attributes } }, { text: r.text.slice(index - i), attributes: { ...r.attributes } });
+        return;
+      }
+      i += r.text.length;
+    }
+  }
+  /** The runs covering a range, split at its edges. */
+  #runsIn(range: NSRange): NSAttributedRun[] {
+    this.#split(range.location); this.#split(range.location + range.length);
+    const out: NSAttributedRun[] = [];
+    let i = 0;
+    for (const r of this._runs) {
+      if (i >= range.location && i + r.text.length <= range.location + range.length && r.text.length) out.push(r);
+      i += r.text.length;
+    }
+    return out;
+  }
 }

@@ -64,7 +64,8 @@ export class UIImageView extends UIView {
     if (img.systemName) {
       const r = UIImage.renderSymbol(img.systemName, this.symbolConfiguration, this.traitCollection.preferredContentSizeCategory);
       if (!r) return nothing;
-      const color = this.renderingMode === 'alwaysOriginal' ? 'currentColor' : (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)');
+      // UIImage.withTintColor(_:renderingMode:) draws the image in that colour regardless of the view's tint.
+      const color = img.tintColor ? cssColor(img.tintColor) : this.renderingMode === 'alwaysOriginal' ? 'currentColor' : (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)');
       return html`<span part="symbol" style="color:${color};width:${r.width}px;height:${r.height}px;display:block">${unsafeHTML(r.svg)}</span>`;
     }
     return html`<img part="image" src=${img.src ?? ''} alt="" style="object-fit:${objectFitCSS(this.contentMode)}" />`;

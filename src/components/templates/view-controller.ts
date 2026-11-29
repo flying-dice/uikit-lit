@@ -27,6 +27,10 @@ import '../organisms/toolbar.js';
 import { UIBarButtonItem } from '../molecules/bar-button-item.js';
 import '../molecules/content-unavailable-view.js';
 import type { UIContentUnavailableConfiguration } from '../molecules/content-unavailable-configuration.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+
+/** UIContentUnavailableConfigurationState */
+export interface UIContentUnavailableConfigurationState { traitCollection: UITraitCollection; searchText: string | null }
 import { UINavigationItem } from './navigation-item.js';
 import type { UISearchController } from './search-controller.js';
 
@@ -124,7 +128,7 @@ export class UIViewController extends UIView {
 
   override connectedCallback() {
     super.connectedCallback();
-    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); }
+    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); this.setNeedsUpdateContentUnavailableConfiguration(); }
   }
 
   /** -[UIViewController viewWillAppear:]: called by containers before the controller becomes visible. */
@@ -174,6 +178,25 @@ export class UIViewController extends UIView {
   /** UIViewController.contentUnavailableConfiguration: an empty state over the content; null hides it. */
   get contentUnavailableConfiguration() { return this.contentUnavailable; }
   set contentUnavailableConfiguration(c: UIContentUnavailableConfiguration | null) { this.contentUnavailable = c; }
+  /**
+   * updateContentUnavailableConfiguration(using:) — override to set contentUnavailableConfiguration for the current
+   * state; called after setNeedsUpdateContentUnavailableConfiguration() and when the traits change.
+   */
+  updateContentUnavailableConfiguration(_state: UIContentUnavailableConfigurationState): void {}
+  protected override traitCollectionDidChange(previous: UITraitCollection) {
+    super.traitCollectionDidChange(previous);
+    if (this.didLoadView) this.setNeedsUpdateContentUnavailableConfiguration();
+  }
+  /** setNeedsUpdateContentUnavailableConfiguration() */
+  setNeedsUpdateContentUnavailableConfiguration() {
+    if (this.#unavailablePending) return;
+    this.#unavailablePending = true;
+    queueMicrotask(() => {
+      this.#unavailablePending = false;
+      this.updateContentUnavailableConfiguration({ traitCollection: this.traitCollection, searchText: this.searchController?.searchBar.text ?? null });
+    });
+  }
+  #unavailablePending = false;
 
   // ── Presentation (UIViewController.h) ──
   /** UIViewController.modalPresentationStyle */

@@ -24,7 +24,30 @@ export class UIFont {
   ) {}
   /** Monospaced (tabular) digits: monospacedDigitSystemFont, or withMonospacedDigits(). */
   monospacedDigits = false;
-  #derive(f: UIFont): UIFont { f.monospacedDigits = this.monospacedDigits; return f; }
+  /** Italic (UIFontDescriptor's .traitItalic). */
+  italic = false;
+  #derive(f: UIFont): UIFont { f.monospacedDigits = this.monospacedDigits; f.italic = this.italic; return f; }
+  /** UIFont.fontDescriptor */
+  get fontDescriptor(): UIFontDescriptor { return new UIFontDescriptor(this); }
+  /** UIFont(descriptor:size:) (+fontWithDescriptor:size:): the descriptor's font, at `size` (0 keeps its size). */
+  static fontWithDescriptor(descriptor: UIFontDescriptor, size = 0): UIFont {
+    const t = descriptor.symbolicTraits;
+    let f = descriptor.font;
+    if (size && size !== f.pointSize) f = f.withSize(size);
+    if (t.includes('traitBold') && !f.symbolicTraitsOf().includes('traitBold')) f = f.bold();
+    if (t.includes('traitMonoSpace') && f.design !== 'monospaced') f = f.withDesign('monospaced');
+    f = f.#derive(f);
+    f.italic = t.includes('traitItalic');
+    return f;
+  }
+  /** @internal The symbolic traits this font has. */
+  symbolicTraitsOf(): UIFontDescriptorSymbolicTrait[] {
+    const out: UIFontDescriptorSymbolicTrait[] = [];
+    if (this.emphasized || ['semibold', 'bold', 'heavy', 'black'].includes(this.weight)) out.push('traitBold');
+    if (this.italic) out.push('traitItalic');
+    if (this.design === 'monospaced') out.push('traitMonoSpace');
+    return out;
+  }
   /** The same font with monospaced digits (UIFontDescriptor's monospaced-number feature). */
   withMonospacedDigits(): UIFont { const f = this.#derive(this.withSize(this.pointSize)); f.monospacedDigits = true; return f; }
 
@@ -87,9 +110,9 @@ export class UIFont {
   get cssDeclarations(): string {
     if (this.textStyle && this.design === 'default') {
       const v = textStyleVar(this.textStyle) + (this.emphasized ? '-emphasized' : '');
-      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}`;
+      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${this.italic ? ' font-style: italic;' : ''}`;
     }
-    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}`;
+    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};${this.monospacedDigits ? ' font-variant-numeric: tabular-nums;' : ''}${this.italic ? ' font-style: italic;' : ''}`;
   }
 }
 
@@ -127,4 +150,19 @@ export function systemFontCSS(size: number, weight: UIFontWeightName = 'regular'
 export function textStyleCSS(style: UIFontTextStyle, emphasized = false): string {
   const v = textStyleVar(style);
   return `font: var(--ui-font-${v}${emphasized ? '-emphasized' : ''}); letter-spacing: calc(var(--ui-tracking-${v}) * var(--ui-tracking-scale, 1));`;
+}
+
+/** UIFontDescriptor.SymbolicTraits */
+export type UIFontDescriptorSymbolicTrait = 'traitBold' | 'traitItalic' | 'traitMonoSpace' | 'traitCondensed' | 'traitExpanded' | 'traitTightLeading' | 'traitLooseLeading';
+
+/** UIFontDescriptor: a font's description; withSymbolicTraits(_:) adds bold / italic / monospace. */
+export class UIFontDescriptor {
+  constructor(readonly font: UIFont, readonly symbolicTraits: UIFontDescriptorSymbolicTrait[] = font.symbolicTraitsOf()) {}
+  get pointSize() { return this.font.pointSize; }
+  /** withSymbolicTraits(_:) — a descriptor with exactly these traits (null when unsupported, as in UIKit). */
+  withSymbolicTraits(traits: UIFontDescriptorSymbolicTrait[]): UIFontDescriptor | null {
+    const supported: UIFontDescriptorSymbolicTrait[] = ['traitBold', 'traitItalic', 'traitMonoSpace'];
+    if (traits.some((t) => !supported.includes(t))) return null;
+    return new UIFontDescriptor(this.font, [...new Set(traits)]);
+  }
 }

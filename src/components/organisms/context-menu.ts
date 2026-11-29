@@ -10,6 +10,7 @@ import { presentMenu, UIContextMenuInteractionCommitAnimator, type UIContextMenu
 import { UIPresentedView } from './presentation.js';
 
 export class UIContextMenuView extends UIPresentedView {
+  protected override get dismissesOnEscape() { return true; }
   static override properties = {
     ...UIPresentedView.properties,
     configuration: { attribute: false },

@@ -238,6 +238,8 @@ export class UIListContentView extends UIView {
     const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
     const img = toImage(this.image);
     const isSymbol = !!img?.isSymbolImage;
+    // imageProperties.preferredSymbolConfiguration replaces the cell's default (the text style at large scale), as in UIKit.
+    const pref = this.preferredSymbolConfiguration;
     // Non-symbol images keep their size up to imageProperties.maximumSize (29 pt when the size is unknown).
     const natural = img && !isSymbol ? img.size : null;
     const max = this.imageMaximumSize;
@@ -245,7 +247,7 @@ export class UIListContentView extends UIView {
     const h = natural?.height ? (max ? Math.min(max, natural.height) : natural.height) : (max ?? 29);
     const image = img ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${Math.max(reserved, isSymbol ? 0 : w)}px;">
         ${isSymbol
-          ? html`<ui-image-view .image=${img} text-style="body" symbol-scale="large" .preferredSymbolConfiguration=${this.preferredSymbolConfiguration} tint-color=${imgTint}></ui-image-view>`
+          ? html`<ui-image-view .image=${img} text-style=${pref ? nothing : 'body'} symbol-scale=${pref ? nothing : 'large'} .preferredSymbolConfiguration=${pref} tint-color=${imgTint}></ui-image-view>`
           : html`<ui-image-view .image=${img} style="width:${w}px;height:${h}px;border-radius:${this.imageCornerRadius}px;overflow:hidden;display:block"></ui-image-view>`}
       </span>` : nothing;
     const hasSecondary = !!this.secondaryText || !!this.secondaryAttributedText?.length;

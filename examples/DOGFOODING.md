@@ -60,6 +60,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 50 | `content.secondaryAttributedText`, `imageProperties.preferredSymbolConfiguration`, `secondaryTextProperties.numberOfLines`, `UIImage.SymbolConfiguration(font:)` (IssueRow) | Missing | Attributed runs and attachments in list content; the symbol configuration and secondary line limit; `withFont(_:)` |
 | 51 | `UIAlertController(title:message:preferredStyle:)`, `addAction`, `addTextField`, `preferredAction`, `popoverPresentationController.sourceItem`, `present(alert, animated:)` | Markup only (`<ui-alert-controller>` with action children); `present()` took view controllers only | The initializers and methods, Return triggers the preferred action, `present(alert)` |
 | 52 | `textField.addTarget(self, action: #selector(nameChanged(_:)), for: .editingChanged)`, `removeTarget(nil, action: nil, for: .allEvents)`, `addAction(_:for:)`, `textFieldShouldReturn(_:)` | DOM events only (`@editingChanged`); no text field delegate | Target–action and `addAction(_:for:)` on every control; `UITextFieldDelegate`; `spellCheckingType` |
+| 53 | `reorderingHandlers.didReorder = { transaction in for change in transaction.difference.insertions … }` | The transaction had only the two snapshots | `NSDiffableDataSourceTransaction.difference` (a `CollectionDifference` with paired move offsets) |
 
 ## Open gaps
 

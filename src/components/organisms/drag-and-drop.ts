@@ -104,7 +104,37 @@ export interface UICollectionViewDropDelegate {
 /** UICollectionViewDiffableDataSource.ReorderingHandlers */
 export interface UICollectionViewDiffableDataSourceReorderingHandlers<I extends ItemIdentifier = ItemIdentifier> {
   canReorderItem?: (item: I) => boolean;
-  didReorder?: (transaction: { initialSnapshot: NSDiffableDataSourceSnapshot<ItemIdentifier, I>; finalSnapshot: NSDiffableDataSourceSnapshot<ItemIdentifier, I> }) => void;
+  didReorder?: (transaction: NSDiffableDataSourceTransaction<ItemIdentifier, I>) => void;
+}
+
+/**
+ * CollectionDifference<Element>.Change: Swift's `.insert(offset:element:associatedWith:)` /
+ * `.remove(offset:element:associatedWith:)`, told apart by `kind`.
+ */
+export interface CollectionDifferenceChange<E> { kind: 'insert' | 'remove'; offset: number; element: E; associatedWith: number | null }
+/** CollectionDifference<Element>: removals (old offsets) and insertions (new offsets); a move pairs one of each. */
+export interface CollectionDifference<E> { insertions: CollectionDifferenceChange<E>[]; removals: CollectionDifferenceChange<E>[] }
+/** NSDiffableDataSourceTransaction: what a reorder changed. `difference` is over the flattened item identifiers. */
+export interface NSDiffableDataSourceTransaction<S extends ItemIdentifier, I extends ItemIdentifier> {
+  initialSnapshot: NSDiffableDataSourceSnapshot<S, I>;
+  finalSnapshot: NSDiffableDataSourceSnapshot<S, I>;
+  difference: CollectionDifference<I>;
+}
+
+/** Array.difference(from:) with moves inferred (each element appears once, as identifiers do). */
+export function collectionDifference<E>(from: readonly E[], to: readonly E[]): CollectionDifference<E> {
+  // Longest common subsequence: elements outside it were removed or inserted.
+  const n = from.length, m = to.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) lcs[i][j] = from[i] === to[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const kept = new Set<number>(), keptNew = new Set<number>();
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (from[i] === to[j]) { kept.add(i); keptNew.add(j); i++; j++; } else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++; else j++;
+  }
+  const removals = from.flatMap((element, offset) => (kept.has(offset) ? [] : [{ kind: 'remove' as const, offset, element, associatedWith: null as number | null }]));
+  const insertions = to.flatMap((element, offset) => (keptNew.has(offset) ? [] : [{ kind: 'insert' as const, offset, element, associatedWith: null as number | null }]));
+  for (const r of removals) { const ins = insertions.find((x) => x.element === r.element); if (ins) { r.associatedWith = ins.offset; ins.associatedWith = r.offset; } }
+  return { insertions, removals };
 }
 
 type DragHost = UICollectionView & {
@@ -334,7 +364,7 @@ class DragController {
     else if (others.length) final.moveItem(item, { afterItem: others[others.length - 1] });
     else { final.deleteItems([item]); final.appendItems([item], section); }
     ds.apply(final);
-    ds.reorderingHandlers?.didReorder?.({ initialSnapshot: initial, finalSnapshot: final });
+    ds.reorderingHandlers?.didReorder?.({ initialSnapshot: initial, finalSnapshot: final, difference: collectionDifference(initial.itemIdentifiers, final.itemIdentifiers) });
   }
 }
 

@@ -79,7 +79,7 @@ export class UIWindow extends UIView {
     if (this.device) {
       const d = devices[this.device];
       if (d.idiom === 'phone' && landscape) return { top: 0, bottom: d.safeBottom ? 21 : 0, left: d.safeBottom ? 62 : 0, right: d.safeBottom ? 62 : 0 };
-      return { top: this.showsStatusBar ? d.statusBar : 0, bottom: d.safeBottom, left: 0, right: 0 };
+      return { top: this.showsStatusBar ? d.safeTop : 0, bottom: d.safeBottom, left: 0, right: 0 };
     }
     return { top: this.showsStatusBar ? (this.idiom === 'phone' ? 54 : 24) : 0, bottom: this.idiom === 'phone' ? 34 : 20, left: 0, right: 0 };
   }
@@ -145,8 +145,9 @@ export class UIWindow extends UIView {
     const dark = this.traitCollection.isDark;
     const sbColor = this.statusBarStyle === 'lightContent' ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');
     const phone = this.idiom === 'phone';
-    const hasIsland = phone && this.device && devices[this.device].statusBar >= 59 && this.orientation === 'portrait';
-    const status = this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${s.top}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
+    const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
+    const sbH = this.device ? devices[this.device].statusBar : s.top;
+    const status = this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
         <span>${phone ? '9:41' : html`9:41&nbsp;&nbsp;Mon Jun 10`}</span>
         ${hasIsland ? html`<span class="island"></span>` : nothing}
         <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="17" tint-color=${sbColor}></ui-image-view>` : nothing}

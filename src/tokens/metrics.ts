@@ -170,9 +170,9 @@ const shared = {
   sidebarHeaderTextLeading: v(8, 'EST'),
   searchBarFieldInsetH: v(8, 'EST'),
   contentUnavailableImageSize: v(44, 'EST'),
-  contentUnavailableImageToText: v(16, 'EST'),
-  contentUnavailableTextToSecondary: v(8, 'EST'),
-  contentUnavailableTextToButton: v(20, 'EST'),
+  contentUnavailableImageToText: v(14.5, 'probe:content-unavailable:text.minY − image.maxY'),
+  contentUnavailableTextToSecondary: v(2.5, 'probe:content-unavailable:secondary.minY − text.maxY'),
+  contentUnavailableTextToButton: v(12.5, 'probe:content-unavailable:button.minY − secondary.maxY'),
 } as const;
 
 type Shared = typeof shared;
@@ -212,16 +212,18 @@ export const metricVar = (name: MetricName) =>
 
 /** Device screen sizes in points (portrait) used by UIWindow fixtures. */
 export const devices = {
-  'iPad Pro 13-inch (M4)': { idiom: 'pad', width: 1032, height: 1376, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 30 },
-  'iPad Pro 11-inch (M4)': { idiom: 'pad', width: 834, height: 1210, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 30 },
-  'iPad Air 13-inch (M2)': { idiom: 'pad', width: 1024, height: 1366, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 18 },
-  'iPad Air 11-inch (M2)': { idiom: 'pad', width: 820, height: 1180, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 18 },
-  'iPad mini (A17 Pro)': { idiom: 'pad', width: 744, height: 1133, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 21.5 },
-  'iPad (10th generation)': { idiom: 'pad', width: 820, height: 1180, scale: 2, statusBar: 24, safeBottom: 20, cornerRadius: 18 },
-  'iPhone 16 Pro': { idiom: 'phone', width: 402, height: 874, scale: 3, statusBar: 62, safeBottom: 34, cornerRadius: 55 },
-  'iPhone 16 Pro Max': { idiom: 'phone', width: 440, height: 956, scale: 3, statusBar: 62, safeBottom: 34, cornerRadius: 55 },
-  'iPhone 16': { idiom: 'phone', width: 393, height: 852, scale: 3, statusBar: 59, safeBottom: 34, cornerRadius: 55 },
-  'iPhone 16 Plus': { idiom: 'phone', width: 430, height: 932, scale: 3, statusBar: 59, safeBottom: 34, cornerRadius: 55 },
-  'iPhone SE (3rd generation)': { idiom: 'phone', width: 375, height: 667, scale: 2, statusBar: 20, safeBottom: 0, cornerRadius: 0 },
+  // probe (iOS 18.6 simulator): status bar 24, safe area 24 / 25, window corner radius 30
+  'iPad Pro 13-inch (M4)': { idiom: 'pad', width: 1032, height: 1376, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 25, cornerRadius: 30 },
+  'iPad Pro 11-inch (M4)': { idiom: 'pad', width: 834, height: 1210, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 25, cornerRadius: 30 },
+  'iPad Air 13-inch (M2)': { idiom: 'pad', width: 1024, height: 1366, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 20, cornerRadius: 18 },
+  'iPad Air 11-inch (M2)': { idiom: 'pad', width: 820, height: 1180, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 20, cornerRadius: 18 },
+  'iPad mini (A17 Pro)': { idiom: 'pad', width: 744, height: 1133, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 20, cornerRadius: 21.5 },
+  'iPad (10th generation)': { idiom: 'pad', width: 820, height: 1180, scale: 2, statusBar: 24, safeTop: 24, safeBottom: 20, cornerRadius: 18 },
+  // probe: status bar frame 54, safe area 62 / 34, window corner radius 62
+  'iPhone 16 Pro': { idiom: 'phone', width: 402, height: 874, scale: 3, statusBar: 54, safeTop: 62, safeBottom: 34, cornerRadius: 62 },
+  'iPhone 16 Pro Max': { idiom: 'phone', width: 440, height: 956, scale: 3, statusBar: 62, safeTop: 62, safeBottom: 34, cornerRadius: 55 },
+  'iPhone 16': { idiom: 'phone', width: 393, height: 852, scale: 3, statusBar: 59, safeTop: 59, safeBottom: 34, cornerRadius: 55 },
+  'iPhone 16 Plus': { idiom: 'phone', width: 430, height: 932, scale: 3, statusBar: 59, safeTop: 59, safeBottom: 34, cornerRadius: 55 },
+  'iPhone SE (3rd generation)': { idiom: 'phone', width: 375, height: 667, scale: 2, statusBar: 20, safeTop: 20, safeBottom: 0, cornerRadius: 0 },
 } as const;
 export type DeviceName = keyof typeof devices;

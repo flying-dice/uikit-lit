@@ -57,7 +57,15 @@ for (const idiom of ['pad', 'phone'] as const) {
     for (const style of ['light', 'dark'] as const) {
       try {
         const { fullScreen } = await page.evaluate(([fx, i, s]) => (window as any).renderFixture(fx, i, s), [f, idiom, style] as const);
-        const info = await page.evaluate((full) => (window as any).collectGeometry(full), fullScreen) as { clip: { x: number; y: number; width: number; height: number } };
+        const info = await page.evaluate((full) => (window as any).collectGeometry(full), fullScreen) as {
+          clip: { x: number; y: number; width: number; height: number }; viewport: { width: number; height: number }; clipPad?: number[];
+        };
+        // The probe renders a 16 pt margin even where it falls outside the screen; Playwright can't, so record
+        // how much of the requested clip was cut off (left, top, right, bottom) and let compare.ts pad it back.
+        const c = info.clip; const vp = info.viewport;
+        const pad = [Math.max(0, -c.x), Math.max(0, -c.y), Math.max(0, c.x + c.width - vp.width), Math.max(0, c.y + c.height - vp.height)];
+        info.clipPad = pad;
+        info.clip = { x: c.x + pad[0], y: c.y + pad[1], width: c.width - pad[0] - pad[2], height: c.height - pad[1] - pad[3] };
         if (style === 'light') geometry[f.id] = info;
         await page.screenshot({ path: join(dir, 'snapshots', `${f.id}-${style}.png`), clip: info.clip, omitBackground: false });
       } catch (e) {

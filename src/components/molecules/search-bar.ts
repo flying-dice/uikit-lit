@@ -40,9 +40,9 @@ export class UISearchBar extends UIView {
   get searchTextField(): UISearchTextField | null { return this.renderRoot.querySelector('ui-search-text-field'); }
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: block; padding: var(--ui-m-search-bar-field-inset-v) var(--ui-m-layout-margin-horizontal); }
+    :host { display: block; padding: var(--ui-m-search-bar-field-inset-v) var(--ui-m-search-bar-field-inset-h); }
     .row { display: flex; align-items: center; gap: 12px; }
-    ui-search-text-field { flex: 1; }
+    ui-search-text-field { flex: 1; --ui-m-search-field-height: calc(var(--ui-m-search-bar-height) - 2 * var(--ui-m-search-bar-field-inset-v)); }
     .cancel { all: unset; color: var(--ui-tint); ${sysFont(17)}; white-space: nowrap; cursor: default; }
     .cancel:active { opacity: 0.2; }
     .prompt { text-align: center; ${sysFont(13)}; color: var(--ui-color-secondary-label); padding-bottom: 8px; }

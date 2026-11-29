@@ -33,6 +33,9 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
   for (const name of metricNames) out[metricVar(name)] = `${metrics[name]}px`;
   out['--ui-hairline'] = `${r(1 / tc.displayScale)}px`;
   out['--ui-display-scale'] = String(tc.displayScale);
+  // Harness evidence (WebKit/macOS vs UIKit): system-ui already applies SF's 'trak' table, so explicit
+  // letter-spacing double-tracks (body text came out 0.43 pt/char narrow). Set to 1 for engines that don't.
+  out['--ui-tracking-scale'] = '0';
   out['--ui-scale-factor-body'] = String(r(preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17));
   out['color-scheme'] = tc.isDark ? 'dark' : 'light';
   return out;

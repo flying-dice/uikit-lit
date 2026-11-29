@@ -296,7 +296,8 @@ export class UIButton extends UIControl {
       default: {
         const font = this.font ? fontDeclarations(this.font) : fontDeclarations('system:15');
         const custom = this.buttonType === 'custom';
-        return html`<div class="content fade ${custom ? '' : 'dims'}" part="content" style="color:${custom ? 'inherit' : fg};${font};gap:4px">
+        // probe: UIButton(type: .system) with a 15 pt title is 30 pt tall (6 pt above/below the label)
+        return html`<div class="content fade ${custom ? '' : 'dims'}" part="content" style="color:${custom ? 'inherit' : fg};${font};gap:4px;min-height:30px">
           ${this.image ? html`<ui-image-view .image=${this.image} tint-color=${fg}></ui-image-view>` : nothing}
           <span class="title" part="title">${this.title || nothing}<slot></slot></span></div>`;
       }

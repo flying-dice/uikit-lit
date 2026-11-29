@@ -62,7 +62,8 @@ export class UIBarButtonItem extends UIControl {
     :host { display: inline-flex; align-items: center; justify-content: center; min-width: 0; height: 100%; outline: none; flex: none; }
     :host([space=flexible]) { flex: 1 1 0; }
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
-    .item.image { min-width: 44px; }
+    /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
+    .item.image::after { content: ''; position: absolute; inset: 0 -10px; }
     :host([highlighted]) .item { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
     .title { ${sysFont(17)} }
     .title.done { ${sysFont(17, 'semibold')} }

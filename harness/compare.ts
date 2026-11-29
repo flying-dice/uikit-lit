@@ -42,15 +42,24 @@ const cssToHex = (c: string) => {
 
 function collect(n: UINode, labels: UINode[], images: UINode[], hiddenAncestor = false) {
   const hidden = hiddenAncestor || n.hidden === true || n.alpha === 0;
-  if (!hidden && n.label && n.label.text) labels.push(n);
+  // UIKit parks offscreen/unlaid-out labels at ±FLT_MAX — not real geometry.
+  const sane = n.frame.every((v) => Math.abs(v) < 1e6);
+  if (!hidden && sane && n.label && n.label.text) labels.push(n);
   if (!hidden && n.image && symbolName(n.image.description)) images.push(n);
   n.subviews?.forEach((s) => collect(s, labels, images, hidden));
 }
 
-function pixelDiff(a: string, b: string, out: string): { mismatch: number; sizeA: [number, number]; sizeB: [number, number] } | null {
+function padPNG(img: PNG, [l, t, r, b]: number[]): PNG {
+  if (!l && !t && !r && !b) return img;
+  const o = new PNG({ width: img.width + l + r, height: img.height + t + b });
+  for (let y = 0; y < img.height; y++) img.data.copy(o.data, ((y + t) * o.width + l) * 4, y * img.width * 4, (y + 1) * img.width * 4);
+  return o;
+}
+
+function pixelDiff(a: string, b: string, out: string, padB: number[] = [0, 0, 0, 0]): { mismatch: number; sizeA: [number, number]; sizeB: [number, number] } | null {
   if (!existsSync(a) || !existsSync(b)) return null;
   const A = PNG.sync.read(readFileSync(a));
-  const B = PNG.sync.read(readFileSync(b));
+  const B = padPNG(PNG.sync.read(readFileSync(b)), padB);
   const w = Math.min(A.width, B.width), h = Math.min(A.height, B.height);
   const crop = (img: PNG) => {
     const o = new PNG({ width: w, height: h });
@@ -81,8 +90,12 @@ for (const idiom of ['pad', 'phone']) {
     const labels: UINode[] = []; const images: UINode[] = [];
     collect(fx.tree, labels, images);
     const used = new Set<number>();
+    const dist = (a: Rect, b: Rect) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const anchors = labels.map((l) => {
-      const idx = (web.texts as WebText[]).findIndex((t, i) => !used.has(i) && t.text === l.label!.text.trim());
+      // Nearest unused web text run with the same text (case-insensitive: UIKit bakes text transforms into the string).
+      const want = l.label!.text.trim().toLowerCase();
+      let idx = -1; let best = Infinity;
+      (web.texts as WebText[]).forEach((t, i) => { if (!used.has(i) && t.text.toLowerCase() === want) { const d = dist(t.rect, l.frame); if (d < best) { best = d; idx = i; } } });
       if (idx < 0) return { kind: 'label', text: l.label!.text, missing: true, uikit: l.frame };
       used.add(idx);
       const t = web.texts[idx] as WebText;
@@ -96,7 +109,8 @@ for (const idiom of ['pad', 'phone']) {
     const usedImg = new Set<number>();
     const symbolAnchors = images.map((im) => {
       const name = symbolName(im.image!.description);
-      const idx = (web.images as WebImage[]).findIndex((w, i) => !usedImg.has(i) && w.name === name);
+      let idx = -1; let bestD = Infinity;
+      (web.images as WebImage[]).forEach((w, i) => { if (!usedImg.has(i) && w.name === name) { const d = dist(w.rect, im.frame); if (d < bestD) { bestD = d; idx = i; } } });
       if (idx < 0) return { kind: 'symbol', name, missing: true, uikit: im.frame };
       usedImg.add(idx);
       const w = web.images[idx] as WebImage;
@@ -107,7 +121,9 @@ for (const idiom of ['pad', 'phone']) {
       const a = join(uikitDir, idiom, 'snapshots', `${id}-${style}.png`);
       const b = join(webDir, idiom, 'snapshots', `${id}-${style}.png`);
       const base = `${idiom}-${id}-${style}`;
-      const d = pixelDiff(a, b, join(reportDir, 'img', `${base}-diff.png`));
+      const scale = idiom === 'pad' ? 2 : 3;
+      const pad = ((web.clipPad ?? [0, 0, 0, 0]) as number[]).map((v) => Math.round(v * scale));
+      const d = pixelDiff(a, b, join(reportDir, 'img', `${base}-diff.png`), pad);
       if (existsSync(a)) copyFileSync(a, join(reportDir, 'img', `${base}-uikit.png`));
       if (existsSync(b)) copyFileSync(b, join(reportDir, 'img', `${base}-web.png`));
       pix[style] = d;

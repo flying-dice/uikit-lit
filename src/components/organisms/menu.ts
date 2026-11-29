@@ -116,6 +116,8 @@ export class UIMenuView extends UIPresentedView {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    // probe: the source control is drawn at 50% while its menu is presented
+    if (changed.has('isPresented') && this.source) this.source.style.opacity = this.isPresented ? '0.5' : '';
     const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
     const mat = this.renderRoot.querySelector('.material') as HTMLElement | null;
     if (clip && mat && !this.corners) {

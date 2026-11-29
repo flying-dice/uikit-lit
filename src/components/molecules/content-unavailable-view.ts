@@ -43,9 +43,9 @@ export class UIContentUnavailableView extends UIView {
     const image = this.image ?? (isSearch ? 'magnifyingglass' : null);
     return html`
       ${isLoading ? html`<ui-activity-indicator-view class="img" indicator-style="medium"></ui-activity-indicator-view>` : nothing}
-      ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} point-size="44" tint-color="secondaryLabel"></ui-image-view>` : nothing}
+      ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} point-size="48" tint-color="secondaryLabel"></ui-image-view>` : nothing}
       ${text ? html`<div part="text" style="${fontDeclarations(isLoading ? 'body' : 'title2.emphasized')};color:var(--ui-color-${isLoading ? 'secondary-label' : 'label'})">${text}</div>` : nothing}
-      ${this.secondaryText ? html`<div class="sec" part="secondary-text" style="${fontDeclarations('body')};color:var(--ui-color-secondary-label)">${this.secondaryText}</div>` : nothing}
+      ${this.secondaryText ? html`<div class="sec" part="secondary-text" style="${fontDeclarations('subheadline')};color:var(--ui-color-secondary-label)">${this.secondaryText}</div>` : nothing}
       ${this.buttonTitle || this.secondaryButtonTitle ? html`<div class="btn">
         ${this.buttonTitle ? html`<ui-button configuration="plain" .title=${this.buttonTitle} @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('buttonTapped', { bubbles: true, composed: true }))}></ui-button>` : nothing}
         ${this.secondaryButtonTitle ? html`<ui-button configuration="plain" button-size="small" .title=${this.secondaryButtonTitle}></ui-button>` : nothing}</div>` : nothing}

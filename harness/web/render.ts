@@ -206,6 +206,7 @@ export function collectGeometry(full: boolean) {
   return {
     root: rel(base), frame: [fr.left - wr.left, fr.top - wr.top, fr.width, fr.height], texts, images,
     clip: full ? { x: wr.left, y: wr.top, width: wr.width, height: wr.height } : { x: fr.left - 16, y: fr.top - 16, width: fr.width + 32, height: fr.height + 32 },
+    viewport: { width: wr.width, height: wr.height },
   };
 }
 

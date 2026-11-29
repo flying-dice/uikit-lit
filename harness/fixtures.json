@@ -805,7 +805,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     },
     {
       "id": "list-width-500",
@@ -833,7 +836,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     },
     {
       "id": "list-width-600",
@@ -861,7 +867,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     },
     {
       "id": "list-width-700",
@@ -889,7 +898,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     },
     {
       "id": "list-width-834",
@@ -917,7 +929,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     },
     {
       "id": "list-width-screen",
@@ -945,7 +960,10 @@
             ]
           }
         ]
-      }
+      },
+      "idioms": [
+        "pad"
+      ]
     }
   ],
   "colorVariants": [

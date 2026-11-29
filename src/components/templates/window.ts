@@ -228,7 +228,10 @@ export class UIWindow extends UIView {
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     UIWindow.keyWindow ??= this;
+    // The status bar clock follows the device time.
+    this.#clockTimer = setInterval(() => this.requestUpdate(), 15_000);
   }
+  #clockTimer: ReturnType<typeof setInterval> | undefined;
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.ro?.disconnect();
@@ -237,6 +240,7 @@ export class UIWindow extends UIView {
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
     if (UIWindow.keyWindow === this) UIWindow.keyWindow = null;
+    clearInterval(this.#clockTimer);
   }
 
   protected override willUpdate(changed: PropertyValues) {
@@ -278,7 +282,7 @@ export class UIWindow extends UIView {
     const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
     const sbH = this.device ? devices[this.device].statusBar : s.top;
     const status = this.drawsSystemChrome && this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
-        <span>${phone ? '9:41' : html`9:41&nbsp;&nbsp;Mon Jun 10`}</span>
+        <span>${phone ? statusBarTime(new Date()) : html`${statusBarTime(new Date())}&nbsp;&nbsp;${statusBarDate(new Date())}`}</span>
         ${hasIsland ? html`<span class="island"></span>` : nothing}
         <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="17" tint-color=${sbColor}></ui-image-view>` : nothing}
           <ui-image-view image="wifi" point-size="15" tint-color=${sbColor}></ui-image-view>
@@ -293,6 +297,21 @@ export class UIWindow extends UIView {
     return html`<div class="content" part="content"><slot></slot></div>${status}${home}${hud}`;
   }
 }
+/**
+ * The status bar clock: the device time in the locale's hour cycle with no AM/PM ("09:41" in en-GB, "9:41" in en-US),
+ * as iOS draws it.
+ */
+export function statusBarTime(date: Date, locale?: string): string {
+  const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
+  const twentyFour = cycle === 'h23' || cycle === 'h24';
+  return new Intl.DateTimeFormat(locale, { hour: twentyFour ? '2-digit' : 'numeric', minute: '2-digit' })
+    .formatToParts(date).filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim();
+}
+/** The iPad status bar date: short weekday, day and month in the locale's order ("Sun 29 Nov" in en-GB). */
+export function statusBarDate(date: Date, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(date).replace(/,/g, '');
+}
+
 define('ui-window', UIWindow);
 // UIApplication.sendAction(_:to:from:for:) with no target goes up the key window's responder chain.
 registerFirstResponderLookup((action) => {

@@ -161,6 +161,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 167 | defaults.dictionaryRepresentation().keys (the launch route's reset clears per-project UI state) | No dictionaryRepresentation() | UserDefaults.dictionaryRepresentation() lists registered, stored and argument values |
 | 168 | collectionView.numberOfSections and numberOfItems(inSection:) (the launch route's scroll=bottom) | Neither existed | UICollectionView.numberOfSections and numberOfItems(inSection), from the data source's snapshot (or the rendered rows) |
 | 169 | sheet.animateChanges { sheet.selectedDetentIdentifier = .large } on a presented sheet (the launch route's detent step) | The configuration was copied when the sheet appeared, so later changes did nothing, and there was no animateChanges | selectedDetentIdentifier moves the presented sheet; animateChanges(_:) runs the changes |
+| 170 | The status bar clock in the parity set (en_GB at 09:41: "09:41", iPad "09:41  Sun 29 Nov") | The status bar always read "9:41" (iPad "9:41  Mon Jun 10") | The status bar shows the device time in the locale's hour cycle without AM/PM, and the iPad adds the short weekday, day and month; it refreshes as the clock moves |
 
 ## Open gaps
 

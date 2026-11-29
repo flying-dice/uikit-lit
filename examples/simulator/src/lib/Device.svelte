@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { devices } from 'uikit-lit';
+  import { devices, postSceneLifecycle } from 'uikit-lit';
   import SpringBoard from './SpringBoard.svelte';
   import { system } from './system';
   import { installedApps, type AppDefinition, type AppContext } from './apps';
@@ -70,6 +70,7 @@
 
   export function launch(app: AppDefinition) {
     let frame = running.get(app.id);
+    const resuming = !!frame && foreground !== app.id;
     if (!frame) {
       frame = document.createElement('div');
       frame.className = 'app-frame';
@@ -80,6 +81,8 @@
     }
     for (const [id, f] of running) f.hidden = id !== app.id;
     foreground = app.id;
+    // A suspended app comes back: its scene enters the foreground (UIScene.willEnterForegroundNotification).
+    if (resuming) postSceneLifecycle('foreground', frame.firstElementChild);
     void zoom(frame, icons.get(app.id), true);
   }
 
@@ -88,11 +91,14 @@
     if (!id) return;
     const frame = running.get(id)!;
     foreground = null;
+    // The home gesture backgrounds the app's scene (UIScene.didEnterBackgroundNotification).
+    postSceneLifecycle('background', frame.firstElementChild);
     await zoom(frame, icons.get(id), false);
     if (foreground !== id) frame.hidden = true;
   }
 
   function terminateAll() {
+    if (foreground) postSceneLifecycle('background', running.get(foreground)?.firstElementChild ?? null);
     for (const f of running.values()) f.remove();
     running.clear();
     foreground = null;

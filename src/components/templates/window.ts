@@ -22,6 +22,7 @@ import { UndoManager } from '../../foundation/undo-manager.js';
 import { UIKeyCommand } from '../../foundation/key-command.js';
 import { registerFirstResponderLookup } from '../../foundation/application.js';
 import { materialCSS } from '../../tokens/materials.js';
+import type { CGRect } from '../../foundation/geometry.js';
 
 /** A text system shortcut: ⌘Z, ⇧⌘Z, ⌘X, ⌘C, ⌘V or ⌘A with no other modifiers. */
 function isTextEditingShortcut(cmd: UIKeyCommand): boolean {
@@ -341,5 +342,28 @@ export class UIDevice {
   readonly systemName = 'iOS';
   /** UIDevice.systemVersion (the SDK the kit ports). */
   readonly systemVersion = '18.6';
+}
+/**
+ * UIScreen (UIScreen.h): the device's screen. On the web that's the window's device screen: the key window's, else the
+ * first <ui-window> in the page (the simulator's device frame).
+ *
+ *   const width = this.view.window?.bounds.size.width ?? UIScreen.main.bounds.size.width;
+ */
+export class UIScreen {
+  /** UIScreen.main */
+  static readonly main = new UIScreen();
+  private get window(): UIWindow | null {
+    return UIWindow.keyWindow?.isConnected ? UIWindow.keyWindow : (typeof document !== 'undefined' && typeof document.querySelector === 'function' ? document.querySelector('ui-window') : null);
+  }
+  /** UIScreen.bounds: the screen's size in points, in the current orientation (zero when there is no window). */
+  get bounds(): CGRect {
+    const size = this.window?.screenSize ?? { width: 0, height: 0 };
+    return { origin: { x: 0, y: 0 }, size: { width: size.width, height: size.height } };
+  }
+  /** UIScreen.scale: points to pixels (the device's, else the display's). */
+  get scale(): number {
+    const device = this.window?.device;
+    return device ? devices[device].scale : (typeof devicePixelRatio !== 'undefined' ? Math.max(1, Math.round(devicePixelRatio)) : 2);
+  }
 }
 declare global { interface HTMLElementTagNameMap { 'ui-window': UIWindow } }

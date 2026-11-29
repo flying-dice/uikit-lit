@@ -58,8 +58,9 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
 **Exit:** spec frozen; catalog lists every API with its status.
 
 ### 1. Swift reference app
-- [ ] XcodeGen project in `examples/projects/uikit` (same toolchain as `probe/`), SwiftData store, seed data
-- [ ] iPhone: tab bar → navigation stacks. iPad: sidebar / split view, with size-class transitions
+- [x] XcodeGen project in `examples/projects/uikit` (same toolchain as `probe/`), JSON store, seed data (M0)
+- [x] iPhone: tab bar → navigation stacks. iPad: sidebar with a managing navigation controller, with size-class
+      transitions (M1)
 - [ ] Projects, issues (create / edit / status / delete), board (drag between columns, plus a non-drag alternative),
       backlog (reorder), pages (tree, markdown reader / editor), search
 - [ ] Context menus, swipe actions, sheets with detents, keyboard shortcuts, undo
@@ -69,17 +70,20 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
 
 ### 2. Close kit gaps
 Expected work, confirmed against the catalog in phase 0:
-- [ ] `UICollectionViewDiffableDataSource` with cell registrations (snapshots, section identifiers, reconfigure)
-- [ ] `UICollectionViewCompositionalLayout`, including orthogonal (horizontal) sections for the board
-- [ ] `UISwipeActionsConfiguration` / `UIContextualAction` (leading and trailing, full swipe)
-- [ ] `UIContextMenuConfiguration` with previews and `UIMenu` / `UIAction` trees, and menus on bar button items
-- [ ] Drag and drop: `UICollectionViewDragDelegate` / `DropDelegate`, list reordering
-- [ ] `UITextView` (multi-line editing), text fields in cells, `UIDatePicker` (compact / inline)
-- [ ] `UISearchController` with scope buttons, integrated into the navigation bar (field aligned with the large title)
+- [x] `UICollectionViewDiffableDataSource` with cell registrations (snapshots, section identifiers, reconfigure)
+- [x] `UICollectionViewCompositionalLayout`, including orthogonal (horizontal) sections for the board
+- [x] `UISwipeActionsConfiguration` / `UIContextualAction` (leading and trailing, full swipe)
+- [x] `UIContextMenuConfiguration` with previews and `UIMenu` / `UIAction` trees, and menus on bar button items
+- [x] Drag and drop: `UICollectionViewDragDelegate` / `DropDelegate`, list reordering
+- [x] `UITextView` (multi-line editing), text fields in cells, `UIDatePicker` (compact / inline)
+- [x] `UISearchController` with scope buttons, integrated into the navigation bar (field aligned with the large title)
 - [ ] Sheet presentation: form sheets, custom detents, `isModalInPresentation`, sheet toolbars
-- [ ] `UIKeyCommand` plus the shortcut discoverability overlay; `UndoManager`
-- [ ] Appearance callbacks from `UITabBarController` and `UISplitViewController`
+- [x] `UIKeyCommand` plus the shortcut discoverability overlay; `UndoManager`
+- [x] Appearance callbacks from `UITabBarController` and `UISplitViewController`
 - [ ] `UILabel` / text style API so content can use Dynamic Type without inline styles
+- [x] Found while mirroring M1: the iOS 18 tab API on the Swift object model, sidebar items, Auto Layout
+      (`NSLayoutConstraint`, anchors, guides; built-in solver), `UIGraphicsImageRenderer` / `UIImageAsset`, child
+      containment, `registerForTraitChanges`, pop-up menu cells, segment editing
 - [ ] Probe fixtures for whatever above can be measured; harness fidelity holds
 
 **Exit:** every catalog entry the Swift app uses is present.
@@ -100,7 +104,7 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** checklist passes; anchors within 1 pt; write-up published.
 
 ### 5. Simulator built-ins to the same bar
-- [ ] Settings drops its inline styles (sample text, slider width), using the kit APIs from phase 2
+- [x] Settings drops its inline styles (sample text, slider width), using the kit APIs from phase 2
 - [ ] More built-ins if time allows (Files, Reminders, Contacts), held to the same rules
 
 ## Parity checklist
@@ -126,9 +130,10 @@ Expected work, confirmed against the catalog in phase 0:
 
 ## Status
 
-- Simulator shell (`examples/simulator`): device frames, home screen, app launch / home gesture, and a Settings app
-  that drives appearance and Dynamic Type.
-- Kit fixes from dogfooding so far (see `examples/DOGFOODING.md`): `viewDidLoad` and appearance callbacks, container
-  accessors, `showDetailViewController`, cell image properties, single selection, and the spring easing bug that broke
-  every navigation push.
-- Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md). Next: phase 1, the Swift reference app.
+- Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md).
+- Phase 1: Swift M0 (store, seed) and M1 (shell, navigation) are on main; M2 (issues) and M3 (board) are in progress.
+  The Swift build's SDK findings are in `examples/projects/uikit/NOTES.md`.
+- Phase 2: the catalog has no missing rows (64 present, 4 partial, 9 deferred). Every kit change found by mirroring is
+  logged in `examples/DOGFOODING.md`.
+- Phase 3: the web mirror of M0–M1 is in progress.
+- Phase 5: Settings meets the no-app-CSS bar.

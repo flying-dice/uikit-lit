@@ -94,6 +94,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 84 | searchController.searchBar.delegate = self and searchBarSearchButtonClicked (Labels Picker: Return creates or toggles) | UISearchBar posted events only; no delegate, no autocapitalizationType | UISearchBarDelegate with UIKit's methods alongside the events; autocapitalizationType passes to the search field |
 | 85 | menu.replacingChildren(_:) (Recent's page rows add Remove from Recent) and primaryAction?.performWithSender(nil, target: nil) (the launch route's bar and segment steps) | Neither existed: menus were rebuilt by hand and actions run by calling handler directly | UIMenu.replacingChildren copies the menu with new children; UIAction.performWithSender runs the handler |
 | 86 | item.primaryAction?.performWithSender(nil, target: nil) on a bar button item (launch route's bar step) | primaryAction was typed as UIAction or any object with a handler, so UIAction's methods weren't reachable | UIControl / UIBarButtonItem.primaryAction is a UIAction, as in UIKit |
+| 87 | textView.adjustsFontForContentSizeCategory = true (Issue Detail description, Issue Editor text view) | Labels and text fields had it; UITextView didn't | UITextView re-scales a UIFontMetrics-scaled font for its content size category, as labels do |
 
 ## Open gaps
 

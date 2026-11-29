@@ -20,7 +20,7 @@ import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
 import { fontDeclarations, attributedRunStyle } from '../shared.js';
-import type { UIFont } from '../../foundation/font.js';
+import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
 export type UITextItemContent = { kind: 'link'; url: string } | { kind: 'textAttachment'; attachment: NSTextAttachment } | { kind: 'tag'; tag: string };
@@ -69,10 +69,13 @@ export class UITextView extends UIView {
     isScrollEnabled: { type: Boolean, attribute: 'scroll-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     textContainerInset: { attribute: false },
     autocapitalizationType: { attribute: 'autocapitalization-type' },
+    adjustsFontForContentSizeCategory: { type: Boolean, attribute: 'adjusts-font-for-content-size-category' },
   };
   text = '';
   attributedText: NSAttributedString | null = null;
   font: string | UIFont | null = null;
+  /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the text view's content size category. */
+  adjustsFontForContentSizeCategory = false;
   textColor: string | UIColor | null = null;
   textAlignment: 'natural' | 'left' | 'center' | 'right' | 'justified' = 'natural';
   isEditable = true;
@@ -202,7 +205,8 @@ export class UITextView extends UIView {
     // textContainer.lineFragmentPadding (5 pt by default) on both sides, as UITextView lays out text.
     const fragment = this.textContainer.lineFragmentPadding;
     const padding = `padding:${inset.top}px ${inset.right + fragment}px ${inset.bottom}px ${inset.left + fragment}px`;
-    const base = `${fontDeclarations(this.font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
+    const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
+    const base = `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}

@@ -27,7 +27,7 @@
  * Events: didSelectTab { identifier, tab }.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { UIView, define, closestKind, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
+import { UIView, define, closestKind, closestComposed, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
@@ -423,6 +423,8 @@ export class UITabBarController extends UIView {
   }
 
   static override styles = [UIView.baseStyles, css`
+    /* The root tab bar controller can become first responder (key commands, undo); it shows no focus ring. */
+    :host(:focus) { outline: none; }
     :host { display: block; position: relative; height: 100%; overflow: hidden; --_tbc-safe-area-bottom: var(--ui-safe-area-bottom, 0px); }
     /* The bottom tab bar extends the children's bottom safe area (UIKit adds it to their safeAreaInsets), so content
        scrolls clear of it and empty states centre above it. */
@@ -436,6 +438,29 @@ export class UITabBarController extends UIView {
     ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
   `];
+
+  // MARK: Appearance (UIViewController)
+
+  /**
+   * viewWillAppear(_:) / viewDidAppear(_:) / viewWillDisappear(_:) / viewDidDisappear(_:) — override points for the
+   * tab bar controller's own appearance. As the window's root controller (window.rootViewController) it appears once
+   * it is first on screen; presented, the presentation calls them. Its tabs' content gets its own calls from tab
+   * switches and from its navigation controllers.
+   */
+  viewWillAppear(_animated: boolean): void {}
+  viewDidAppear(_animated: boolean): void {}
+  viewWillDisappear(_animated: boolean): void {}
+  viewDidDisappear(_animated: boolean): void {}
+  /** @internal Set while presented: the presentation calls the appearance methods. */
+  appearanceDrivenByPresentation = false;
+  #appeared = false;
+
+  /** The window's root controller: not inside another controller, a sheet or a popover. */
+  private get isRootViewController(): boolean {
+    if (this.appearanceDrivenByPresentation) return false;
+    const kinds: UIKitKind[] = ['viewController', 'navigationController', 'tabBarController', 'splitViewController'];
+    return kinds.every((k) => !closestKind(this, k)) && !closestComposed(this, 'ui-sheet, ui-popover');
+  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -515,6 +540,13 @@ export class UITabBarController extends UIView {
     }
     // Appearance callbacks for the tab switch, now that the new content is attached (after its viewDidLoad) and shown.
     if (appearance) { appearance.to?.viewWillAppear?.(false); appearance.from?.viewDidDisappear?.(false); appearance.to?.viewDidAppear?.(false); }
+
+    // As the window's root controller, its own first appearance once it is on screen (after its first tab's content).
+    if (!this.#appeared && this.isRootViewController && this.checkVisibility()) {
+      this.#appeared = true;
+      this.viewWillAppear(false);
+      this.viewDidAppear(false);
+    }
   }
 
   /** What appears when a tab is selected: its view controller (or navigation controller), or a group's managing stack. */

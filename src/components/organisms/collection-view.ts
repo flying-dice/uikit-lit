@@ -365,6 +365,11 @@ export class UICollectionView extends UIView {
    */
   alwaysBounceVertical = false;
   alwaysBounceHorizontal = false;
+  /**
+   * UIScrollView.scrollsToTop: in UIKit a status-bar tap scrolls the one scroll view that has it. The web has no
+   * status-bar tap, so it's kept for parity and does nothing.
+   */
+  scrollsToTop = true;
 
   /** UICollectionView.selfSizingInvalidation (cells always size to their content here; kept for parity). */
   selfSizingInvalidation: 'disabled' | 'enabled' | 'enabledIncludingConstraints' = 'enabled';

@@ -120,8 +120,10 @@ Latest probe run (iOS 18.6 simulators, scored as described below; per-fixture ta
 
 | | fixtures | median pixel mismatch | ≤ 1 % | worst | median text-anchor Δ |
 |---|---|---|---|---|---|
-| iPad Pro 13" (M4) | 58 | 0.14 % | 52 | 3.1 % (tab bar) | 0.56 pt |
-| iPhone 16 Pro | 48 | 0.08 % | 41 | 3.3 % (tab bar) | 0.33 pt |
+| iPad Pro 13" (M4) | 63 | 0.12 % | 56 | 3.1 % (tab bar) | 0.68 pt |
+| iPhone 16 Pro | 51 | 0.08 % | 43 | 3.3 % (tab bar) | 0.36 pt |
+
+On the 58 iPad / 48 iPhone fixtures of the previous run, the median text-anchor Δ is unchanged (0.56 / 0.33 pt) and no fixture got worse. The five newer fixtures are deliberately harder and raise the overall median: bars with two items per side, a segmented control at intrinsic size, list accessories, the tab sidebar's collapsed state, and the iPad action-sheet popover.
 
 The remaining outliers are bar materials (UIKit's luminance-curve filter is approximated with CSS filter functions), the large activity indicator's spoke shading, and symbols (stand-in glyphs, see Known limits).
 
@@ -131,7 +133,7 @@ The remaining outliers are bar materials (UIKit's luminance-curve filter is appr
 * `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's path elements in all 12 test cases (Hausdorff ≤ 0.006 pt). Non-clamped cases use UIKit's exact control-point table. The clamped (near-capsule) regime is interpolated bilinearly from a probed per-corner grid of 91 samples.
 * List section insets track the list's own width, as UIKit's layout margins do (probed width sweep 320–1032 pt).
 * Over 120 layout metrics per idiom, measured from real view trees: bars, controls, buttons by size, list cells/headers/footers, sidebar, the iPadOS 18 floating tab bar, alerts, sheets (including the receded presenting card) and safe areas.
-* Symbol image views are sized from the probed `UIImage.size` for each symbol scale and weight. Buttons, bars and cells display symbols at large scale (frame equals the probed box exactly), and tab bars at 18 pt large scale.
+* Symbol image views are sized from the probed `UIImage.size` for each symbol scale and weight. Buttons, bars and cells display symbols at large scale (frame equals the probed box exactly). The configurations bars ask for (UITabBar's 18 pt medium large, the floating tab bar's 17 pt medium) are probed exactly, not scaled.
 
 **Why two engines.** `harness/web/backdrop-lab.html` checks which ancestor setups cut a `backdrop-filter` off from the content behind it, and the capture step writes the result to `web/backdrop-lab.json`. In Chrome it behaves as the Backdrop Root spec says: only `clip-path` and `opacity` cut it off. WebKit behaves the same way, headless or headed, when the lab is read from a composited `page.screencast` frame. However, Playwright's WebKit `page.screenshot()` paints the page in software instead of capturing the compositor, and it leaves `backdrop-filter` elements out entirely: an alert's material platter simply vanishes. The composited frames come only as 1× JPEG, which is not enough to score @2x/@3x fixtures. Text metrics are scored in WebKit. Any fixture whose UIKit tree contains a `_UIVisualEffectBackdropView` (bars, alerts, menus, sheets) is scored in Chrome, which also renders `system-ui` as SF Pro on macOS.
 

@@ -69,6 +69,14 @@ const generated: Record<string, unknown> = {
       20,
       "probe:nav-bar-back:bar.maxX − Done.maxX"
     ],
+    "navigationBarInterItemSpacing": [
+      8,
+      "probe:nav-bar-items:Edit button.minX − Cancel button.maxX"
+    ],
+    "barButtonItemImagePaddingH": [
+      11,
+      "probe:nav-bar-items:share glyph.minX − button.minX"
+    ],
     "toolbarHeight": [
       50,
       "probe:toolbar:UIToolbar.height"
@@ -153,6 +161,10 @@ const generated: Record<string, unknown> = {
       0.08,
       "probe:tab-bar-controller:selection shadowOpacity"
     ],
+    "floatingTabBarSidebarButtonWidth": [
+      56,
+      "probe:tab-bar-controller-sidebar-hidden:sidebar UIButton width"
+    ],
     "switchWidth": [
       51,
       "probe:switch-on:width"
@@ -196,6 +208,14 @@ const generated: Record<string, unknown> = {
     "segmentedControlFontSize": [
       13,
       "probe:segmented:UISegmentLabel pointSize"
+    ],
+    "segmentedControlSegmentPaddingH": [
+      9.5,
+      "probe:segmented-fit:(segment width − widest label width) / 2"
+    ],
+    "segmentedControlDividerHeight": [
+      18,
+      "probe:segmented:divider image painted height"
     ],
     "progressViewHeight": [
       4,
@@ -397,6 +417,18 @@ const generated: Record<string, unknown> = {
       18,
       "probe:list:checkmark height"
     ],
+    "listAccessorySpacing": [
+      7,
+      "probe:list-accessories:disclosure.minX − detail.maxX"
+    ],
+    "disclosureAccessoryWidth": [
+      14,
+      "probe:list-accessories:_UICollectionViewListAccessoryDisclosure width"
+    ],
+    "detailAccessorySize": [
+      26,
+      "probe:list-accessories:_UICollectionViewListAccessoryControl width"
+    ],
     "listPlainHeaderHeight": [
       26,
       "probe:list-plain:header height"
@@ -452,6 +484,10 @@ const generated: Record<string, unknown> = {
     "sidebarHeaderTextLeading": [
       8,
       "probe:list-sidebar:header text minX − cell.minX"
+    ],
+    "sidebarWidth": [
+      320,
+      "probe:tab-bar-controller-sidebar:sidebar UICollectionView width"
     ],
     "sheetMediumHeight": [
       358.5,
@@ -514,6 +550,14 @@ const generated: Record<string, unknown> = {
         1032,
         16
       ]
+    ],
+    "menuRowInsetH": [
+      16,
+      "probe:menu:row label minX − platter minX"
+    ],
+    "actionSheetPopoverWidth": [
+      304,
+      "probe:action-sheet-popover:_UIPopoverView width"
     ],
     "alertWidth": [
       270,
@@ -613,6 +657,14 @@ const generated: Record<string, unknown> = {
       16,
       "probe:nav-bar-back:bar.maxX − Done.maxX"
     ],
+    "navigationBarInterItemSpacing": [
+      8,
+      "probe:nav-bar-items:Edit button.minX − Cancel button.maxX"
+    ],
+    "barButtonItemImagePaddingH": [
+      11,
+      "probe:nav-bar-items:share glyph.minX − button.minX"
+    ],
     "toolbarHeight": [
       44,
       "probe:toolbar:UIToolbar.height"
@@ -692,6 +744,14 @@ const generated: Record<string, unknown> = {
     "segmentedControlFontSize": [
       13,
       "probe:segmented:UISegmentLabel pointSize"
+    ],
+    "segmentedControlSegmentPaddingH": [
+      9.667,
+      "probe:segmented-fit:(segment width − widest label width) / 2"
+    ],
+    "segmentedControlDividerHeight": [
+      18,
+      "probe:segmented:divider image painted height"
     ],
     "progressViewHeight": [
       4,
@@ -893,6 +953,18 @@ const generated: Record<string, unknown> = {
       17.333,
       "probe:list:checkmark height"
     ],
+    "listAccessorySpacing": [
+      7.166,
+      "probe:list-accessories:disclosure.minX − detail.maxX"
+    ],
+    "disclosureAccessoryWidth": [
+      14,
+      "probe:list-accessories:_UICollectionViewListAccessoryDisclosure width"
+    ],
+    "detailAccessorySize": [
+      25.667,
+      "probe:list-accessories:_UICollectionViewListAccessoryControl width"
+    ],
     "listPlainHeaderHeight": [
       26,
       "probe:list-plain:header height"
@@ -959,6 +1031,10 @@ const generated: Record<string, unknown> = {
         20
       ]
     ],
+    "menuRowInsetH": [
+      16,
+      "probe:menu:row label minX − platter minX"
+    ],
     "alertWidth": [
       270,
       "probe:alert-two-actions:card width"
@@ -1005,7 +1081,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          21.5
+        ],
+        "18-medium-large": [
+          24.5,
+          29
+        ]
+      }
     },
     "arrow.down": {
       "medium": [
@@ -1023,7 +1109,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         17.5,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          17,
+          19
+        ],
+        "18-medium-large": [
+          23.5,
+          25.5
+        ]
+      }
     },
     "arrow.up": {
       "medium": [
@@ -1041,7 +1137,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         17.5,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          17,
+          19
+        ],
+        "18-medium-large": [
+          23.5,
+          25.5
+        ]
+      }
     },
     "bell": {
       "medium": [
@@ -1059,7 +1165,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19.5,
         21
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27,
+          28
+        ]
+      }
     },
     "bell.fill": {
       "medium": [
@@ -1077,7 +1193,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19.5,
         21
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          21
+        ],
+        "18-medium-large": [
+          27,
+          28
+        ]
+      }
     },
     "calendar": {
       "medium": [
@@ -1095,7 +1221,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21,
+          18.5
+        ],
+        "18-medium-large": [
+          29,
+          25
+        ]
+      }
     },
     "checkmark": {
       "medium": [
@@ -1113,7 +1249,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19,
         18
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          17.5
+        ],
+        "18-medium-large": [
+          26,
+          23.5
+        ]
+      }
     },
     "checkmark.circle.fill": {
       "medium": [
@@ -1131,7 +1277,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "chevron.backward": {
       "medium": [
@@ -1149,7 +1305,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         13,
         18
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          12.5,
+          18
+        ],
+        "18-medium-large": [
+          17.5,
+          24
+        ]
+      }
     },
     "chevron.down": {
       "medium": [
@@ -1167,7 +1333,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19,
         12
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          11.5
+        ],
+        "18-medium-large": [
+          26,
+          15.5
+        ]
+      }
     },
     "chevron.forward": {
       "medium": [
@@ -1185,7 +1361,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         13,
         18
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          12.5,
+          18
+        ],
+        "18-medium-large": [
+          17.5,
+          24
+        ]
+      }
     },
     "chevron.up": {
       "medium": [
@@ -1203,7 +1389,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19,
         12
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          11.5
+        ],
+        "18-medium-large": [
+          26,
+          15.5
+        ]
+      }
     },
     "chevron.up.chevron.down": {
       "medium": [
@@ -1221,7 +1417,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         16,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          16,
+          20
+        ],
+        "18-medium-large": [
+          22,
+          26.5
+        ]
+      }
     },
     "circle": {
       "medium": [
@@ -1239,7 +1445,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "clock": {
       "medium": [
@@ -1257,7 +1473,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "doc.on.doc": {
       "medium": [
@@ -1275,7 +1501,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         24.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21.5,
+          24.5
+        ],
+        "18-medium-large": [
+          29.5,
+          33
+        ]
+      }
     },
     "ellipsis": {
       "medium": [
@@ -1293,7 +1529,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19,
         7
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          6.5
+        ],
+        "18-medium-large": [
+          25,
+          8.5
+        ]
+      }
     },
     "ellipsis.circle": {
       "medium": [
@@ -1311,7 +1557,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "folder": {
       "medium": [
@@ -1329,7 +1585,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         23.5,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          23.5,
+          18.5
+        ],
+        "18-medium-large": [
+          32,
+          25
+        ]
+      }
     },
     "folder.fill": {
       "medium": [
@@ -1347,7 +1613,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         23.5,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          23.5,
+          18.5
+        ],
+        "18-medium-large": [
+          32,
+          25
+        ]
+      }
     },
     "gear": {
       "medium": [
@@ -1365,7 +1641,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         22,
         22
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          22,
+          21.5
+        ],
+        "18-medium-large": [
+          29,
+          29
+        ]
+      }
     },
     "gearshape": {
       "medium": [
@@ -1383,7 +1669,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21.5,
+          21
+        ],
+        "18-medium-large": [
+          28.5,
+          28.5
+        ]
+      }
     },
     "heart": {
       "medium": [
@@ -1401,7 +1697,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21,
+          19
+        ],
+        "18-medium-large": [
+          29,
+          25
+        ]
+      }
     },
     "heart.fill": {
       "medium": [
@@ -1419,7 +1725,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21,
+          19
+        ],
+        "18-medium-large": [
+          29,
+          25
+        ]
+      }
     },
     "house": {
       "medium": [
@@ -1437,7 +1753,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         25,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          24.5,
+          21
+        ],
+        "18-medium-large": [
+          33.5,
+          28
+        ]
+      }
     },
     "house.fill": {
       "medium": [
@@ -1455,7 +1781,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         25,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          24.5,
+          21
+        ],
+        "18-medium-large": [
+          33.5,
+          28
+        ]
+      }
     },
     "info.circle": {
       "medium": [
@@ -1473,7 +1809,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "line.3.horizontal": {
       "medium": [
@@ -1491,7 +1837,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         12.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21.5,
+          12
+        ],
+        "18-medium-large": [
+          29.5,
+          16.5
+        ]
+      }
     },
     "list.bullet": {
       "medium": [
@@ -1509,7 +1865,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         16
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21.5,
+          16
+        ],
+        "18-medium-large": [
+          29.5,
+          21
+        ]
+      }
     },
     "magnifyingglass": {
       "medium": [
@@ -1527,7 +1893,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21,
         20
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20
+        ],
+        "18-medium-large": [
+          27.5,
+          26.5
+        ]
+      }
     },
     "mic.fill": {
       "medium": [
@@ -1545,7 +1921,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18.5,
         22
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          21.5
+        ],
+        "18-medium-large": [
+          24,
+          29
+        ]
+      }
     },
     "minus": {
       "medium": [
@@ -1563,7 +1949,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18.5,
         5.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          5
+        ],
+        "18-medium-large": [
+          25,
+          6.5
+        ]
+      }
     },
     "minus.circle.fill": {
       "medium": [
@@ -1581,7 +1977,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "music.note": {
       "medium": [
@@ -1599,7 +2005,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         15,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          14.5,
+          20
+        ],
+        "18-medium-large": [
+          20,
+          27
+        ]
+      }
     },
     "pencil": {
       "medium": [
@@ -1617,7 +2033,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18.5,
         17.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          17
+        ],
+        "18-medium-large": [
+          24,
+          23
+        ]
+      }
     },
     "person": {
       "medium": [
@@ -1635,7 +2061,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          18.5
+        ],
+        "18-medium-large": [
+          26,
+          25
+        ]
+      }
     },
     "person.crop.circle": {
       "medium": [
@@ -1653,7 +2089,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "person.fill": {
       "medium": [
@@ -1671,7 +2117,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18.5,
         18.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18.5,
+          18.5
+        ],
+        "18-medium-large": [
+          25.5,
+          24.5
+        ]
+      }
     },
     "photo": {
       "medium": [
@@ -1689,7 +2145,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         24,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          24,
+          18.5
+        ],
+        "18-medium-large": [
+          33,
+          25
+        ]
+      }
     },
     "plus": {
       "medium": [
@@ -1707,7 +2173,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18.5,
         17.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          17
+        ],
+        "18-medium-large": [
+          25,
+          23
+        ]
+      }
     },
     "plus.circle": {
       "medium": [
@@ -1725,7 +2201,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "plus.circle.fill": {
       "medium": [
@@ -1743,7 +2229,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     },
     "sidebar.left": {
       "medium": [
@@ -1761,7 +2257,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         24,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          24,
+          18.5
+        ],
+        "18-medium-large": [
+          33,
+          25
+        ]
+      }
     },
     "square.and.arrow.up": {
       "medium": [
@@ -1779,7 +2285,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         19.5,
         24
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19,
+          23.5
+        ],
+        "18-medium-large": [
+          26.5,
+          31.5
+        ]
+      }
     },
     "square.and.pencil": {
       "medium": [
@@ -1797,7 +2313,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         21.5,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          21,
+          21
+        ],
+        "18-medium-large": [
+          28.5,
+          28.5
+        ]
+      }
     },
     "square.grid.2x2": {
       "medium": [
@@ -1815,7 +2341,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20,
         19
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19.5,
+          18.5
+        ],
+        "18-medium-large": [
+          27,
+          25
+        ]
+      }
     },
     "star": {
       "medium": [
@@ -1833,7 +2369,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         22.5,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          22,
+          21
+        ],
+        "18-medium-large": [
+          29.5,
+          28.5
+        ]
+      }
     },
     "star.fill": {
       "medium": [
@@ -1851,7 +2397,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         22.5,
         21.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          22,
+          21
+        ],
+        "18-medium-large": [
+          29.5,
+          28.5
+        ]
+      }
     },
     "trash": {
       "medium": [
@@ -1869,7 +2425,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20,
         22
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          19.5,
+          22
+        ],
+        "18-medium-large": [
+          25.5,
+          29.5
+        ]
+      }
     },
     "xmark": {
       "medium": [
@@ -1887,7 +2453,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         18,
         17
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          18,
+          17
+        ],
+        "18-medium-large": [
+          24.5,
+          22.5
+        ]
+      }
     },
     "xmark.circle.fill": {
       "medium": [
@@ -1905,7 +2481,17 @@ const generated: Record<string, unknown> = {
       "semibold": [
         20.5,
         20.5
-      ]
+      ],
+      "exact": {
+        "17-medium-medium": [
+          20.5,
+          20.5
+        ],
+        "18-medium-large": [
+          27.5,
+          27.5
+        ]
+      }
     }
   },
   "bezier": [

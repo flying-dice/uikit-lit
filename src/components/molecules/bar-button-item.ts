@@ -1,0 +1,105 @@
+/**
+ * <ui-bar-button-item> — UIBarButtonItem (UIBarButtonItem.h)
+ *
+ * system-item: any UIBarButtonItem.SystemItem (done, cancel, edit, save, add, flexibleSpace,
+ * fixedSpace, compose, reply, action, organize, bookmarks, search, refresh, stop, camera,
+ * trash, play, pause, rewind, fastForward, undo, redo, close).
+ * item-style: plain | done (UIBarButtonItem.style — renamed, `style` is the CSS attribute).
+ * Bar items use fixed 17 pt text (bars don't scale with Dynamic Type) and symbols at
+ * SymbolConfiguration(textStyle: .body, scale: .large).
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIControl } from '../../foundation/control.js';
+import { define } from '../../foundation/view.js';
+import { cssColor } from '../../foundation/color.js';
+import { presentMenu, type UIMenu } from '../../foundation/menu.js';
+import { sysFont, behaviors } from '../shared.js';
+import '../atoms/image-view.js';
+import '../../foundation/shape.js';
+
+export type UIBarButtonSystemItem =
+  | 'done' | 'cancel' | 'edit' | 'save' | 'add' | 'flexibleSpace' | 'fixedSpace' | 'compose' | 'reply'
+  | 'action' | 'organize' | 'bookmarks' | 'search' | 'refresh' | 'stop' | 'camera' | 'trash' | 'play'
+  | 'pause' | 'rewind' | 'fastForward' | 'undo' | 'redo' | 'pageCurl' | 'close' | 'writingTools';
+export type UIBarButtonItemStyle = 'plain' | 'bordered' | 'done';
+
+/** SystemItem → (localized title | SF Symbol, emphasized). EST symbol names pending probe (UIImage.description). */
+export const systemItemContent: Record<UIBarButtonSystemItem, { title?: string; image?: string; done?: boolean }> = {
+  done: { title: 'Done', done: true }, cancel: { title: 'Cancel' }, edit: { title: 'Edit' }, save: { title: 'Save', done: true },
+  add: { image: 'plus' }, flexibleSpace: {}, fixedSpace: {}, compose: { image: 'square.and.pencil' },
+  reply: { image: 'arrowshape.turn.up.left' }, action: { image: 'square.and.arrow.up' }, organize: { image: 'folder' },
+  bookmarks: { image: 'book' }, search: { image: 'magnifyingglass' }, refresh: { image: 'arrow.clockwise' },
+  stop: { image: 'xmark' }, camera: { image: 'camera' }, trash: { image: 'trash' }, play: { image: 'play.fill' },
+  pause: { image: 'pause.fill' }, rewind: { image: 'backward.fill' }, fastForward: { image: 'forward.fill' },
+  undo: { image: 'arrow.uturn.backward' }, redo: { image: 'arrow.uturn.forward' }, pageCurl: { image: 'book' },
+  close: { image: 'xmark' }, writingTools: { image: 'apple.writing.tools' },
+};
+
+export class UIBarButtonItem extends UIControl {
+  static override properties = {
+    ...UIControl.properties,
+    title: {},
+    image: {},
+    systemItem: { attribute: 'system-item' },
+    itemStyle: { attribute: 'item-style' },
+    width: { type: Number },
+    menu: { attribute: false },
+    changesSelectionAsPrimaryAction: { type: Boolean, attribute: 'changes-selection-as-primary-action' },
+    isHidden: { type: Boolean, attribute: 'is-hidden' },
+  };
+  override title = '';
+  image: string | null = null;
+  systemItem: UIBarButtonSystemItem | null = null;
+  itemStyle: UIBarButtonItemStyle = 'plain';
+  width = 0;
+  menu: UIMenu | null = null;
+  changesSelectionAsPrimaryAction = false;
+  isHidden = false;
+
+  get isSpace() { return this.systemItem === 'flexibleSpace' || this.systemItem === 'fixedSpace'; }
+
+  static override styles = [UIControl.baseStyles, css`
+    :host { display: inline-flex; align-items: center; justify-content: center; min-width: 0; height: 100%; outline: none; flex: none; }
+    :host([space=flexible]) { flex: 1 1 0; }
+    .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
+    .item.image { min-width: 44px; }
+    :host([highlighted]) .item { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
+    .title { ${sysFont(17)} }
+    .title.done { ${sysFont(17, 'semibold')} }
+    :host([selected]) .item { --_fg: #fff; }
+    .sel { position: absolute; inset: 7px -6px; }
+    :host(:focus-visible) .item { outline: 2px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); border-radius: 8px; }
+  `];
+
+  override sendActions(event: Parameters<UIControl['sendActions']>[0], detail?: unknown) {
+    if (event === 'primaryActionTriggered' && this.menu) presentMenu(this.menu, this);
+    if (event === 'primaryActionTriggered' && this.changesSelectionAsPrimaryAction) this.isSelected = !this.isSelected;
+    super.sendActions(event, detail);
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    if (this.systemItem === 'flexibleSpace') this.setAttribute('space', 'flexible');
+    else if (this.systemItem === 'fixedSpace') this.setAttribute('space', 'fixed');
+    else this.removeAttribute('space');
+    this.style.display = this.isHidden ? 'none' : '';
+    if (!this.isSpace) this.setAttribute('role', 'button'); else this.removeAttribute('role');
+    if (this.systemItem === 'fixedSpace') this.style.width = `${this.width}px`;
+  }
+
+  protected override render() {
+    if (this.isSpace) return nothing;
+    const sys = this.systemItem ? systemItemContent[this.systemItem] : {};
+    const title = this.title || sys.title || '';
+    const image = this.image ?? sys.image ?? null;
+    const done = this.itemStyle === 'done' || sys.done;
+    const fg = this.effectivelyEnabled ? (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)') : 'var(--ui-color-tertiary-label)';
+    const showImage = image && !title;
+    return html`<span class="item ${showImage ? 'image' : ''}" part="item" style="--_fg:${fg};${this.width && !this.isSpace ? `width:${this.width}px` : ''}">
+      ${this.isSelected ? html`<ui-shape class="sel" radius="8" fill=${fg}></ui-shape>` : nothing}
+      ${showImage ? html`<ui-image-view .image=${image} text-style="body" symbol-scale="large" tint-color=${this.isSelected ? '#fff' : fg}></ui-image-view>` : nothing}
+      ${title ? html`<span class="title ${done ? 'done' : ''}" part="title">${title}</span>` : nothing}<slot></slot></span>`;
+  }
+}
+define('ui-bar-button-item', UIBarButtonItem);
+declare global { interface HTMLElementTagNameMap { 'ui-bar-button-item': UIBarButtonItem } }

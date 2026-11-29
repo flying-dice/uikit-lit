@@ -1,0 +1,123 @@
+name: UIKit probe
+
+# Runs real UIKit (iOS 18 simulators) to extract ground-truth metrics, colors, fonts,
+# materials and snapshots for every fixture in harness/fixtures.json, then renders the
+# same fixtures with uikit-lit in WebKit and diffs them. Results are force-pushed to the
+# `probe-results` branch so they can be pulled without the Actions API.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'probe/**'
+      - 'harness/**'
+      - 'src/**'
+      - '.github/workflows/probe.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      OUT: ${{ github.workspace }}/probe-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode with the iOS 18 SDK
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_16.4*.app /Applications/Xcode_16.3*.app /Applications/Xcode_16*.app 2>/dev/null | head -1)
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          mkdir -p "$OUT"
+          xcodebuild -version > "$OUT/xcode-version.txt"
+          xcrun simctl list runtimes > "$OUT/runtimes.txt"
+
+      - name: Generate Xcode project
+        working-directory: probe
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build probe app
+        working-directory: probe
+        run: |
+          set -o pipefail
+          xcodebuild -project UIKitProbe.xcodeproj -target UIKitProbe -sdk iphonesimulator -arch arm64 \
+            -configuration Debug SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$OUT/build.log" | grep -E "error:|warning: .*(deprecated|isolated)|BUILD" || true
+          test -d build/Debug-iphonesimulator/UIKitProbe.app
+
+      - name: Create simulators
+        run: |
+          python3 - <<'PY' > "$OUT/devices.env"
+          import json, subprocess
+          j = lambda *a: json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', *a, '-j']))
+          rts = [r for r in j('runtimes')['runtimes'] if r['platform'] == 'iOS' and r['version'].startswith('18.') and r['isAvailable']]
+          rt = sorted(rts, key=lambda r: [int(x) for x in r['version'].split('.')])[-1]
+          types = {t['name']: t['identifier'] for t in j('devicetypes')['devicetypes']}
+          def pick(*names):
+              for n in names:
+                  if n in types: return types[n]
+              raise SystemExit('no device type among %s' % (names,))
+          pad = subprocess.check_output(['xcrun', 'simctl', 'create', 'probe-pad', pick('iPad Pro 13-inch (M4)', 'iPad Pro (12.9-inch) (6th generation)'), rt['identifier']]).decode().strip()
+          phone = subprocess.check_output(['xcrun', 'simctl', 'create', 'probe-phone', pick('iPhone 16 Pro', 'iPhone 15 Pro'), rt['identifier']]).decode().strip()
+          print(f"PAD={pad}\nPHONE={phone}\nRUNTIME={rt['identifier']}\nRUNTIME_VERSION={rt['version']}")
+          PY
+          cat "$OUT/devices.env"
+          cat "$OUT/devices.env" >> "$GITHUB_ENV"
+
+      - name: Run probe on iPad
+        timeout-minutes: 20
+        run: |
+          APP=probe/build/Debug-iphonesimulator/UIKitProbe.app
+          xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b
+          xcrun simctl status_bar "$PAD" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$PAD" "$APP"
+          mkdir -p "$OUT/pad"
+          SIMCTL_CHILD_PROBE_OUT="$OUT/pad" xcrun simctl launch --console-pty --terminate-running-process "$PAD" dev.flyingdice.UIKitProbe 2>&1 | tee "$OUT/pad/console.log"
+          xcrun simctl shutdown "$PAD" || true
+
+      - name: Run probe on iPhone
+        timeout-minutes: 20
+        run: |
+          APP=probe/build/Debug-iphonesimulator/UIKitProbe.app
+          xcrun simctl boot "$PHONE"; xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$PHONE" "$APP"
+          mkdir -p "$OUT/phone"
+          SIMCTL_CHILD_PROBE_OUT="$OUT/phone" xcrun simctl launch --console-pty --terminate-running-process "$PHONE" dev.flyingdice.UIKitProbe 2>&1 | tee "$OUT/phone/console.log"
+          xcrun simctl shutdown "$PHONE" || true
+
+      - name: Render uikit-lit fixtures in WebKit and compare
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f package.json ] && [ -f harness/capture-web.ts ]; then
+            npm ci
+            npx playwright-core install webkit || npx playwright install webkit
+            npx tsx harness/capture-web.ts --out "$OUT/web" 2>&1 | tee "$OUT/web-capture.log"
+            npx tsx harness/compare.ts --uikit "$OUT" --web "$OUT/web" --report "$OUT/report" 2>&1 | tee "$OUT/compare.log"
+          fi
+
+      - name: Publish results to probe-results branch
+        if: always()
+        run: |
+          git config user.name "uikit-probe"
+          git config user.email "uikit-probe@users.noreply.github.com"
+          cp -R "$OUT" /tmp/results
+          echo "${GITHUB_SHA}" > /tmp/results/SOURCE_SHA
+          git checkout --orphan probe-results-tmp
+          git rm -rf --quiet . || true
+          rm -rf ./* .github probe harness 2>/dev/null || true
+          cp -R /tmp/results/. .
+          git add -A
+          git commit -qm "Probe results for ${GITHUB_SHA}"
+          git push -f origin HEAD:probe-results

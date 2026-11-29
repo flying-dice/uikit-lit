@@ -1,0 +1,177 @@
+/**
+ * <ui-tab-bar> — UITabBar (UITabBar.h) with <ui-tab-bar-item> — UITabBarItem (UITabBarItem.h)
+ * <ui-floating-tab-bar> — the iPadOS 18 floating tab bar UITabBarController shows in
+ *   regular width (UIKit's private _UIFloatingTabBar), used by <ui-tab-bar-controller>.
+ *
+ * UITabBar layout follows traits like UIKit: phone + regular height → stacked items
+ * (image over 10 pt title, 49 pt bar); compact height or pad idiom → inline items.
+ * Events: didSelectItem (UITabBarDelegate tabBar:didSelectItem:).
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { cssColor } from '../../foundation/color.js';
+import { materialCSS } from '../../tokens/materials.js';
+import { sysFont } from '../shared.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import '../atoms/image-view.js';
+import '../../foundation/shape.js';
+
+export class UITabBarItem extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    title: {},
+    image: {},
+    selectedImage: { attribute: 'selected-image' },
+    badgeValue: { attribute: 'badge-value' },
+    badgeColor: { attribute: 'badge-color' },
+    isEnabled: { type: Boolean, attribute: 'is-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    tag: { type: Number },
+    identifier: {},
+  };
+  override title = '';
+  image: string | null = null;
+  selectedImage: string | null = null;
+  badgeValue: string | null = null;
+  badgeColor: string | null = null;
+  isEnabled = true;
+  tag = 0;
+  identifier: string | null = null;
+  // Items are data; the bar renders them.
+  static override styles = [UIView.baseStyles, css`:host { display: none; }`];
+  protected override updated(c: PropertyValues) { super.updated(c); (this.parentElement as UITabBar | null)?.requestUpdate?.(); }
+  protected override render() { return nothing; }
+}
+define('ui-tab-bar-item', UITabBarItem);
+
+function badge(value: string, color: string | null) {
+  return html`<span class="badge" part="badge" style="background:${cssColor(color, 'var(--ui-color-system-red)')}">${value}</span>`;
+}
+
+export class UITabBar extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    selectedIndex: { type: Number, attribute: 'selected-index' },
+    unselectedItemTintColor: { attribute: 'unselected-item-tint-color' },
+    itemPositioning: { attribute: 'item-positioning' },
+    appearance: {},
+    atScrollEdge: { type: Boolean, attribute: 'at-scroll-edge' },
+  };
+  selectedIndex = 0;
+  unselectedItemTintColor: string | null = null;
+  itemPositioning: 'automatic' | 'fill' | 'centered' = 'automatic';
+  appearance: 'default' | 'opaque' | 'transparent' = 'default';
+  atScrollEdge = false;
+
+  get items(): UITabBarItem[] { return Array.from(this.querySelectorAll(':scope > ui-tab-bar-item')); }
+  get selectedItem(): UITabBarItem | null { return this.items[this.selectedIndex] ?? null; }
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; z-index: 10; padding-bottom: var(--ui-safe-area-bottom, 0px); }
+    .bg { position: absolute; inset: 0; z-index: -1; }
+    .shadow { position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
+    .items { display: flex; height: var(--ui-m-tab-bar-height); justify-content: center; }
+    :host([inline]) .items { height: var(--ui-m-tab-bar-compact-height); }
+    :host([idiom=pad]) .items { height: var(--ui-m-tab-bar-height); }
+    .item { all: unset; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: var(--ui-m-tab-bar-item-image-top);
+      gap: 2px; cursor: default; position: relative; }
+    :host([inline]) .item { flex-direction: row; justify-content: center; padding-top: 0; gap: 6px; align-items: center; }
+    .title { ${sysFont(10, 'medium')}; white-space: nowrap; }
+    :host([inline]) .title { ${sysFont(13, 'medium')}; }
+    .img { position: relative; display: flex; height: 26px; align-items: center; justify-content: center; }
+    :host([inline]) .img { height: auto; }
+    .badge { position: absolute; top: -2px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
+      ${sysFont(13)}; line-height: 18px; text-align: center; }
+    .item[disabled] { opacity: 0.4; }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  private select(i: number) {
+    const item = this.items[i];
+    if (!item?.isEnabled) return;
+    this.selectedIndex = i;
+    this.dispatchEvent(new CustomEvent('didSelectItem', { bubbles: true, composed: true, detail: { index: i, item } }));
+  }
+
+  protected override render() {
+    const tc = this.traitCollection;
+    const inline = tc.userInterfaceIdiom === 'pad' || tc.verticalSizeClass === 'compact';
+    this.toggleAttribute('inline', inline);
+    this.setAttribute('idiom', tc.metricIdiom);
+    this.setAttribute('role', 'tablist');
+    let bg = 'background:transparent;';
+    const kind = this.atScrollEdge ? 'transparent' : this.appearance;
+    if (kind === 'opaque') bg = 'background: var(--ui-color-system-background);';
+    else if (kind === 'default') {
+      const m = materialCSS('systemChromeMaterial', tc.isDark);
+      bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
+    }
+    const unsel = cssColor(this.unselectedItemTintColor, 'var(--ui-color-system-gray)');
+    return html`<div class="bg" part="background" style=${bg}></div>${kind !== 'transparent' ? html`<div class="shadow" part="shadow"></div>` : nothing}
+      <div class="items" part="items"><slot></slot>${this.items.map((it, i) => {
+        const selected = i === this.selectedIndex;
+        const color = selected ? 'var(--ui-tint)' : unsel;
+        const image = selected && it.selectedImage ? it.selectedImage : it.image;
+        return html`<button class="item" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>
+          ${image ? html`<span class="img"><ui-image-view .image=${image} point-size=${inline ? 17 : 20} symbol-weight="medium" tint-color=${color}></ui-image-view>
+            ${it.badgeValue != null ? badge(it.badgeValue, it.badgeColor) : nothing}</span>` : nothing}
+          ${it.title ? html`<span class="title">${it.title}</span>` : nothing}</button>`;
+      })}</div>`;
+  }
+}
+define('ui-tab-bar', UITabBar);
+
+export interface FloatingTab { identifier: string; title: string; image?: string | null; badgeValue?: string | null }
+
+export class UIFloatingTabBar extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    tabs: { attribute: false },
+    selectedIdentifier: { attribute: 'selected-identifier' },
+    showsSidebarButton: { type: Boolean, attribute: 'shows-sidebar-button' },
+  };
+  tabs: FloatingTab[] = [];
+  selectedIdentifier: string | null = null;
+  showsSidebarButton = false;
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+    .platter, .sidebar { pointer-events: auto; position: relative; display: flex; align-items: center; height: var(--ui-m-floating-tab-bar-platter-height); }
+    .platter { padding: 0 var(--ui-m-floating-tab-bar-platter-padding); gap: 0; }
+    .sidebar { all: unset; pointer-events: auto; position: relative; width: var(--ui-m-floating-tab-bar-sidebar-button-size); height: var(--ui-m-floating-tab-bar-sidebar-button-size); display: flex; align-items: center; justify-content: center; }
+    .tab { all: unset; position: relative; height: var(--ui-m-floating-tab-bar-item-height); padding: 0 var(--ui-m-floating-tab-bar-item-padding-h); display: flex; align-items: center; gap: 6px;
+      ${sysFont(15, 'semibold')}; color: var(--ui-color-label); cursor: default; white-space: nowrap; }
+    .tab.selected { color: var(--ui-tint); }
+    .sel { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.12)); }
+    .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ui-color-system-red); color: #fff; ${sysFont(13)}; line-height: 18px; text-align: center; }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  protected override render() {
+    const m = materialCSS('systemThinMaterial', this.traitCollection.isDark);
+    const platterFill = 'var(--ui-color-tertiary-system-fill)';
+    const selFill = this.traitCollection.isDark ? 'var(--ui-color-system-gray3)' : 'var(--ui-color-system-background)';
+    return html`
+      ${this.showsSidebarButton ? html`<button class="sidebar" part="sidebar-button" aria-label="Show Sidebar"
+          @click=${() => this.dispatchEvent(new CustomEvent('sidebarButtonTapped', { bubbles: true, composed: true }))}>
+          <ui-shape radius="capsule" fill=${platterFill} style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop}"></ui-shape>
+          <ui-image-view image="sidebar.left" point-size="17" symbol-weight="medium"></ui-image-view></button>` : nothing}
+      <div class="platter" part="platter" role="tablist">
+        <ui-shape radius="capsule" fill=${platterFill}></ui-shape>
+        ${this.tabs.map((t) => {
+          const selected = t.identifier === this.selectedIdentifier;
+          return html`<button class="tab ${selected ? 'selected' : ''}" role="tab" aria-selected=${selected}
+              @click=${() => { this.selectedIdentifier = t.identifier; this.dispatchEvent(new CustomEvent('didSelectTab', { bubbles: true, composed: true, detail: { identifier: t.identifier } })); }}>
+            ${selected ? html`<ui-shape class="sel" radius="capsule" fill=${selFill}></ui-shape>` : nothing}
+            ${t.title ? t.title : html`<ui-image-view .image=${t.image} point-size="17" symbol-weight="medium" tint-color=${selected ? 'tint' : 'label'}></ui-image-view>`}
+            ${t.badgeValue ? html`<span class="badge">${t.badgeValue}</span>` : nothing}</button>`;
+        })}
+      </div>`;
+  }
+}
+define('ui-floating-tab-bar', UIFloatingTabBar);
+
+declare global {
+  interface HTMLElementTagNameMap { 'ui-tab-bar': UITabBar; 'ui-tab-bar-item': UITabBarItem; 'ui-floating-tab-bar': UIFloatingTabBar }
+}

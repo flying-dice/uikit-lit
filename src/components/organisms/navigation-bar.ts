@@ -1,0 +1,145 @@
+/**
+ * <ui-navigation-bar> — UINavigationBar (UINavigationBar.h) + UINavigationItem (UINavigationItem.h)
+ * + UINavigationBarAppearance (UINavigationBarAppearance.h, UIBarAppearance.h)
+ *
+ * Navigation item state is flattened onto the bar: title, prompt, back-button-title,
+ * back-button-display-mode, hides-back-button, large-title-display-mode,
+ * prefers-large-titles, item-style (UINavigationItem.style: navigator | browser | editor).
+ * Slots: leading (leftBarButtonItems), trailing (rightBarButtonItems), title-view, center
+ * (centerItemGroups, editor style), search (stacked UISearchBar), bottom (palette).
+ *
+ * appearance: default | opaque | transparent — configureWithDefaultBackground /
+ * configureWithOpaqueBackground / configureWithTransparentBackground.
+ * `at-scroll-edge` switches to scrollEdgeAppearance (transparent, no shadow — the iOS 15+ default).
+ * `collapse-progress` (0…1) drives the large-title → inline-title transition.
+ * Events: backButtonTapped.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { materialCSS } from '../../tokens/materials.js';
+import { sysFont, styleFont, behaviors } from '../shared.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import '../atoms/image-view.js';
+import '../molecules/bar-button-item.js';
+
+export type UINavigationItemLargeTitleDisplayMode = 'automatic' | 'always' | 'never' | 'inline';
+export type UINavigationItemBackButtonDisplayMode = 'default' | 'generic' | 'minimal';
+export type UINavigationItemStyle = 'navigator' | 'browser' | 'editor';
+export type UIBarAppearanceBackground = 'default' | 'opaque' | 'transparent';
+
+export class UINavigationBar extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    title: {},
+    prompt: {},
+    backButtonTitle: { attribute: 'back-button-title' },
+    backButtonDisplayMode: { attribute: 'back-button-display-mode' },
+    hidesBackButton: { type: Boolean, attribute: 'hides-back-button' },
+    largeTitleDisplayMode: { attribute: 'large-title-display-mode' },
+    prefersLargeTitles: { type: Boolean, attribute: 'prefers-large-titles' },
+    itemStyle: { attribute: 'item-style' },
+    appearance: {},
+    scrollEdgeAppearance: { attribute: 'scroll-edge-appearance' },
+    atScrollEdge: { type: Boolean, attribute: 'at-scroll-edge' },
+    collapseProgress: { type: Number, attribute: 'collapse-progress' },
+    barTintColor: { attribute: 'bar-tint-color' },
+    isTranslucent: { type: Boolean, attribute: 'is-translucent', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    extendsIntoSafeArea: { type: Boolean, attribute: 'extends-into-safe-area' },
+  };
+  override title = '';
+  prompt: string | null = null;
+  backButtonTitle: string | null = null;
+  backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
+  hidesBackButton = false;
+  largeTitleDisplayMode: UINavigationItemLargeTitleDisplayMode = 'automatic';
+  prefersLargeTitles = false;
+  itemStyle: UINavigationItemStyle = 'navigator';
+  appearance: UIBarAppearanceBackground = 'default';
+  scrollEdgeAppearance: UIBarAppearanceBackground | null = null;
+  atScrollEdge = false;
+  collapseProgress = 0;
+  barTintColor: string | null = null;
+  isTranslucent = true;
+  /** Paint the bar background up through the status bar (barPosition = .topAttached). */
+  extendsIntoSafeArea = false;
+
+  get showsLargeTitle() {
+    const m = this.largeTitleDisplayMode;
+    return m === 'always' || (m === 'automatic' && this.prefersLargeTitles);
+  }
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; z-index: 10; }
+    .bg { position: absolute; inset: 0; z-index: -1; transition: opacity 0.2s; }
+    :host([extends-into-safe-area]) .bg { top: calc(-1 * var(--ui-safe-area-top, 0px)); }
+    .shadow { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ui-hairline); transition: opacity 0.2s; }
+    .prompt { height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
+    .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }
+    .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: 100%; position: relative; z-index: 1; min-width: 0; }
+    .trailing { margin-inline-start: auto; }
+    .title { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; justify-content: center;
+      max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
+    .title > * { pointer-events: auto; }
+    .title span { overflow: hidden; text-overflow: ellipsis; }
+    :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline-start: 8px; flex: 0 1 auto; }
+    .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; height: 100%; }
+    .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(var(--ui-m-back-indicator-leading) - var(--ui-m-navigation-bar-edge-inset)); transition: opacity 0.15s linear; }
+    .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
+    .back span { ${sysFont(17)}; margin-inline-start: var(--ui-m-back-indicator-title-spacing); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+    :host(:dir(rtl)) .back ui-image-view { transform: scaleX(-1); }
+    .large { overflow: hidden; padding-inline: var(--ui-m-layout-margin-horizontal); display: flex; align-items: flex-end; }
+    .large span { ${styleFont('largeTitle', true)}; color: var(--ui-color-label); padding-bottom: var(--ui-m-navigation-bar-large-title-bottom-inset); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: left bottom; }
+    .search, .bottom { position: relative; }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  private backgroundFor(kind: UIBarAppearanceBackground): { bg: string; shadow: string } {
+    if (kind === 'transparent') return { bg: 'background: transparent;', shadow: 'transparent' };
+    if (kind === 'opaque' || !this.isTranslucent) {
+      return { bg: `background: ${this.barTintColor ?? 'var(--ui-color-system-background)'};`, shadow: 'rgba(0,0,0,0.3)' };
+    }
+    const m = materialCSS('systemChromeMaterial', this.traitCollection.isDark);
+    const tint = this.barTintColor ? `linear-gradient(${this.barTintColor}, ${this.barTintColor}), ` : '';
+    return { bg: `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${tint}${m.background};`, shadow: 'rgba(0,0,0,0.3)' };
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.setAttribute('role', 'navigation');
+  }
+
+  protected override render() {
+    const large = this.showsLargeTitle;
+    const p = Math.min(1, Math.max(0, this.collapseProgress));
+    const edge = this.atScrollEdge && (large || this.scrollEdgeAppearance !== null);
+    const appearance = edge ? (this.scrollEdgeAppearance ?? 'transparent') : this.appearance;
+    const { bg, shadow } = this.backgroundFor(appearance);
+    const backTitle = this.backButtonDisplayMode === 'minimal' ? '' : this.backButtonDisplayMode === 'generic' ? 'Back' : this.backButtonTitle;
+    const showBack = this.backButtonTitle !== null && !this.hidesBackButton;
+    const hasLeadingSlot = !!this.querySelector(':scope > [slot=leading]');
+    const inlineTitleOpacity = large ? (p >= 1 ? 1 : 0) : 1;
+    const largeHeight = large ? `calc(var(--ui-m-navigation-bar-large-title-height) * ${1 - p})` : '0px';
+    return html`
+      <div class="bg" part="background" style=${bg}></div>
+      ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
+      <div class="bar" part="bar">
+        <div class="leading" part="leading">
+          ${showBack ? html`<button class="back" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
+              @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
+              <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>
+              ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}
+          ${!showBack || hasLeadingSlot ? html`<slot name="leading"></slot>` : nothing}
+        </div>
+        <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view"><span>${this.title}</span></slot></div>
+        ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
+        <div class="trailing" part="trailing"><slot name="trailing"></slot></div>
+      </div>
+      ${large ? html`<div class="large" part="large-title" style="height:${largeHeight};opacity:${1 - p}"><span>${this.title}</span></div>` : nothing}
+      <div class="search"><slot name="search"></slot></div>
+      <div class="bottom"><slot name="bottom"></slot></div>
+      <div class="shadow" part="shadow" style="background:${shadow};opacity:${edge ? 0 : 1}"></div>`;
+  }
+}
+define('ui-navigation-bar', UINavigationBar);
+declare global { interface HTMLElementTagNameMap { 'ui-navigation-bar': UINavigationBar } }

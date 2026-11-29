@@ -1,0 +1,112 @@
+/**
+ * <ui-segmented-control> — UISegmentedControl (UISegmentedControl.h)
+ *
+ * items: comma-separated titles, or `.items = ['Day', {image:'star'}]`.
+ * selectedSegmentIndex (-1 = none), selectedSegmentTintColor, isMomentary,
+ * apportionsSegmentWidthsByContent. Fires `valueChanged`.
+ * iOS 13+ look: tertiarySystemFill track, raised selected segment, 13 pt titles
+ * (semibold when selected), dividers hidden next to the selection.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIControl } from '../../foundation/control.js';
+import { define } from '../../foundation/view.js';
+import { cssColor } from '../../foundation/color.js';
+import { transitionCSS } from '../../foundation/timing.js';
+import { sysFont } from '../shared.js';
+import '../../foundation/shape.js';
+import './image-view.js';
+
+export interface UISegment { title?: string; image?: string; enabled?: boolean }
+
+export class UISegmentedControl extends UIControl {
+  static override properties = {
+    ...UIControl.properties,
+    items: { converter: { fromAttribute: (v: string | null) => (v ? v.split(',').map((s) => ({ title: s.trim() })) : []) } },
+    selectedSegmentIndex: { type: Number, attribute: 'selected-segment-index' },
+    selectedSegmentTintColor: { attribute: 'selected-segment-tint-color' },
+    isMomentary: { type: Boolean, attribute: 'is-momentary' },
+    apportionsSegmentWidthsByContent: { type: Boolean, attribute: 'apportions-segment-widths-by-content' },
+    pressedIndex: { state: true },
+  };
+  items: UISegment[] = [];
+  selectedSegmentIndex = -1;
+  selectedSegmentTintColor: string | null = null;
+  isMomentary = false;
+  apportionsSegmentWidthsByContent = false;
+  pressedIndex = -1;
+
+  get numberOfSegments() { return this.items.length; }
+  protected override get handlesOwnTracking() { return true; }
+
+  static override styles = [UIControl.baseStyles, css`
+    :host { display: inline-flex; height: var(--ui-m-segmented-control-height); position: relative; user-select: none; -webkit-user-select: none; min-width: 0; }
+    .track { position: relative; display: flex; flex: 1; padding: var(--ui-m-segmented-control-inset); isolation: isolate; }
+    .seg { all: unset; position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center;
+      padding: 0 var(--ui-m-segmented-control-segment-padding-h); color: var(--ui-color-label); ${sysFont(13, 'regular')} }
+    :host([apportions]) .seg { flex: 1 1 auto; }
+    .seg.selected { ${sysFont(13, 'semibold')} }
+    .seg[disabled] { color: var(--ui-color-tertiary-label); }
+    .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg.pressed:not(.selected) span, .seg.pressed:not(.selected) ui-image-view { opacity: 0.2; transition: none; }
+    .seg span, .seg ui-image-view { transition: opacity 0.2s; }
+    .divider { position: absolute; inset-inline-start: 0; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translate(-50%, -50%);
+      background: var(--ui-color-opaque-separator); opacity: 1; transition: opacity 0.2s; }
+    .divider.hidden { opacity: 0; }
+    .thumb { position: absolute; top: var(--ui-m-segmented-control-inset); bottom: var(--ui-m-segmented-control-inset); z-index: -1;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12)) drop-shadow(0 3px 0.5px rgba(0,0,0,0.04)); }
+    .thumb.pressed { transform: scale(0.95); }
+  `];
+
+  private select(i: number) {
+    if (!this.effectivelyEnabled || this.items[i]?.enabled === false) return;
+    if (this.isMomentary) { this.sendActions('valueChanged', { selectedSegmentIndex: i }); return; }
+    if (i !== this.selectedSegmentIndex) { this.selectedSegmentIndex = i; this.sendActions('valueChanged', { selectedSegmentIndex: i }); }
+  }
+
+  private down(i: number, e: PointerEvent) {
+    if (!this.effectivelyEnabled) return;
+    this.pressedIndex = i;
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointerup', up);
+      const target = (ev.composedPath()[0] as HTMLElement)?.closest?.('.seg') as HTMLElement | null;
+      const idx = target ? Number(target.dataset.index) : this.pressedIndex;
+      this.pressedIndex = -1;
+      this.select(idx);
+    };
+    window.addEventListener('pointerup', up);
+    e.preventDefault();
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.setAttribute('role', 'tablist');
+    this.toggleAttribute('apportions', this.apportionsSegmentWidthsByContent);
+  }
+
+  protected override render() {
+    const n = this.items.length;
+    const sel = this.isMomentary ? -1 : this.selectedSegmentIndex;
+    const thumbFill = this.selectedSegmentTintColor
+      ? cssColor(this.selectedSegmentTintColor)
+      : (this.traitCollection.isDark ? 'var(--ui-color-system-gray)' : '#FFFFFF');
+    const t = transitionCSS('segmentSelection', 'inset-inline-start, width, transform');
+    const thumb = sel >= 0 && n > 0 && !this.apportionsSegmentWidthsByContent
+      ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc((100% - 2 * var(--ui-m-segmented-control-inset)) / ${n});inset-inline-start:calc(var(--ui-m-segmented-control-inset) + (100% - 2 * var(--ui-m-segmented-control-inset)) * ${sel / n});transition:${t}">
+          <ui-shape radius="7" fill=${thumbFill} stroke="rgba(0,0,0,0.04)" stroke-width="0.5"></ui-shape></div>`
+      : nothing;
+    return html`<ui-shape part="background" radius="9" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
+      <div class="track">${thumb}${this.items.map((item, i) => {
+        const selected = i === sel;
+        const hideDivider = i === 0 || i === sel || i - 1 === sel;
+        const apportionedThumb = selected && this.apportionsSegmentWidthsByContent
+          ? html`<div class="thumb" style="inset:0;top:0;bottom:0"><ui-shape radius="7" fill=${thumbFill}></ui-shape></div>` : nothing;
+        return html`<button class="seg ${selected ? 'selected' : ''} ${this.pressedIndex === i ? 'pressed' : ''}" data-index=${i} role="tab" aria-selected=${selected}
+            ?disabled=${item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}>
+          ${apportionedThumb}<span class="divider ${hideDivider ? 'hidden' : ''}"></span>
+          ${item.image ? html`<ui-image-view .image=${item.image} point-size="13" symbol-weight=${selected ? 'semibold' : 'regular'} tint-color="label"></ui-image-view>` : nothing}
+          ${item.title ? html`<span>${item.title}</span>` : nothing}</button>`;
+      })}</div>`;
+  }
+}
+define('ui-segmented-control', UISegmentedControl);
+declare global { interface HTMLElementTagNameMap { 'ui-segmented-control': UISegmentedControl } }

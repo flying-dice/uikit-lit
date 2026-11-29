@@ -1,0 +1,171 @@
+/**
+ * <ui-collection-view-list-cell> — UICollectionViewListCell (UICollectionViewListCell.h)
+ *
+ * Default content is a UIListContentView configured from the flattened attributes
+ * (configuration, text, secondary-text, image …); slot your own content to replace it.
+ * Background follows UIBackgroundConfiguration.listCell() for the enclosing list's
+ * appearance; accessories follow UICellAccessory placement rules; the separator aligns to
+ * the text's leading edge (UIListContentView.textLayoutGuide), as UIKit does.
+ *
+ * Events: `didHighlightItem`, `didSelectItem`, `didDeselectItem` (bubbling).
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { ContextConsumer } from '@lit/context';
+import { UIView, define } from '../../foundation/view.js';
+import { cssColor } from '../../foundation/color.js';
+import { listContext, defaultListEnvironment, cellBackgroundColor, type ListEnvironment } from './list-context.js';
+import { parseAccessories, renderAccessory, isAccessoryVisible, accessoryDefaults, type UICellAccessory } from './cell-accessory.js';
+import { behaviors } from '../shared.js';
+import type { UIListContentConfigurationName } from './list-content-view.js';
+import './list-content-view.js';
+
+export class UICollectionViewListCell extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    configuration: {},
+    text: {},
+    secondaryText: { attribute: 'secondary-text' },
+    image: {},
+    imageTintColor: { attribute: 'image-tint-color' },
+    accessories: { converter: { fromAttribute: parseAccessories } },
+    isSelected: { type: Boolean, attribute: 'selected', reflect: true },
+    isHighlighted: { type: Boolean, attribute: 'highlighted', reflect: true },
+    isExpanded: { type: Boolean, attribute: 'expanded', reflect: true },
+    isEditing: { type: Boolean, attribute: 'editing' },
+    isSelectable: { type: Boolean, attribute: 'selectable', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    indentationLevel: { type: Number, attribute: 'indentation-level' },
+    indentationWidth: { type: Number, attribute: 'indentation-width' },
+    separatorHidden: { type: Boolean, attribute: 'separator-hidden' },
+    cellBackgroundColor: { attribute: 'cell-background-color' },
+    env: { state: true },
+    separatorInset: { state: true },
+  };
+
+  configuration: UIListContentConfigurationName | null = null;
+  text: string | null = null;
+  secondaryText: string | null = null;
+  image: string | null = null;
+  imageTintColor: string | null = null;
+  accessories: UICellAccessory[] = [];
+  isSelected = false;
+  isHighlighted = false;
+  isExpanded = false;
+  isEditing = false;
+  isSelectable = true;
+  indentationLevel = 0;
+  /** UITableViewCell.indentationWidth default (10 pt, documented). */
+  indentationWidth = 10;
+  separatorHidden = false;
+  /** backgroundConfiguration.backgroundColor override */
+  cellBackgroundColor: string | null = null;
+  env: ListEnvironment = defaultListEnvironment;
+  separatorInset = 0;
+
+  constructor() {
+    super();
+    new ContextConsumer(this, { context: listContext, subscribe: true, callback: (e) => { this.env = e; } });
+    this.addEventListener('pointerdown', this.onDown);
+    this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.activate(); } });
+  }
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
+    .bg { position: absolute; inset: 0; z-index: -1; transition: background-color 0.3s; }
+    :host([highlighted]) .bg { transition: none; }
+    .row { display: flex; align-items: center; min-height: var(--ui-m-list-cell-min-height); padding-inline: var(--_margin) var(--_margin); gap: 0; }
+    .content { flex: 1; min-width: 0; display: flex; align-items: center; }
+    .accessory { display: flex; align-items: center; flex: none; }
+    .leading .accessory { margin-inline-end: 12px; }
+    .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
+    .leading { display: flex; align-items: center; }
+    .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
+    :host(:last-child) .separator { display: none; }
+    :host([sidebar]) { padding-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
+    :host([sidebar]) .bg { inset: 0 var(--ui-m-sidebar-cell-horizontal-inset); border-radius: var(--ui-m-sidebar-cell-corner-radius); }
+    :host([sidebar]) .row { min-height: var(--ui-m-sidebar-cell-min-height); padding-inline: 12px 12px; }
+    :host([sidebar]) .separator { display: none; }
+    :host(:focus-visible) .bg { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: -3px; }
+  `];
+
+  private get isSidebar() { return this.env.appearance === 'sidebar' || this.env.appearance === 'sidebarPlain'; }
+  private get editing() { return this.isEditing || this.env.isEditing; }
+
+  private onDown = (e: PointerEvent) => {
+    if (!this.isSelectable || e.button !== 0) return;
+    const path = e.composedPath() as HTMLElement[];
+    if (path.some((el) => el instanceof HTMLElement && (el.tagName === 'UI-SWITCH' || el.tagName === 'UI-BUTTON' || el.tagName === 'INPUT'))) return;
+    this.isHighlighted = true;
+    this.dispatchEvent(new CustomEvent('didHighlightItem', { bubbles: true, composed: true }));
+    const startY = e.clientY;
+    const move = (ev: PointerEvent) => { if (Math.abs(ev.clientY - startY) > 10) cancel(); };
+    const cancel = () => { this.isHighlighted = false; cleanup(); };
+    const up = () => { const was = this.isHighlighted; this.isHighlighted = false; cleanup(); if (was) this.activate(); };
+    const cleanup = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+  };
+
+  private activate() {
+    if (!this.isSelectable) return;
+    if (this.accessories.some((a) => a.type === 'outlineDisclosure')) {
+      this.isExpanded = !this.isExpanded;
+      this.dispatchEvent(new CustomEvent(this.isExpanded ? 'didExpandItem' : 'didCollapseItem', { bubbles: true, composed: true }));
+    }
+    this.isSelected = this.editing ? !this.isSelected : true;
+    this.dispatchEvent(new CustomEvent(this.isSelected ? 'didSelectItem' : 'didDeselectItem', { bubbles: true, composed: true, detail: { cell: this } }));
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.toggleAttribute('sidebar', this.isSidebar);
+    this.setAttribute('role', 'listitem');
+    if (!this.hasAttribute('tabindex')) this.tabIndex = this.isSelectable ? 0 : -1;
+    requestAnimationFrame(() => this.measureSeparator());
+  }
+
+  /** Align separator with the text layout guide of the content view. */
+  private measureSeparator() {
+    const content = this.renderRoot.querySelector('ui-list-content-view');
+    const text = content?.shadowRoot?.querySelector('.text') as HTMLElement | null;
+    const host = this.getBoundingClientRect();
+    let inset: number;
+    if (text) {
+      const r = text.getBoundingClientRect();
+      inset = getComputedStyle(this).direction === 'rtl' ? host.right - r.right : r.left - host.left;
+    } else {
+      inset = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-layout-margin-horizontal')) || 16;
+    }
+    if (Math.abs(inset - this.separatorInset) > 0.25) this.separatorInset = inset;
+  }
+
+  protected override render() {
+    const sidebar = this.isSidebar;
+    const editing = this.editing;
+    const visible = this.accessories.filter((a) => isAccessoryVisible(a, editing));
+    const leading = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'leading');
+    const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing');
+    const sidebarSelected = sidebar && this.isSelected && !editing;
+    const fg = sidebarSelected ? '#FFFFFF' : undefined;
+    let bg = cssColor(this.cellBackgroundColor, cellBackgroundColor(this.env.appearance));
+    if (sidebarSelected) bg = 'var(--ui-tint)';
+    else if (this.isHighlighted || (this.isSelected && !editing)) bg = behaviors.cellHighlightColor;
+    const state = { selected: this.isSelected, expanded: this.isExpanded, foreground: fg };
+    const indent = this.indentationLevel * this.indentationWidth;
+    const margin = `calc(var(--ui-m-layout-margin-horizontal) + ${indent}px)`;
+    const hasContent = this.text != null || this.image != null || this.secondaryText != null;
+    return html`<div class="bg" part="background" style="background:${bg}"></div>
+      <div class="row" style="--_margin:${margin}">
+        <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
+        <span class="content" part="content">${hasContent
+          ? html`<ui-list-content-view .configuration=${this.configuration ?? (sidebar ? 'sidebarCell' : 'cell')} .text=${this.text}
+              .secondaryText=${this.secondaryText} .image=${this.image} .imageTintColor=${this.imageTintColor} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
+          : nothing}<slot></slot></span>
+        ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(a, state))}</span>` : nothing}
+        <slot name="accessory"></slot>
+      </div>
+      ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}`;
+  }
+}
+define('ui-collection-view-list-cell', UICollectionViewListCell);
+declare global { interface HTMLElementTagNameMap { 'ui-collection-view-list-cell': UICollectionViewListCell } }

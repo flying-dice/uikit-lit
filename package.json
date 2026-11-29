@@ -1,0 +1,47 @@
+{
+  "name": "uikit-lit",
+  "version": "0.1.0",
+  "description": "A mechanical port of UIKit (iOS / iPadOS 18) to Lit web components. API mirrors the iOS 18.6 SDK headers; metrics are generated from a UIKit runtime probe.",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./foundation": "./dist/foundation/index.js",
+    "./tokens": "./dist/tokens/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/components/**/*.js"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "gallery": "vite --open /gallery/",
+    "gallery:build": "vite build gallery --outDir ../dist-gallery --emptyOutDir",
+    "tokens:generate": "tsx harness/generate-tokens.ts",
+    "harness:capture-web": "tsx harness/capture-web.ts",
+    "harness:compare": "tsx harness/compare.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@lit/context": "^1.1.0",
+    "lit": "^3.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "playwright-core": "^1.65.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}

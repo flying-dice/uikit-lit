@@ -1,0 +1,53 @@
+/**
+ * <ui-toolbar> — UIToolbar (UIToolbar.h) + UIToolbarAppearance.
+ * Slot <ui-bar-button-item>s (including flexibleSpace / fixedSpace).
+ * bar-position="bottom" pads by the bottom safe area like a toolbar attached to the home indicator.
+ */
+import { html, css } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { materialCSS } from '../../tokens/materials.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import type { UIBarAppearanceBackground } from './navigation-bar.js';
+import '../molecules/bar-button-item.js';
+
+export class UIToolbar extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    appearance: {},
+    barPosition: { attribute: 'bar-position' },
+    atScrollEdge: { type: Boolean, attribute: 'at-scroll-edge' },
+    barTintColor: { attribute: 'bar-tint-color' },
+  };
+  appearance: UIBarAppearanceBackground = 'default';
+  /** UIBarPosition */
+  barPosition: 'any' | 'bottom' | 'top' | 'topAttached' = 'bottom';
+  atScrollEdge = false;
+  barTintColor: string | null = null;
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; z-index: 10; }
+    .bg { position: absolute; inset: 0; z-index: -1; }
+    .shadow { position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
+    :host([bar-position=top]) .shadow, :host([bar-position=topAttached]) .shadow { top: auto; bottom: 0; }
+    .items { height: var(--ui-m-toolbar-height); display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); padding-inline: var(--ui-m-toolbar-edge-inset); }
+    :host([bar-position=bottom]) { padding-bottom: var(--ui-safe-area-bottom, 0px); }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  protected override render() {
+    let bg = 'background: transparent;';
+    const kind = this.atScrollEdge ? 'transparent' : this.appearance;
+    if (kind === 'opaque') bg = `background:${this.barTintColor ?? 'var(--ui-color-system-background)'};`;
+    else if (kind === 'default') {
+      const m = materialCSS('systemChromeMaterial', this.traitCollection.isDark);
+      bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
+    }
+    this.setAttribute('role', 'toolbar');
+    return html`<div class="bg" part="background" style=${bg}></div>
+      ${kind !== 'transparent' ? html`<div class="shadow" part="shadow"></div>` : null}
+      <div class="items" part="items"><slot></slot></div>`;
+  }
+}
+define('ui-toolbar', UIToolbar);
+declare global { interface HTMLElementTagNameMap { 'ui-toolbar': UIToolbar } }

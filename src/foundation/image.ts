@@ -1,0 +1,105 @@
+/**
+ * UIImage / UIImage.SymbolConfiguration (UIImage.h, UIImageSymbolConfiguration.h).
+ */
+import type { UIFontTextStyle, UIFontWeightName, UIContentSizeCategory } from '../tokens/typography.js';
+import { preferredFontMetrics } from '../tokens/typography.js';
+import { lookupSymbol, registerSymbolProvider, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
+
+export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
+export type UIImageSymbolWeight = 'unspecified' | UIFontWeightName;
+export type UIImageRenderingMode = 'automatic' | 'alwaysOriginal' | 'alwaysTemplate';
+
+export class UIImageSymbolConfiguration {
+  constructor(
+    readonly pointSize: number | null = null,
+    readonly weight: UIImageSymbolWeight = 'unspecified',
+    readonly scale: UIImageSymbolScale = 'unspecified',
+    readonly textStyle: UIFontTextStyle | null = null,
+  ) {}
+  static withPointSize(pointSize: number, weight: UIImageSymbolWeight = 'unspecified', scale: UIImageSymbolScale = 'unspecified') {
+    return new UIImageSymbolConfiguration(pointSize, weight, scale);
+  }
+  static withTextStyle(textStyle: UIFontTextStyle, scale: UIImageSymbolScale = 'unspecified') {
+    return new UIImageSymbolConfiguration(null, 'unspecified', scale, textStyle);
+  }
+  static withWeight(weight: UIImageSymbolWeight) { return new UIImageSymbolConfiguration(null, weight); }
+  static withScale(scale: UIImageSymbolScale) { return new UIImageSymbolConfiguration(null, 'unspecified', scale); }
+  /** -[UIImageSymbolConfiguration configurationByApplyingConfiguration:] */
+  applying(other: UIImageSymbolConfiguration | null | undefined): UIImageSymbolConfiguration {
+    if (!other) return this;
+    return new UIImageSymbolConfiguration(
+      other.pointSize ?? (other.textStyle ? null : this.pointSize),
+      other.weight !== 'unspecified' ? other.weight : this.weight,
+      other.scale !== 'unspecified' ? other.scale : this.scale,
+      other.textStyle ?? (other.pointSize ? null : this.textStyle),
+    );
+  }
+
+  /** Resolved point size / weight / scale for a content size category. */
+  resolve(category: UIContentSizeCategory = 'large') {
+    let size = this.pointSize ?? 17;
+    let weight: UIFontWeightName = this.weight === 'unspecified' ? 'regular' : this.weight;
+    if (this.textStyle) {
+      const m = preferredFontMetrics(this.textStyle, category);
+      size = m.pointSize;
+      if (this.weight === 'unspecified') weight = m.weight;
+    }
+    const scale = this.scale === 'unspecified' || this.scale === 'default' ? 'medium' : this.scale;
+    return { size, weight, scale };
+  }
+}
+
+export class UIImage {
+  private constructor(
+    readonly systemName: string | null,
+    readonly src: string | null,
+    readonly symbolConfiguration: UIImageSymbolConfiguration | null,
+    readonly renderingMode: UIImageRenderingMode = 'automatic',
+    readonly naturalSize: { width: number; height: number } | null = null,
+  ) {}
+
+  /** UIImage(systemName:withConfiguration:) */
+  static systemImage(name: string, configuration: UIImageSymbolConfiguration | null = null): UIImage {
+    return new UIImage(name, null, configuration, 'alwaysTemplate');
+  }
+  /** UIImage(named:) — any URL on the web. */
+  static named(src: string, size?: { width: number; height: number }): UIImage {
+    return new UIImage(null, src, null, 'alwaysOriginal', size ?? null);
+  }
+  withConfiguration(configuration: UIImageSymbolConfiguration): UIImage {
+    return new UIImage(this.systemName, this.src, (this.symbolConfiguration ?? new UIImageSymbolConfiguration()).applying(configuration), this.renderingMode, this.naturalSize);
+  }
+  withRenderingMode(mode: UIImageRenderingMode): UIImage {
+    return new UIImage(this.systemName, this.src, this.symbolConfiguration, mode, this.naturalSize);
+  }
+  get isSymbolImage() { return this.systemName !== null; }
+
+  static registerSymbols = registerSymbols;
+  static registerSymbolProvider = registerSymbolProvider;
+
+  /** Render a symbol to SVG markup + its point size. */
+  static renderSymbol(name: string, config: UIImageSymbolConfiguration, category: UIContentSizeCategory = 'large'): { svg: string; width: number; height: number } | null {
+    const glyph: SymbolGlyph | undefined = lookupSymbol(name);
+    if (!glyph) return null;
+    const { size, weight, scale } = config.resolve(category);
+    const k = (size / 17) * symbolScaleFactor[scale];
+    const width = round(glyph.width * k);
+    const height = round(glyph.height * k);
+    const viewBox = glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
+    const inner = glyph.svg ?? glyph.draw(standInStroke[weight]);
+    return {
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${inner}</svg>`,
+      width, height,
+    };
+  }
+}
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Accept "star.fill", "sf:star.fill", a URL, or a UIImage. */
+export function toImage(value: string | UIImage | null | undefined): UIImage | null {
+  if (!value) return null;
+  if (value instanceof UIImage) return value;
+  if (/^(https?:|data:|blob:|\/|\.\/|\.\.\/)/.test(value) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(value)) return UIImage.named(value);
+  return UIImage.systemImage(value.replace(/^sf:/, ''));
+}

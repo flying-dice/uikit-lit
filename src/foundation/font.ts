@@ -1,0 +1,122 @@
+/**
+ * UIFont / UIFontMetrics (UIFont.h, UIFontDescriptor.h, UIFontMetrics.h).
+ */
+import {
+  type UIFontTextStyle, type UIFontWeightName, type UIContentSizeCategory,
+  preferredFontMetrics, systemFontMetrics, cssWeight, SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_ROUNDED,
+  SYSTEM_FONT_STACK_MONO, textStyleVar, provisionalDynamicType,
+} from '../tokens/typography.js';
+import { UITraitCollection } from './trait-collection.js';
+
+export type UIFontDescriptorSystemDesign = 'default' | 'rounded' | 'serif' | 'monospaced';
+
+export class UIFont {
+  private constructor(
+    readonly pointSize: number,
+    readonly weight: UIFontWeightName,
+    readonly textStyle: UIFontTextStyle | null,
+    readonly emphasized: boolean,
+    readonly design: UIFontDescriptorSystemDesign,
+    readonly lineHeight: number,
+    readonly ascender: number,
+    readonly descender: number,
+    readonly tracking: number,
+  ) {}
+
+  /** +[UIFont preferredFontForTextStyle:compatibleWithTraitCollection:] */
+  static preferredFont(textStyle: UIFontTextStyle, traits: UITraitCollection = UITraitCollection.current): UIFont {
+    const m = preferredFontMetrics(textStyle, traits.preferredContentSizeCategory, traits.legibilityWeight === 'bold');
+    return new UIFont(m.pointSize, m.weight, textStyle, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
+  }
+
+  /** +[UIFont systemFontOfSize:weight:] */
+  static systemFont(size: number, weight: UIFontWeightName = 'regular'): UIFont {
+    const m = systemFontMetrics(size, weight);
+    return new UIFont(size, weight, null, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
+  }
+  static boldSystemFont(size: number) { return UIFont.systemFont(size, 'bold'); }
+  /** +[UIFont monospacedSystemFontOfSize:weight:] */
+  static monospacedSystemFont(size: number, weight: UIFontWeightName = 'regular') {
+    const f = UIFont.systemFont(size, weight);
+    return new UIFont(size, weight, null, false, 'monospaced', f.lineHeight, f.ascender, f.descender, 0);
+  }
+  /** +[UIFont monospacedDigitSystemFontOfSize:weight:] */
+  static monospacedDigitSystemFont(size: number, weight: UIFontWeightName = 'regular') {
+    return UIFont.systemFont(size, weight);
+  }
+  static get labelFontSize() { return 17; }
+  static get buttonFontSize() { return 18; }
+  static get smallSystemFontSize() { return 12; }
+  static get systemFontSize() { return 14; }
+
+  /** Applying UIFontDescriptor.SymbolicTraits.traitBold to a text style (HIG "emphasized"). */
+  bold(): UIFont {
+    if (!this.textStyle) return UIFont.systemFont(this.pointSize, 'bold');
+    const m = preferredFontMetrics(this.textStyle, 'large', true);
+    return new UIFont(this.pointSize, m.weight, this.textStyle, true, this.design, this.lineHeight, this.ascender, this.descender, this.tracking);
+  }
+  withWeight(weight: UIFontWeightName): UIFont {
+    return new UIFont(this.pointSize, weight, this.textStyle, this.emphasized, this.design, this.lineHeight, this.ascender, this.descender, this.tracking);
+  }
+  withDesign(design: UIFontDescriptorSystemDesign): UIFont {
+    return new UIFont(this.pointSize, this.weight, this.textStyle, this.emphasized, design, this.lineHeight, this.ascender, this.descender, this.tracking);
+  }
+  /** -[UIFont fontWithSize:] */
+  withSize(size: number): UIFont {
+    const m = systemFontMetrics(size, this.weight);
+    return new UIFont(size, this.weight, null, this.emphasized, this.design, m.lineHeight, m.ascender, m.descender, m.tracking);
+  }
+
+  /** CSS `font` shorthand (static values). */
+  get css(): string {
+    return `${cssWeight[this.weight]} ${this.pointSize}px/${round(this.lineHeight)}px ${stackFor(this.design)}`;
+  }
+  /** CSS `letter-spacing` honoring --ui-tracking-scale. */
+  get cssLetterSpacing(): string {
+    return `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1))`;
+  }
+  /** Declarations that keep following Dynamic Type through CSS variables when this is a text-style font. */
+  get cssDeclarations(): string {
+    if (this.textStyle && this.design === 'default') {
+      const v = textStyleVar(this.textStyle) + (this.emphasized ? '-emphasized' : '');
+      return `font: var(--ui-font-${v}); letter-spacing: calc(var(--ui-tracking-${textStyleVar(this.textStyle)}) * var(--ui-tracking-scale, 1));`;
+    }
+    return `font: ${this.css}; letter-spacing: ${this.cssLetterSpacing};`;
+  }
+}
+
+export class UIFontMetrics {
+  constructor(readonly textStyle: UIFontTextStyle = 'body') {}
+  static get default() { return new UIFontMetrics('body'); }
+  /** -[UIFontMetrics scaledValueForValue:compatibleWithTraitCollection:] */
+  scaledValue(value: number, traits: UITraitCollection = UITraitCollection.current): number {
+    const at = (c: UIContentSizeCategory) => provisionalDynamicType[c][this.textStyle][0];
+    return value * (at(traits.preferredContentSizeCategory) / at('large'));
+  }
+  /** -[UIFontMetrics scaledFontForFont:compatibleWithTraitCollection:] */
+  scaledFont(font: UIFont, traits: UITraitCollection = UITraitCollection.current): UIFont {
+    return font.withSize(Math.round(this.scaledValue(font.pointSize, traits) * 100) / 100);
+  }
+}
+
+export function stackFor(design: UIFontDescriptorSystemDesign): string {
+  switch (design) {
+    case 'rounded': return SYSTEM_FONT_STACK_ROUNDED;
+    case 'monospaced': return SYSTEM_FONT_STACK_MONO;
+    case 'serif': return 'ui-serif, "New York", Georgia, serif';
+    default: return SYSTEM_FONT_STACK;
+  }
+}
+
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** CSS for a fixed-size system font, e.g. bar button items (bars don't scale with Dynamic Type). */
+export function systemFontCSS(size: number, weight: UIFontWeightName = 'regular'): string {
+  return UIFont.systemFont(size, weight).cssDeclarations;
+}
+
+/** CSS for a Dynamic Type text style. */
+export function textStyleCSS(style: UIFontTextStyle, emphasized = false): string {
+  const v = textStyleVar(style);
+  return `font: var(--ui-font-${v}${emphasized ? '-emphasized' : ''}); letter-spacing: calc(var(--ui-tracking-${v}) * var(--ui-tracking-scale, 1));`;
+}

@@ -1,0 +1,152 @@
+/**
+ * <ui-list-content-view> — UIListContentView + UIListContentConfiguration
+ * (UIListContentConfiguration.h, UIListContentTextProperties.h, UIListContentImageProperties.h)
+ *
+ * configuration: cell | subtitleCell | valueCell | sidebarCell | sidebarSubtitleCell |
+ *   accompaniedSidebarCell | accompaniedSidebarSubtitleCell | plainHeader | plainFooter |
+ *   groupedHeader | groupedFooter | prominentInsetGroupedHeader |
+ *   extraProminentInsetGroupedHeader | sidebarHeader | header | footer
+ *
+ * Each configuration's defaults (fonts, colors, transforms, paddings) live in
+ * `listContentDefaults` below so the probe/generator can replace them wholesale.
+ */
+import { html, css, nothing } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { cssColor } from '../../foundation/color.js';
+import { fontDeclarations } from '../shared.js';
+import '../atoms/image-view.js';
+
+export type UIListContentConfigurationName =
+  | 'cell' | 'subtitleCell' | 'valueCell' | 'sidebarCell' | 'sidebarSubtitleCell'
+  | 'accompaniedSidebarCell' | 'accompaniedSidebarSubtitleCell'
+  | 'plainHeader' | 'plainFooter' | 'groupedHeader' | 'groupedFooter'
+  | 'prominentInsetGroupedHeader' | 'extraProminentInsetGroupedHeader' | 'sidebarHeader'
+  | 'header' | 'footer';
+
+export type UIListContentTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalized';
+
+interface TextDefaults { font: string; color: string; transform: UIListContentTextTransform; numberOfLines: number }
+interface ConfigDefaults {
+  text: TextDefaults;
+  secondary: TextDefaults;
+  imageTint: string;
+  sideBySide: boolean;
+  /** vertical layout margins (top, bottom) in points */
+  margins: [number, number];
+  source: string;
+}
+
+const T = (font: string, color: string, transform: UIListContentTextTransform = 'none', numberOfLines = 0): TextDefaults => ({ font, color, transform, numberOfLines });
+
+export const listContentDefaults: Record<Exclude<UIListContentConfigurationName, 'header' | 'footer'>, ConfigDefaults> = {
+  cell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  subtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  valueCell: { text: T('body', 'label'), secondary: T('body', 'secondaryLabel'), imageTint: 'tint', sideBySide: true, margins: [11, 11], source: 'EST' },
+  sidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  sidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
+  accompaniedSidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  accompaniedSidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
+  plainHeader: { text: T('headline', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'EST' },
+  plainFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'EST' },
+  groupedHeader: { text: T('footnote', 'secondaryLabel', 'uppercase'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [17, 6], source: 'EST' },
+  groupedFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [6, 17], source: 'EST' },
+  prominentInsetGroupedHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [21, 10], source: 'EST' },
+  extraProminentInsetGroupedHeader: { text: T('title2.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [21, 10], source: 'EST' },
+  sidebarHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+};
+
+export class UIListContentView extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    configuration: {},
+    text: {},
+    secondaryText: { attribute: 'secondary-text' },
+    image: {},
+    imageTintColor: { attribute: 'image-tint-color' },
+    imageCornerRadius: { type: Number, attribute: 'image-corner-radius' },
+    imageReservedWidth: { type: Number, attribute: 'image-reserved-width' },
+    imageMaximumSize: { type: Number, attribute: 'image-maximum-size' },
+    textFont: { attribute: 'text-font' },
+    textColor: { attribute: 'text-color' },
+    secondaryTextFont: { attribute: 'secondary-text-font' },
+    secondaryTextColor: { attribute: 'secondary-text-color' },
+    textTransform: { attribute: 'text-transform' },
+    numberOfLines: { type: Number, attribute: 'number-of-lines' },
+    prefersSideBySideTextAndSecondaryText: { type: Boolean, attribute: 'prefers-side-by-side-text-and-secondary-text' },
+    imageToTextPadding: { type: Number, attribute: 'image-to-text-padding' },
+    textToSecondaryTextHorizontalPadding: { type: Number, attribute: 'text-to-secondary-text-horizontal-padding' },
+    textToSecondaryTextVerticalPadding: { type: Number, attribute: 'text-to-secondary-text-vertical-padding' },
+    directionalLayoutMargins: { attribute: false },
+    selectedForeground: { type: Boolean, attribute: 'selected-foreground' },
+  };
+
+  configuration: UIListContentConfigurationName = 'cell';
+  text: string | null = null;
+  secondaryText: string | null = null;
+  image: string | null = null;
+  imageTintColor: string | null = null;
+  imageCornerRadius = 0;
+  imageReservedWidth: number | null = null;
+  imageMaximumSize: number | null = null;
+  textFont: string | null = null;
+  textColor: string | null = null;
+  secondaryTextFont: string | null = null;
+  secondaryTextColor: string | null = null;
+  textTransform: UIListContentTextTransform | null = null;
+  numberOfLines: number | null = null;
+  prefersSideBySideTextAndSecondaryText: boolean | null = null;
+  imageToTextPadding: number | null = null;
+  textToSecondaryTextHorizontalPadding: number | null = null;
+  textToSecondaryTextVerticalPadding: number | null = null;
+  directionalLayoutMargins: { top: number; bottom: number } | null = null;
+  /** Set by sidebar cells when selected: foreground becomes white (UIConfigurationColorTransformer). */
+  selectedForeground = false;
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: flex; align-items: center; min-width: 0; flex: 1; }
+    .image { flex: none; display: flex; align-items: center; justify-content: center; }
+    .image img { display: block; object-fit: cover; }
+    .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .texts.side { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    .text, .secondary { min-width: 0; overflow-wrap: anywhere; }
+    .texts.side .secondary { text-align: end; flex: 0 1 auto; }
+    .texts.side .text { flex: 1 1 auto; }
+    .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  `];
+
+  get defaults(): ConfigDefaults {
+    const name = this.configuration === 'header' ? 'plainHeader' : this.configuration === 'footer' ? 'plainFooter' : this.configuration;
+    return listContentDefaults[name] ?? listContentDefaults.cell;
+  }
+
+  protected override render() {
+    const d = this.defaults;
+    const sel = this.selectedForeground;
+    const textColor = sel ? '#FFFFFF' : cssColor(this.textColor ?? d.text.color);
+    const secColor = sel ? 'rgba(255,255,255,0.75)' : cssColor(this.secondaryTextColor ?? d.secondary.color);
+    const transform = this.textTransform ?? d.text.transform;
+    const lines = this.numberOfLines ?? d.text.numberOfLines;
+    const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
+    const imgPad = this.imageToTextPadding ?? (this.configuration.startsWith('sidebar') || this.configuration.startsWith('accompanied') ? 12 : 16);
+    const reserved = this.imageReservedWidth ?? (this.configuration.includes('idebar') ? 26 : 0);
+    const vPad = this.textToSecondaryTextVerticalPadding ?? 3;
+    const hPad = this.textToSecondaryTextHorizontalPadding ?? 8;
+    const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
+    this.style.paddingBlock = `${mt}px ${mb}px`;
+    const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
+    const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
+    const imgTint = sel ? '#FFFFFF' : cssColor(this.imageTintColor ?? d.imageTint);
+    const image = this.image ? html`<span class="image" part="image" style="margin-inline-end:${imgPad}px;${reserved ? `min-width:${reserved}px;` : ''}">
+        ${/^(https?:|data:|\/|\.)/.test(this.image)
+          ? html`<img src=${this.image} alt="" style="width:${this.imageMaximumSize ?? 29}px;height:${this.imageMaximumSize ?? 29}px;border-radius:${this.imageCornerRadius}px" />`
+          : html`<ui-image-view .image=${this.image} text-style=${this.configuration.includes('idebar') ? 'body' : 'body'} tint-color=${imgTint}></ui-image-view>`}
+      </span>` : nothing;
+    const hasSecondary = !!this.secondaryText;
+    return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(this.textFont ?? d.text.font)};color:${textColor};text-transform:${textTransform};${clamp}">${this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor}">${this.secondaryText}</span>` : nothing}
+    </span>`;
+  }
+}
+define('ui-list-content-view', UIListContentView);
+declare global { interface HTMLElementTagNameMap { 'ui-list-content-view': UIListContentView } }

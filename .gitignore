@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-gallery/
+.DS_Store
+probe/build/
+probe/*.xcodeproj/
+harness/out/
+*.log

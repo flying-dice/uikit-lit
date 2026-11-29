@@ -1,0 +1,189 @@
+/**
+ * UIView → LitElement base.
+ *
+ * Mirrors the parts of UIView every component relies on:
+ *  - trait inheritance (traitCollection / traitOverrides / overrideUserInterfaceStyle)
+ *  - tintColor inheritance + tintAdjustmentMode
+ *  - backgroundColor, alpha, isHidden (the `hidden` attribute), layer.cornerRadius + cornerCurve
+ *  - traitCollectionDidChange(previous) / layoutSubviews() hooks
+ */
+import { LitElement, css, type PropertyValues, type CSSResultGroup } from 'lit';
+import { ContextConsumer, ContextProvider } from '@lit/context';
+import {
+  UITraitCollection, traitEnvironmentContext, rootTraitEnvironment,
+  type TraitEnvironment, type UITraitValues, type UIUserInterfaceStyle,
+} from './trait-collection.js';
+import { applyTraitVariables, traitVariables } from './trait-variables.js';
+import { cssColor } from './color.js';
+import { ContinuousCorners } from './continuous-corners.js';
+
+export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
+export type CALayerCornerCurve = 'circular' | 'continuous';
+
+let rootInstalled = false;
+/**
+ * Declares default trait variables on :root (light, and dark under prefers-color-scheme)
+ * so components work without a <ui-window> ancestor.
+ */
+export function installRootTraitStylesheet(defaults: Partial<UITraitValues> = {}) {
+  if (typeof document === 'undefined' || rootInstalled) return;
+  rootInstalled = true;
+  const light = new UITraitCollection({ ...defaults, userInterfaceStyle: 'light' });
+  const dark = new UITraitCollection({ ...defaults, userInterfaceStyle: 'dark' });
+  const decl = (tc: UITraitCollection) =>
+    Object.entries(traitVariables(tc)).map(([k, v]) => `${k}: ${v};`).join('');
+  const style = document.createElement('style');
+  style.dataset.uikitLit = 'root-traits';
+  style.textContent = `:root{${decl(light)}--ui-tint: var(--ui-color-system-blue);}`
+    + `@media (prefers-color-scheme: dark){:root{${decl(dark)}--ui-tint: var(--ui-color-system-blue);}}`;
+  document.head.prepend(style);
+}
+
+function systemPrefersDark() {
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+export class UIView extends LitElement {
+  static override properties = {
+    backgroundColor: { attribute: 'background-color' },
+    tintColor: { attribute: 'tint-color' },
+    tintAdjustmentMode: { attribute: 'tint-adjustment-mode' },
+    alpha: { type: Number },
+    cornerRadius: { type: Number, attribute: 'corner-radius' },
+    cornerCurve: { attribute: 'corner-curve' },
+    clipsToBounds: { type: Boolean, attribute: 'clips-to-bounds' },
+    overrideUserInterfaceStyle: { attribute: 'override-user-interface-style' },
+    traitOverrides: { attribute: false },
+    traitCollection: { state: true },
+  };
+
+  backgroundColor: string | null = null;
+  tintColor: string | null = null;
+  tintAdjustmentMode: UIViewTintAdjustmentMode = 'automatic';
+  alpha = 1;
+  cornerRadius = 0;
+  cornerCurve: CALayerCornerCurve = 'circular';
+  clipsToBounds = false;
+  overrideUserInterfaceStyle: UIUserInterfaceStyle = 'unspecified';
+  /** UIView.traitOverrides (iOS 17) */
+  traitOverrides: Partial<UITraitValues> = {};
+  traitCollection: UITraitCollection = rootTraitEnvironment.traitCollection;
+
+  protected parentEnvironment: TraitEnvironment | null = null;
+  private _env: TraitEnvironment = rootTraitEnvironment;
+  private _provider: ContextProvider<typeof traitEnvironmentContext, this>;
+  private _corners: ContinuousCorners | null = null;
+  /** Elements that always declare the full variable set (UIWindow). */
+  protected isTraitRoot = false;
+
+  constructor() {
+    super();
+    installRootTraitStylesheet();
+    this._provider = new ContextProvider(this, { context: traitEnvironmentContext, initialValue: rootTraitEnvironment });
+    new ContextConsumer(this, {
+      context: traitEnvironmentContext,
+      subscribe: true,
+      callback: (env) => { this.parentEnvironment = env; this.recomputeTraits(); },
+    });
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    if (!this.parentEnvironment) this.recomputeTraits();
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this._corners?.detach();
+  }
+
+  /** Trait overrides contributed by this view (subclasses add more, e.g. presentations → elevated). */
+  protected ownTraitOverrides(): Partial<UITraitValues> {
+    const o: Partial<UITraitValues> = { ...this.traitOverrides };
+    if (this.overrideUserInterfaceStyle !== 'unspecified') o.userInterfaceStyle = this.overrideUserInterfaceStyle;
+    return o;
+  }
+
+  protected recomputeTraits() {
+    const parent = this.parentEnvironment ?? {
+      ...rootTraitEnvironment,
+      traitCollection: rootTraitEnvironment.traitCollection.modifyingTraits({ userInterfaceStyle: systemPrefersDark() ? 'dark' : 'light' }),
+    };
+    const tc = parent.traitCollection.modifyingTraits(this.ownTraitOverrides());
+    const tint = this.tintColor ? cssColor(this.tintColor) : parent.tintColor;
+    const mode = this.tintAdjustmentMode === 'automatic' ? parent.tintAdjustmentMode : this.tintAdjustmentMode;
+    const previous = this.traitCollection;
+    const appearanceChanged = this.isTraitRoot || tc.hasDifferentResolvedAppearance(parent.traitCollection);
+    if (appearanceChanged) applyTraitVariables(this, tc);
+    if (appearanceChanged || this.tintColor || this.tintAdjustmentMode !== 'automatic') {
+      this.style.setProperty('--ui-tint', mode === 'dimmed' ? 'var(--ui-color-system-gray)' : (tint ?? 'var(--ui-color-system-blue)'));
+    }
+    this._env = { traitCollection: tc, tintColor: tint, tintAdjustmentMode: mode };
+    this._provider.setValue(this._env);
+    if (previous !== tc) {
+      this.traitCollection = tc;
+      if (previous.hasDifferentResolvedAppearance(tc) || previous.layoutDirection !== tc.layoutDirection) this.traitCollectionDidChange(previous);
+    }
+  }
+
+  /** Override point mirroring -traitCollectionDidChange:. */
+  protected traitCollectionDidChange(_previous: UITraitCollection) {}
+
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (changed.has('tintColor') || changed.has('tintAdjustmentMode') || changed.has('overrideUserInterfaceStyle') || changed.has('traitOverrides')) {
+      this.recomputeTraits();
+    }
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    if (changed.has('backgroundColor')) {
+      if (this.backgroundColor) this.style.backgroundColor = cssColor(this.backgroundColor);
+      else this.style.removeProperty('background-color');
+    }
+    if (changed.has('alpha')) {
+      if (this.alpha !== 1) this.style.opacity = String(this.alpha);
+      else this.style.removeProperty('opacity');
+    }
+    if (changed.has('cornerRadius') || changed.has('cornerCurve')) this.applyLayerCorners();
+    if (changed.has('clipsToBounds')) this.style.overflow = this.clipsToBounds ? 'hidden' : '';
+    this.layoutSubviews();
+  }
+
+  private applyLayerCorners() {
+    if (!this.cornerRadius) { this._corners?.detach(); this._corners = null; this.style.removeProperty('clip-path'); this.style.removeProperty('border-radius'); return; }
+    if (this.cornerCurve === 'circular') { this._corners?.detach(); this._corners = null; this.style.clipPath = ''; this.style.borderRadius = `${this.cornerRadius}px`; return; }
+    this.style.removeProperty('border-radius');
+    if (!this._corners) { this._corners = new ContinuousCorners(this, this.cornerRadius, 'continuous'); this._corners.attach(); }
+    else this._corners.update(this.cornerRadius, 'continuous');
+  }
+
+  /** Override point mirroring -layoutSubviews (called after every render). */
+  protected layoutSubviews() {}
+
+  /** The environment this view provides to its subviews. */
+  get traitEnvironment(): TraitEnvironment { return this._env; }
+
+  static baseStyles: CSSResultGroup = css`
+    :host {
+      display: block;
+      position: relative;
+      isolation: isolate;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      text-rendering: optimizeLegibility;
+      font-synthesis: none;
+      color: var(--ui-color-label);
+    }
+    :host([hidden]) { display: none !important; }
+    *, *::before, *::after { box-sizing: border-box; }
+  `;
+
+  static override styles: CSSResultGroup = UIView.baseStyles;
+}
+
+export function define(name: string, ctor: CustomElementConstructor) {
+  if (!customElements.get(name)) customElements.define(name, ctor);
+}

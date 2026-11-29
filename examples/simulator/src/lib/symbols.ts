@@ -91,6 +91,42 @@ const map: Record<string, string> = {
   'list.number': 'list-ordered',
   'text.alignleft': 'align-left',
   'paintpalette': 'palette',
+  // Projects: project icons (DESIGN §8.4) and the M1 screens
+  laptopcomputer: 'laptop',
+  'server.rack': 'server',
+  cpu: 'cpu',
+  hammer: 'hammer',
+  'wrench.and.screwdriver': 'wrench',
+  paintbrush: 'paintbrush',
+  'pencil.and.ruler': 'pencil-ruler',
+  'building.2': 'building-2',
+  cart: 'shopping-cart',
+  briefcase: 'briefcase',
+  'chart.bar': 'chart-column',
+  megaphone: 'megaphone',
+  book: 'book',
+  graduationcap: 'graduation-cap',
+  leaf: 'leaf',
+  camera: 'camera',
+  gamecontroller: 'gamepad-2',
+  'checkmark.square': 'square-check',
+  'checkmark.square.fill': 'square-check',
+  'calendar.badge.exclamationmark': 'calendar-x',
+  'play.fill': 'play',
+  'tray.and.arrow.up': 'archive-restore',
+  'arrow.counterclockwise': 'rotate-ccw',
+  'xmark.circle': 'circle-x',
+};
+
+/** Glyphs Lucide doesn't draw (filled shapes, SF's priority marks), as 24 × 24 path data. */
+const drawn: Record<string, string> = {
+  'circle.fill': '<circle cx="12" cy="12" r="10" fill="currentColor"/>',
+  exclamationmark: '<rect x="10.5" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="12" cy="19.5" r="1.8" fill="currentColor"/>',
+  'exclamationmark.2': '<rect x="6.5" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="8" cy="19.5" r="1.8" fill="currentColor"/>'
+    + '<rect x="14.5" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="16" cy="19.5" r="1.8" fill="currentColor"/>',
+  'exclamationmark.3': '<rect x="3" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="4.5" cy="19.5" r="1.8" fill="currentColor"/>'
+    + '<rect x="10.5" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="12" cy="19.5" r="1.8" fill="currentColor"/>'
+    + '<rect x="18" y="3" width="3" height="12" rx="1.5" fill="currentColor"/><circle cx="19.5" cy="19.5" r="1.8" fill="currentColor"/>',
 };
 
 function glyph(svg: string) {
@@ -113,5 +149,6 @@ export async function loadSymbols() {
     if (load) glyphs.set(n, glyph(await load()));
     else console.warn(`[symbols] no Lucide icon named ${n}`);
   }));
-  UIImage.registerSymbolProvider((name) => glyphs.get(map[name] ?? map[name.replace(/\.fill$/, '')]));
+  for (const [name, svg] of Object.entries(drawn)) glyphs.set(`drawn:${name}`, { width: 17, height: 17, viewBox: '0 0 24 24', svg, draw: () => svg });
+  UIImage.registerSymbolProvider((name) => glyphs.get(drawn[name] ? `drawn:${name}` : map[name] ?? map[name.replace(/\.fill$/, '')]));
 }

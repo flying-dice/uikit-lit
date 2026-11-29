@@ -1,0 +1,361 @@
+import {
+  NotificationCenter, UIAction, UIContextMenuConfiguration, UIDevice, UIListContentConfiguration, UIMenu, UINavigationController,
+  UIKeyCommand, UISearchTab, UITab, UITabBarController, UITabGroup, UITabSidebarItem, UIColor, UserDefaults, define,
+  type NSNotification, type UITabBarControllerDelegate, type UITabBarControllerSidebar, type UITabBarControllerSidebarAnimating,
+  type UITabBarControllerSidebarDelegate, type UITabSidebarItemRequest, type UIViewController,
+} from 'uikit-lit';
+import type { UUID } from '../Model/StoreDocument.js';
+import type { Project } from '../Model/Project.js';
+import { Store } from '../Store/Store.js';
+import { SheetPresentation } from '../Shared/SheetPresentation.js';
+import { ProjectsNavigationController } from './ProjectsNavigationController.js';
+import { ProjectsListViewController } from '../Screens/ProjectsList/ProjectsListViewController.js';
+import { ProjectHomeViewController } from '../Screens/ProjectHome/ProjectHomeViewController.js';
+import { RecentViewController } from '../Screens/Recent/RecentViewController.js';
+import { SearchViewController } from '../Screens/Search/SearchViewController.js';
+import { SettingsViewController } from '../Screens/Settings/SettingsViewController.js';
+import { ProjectEditorViewController } from '../Screens/ProjectEditor/ProjectEditorViewController.js';
+
+/**
+ * The root of every scene (§3.1, §4.2): one `UITabBarController` using the iOS 18 `tabs` API
+ * with `mode = .tabSidebar` on every device (D1).
+ *
+ * ```
+ * UITabGroup "Projects"  (managing nav = ProjectsNavigationController, root = ProjectsListViewController)
+ * ├─ UITab per active project → ProjectHomeViewController
+ * UITab "Recent"         → UINavigationController(RecentViewController)
+ * UISearchTab "Search"   → UINavigationController(SearchViewController)
+ * UITab "Settings"       → UINavigationController(SettingsViewController)   (.sidebarOnly)
+ * ```
+ */
+export class RootTabBarController extends UITabBarController implements UITabBarControllerDelegate, UITabBarControllerSidebarDelegate {
+  static readonly projectsTabIdentifier = 'projects';
+  static readonly recentTabIdentifier = 'recent';
+  static readonly settingsTabIdentifier = 'settings';
+  private static readonly projectTabPrefix = 'project.';
+
+  static tabIdentifier(forProject: UUID): string {
+    return RootTabBarController.projectTabPrefix + forProject;
+  }
+
+  static projectID(forTabIdentifier: string): UUID | null {
+    if (!forTabIdentifier.startsWith(RootTabBarController.projectTabPrefix)) return null;
+    return forTabIdentifier.slice(RootTabBarController.projectTabPrefix.length);
+  }
+
+  private readonly store = Store.shared;
+  private readonly projectsNavigationController = new ProjectsNavigationController();
+  private readonly projectsListViewController = new ProjectsListViewController();
+  private projectsGroup!: UITabGroup;
+  private settingsTab!: UITab;
+  /**
+   * Project tabs are kept and updated in place, so identifiers, selection and the
+   * Project Home instances survive every rebuild.
+   */
+  private projectTabs = new Map<UUID, UITab>();
+  private lastNonSettingsTab: UITab | null = null;
+  /** §3.3: the sidebar is visible on first launch, then remembered (§2.9, UserDefaults). */
+  private static readonly sidebarHiddenKey = 'sidebarHidden';
+
+  constructor() {
+    super();
+    this.mode = 'tabSidebar';
+    // customizationIdentifier: tab customization is deferred on both platforms by DESIGN §0.
+    this.delegate = this;
+    this.sidebar.delegate = this;
+    this.sidebar.isHidden = UserDefaults.standard.bool(RootTabBarController.sidebarHiddenKey);
+    this.tabs = this.makeTabs();
+    // SDK check (§10.1): `.sidebarOnly` alone doesn't keep Settings out of the iPhone
+    // bottom bar on iOS 18.2. `compactTabIdentifiers` filters the compact bar to
+    // Projects · Recent · Search (D18).
+    this.compactTabIdentifiers = this.tabs.filter((tab) => tab !== this.settingsTab).map((tab) => tab.identifier);
+    this.updateProjectTabs();
+    NotificationCenter.default.addObserver(this, { selector: this.storeDidChange, name: Store.didChangeNotification, object: this.store });
+    this.registerForTraitChanges(['horizontalSizeClass'], (self) => {
+      self.horizontalSizeClassDidChange();
+    });
+  }
+
+  // MARK: - Undo (§4.1.7)
+
+  /**
+   * The root takes first responder so shake to undo and ⌘Z reach the window's undo manager
+   * when no text field is editing.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
+  override viewDidAppear(animated: boolean) {
+    super.viewDidAppear(animated);
+    this.becomeFirstResponder();
+  }
+
+  /**
+   * ⌘Z / ⇧⌘Z use the standard `undo:` / `redo:` actions: on iPad the system main menu's
+   * Edit ▸ Undo owns ⌘Z and sends `undo:` up the responder chain, so a key command with a
+   * private selector never fires there. On iPhone, these key commands provide the shortcut.
+   */
+  override get keyCommands(): UIKeyCommand[] {
+    const undo = new UIKeyCommand({ title: this.undoManager?.undoMenuItemTitle ?? 'Undo', action: () => this.undo(null),
+      input: 'z', modifierFlags: ['command'] });
+    const redo = new UIKeyCommand({ title: this.undoManager?.redoMenuItemTitle ?? 'Redo', action: () => this.redo(null),
+      input: 'z', modifierFlags: ['shift', 'command'] });
+    return [undo, redo];
+  }
+
+  override canPerformAction(action: string, sender: unknown): boolean {
+    switch (action) {
+      case 'undo': return this.undoManager?.canUndo ?? false;
+      case 'redo': return this.undoManager?.canRedo ?? false;
+      default: return super.canPerformAction(action, sender);
+    }
+  }
+
+  undo(_sender: unknown) { this.undoManager?.undo(); }
+  redo(_sender: unknown) { this.undoManager?.redo(); }
+
+  // MARK: - Tabs
+
+  private makeTabs(): UITab[] {
+    const list = this.projectsListViewController;
+    const group = new UITabGroup({ title: 'Projects', image: 'square.stack.3d.up', identifier: RootTabBarController.projectsTabIdentifier,
+      children: [], viewControllerProvider: () => list });
+    group.managingNavigationController = this.projectsNavigationController;
+    group.preferredPlacement = 'fixed';
+    group.allowsReordering = true;
+    group.sidebarActions = [
+      new UIAction({ title: 'New Project', image: 'plus', handler: () => {
+        this.presentProjectEditor(null);
+      } }),
+    ];
+    this.projectsGroup = group;
+
+    const recent = new UITab({ title: 'Recent', image: 'clock', identifier: RootTabBarController.recentTabIdentifier, viewControllerProvider: () =>
+      RootTabBarController.tabNavigationController(new RecentViewController()) });
+    recent.preferredPlacement = 'default';
+
+    const search = new UISearchTab(() =>
+      RootTabBarController.tabNavigationController(new SearchViewController()));
+    search.preferredPlacement = 'pinned';
+
+    const settings = new UITab({ title: 'Settings', image: 'gearshape', identifier: RootTabBarController.settingsTabIdentifier, viewControllerProvider: () =>
+      RootTabBarController.tabNavigationController(new SettingsViewController({ showsDoneButton: false })) });
+    settings.preferredPlacement = 'sidebarOnly';
+    this.settingsTab = settings;
+
+    return [group, recent, search, settings];
+  }
+
+  private static tabNavigationController(root: UIViewController): UINavigationController {
+    const navigationController = new UINavigationController(root);
+    navigationController.navigationBar.prefersLargeTitles = true;
+    return navigationController;
+  }
+
+  private makeProjectTab(project: Project): UITab {
+    const projectID = project.id;
+    const tab = new UITab({ title: project.name, image: project.symbolName, identifier: RootTabBarController.tabIdentifier(projectID), viewControllerProvider: () =>
+      new ProjectHomeViewController(projectID) });
+    tab.preferredPlacement = 'optional';
+    return tab;
+  }
+
+  /** Rebuilds the group's children from the store with stable identifiers (§3.1). */
+  private updateProjectTabs() {
+    const projects = this.store.activeProjects;
+    const oldChildren = this.projectsGroup.childTabs;
+    const selectedProjectID = this.selectedTab ? RootTabBarController.projectID(this.selectedTab.identifier) : null;
+
+    const children: UITab[] = [];
+    for (const project of projects) {
+      const tab = this.projectTabs.get(project.id) ?? this.makeProjectTab(project);
+      tab.title = project.name;
+      tab.subtitle = project.key;
+      tab.image = project.symbolName;
+      const overdue = this.store.overdueCount(project.id);
+      tab.badgeValue = overdue > 0 ? String(overdue) : null;
+      this.projectTabs.set(project.id, tab);
+      children.push(tab);
+    }
+    const activeIDs = new Set(projects.map((p) => p.id));
+    for (const id of [...this.projectTabs.keys()]) {
+      if (!activeIDs.has(id)) this.projectTabs.delete(id);
+    }
+
+    if (children.map((t) => t.identifier).join('\n') !== oldChildren.map((t) => t.identifier).join('\n')) {
+      this.projectsGroup.childTabs = children;
+      this.projectsGroup.displayOrderIdentifiers = children.map((t) => t.identifier);
+    }
+
+    // §3.6: archiving the selected project selects the next project tab, or the Projects list.
+    if (selectedProjectID && !activeIDs.has(selectedProjectID)) {
+      const oldIndex = Math.max(0, oldChildren.findIndex((t) => t.identifier === RootTabBarController.tabIdentifier(selectedProjectID)));
+      if (children.length === 0) {
+        this.showProjectsList();
+      } else {
+        this.selectedTab = children[Math.min(oldIndex, children.length - 1)];
+      }
+    }
+
+    for (const tab of children) {
+      this.sidebar.reconfigureItem(tab);
+    }
+    this.updateSidebarFooter();
+  }
+
+  /** "On This Device · 3 projects" (§4.2). The SDK has a footer slot. */
+  private updateSidebarFooter() {
+    const content = UIListContentConfiguration.cell();
+    content.image = UIDevice.current.userInterfaceIdiom === 'pad' ? 'ipad' : 'iphone';
+    content.text = 'On This Device';
+    const count = this.store.activeProjects.length;
+    content.secondaryText = count === 1 ? '1 project' : `${count} projects`;
+    content.secondaryTextProperties.color = UIColor.secondaryLabel;
+    this.sidebar.footerContentConfiguration = content;
+  }
+
+  private storeDidChange(_notification: NSNotification) {
+    this.updateProjectTabs();
+  }
+
+  // MARK: - Navigation
+
+  /** Selects the project's tab; the managing navigation controller shows its Project Home. */
+  showProject(projectID: UUID) {
+    const tab = this.projectTabs.get(projectID);
+    if (!tab) return;
+    this.selectedTab = tab;
+  }
+
+  showProjectsList() {
+    this.selectedTab = this.projectsGroup;
+    void this.projectsNavigationController.popToRootViewController(false);
+  }
+
+  showRecent() {
+    this.selectedTab = this.tab(RootTabBarController.recentTabIdentifier);
+  }
+
+  showSearch() {
+    this.selectedTab = this.tabs.find((tab) => tab instanceof UISearchTab) ?? null;
+  }
+
+  /** Settings is the sidebar tab when the sidebar is showing, a sheet otherwise (D18). */
+  showSettings() {
+    if (this.isSidebarShowing) {
+      this.selectedTab = this.settingsTab;
+    } else {
+      this.presentSettingsSheet(this);
+    }
+  }
+
+  presentSettingsSheet(presenter: UIViewController | UITabBarController) {
+    SheetPresentation.present(new SettingsViewController({ showsDoneButton: true }), { from: presenter, prefersLargeTitles: true });
+  }
+
+  presentProjectEditor(projectID: UUID | null) {
+    SheetPresentation.present(new ProjectEditorViewController(projectID), { from: this });
+  }
+
+  private get isSidebarShowing(): boolean {
+    return this.traitCollection.horizontalSizeClass === 'regular' && !this.sidebar.isHidden;
+  }
+
+  // MARK: - Size-class changes (§3.4)
+
+  private horizontalSizeClassDidChange() {
+    // Settings is sidebar-only: in compact, go back to the previous tab and present nothing.
+    if (this.traitCollection.horizontalSizeClass === 'compact' && this.selectedTab === this.settingsTab) {
+      this.selectedTab = this.lastNonSettingsTab ?? this.projectsGroup;
+    }
+    this.updateProjectsStackForSidebar();
+  }
+
+  /**
+   * With the sidebar visible, the sidebar is the list, so Project Home is the stack's root.
+   * In compact and floating-bar modes the Projects list is the root again. The same view
+   * controller instances stay on screen either way.
+   */
+  private updateProjectsStackForSidebar() {
+    const list = this.projectsListViewController;
+    const stack = this.projectsNavigationController.viewControllers;
+    if (this.isSidebarShowing) {
+      if (!(stack.length > 1 && stack[0] === list)) return;
+      stack.shift();
+    } else {
+      if (!(stack.length && stack[0] !== list)) return;
+      stack.unshift(list);
+    }
+    this.projectsNavigationController.setViewControllers(stack, false);
+  }
+
+  // MARK: - UITabBarControllerDelegate
+
+  didSelectTab(_tabBarController: UITabBarController, selectedTab: UITab, _previousTab: UITab | null) {
+    if (selectedTab !== this.settingsTab) {
+      this.lastNonSettingsTab = selectedTab;
+    }
+  }
+
+  displayedViewControllersFor(_tabBarController: UITabBarController, tab: UITab, proposedViewControllers: HTMLElement[]): HTMLElement[] {
+    // Called once per level of the selected tree. With the sidebar showing, the group level
+    // (the Projects list) is dropped so Project Home becomes the root (§3.3).
+    if (tab === this.projectsGroup && this.isSidebarShowing && this.projectsGroup.selectedChild !== null) {
+      return [];
+    }
+    return proposedViewControllers;
+  }
+
+  displayOrderDidChangeFor(_tabBarController: UITabBarController, group: UITabGroup) {
+    if (group !== this.projectsGroup) return;
+    const ids = group.displayOrder.flatMap((tab) => RootTabBarController.projectID(tab.identifier) ?? []);
+    this.store.setProjectOrder(ids, { undoManager: this.undoManager });
+  }
+
+  // MARK: - UITabBarController.Sidebar.Delegate
+
+  sidebarVisibilityWillChange(_tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, animator: UITabBarControllerSidebarAnimating) {
+    animator.addCompletion(() => {
+      UserDefaults.standard.set(sidebar.isHidden, { forKey: RootTabBarController.sidebarHiddenKey });
+      this.updateProjectsStackForSidebar();
+    });
+  }
+
+  /**
+   * Tints each project's symbol with the project colour (§3.3). The item-request hook covers
+   * first display; the update hook covers state changes and `reconfigureItem(for:)`.
+   */
+  itemFor(_tabBarController: UITabBarController, _sidebar: UITabBarControllerSidebar, request: UITabSidebarItemRequest): UITabSidebarItem {
+    const item = new UITabSidebarItem(request);
+    this.tintProjectSymbol(item);
+    return item;
+  }
+
+  updateItem(_tabBarController: UITabBarController, _sidebar: UITabBarControllerSidebar, item: UITabSidebarItem) {
+    this.tintProjectSymbol(item);
+  }
+
+  private tintProjectSymbol(item: UITabSidebarItem) {
+    if (item.content.kind !== 'tab') return;
+    const projectID = RootTabBarController.projectID(item.content.tab.identifier);
+    const project = projectID ? this.store.project(projectID) : null;
+    if (!project) return;
+    const content = item.defaultContentConfiguration();
+    content.imageProperties.tintColor = project.color.uiColor;
+    item.contentConfiguration = content;
+  }
+
+  /** Edit Project… and Archive Project on a project row (§3.3). */
+  contextMenuConfigurationFor(_tabBarController: UITabBarController, _sidebar: UITabBarControllerSidebar, tab: UITab): UIContextMenuConfiguration | null {
+    const projectID = RootTabBarController.projectID(tab.identifier);
+    if (!projectID) return null;
+    return new UIContextMenuConfiguration({ actionProvider: () => new UIMenu({ children: [
+      new UIAction({ title: 'Edit Project…', image: 'pencil', handler: () => {
+        this.presentProjectEditor(projectID);
+      } }),
+      new UIAction({ title: 'Archive Project', image: 'archivebox', handler: () => {
+        this.store.archiveProject(projectID, { undoManager: this.undoManager });
+      } }),
+    ] }) });
+  }
+}
+define('projects-root-tab-bar-controller', RootTabBarController);

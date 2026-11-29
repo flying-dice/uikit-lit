@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "useDefineForClassFields": false,
+    "noImplicitOverride": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "uikit-lit": ["../../../src/index.ts"] }
+  },
+  "include": ["Sources", "Tests"]
+}

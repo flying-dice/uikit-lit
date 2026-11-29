@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { devices, postSceneLifecycle } from 'uikit-lit';
   import SpringBoard from './SpringBoard.svelte';
   import { system } from './system';
@@ -103,6 +104,13 @@
     running.clear();
     foreground = null;
   }
+
+  // `?launch=<app id>` opens an app at startup (scripted screenshots; xcrun simctl launch on a real simulator).
+  onMount(() => {
+    const id = new URLSearchParams(location.search).get('launch');
+    const app = id ? installedApps().find((a) => a.id === id) : undefined;
+    if (app) requestAnimationFrame(() => launch(app));
+  });
 
   // Home indicator gesture: drag up from the bottom edge.
   let dragStart: number | null = null;

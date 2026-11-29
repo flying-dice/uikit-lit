@@ -13,5 +13,5 @@
     "types": ["svelte"],
     "paths": { "uikit-lit": ["../../src/index.ts"] }
   },
-  "include": ["src", "../projects/web/src"]
+  "include": ["src", "../projects/web/Sources"]
 }

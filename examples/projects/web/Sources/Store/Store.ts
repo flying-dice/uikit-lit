@@ -1,0 +1,494 @@
+import { NotificationCenter, NSNotification, type UndoManager } from 'uikit-lit';
+import { StoreDocument, isEqual, type UUID } from '../Model/StoreDocument.js';
+import { Project } from '../Model/Project.js';
+import type { Issue } from '../Model/Issue.js';
+import type { Page } from '../Model/Page.js';
+import { Person } from '../Model/Person.js';
+import { Label } from '../Model/Label.js';
+import { IssueStatus } from '../Model/IssueStatus.js';
+import type { ProjectColor } from '../Model/ProjectColor.js';
+import { RecentItem } from '../Model/RecentItem.js';
+import { StoreChange } from './StoreChange.js';
+import { Rank } from './Rank.js';
+import { SeedData } from './SeedData.js';
+
+type Undo = { undoManager: UndoManager | null };
+
+/**
+ * The app's single source of truth (§2.7, D19).
+ *
+ * - One JSON document under one localStorage key (Swift: `Application Support/Projects/store.json`), written
+ *   atomically, debounced by 0.5 s and flushed when the scene enters the background.
+ * - Every mutation goes through `perform(_:undoManager:_:)`, which posts one
+ *   `didChangeNotification` carrying the changed IDs and registers the inverse on the
+ *   given `UndoManager` (§4.1.7). Undo restores exactly the entities the command touched.
+ */
+export class Store {
+  static #shared: Store | null = null;
+  /** Store.shared (lazy, as a Swift `static let` is). */
+  static get shared(): Store { return (Store.#shared ??= new Store({ storageKey: Store.defaultStorageKey })); }
+
+  static readonly didChangeNotification = NSNotification.Name('Store.didChange');
+  /** `userInfo` key for the `StoreChange` payload. */
+  static readonly changeKey = 'change';
+
+  /** The localStorage key (Swift: `defaultFileURL`). */
+  static readonly defaultStorageKey = 'Projects/store.json';
+
+  #document: StoreDocument;
+  get document(): StoreDocument { return this.#document; }
+  readonly storageKey: string | null;
+  #pendingSave: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Store(storageKey:now:) loads the document under `storageKey`, or seeds it on first launch (§9); pass null for an
+   * in-memory store. Store(document:) wraps a document in memory.
+   */
+  constructor(init: { storageKey: string | null; now?: Date } | { document: StoreDocument }) {
+    if ('document' in init) {
+      this.storageKey = null;
+      this.#document = init.document;
+      return;
+    }
+    this.storageKey = init.storageKey;
+    const stored = init.storageKey ? storage()?.getItem(init.storageKey) ?? null : null;
+    const document = stored ? Store.decode(stored) : null;
+    if (document) {
+      this.#document = document;
+    } else {
+      this.#document = SeedData.document(init.now ?? new Date());
+      if (init.storageKey !== null) this.save();
+    }
+  }
+
+  // MARK: - Queries
+
+  /** Active projects in Projects list and sidebar order (`sortIndex` ascending). */
+  get activeProjects(): Project[] {
+    return this.document.projects.filter((p) => !p.isArchived).sort((a, b) => a.sortIndex - b.sortIndex);
+  }
+
+  /** Archived projects, most recently archived first. */
+  get archivedProjects(): Project[] {
+    return this.document.projects.filter((p) => p.isArchived).sort((a, b) => (b.archivedAt?.getTime() ?? -Infinity) - (a.archivedAt?.getTime() ?? -Infinity));
+  }
+
+  project(id: UUID): Project | null {
+    return this.document.projects.find((p) => p.id === id) ?? null;
+  }
+
+  issue(id: UUID): Issue | null {
+    return this.document.issues.find((i) => i.id === id) ?? null;
+  }
+
+  page(id: UUID): Page | null {
+    return this.document.pages.find((p) => p.id === id) ?? null;
+  }
+
+  person(id: UUID): Person | null {
+    return this.document.people.find((p) => p.id === id) ?? null;
+  }
+
+  label(id: UUID): Label | null {
+    return this.document.labels.find((l) => l.id === id) ?? null;
+  }
+
+  /** Issues of a project, by `rank` ascending. */
+  issues(inProject: UUID): Issue[] {
+    return this.document.issues.filter((i) => i.projectId === inProject).sort((a, b) => a.rank - b.rank);
+  }
+
+  pages(inProject: UUID): Page[] {
+    return this.document.pages.filter((p) => p.projectId === inProject);
+  }
+
+  /** People by name (`localizedStandardCompare`). */
+  get people(): Person[] {
+    return [...this.document.people].sort((a, b) => localizedStandardCompare(a.name, b.name));
+  }
+
+  /** Labels alphabetically. */
+  get labels(): Label[] {
+    return [...this.document.labels].sort((a, b) => localizedStandardCompare(a.name, b.name));
+  }
+
+  /** `MOB-12`. */
+  key(issue: Issue): string {
+    return `${this.project(issue.projectId)?.key ?? '?'}-${issue.number}`;
+  }
+
+  openIssueCount(inProject: UUID): number {
+    return this.document.issues.filter((i) => i.projectId === inProject && i.status.isOpen).length;
+  }
+
+  overdueCount(inProject: UUID, options: { today?: Date } = {}): number {
+    return this.document.issues.filter((i) => i.projectId === inProject && i.isOverdue(options.today ?? new Date())).length;
+  }
+
+  assignedIssueCount(personID: UUID): number {
+    return this.document.issues.filter((i) => i.assigneeId === personID).length;
+  }
+
+  issueCount(labelID: UUID): number {
+    return this.document.issues.filter((i) => i.labelIds.includes(labelID)).length;
+  }
+
+  /** The project already using `key`, archived ones included (keys are unique). */
+  projectUsingKey(key: string, options: { excluding?: UUID | null } = {}): Project | null {
+    return this.document.projects.find((p) => p.key === key && p.id !== options.excluding) ?? null;
+  }
+
+  /** The label named `name`, compared case- and diacritic-insensitively. */
+  labelNamed(name: string, options: { excluding?: UUID | null } = {}): Label | null {
+    return this.document.labels.find((l) => l.id !== options.excluding && l.name.localeCompare(name, undefined, { sensitivity: 'base' }) === 0) ?? null;
+  }
+
+  /** Recently viewed issues and pages in active projects, newest first, at most `limit` (§2.8). */
+  recentItems(options: { limit?: number } = {}): RecentItem[] {
+    const limit = options.limit ?? 50;
+    const active = new Set(this.activeProjects.map((p) => p.id));
+    const issues = this.document.issues.flatMap((issue) => {
+      if (!active.has(issue.projectId) || !issue.lastViewedAt) return [];
+      return [new RecentItem('issue', issue.id, issue.lastViewedAt)];
+    });
+    const pages = this.document.pages.flatMap((page) => {
+      if (!active.has(page.projectId) || !page.lastViewedAt) return [];
+      return [new RecentItem('page', page.id, page.lastViewedAt)];
+    });
+    return [...issues, ...pages].sort((a, b) => b.viewedAt.getTime() - a.viewedAt.getTime()).slice(0, limit);
+  }
+
+  // MARK: - Mutation core
+
+  /**
+   * Applies `change` to the document as one step. If anything changed, posts one
+   * `didChangeNotification` and, when `undoManager` is given, registers the inverse under
+   * `actionName`. The inverse restores only the entities this step touched, and is itself
+   * performed through here, so redo comes for free.
+   *
+   * `change` mutates a copy of the document (Swift's `inout`); returning a document replaces it.
+   */
+  perform(actionName: string, options: Undo, change: (document: StoreDocument) => StoreDocument | void) {
+    const before = this.document;
+    let after = this.document.copy();
+    after = change(after) ?? after;
+    const changes = StoreDocument.changes(before, after);
+    if (changes.isEmpty) return;
+    this.#document = after;
+    const { undoManager } = options;
+    if (undoManager) {
+      undoManager.registerUndo(this, (store) => {
+        store.perform(actionName, { undoManager }, (document) => {
+          document.restore(changes, before);
+        });
+      });
+      undoManager.setActionName(actionName);
+    }
+    this.didChange(changes);
+  }
+
+  private didChange(change: StoreChange) {
+    this.scheduleSave();
+    NotificationCenter.default.post({ name: Store.didChangeNotification, object: this, userInfo: { [Store.changeKey]: change } });
+  }
+
+  // MARK: - Project commands
+
+  createProject(options: { name: string; key: string; summary: string; symbolName: string; color: ProjectColor } & Undo & { now?: Date }): UUID {
+    const { name, key, summary, symbolName, color, undoManager, now = new Date() } = options;
+    const id = crypto.randomUUID();
+    this.perform('New Project', { undoManager }, (document) => {
+      const sortIndex = Rank.after(document.projects.filter((p) => !p.isArchived).map((p) => p.sortIndex));
+      document.projects.push(new Project({
+        id, name, key, summary, symbolName, color,
+        sortIndex, nextIssueNumber: 1, isArchived: false, archivedAt: null,
+        createdAt: now, updatedAt: now,
+      }));
+    });
+    return id;
+  }
+
+  updateProject(id: UUID, options: { name: string; key: string; summary: string; symbolName: string; color: ProjectColor } & Undo & { now?: Date }) {
+    const { name, key, summary, symbolName, color, undoManager, now = new Date() } = options;
+    this.perform('Edit Project', { undoManager }, (document) => {
+      const index = document.projects.findIndex((p) => p.id === id);
+      if (index < 0) return;
+      const project = document.projects[index].copy();
+      project.name = name;
+      project.key = key;
+      project.summary = summary;
+      project.symbolName = symbolName;
+      project.color = color;
+      if (!isEqual(project, document.projects[index])) {
+        project.updatedAt = now;
+        document.projects[index] = project;
+      }
+    });
+  }
+
+  /** Hides the project everywhere and keeps its data (§2.7). Undoable. */
+  archiveProject(id: UUID, options: Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Archive Project', options, (document) => {
+      const project = document.projects.find((p) => p.id === id);
+      if (!project) return;
+      project.isArchived = true;
+      project.archivedAt = now;
+    });
+  }
+
+  /** Restores the project to its old `sortIndex`. */
+  unarchiveProject(id: UUID, options: Undo) {
+    this.perform('Unarchive Project', options, (document) => {
+      const project = document.projects.find((p) => p.id === id);
+      if (!project) return;
+      project.isArchived = false;
+      project.archivedAt = null;
+    });
+  }
+
+  /**
+   * Deletes an archived project with its issues and pages. Irreversible, so it clears
+   * the undo stack: older steps could otherwise resurrect parts of it.
+   */
+  deleteProjectPermanently(id: UUID, options: Undo) {
+    this.perform('Delete Project', { undoManager: null }, (document) => {
+      document.projects = document.projects.filter((p) => p.id !== id);
+      document.issues = document.issues.filter((i) => i.projectId !== id);
+      document.pages = document.pages.filter((p) => p.projectId !== id);
+    });
+    options.undoManager?.removeAllActions();
+  }
+
+  /** Moves a project within the active list. `orderedIDs` is the list as displayed after the move. */
+  moveProject(id: UUID, options: { in: UUID[] } & Undo) {
+    this.perform('Reorder', options, (document) => {
+      const values = new Map(document.projects.map((p) => [p.id, p.sortIndex]));
+      const updates = Rank.place(id, { in: options.in, values });
+      for (const project of document.projects) {
+        const value = updates.get(project.id);
+        if (value !== undefined) project.sortIndex = value;
+      }
+    });
+  }
+
+  /** Writes a whole new order (sidebar reordering reports only the final order). */
+  setProjectOrder(orderedIDs: UUID[], options: Undo) {
+    this.perform('Reorder', options, (document) => {
+      const current = document.projects.filter((p) => !p.isArchived).sort((a, b) => a.sortIndex - b.sortIndex).map((p) => p.id);
+      if (isEqual(current, orderedIDs)) return;
+      const rebalanced = Rank.rebalanced(orderedIDs.length).map((v) => v + Rank.step);
+      const values = new Map(orderedIDs.map((id, i) => [id, rebalanced[i]]));
+      for (const project of document.projects) {
+        const value = values.get(project.id);
+        if (value !== undefined) project.sortIndex = value;
+      }
+    });
+  }
+
+  // MARK: - Issue commands
+
+  /** Changes status and keeps rank (D8). Sets or clears `completedAt`. */
+  setStatus(status: IssueStatus, options: { forIssue: UUID } & Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Change Status', options, (document) => {
+      const issue = document.issues.find((i) => i.id === options.forIssue);
+      if (!issue || issue.status === status) return;
+      issue.status = status;
+      issue.completedAt = status === IssueStatus.done ? now : null;
+      issue.updatedAt = now;
+    });
+  }
+
+  /** Deletes an issue. Undo restores it with the same `id`, `number` and `rank`. */
+  deleteIssue(id: UUID, options: Undo) {
+    this.perform('Delete Issue', options, (document) => {
+      document.issues = document.issues.filter((i) => i.id !== id);
+    });
+  }
+
+  // MARK: - Recent
+
+  /** Set when Issue Detail appears. Not undoable, and doesn't bump `updatedAt`. */
+  markIssueViewed(id: UUID, options: { now?: Date } = {}) {
+    const now = options.now ?? new Date();
+    this.perform('View Issue', { undoManager: null }, (document) => {
+      const issue = document.issues.find((i) => i.id === id);
+      if (!issue) return;
+      issue.lastViewedAt = now;
+    });
+  }
+
+  /** Set when the Page screen appears in read mode. */
+  markPageViewed(id: UUID, options: { now?: Date } = {}) {
+    const now = options.now ?? new Date();
+    this.perform('View Page', { undoManager: null }, (document) => {
+      const page = document.pages.find((p) => p.id === id);
+      if (!page) return;
+      page.lastViewedAt = now;
+    });
+  }
+
+  removeFromRecent(item: RecentItem, options: Undo) {
+    this.perform('Remove from Recent', options, (document) => {
+      Store.clearViewed(new Set([item.id]), document);
+    });
+  }
+
+  clearRecents(options: Undo) {
+    const ids = new Set(this.recentItems().map((item) => item.id));
+    this.perform('Clear Recents', options, (document) => {
+      Store.clearViewed(ids, document);
+    });
+  }
+
+  private static clearViewed(ids: Set<UUID>, document: StoreDocument) {
+    for (const issue of document.issues) if (ids.has(issue.id)) issue.lastViewedAt = null;
+    for (const page of document.pages) if (ids.has(page.id)) page.lastViewedAt = null;
+  }
+
+  // MARK: - People
+
+  addPerson(options: { named: string } & Undo & { now?: Date }): UUID {
+    const id = crypto.randomUUID();
+    const now = options.now ?? new Date();
+    this.perform('Add Person', options, (document) => {
+      document.people.push(new Person({ id, name: options.named, createdAt: now }));
+    });
+    return id;
+  }
+
+  renamePerson(id: UUID, options: { to: string } & Undo) {
+    this.perform('Rename Person', options, (document) => {
+      const person = document.people.find((p) => p.id === id);
+      if (!person) return;
+      person.name = options.to;
+    });
+  }
+
+  /** Issues assigned to the person become Unassigned (§2.7). */
+  deletePerson(id: UUID, options: Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Delete Person', options, (document) => {
+      document.people = document.people.filter((p) => p.id !== id);
+      for (const issue of document.issues) {
+        if (issue.assigneeId !== id) continue;
+        issue.assigneeId = null;
+        issue.updatedAt = now;
+      }
+    });
+  }
+
+  // MARK: - Labels
+
+  addLabel(options: { named: string } & Undo & { now?: Date }): UUID {
+    const id = crypto.randomUUID();
+    const now = options.now ?? new Date();
+    this.perform('New Label', options, (document) => {
+      document.labels.push(new Label({ id, name: Label.normalizedName(options.named), createdAt: now }));
+    });
+    return id;
+  }
+
+  renameLabel(id: UUID, options: { to: string } & Undo) {
+    this.perform('Rename Label', options, (document) => {
+      const label = document.labels.find((l) => l.id === id);
+      if (!label) return;
+      label.name = Label.normalizedName(options.to);
+    });
+  }
+
+  /** The label is removed from every issue (§2.7). */
+  deleteLabel(id: UUID, options: Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Delete Label', options, (document) => {
+      document.labels = document.labels.filter((l) => l.id !== id);
+      for (const issue of document.issues) {
+        if (!issue.labelIds.includes(id)) continue;
+        issue.labelIds = issue.labelIds.filter((labelID) => labelID !== id);
+        issue.updatedAt = now;
+      }
+    });
+  }
+
+  // MARK: - Data
+
+  /** Adds the three sample projects again. Your own projects aren't changed (§4.7). */
+  restoreSampleData(options: Undo & { now?: Date }) {
+    this.perform('Restore Sample Data', options, (document) => {
+      SeedData.add(document, options.now ?? new Date());
+    });
+  }
+
+  /** Deletes everything. Irreversible, so it clears the undo stack. */
+  eraseAllData(options: Undo) {
+    this.perform('Erase All Data', { undoManager: null }, (document) => {
+      const seededAt = document.seededAt;
+      document = new StoreDocument();
+      document.seededAt = seededAt;
+      return document;
+    });
+    options.undoManager?.removeAllActions();
+  }
+
+  /** The document as pretty-printed JSON (Export Data). */
+  exportedJSON(): string {
+    return Store.encode(this.document);
+  }
+
+  // MARK: - Persistence
+
+  private scheduleSave() {
+    if (this.storageKey === null) return;
+    if (this.#pendingSave !== null) clearTimeout(this.#pendingSave);
+    this.#pendingSave = setTimeout(() => this.save(), 500);
+  }
+
+  /** Writes any pending change now (scene entering the background). */
+  flush() {
+    if (this.#pendingSave === null) return;
+    clearTimeout(this.#pendingSave);
+    this.save();
+  }
+
+  private save() {
+    this.#pendingSave = null;
+    if (this.storageKey === null) return;
+    try {
+      // One setItem replaces the whole document at once: the write is atomic.
+      storage()?.setItem(this.storageKey, Store.encode(this.document));
+    } catch (error) {
+      console.log(`[store] save failed: ${String(error)}`);
+    }
+  }
+
+  /** Store.encoder: pretty-printed, sorted keys, ISO 8601 dates with fractional seconds. */
+  static encode(document: StoreDocument): string {
+    return JSON.stringify(sortedKeys(JSON.parse(JSON.stringify(document))), null, 2);
+  }
+
+  /** Store.decoder: null when the data isn't a store document. */
+  static decode(json: string): StoreDocument | null {
+    try { return StoreDocument.decode(JSON.parse(json)); } catch { return null; }
+  }
+}
+
+/** The page's localStorage (Swift: the file system), or null where there is none. */
+function storage(): Storage | null {
+  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+}
+
+/** -[NSString localizedStandardCompare:]: Finder-style ordering (case-insensitive, numbers by value). */
+function localizedStandardCompare(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** Sorted keys (JSONEncoder.OutputFormatting.sortedKeys); nil optionals are left out, as Codable does. */
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (value && typeof value === 'object') {
+    const object = value as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(object).sort().filter((k) => object[k] !== null).map((k) => [k, sortedKeys(object[k])]));
+  }
+  return value;
+}

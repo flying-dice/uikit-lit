@@ -33,7 +33,9 @@
     "gallery:build": "tsx gallery/build-single.ts",
     "tokens:generate": "tsx harness/generate-tokens.ts",
     "harness:capture-web": "tsx harness/capture-web.ts",
-    "harness:compare": "tsx harness/compare.ts"
+    "harness:compare": "tsx harness/compare.ts",
+    "projects:check-css": "node examples/projects/web/check-no-app-css.mjs",
+    "projects:test": "TSX_TSCONFIG_PATH=examples/projects/web/tsconfig.json node --import tsx --test examples/projects/web/Tests/*.test.ts"
   },
   "license": "MIT",
   "dependencies": {

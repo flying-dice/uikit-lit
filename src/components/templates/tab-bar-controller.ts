@@ -315,6 +315,9 @@ export interface UITabBarControllerDelegate {
   displayOrderDidChangeFor?(tabBarController: UITabBarController, group: UITabGroup): void;
 }
 
+/** A view controller or navigation controller receiving appearance callbacks. */
+type Appearing = HTMLElement & { viewWillAppear?(a: boolean): void; viewDidAppear?(a: boolean): void; viewWillDisappear?(a: boolean): void; viewDidDisappear?(a: boolean): void };
+
 export class UITabBarController extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -443,9 +446,12 @@ export class UITabBarController extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     const sel = this.selectedTab;
+    let appearance: { from: Appearing | null; to: Appearing | null } | null = null;
     if (sel !== this.previousSelection) {
       const previous = this.previousSelection;
       this.previousSelection = sel;
+      const from = this.appearingContent(previous), to = this.appearingContent(sel);
+      if (from !== to) { from?.viewWillDisappear?.(false); appearance = { from, to }; }
       if (sel && previous) {
         this.delegate?.didSelectTab?.(this, sel, previous);
         this.dispatchEvent(new CustomEvent('didSelectTab', { bubbles: true, composed: true, detail: { identifier: sel.identifier, tab: sel } }));
@@ -473,6 +479,16 @@ export class UITabBarController extends UIView {
       }
       this.shownInManaged = sel;
     }
+    // Appearance callbacks for the tab switch, now that the new content is attached (after its viewDidLoad) and shown.
+    if (appearance) { appearance.to?.viewWillAppear?.(false); appearance.from?.viewDidDisappear?.(false); appearance.to?.viewDidAppear?.(false); }
+  }
+
+  /** What appears when a tab is selected: its view controller (or navigation controller), or a group's managing stack. */
+  private appearingContent(t: UITab | null): Appearing | null {
+    if (!t) return null;
+    if (t instanceof UITabGroup && t.managingNavigationController) return t.managingNavigationController as unknown as Appearing;
+    if (t.isManaged) return t.parentGroup!.managingNavigationController as unknown as Appearing;
+    return t.viewController as Appearing | null;
   }
 
   private get sidebarTiles() {

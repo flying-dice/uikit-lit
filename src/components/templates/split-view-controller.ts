@@ -89,9 +89,14 @@ export class UISplitViewController extends UIView {
     }
     const secondary = nav('secondary');
     if (secondary) { secondary.setViewControllers([vc]); return; }
-    this.querySelector(':scope > [slot=secondary]')?.remove();
+    const old = this.querySelector(':scope > [slot=secondary]') as UIViewController | null;
+    old?.viewWillDisappear?.(false);
+    vc.viewWillAppear(false);
+    old?.remove();
     vc.slot = 'secondary';
     this.append(vc);
+    old?.viewDidDisappear?.(false);
+    vc.viewDidAppear(false);
   }
 
   /** -[UISplitViewController hideColumn:] */

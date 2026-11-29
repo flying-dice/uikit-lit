@@ -76,10 +76,18 @@ export class UINavigationController extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.configureChildren();
-    // First appearance of the root controller.
+    // First appearance of the root controller, once the stack is on screen (a stack in an unselected tab appears
+    // when its tab is selected: the tab bar controller forwards the appearance calls below).
     const top = this.topViewController;
-    if (!this.appeared && top) { top.viewWillAppear(false); top.viewDidAppear(false); this.appeared = top; }
+    if (!this.appeared && top && this.checkVisibility()) { top.viewWillAppear(false); top.viewDidAppear(false); this.appeared = top; }
   }
+
+  // Appearance forwarded from a container (a tab bar controller switching tabs), as UINavigationController forwards
+  // its own appearance to its top view controller.
+  viewWillAppear(animated: boolean) { const top = this.topViewController; if (top && top !== this.appeared) top.viewWillAppear(animated); }
+  viewDidAppear(animated: boolean) { const top = this.topViewController; if (top && top !== this.appeared) { top.viewDidAppear(animated); this.appeared = top; } }
+  viewWillDisappear(animated: boolean) { this.appeared?.viewWillDisappear(animated); }
+  viewDidDisappear(animated: boolean) { const a = this.appeared; this.appeared = null; a?.viewDidDisappear(animated); }
 
   private configureChildren() {
     const vcs = this.viewControllers;

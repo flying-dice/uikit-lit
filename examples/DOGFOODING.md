@@ -165,6 +165,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 171 | UserDefaults read from model code under node:test (AppClock in the store) | Node 25's method-less localStorage global made every UserDefaults read throw | UserDefaults treats a localStorage without methods as no storage (values last for the session) |
 | 172 | textView.becomeFirstResponder() and selectedTextRange right after the editor is created (the page editor's beginEditing) | Before the first render there was no textarea, so focus and the caret were silently dropped and typing went nowhere | becomeFirstResponder() and selectedTextRange wait for the first render and apply then |
 | 173 | Search fields' default autocapitalization; the labels picker sets searchBar.autocapitalizationType = .none | UISearchBar and UISearchTextField defaulted to .none, but UIKit's search keyboard starts shifted in the simulator shots, and the Swift labels picker's explicit .none implies the default isn't none | UISearchBar and UISearchTextField default to .sentences |
+| 174 | Search's empty state below an active search bar with a scope bar | The empty state's area started at the safe area's top, under the pinned search bar, so it centred too high | A pinned search bar's height (scope bar included) adds to the top of the area the content unavailable view centres in, as UIKit's safe area includes a search bar in the navigation bar |
 
 ## Open gaps
 

@@ -42,6 +42,11 @@ export class UIMenuAction {
   get isDestructive() { return this.attributes.includes('destructive'); }
   get isDisabled() { return this.attributes.includes('disabled'); }
   get isHidden() { return this.attributes.includes('hidden'); }
+  /**
+   * performWithSender(_:target:) — runs the action's handler, as choosing it does (a bar button item's primaryAction,
+   * a segment's action). `item.primaryAction?.performWithSender(null, { target: null })`
+   */
+  performWithSender(_sender: unknown, _options: { target?: unknown } = {}) { this.handler?.(this); }
 }
 
 export interface UIMenuInit {
@@ -75,6 +80,11 @@ export class UIMenu {
   }
   get displaysInline() { return this.options.includes('displayInline'); }
   get isSingleSelection() { return this.options.includes('singleSelection'); }
+  /** replacingChildren(_:) — a copy of the menu (title, image, identifier, options) with other children. */
+  replacingChildren(children: UIMenuElement[]): UIMenu {
+    return new UIMenu({ title: this.title, subtitle: this.subtitle ?? undefined, image: this.image, identifier: this.identifier,
+      options: [...this.options], preferredElementSize: this.preferredElementSize, children });
+  }
   /** UIMenu.selectedElements */
   get selectedElements(): UIMenuAction[] {
     return this.children.flatMap((c) => (c.kind === 'action' ? (c.state === 'on' ? [c] : []) : c.kind === 'menu' && c.displaysInline ? c.selectedElements : []));

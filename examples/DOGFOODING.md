@@ -92,6 +92,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 82 | textView.textContainer.lineFragmentPadding = 0 (Issue Detail description, Issue Editor text view) | lineFragmentPadding was a hard-coded 5 pt in render; no textContainer | NSTextContainer with a settable lineFragmentPadding (5 pt default) on UITextView.textContainer |
 | 83 | A picker presented as a popover (SheetPresentation.presentPicker: preferredContentSize 340 × 480, sourceRect, adaptive sheet with medium / large detents) | No preferredContentSize or sourceRect; popovers stayed popovers in compact width, and adaptiveSheetPresentationController was unused | The popover sizes to preferredContentSize and points at sourceRect; in compact width it presents as a sheet from the adaptive configuration; sheets expand on scroll (prefersScrollingExpandsWhenScrolledToEdge) |
 | 84 | searchController.searchBar.delegate = self and searchBarSearchButtonClicked (Labels Picker: Return creates or toggles) | UISearchBar posted events only; no delegate, no autocapitalizationType | UISearchBarDelegate with UIKit's methods alongside the events; autocapitalizationType passes to the search field |
+| 85 | menu.replacingChildren(_:) (Recent's page rows add Remove from Recent) and primaryAction?.performWithSender(nil, target: nil) (the launch route's bar and segment steps) | Neither existed: menus were rebuilt by hand and actions run by calling handler directly | UIMenu.replacingChildren copies the menu with new children; UIAction.performWithSender runs the handler |
 
 ## Open gaps
 

@@ -1,7 +1,7 @@
 /** Helpers shared by component implementations. */
 import { unsafeCSS } from 'lit';
 import { cssColor } from '../foundation/color.js';
-import type { NSAttributes } from '../foundation/attributed-string.js';
+import type { NSAttributes, NSParagraphStyle } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
 import { pixelCeil, preferredFontMetrics, systemFontMetrics, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
 import type { UITraitCollection } from '../foundation/trait-collection.js';
@@ -23,6 +23,24 @@ export function fontDeclarations(value: string | UIFont | null | undefined, fall
   if (head === 'boldSystem') return systemFontCSS(Number(a) || 17, 'bold');
   if (head === 'monospaced') return UIFont.monospacedSystemFont(Number(a) || 17, (b as UIFontWeightName) || 'regular').cssDeclarations;
   return textStyleCSS(fallback);
+}
+
+/** Inline CSS for a paragraph of an attributed string: indents, spacing, alignment, line breaking. */
+export function paragraphStyleCSS(ps: NSParagraphStyle | null): string {
+  if (!ps) return '';
+  // A tab stop at the head indent: tab-size wider than any marker sends the tab to the next stop at the content
+  // edge (the head indent), giving the hanging indent of a list item.
+  const hanging = ps.tabStops.some((t) => Math.abs(t.location - ps.headIndent) < 0.5) ? 'tab-size:100000px' : '';
+  return [
+    hanging,
+    `text-indent:${ps.firstLineHeadIndent - ps.headIndent}px`, `padding-inline-start:${ps.headIndent}px`,
+    `margin-top:${ps.paragraphSpacingBefore}px`, `margin-bottom:${ps.paragraphSpacing}px`,
+    ps.lineSpacing ? `line-height:calc(1lh + ${ps.lineSpacing}px)` : '',
+    ps.alignment !== 'natural' ? `text-align:${ps.alignment === 'justified' ? 'justify' : ps.alignment}` : '',
+    ps.lineBreakMode === 'byCharWrapping' ? 'word-break:break-all' : '',
+    ps.lineBreakMode === 'byClipping' || ps.lineBreakMode.startsWith('byTruncating') ? 'white-space:nowrap;overflow:hidden' : '',
+    ps.lineBreakMode.startsWith('byTruncating') ? 'text-overflow:ellipsis' : '',
+  ].filter(Boolean).join(';');
 }
 
 /** Inline CSS for an attributed run: font, colours, underline / strikethrough. */

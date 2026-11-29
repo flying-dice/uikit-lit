@@ -19,7 +19,7 @@ import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, paragraphStyleCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -226,20 +226,7 @@ export class UITextView extends UIView {
   private renderAttributed(s: NSAttributedString) {
     let offset = 0;
     return s.paragraphs().map((p) => {
-      const ps = p.paragraphStyle;
-      // A tab stop at the head indent: tab-size wider than any marker sends the tab to the next stop at the content
-      // edge (the head indent), giving the hanging indent of a list item.
-      const hanging = ps?.tabStops.some((t) => Math.abs(t.location - ps.headIndent) < 0.5) ? 'tab-size:100000px' : '';
-      const style = ps ? [
-        hanging,
-        `text-indent:${ps.firstLineHeadIndent - ps.headIndent}px`, `padding-inline-start:${ps.headIndent}px`,
-        `margin-top:${ps.paragraphSpacingBefore}px`, `margin-bottom:${ps.paragraphSpacing}px`,
-        ps.lineSpacing ? `line-height:calc(1lh + ${ps.lineSpacing}px)` : '',
-        ps.alignment !== 'natural' ? `text-align:${ps.alignment === 'justified' ? 'justify' : ps.alignment}` : '',
-        ps.lineBreakMode === 'byCharWrapping' ? 'word-break:break-all' : '',
-        ps.lineBreakMode === 'byClipping' || ps.lineBreakMode.startsWith('byTruncating') ? 'white-space:nowrap;overflow:hidden' : '',
-        ps.lineBreakMode.startsWith('byTruncating') ? 'text-overflow:ellipsis' : '',
-      ].filter(Boolean).join(';') : '';
+      const style = paragraphStyleCSS(p.paragraphStyle);
       const runs = p.runs.map((r) => {
         const range = { location: offset, length: r.text.length };
         offset += r.text.length;

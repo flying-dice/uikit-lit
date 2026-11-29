@@ -117,7 +117,7 @@ DESIGN.md §0.
 | `UITextField` placeholder, autocapitalization, return key, clear button | PE, IE, BL, alerts | ✅ | `UITextFieldDelegate`: `textFieldShouldReturn`, begin / end editing, `shouldChangeCharactersIn(textField, range, string)` (typing, pasting and deleting; false keeps the text) |
 | `UIDatePicker` `.compact` and `.inline`, `.date` mode | ID, IE | ✅ | `<ui-date-picker>` date mode: `.compact` (capsule → popover calendar) and `.inline` (month calendar), `minimumDate` / `maximumDate`, `valueChanged` |
 | `UISwitch`, `UIButton.Configuration` (`.plain`, `.filled`), `UIProgressView` | IE, BD, ID, PH | ✅ | |
-| `UILabel` text style, colour, lines | ALL | ✅ | |
+| `UILabel` text style, colour, lines | ALL | ✅ | `attributedText` (runs, paragraph styles, attachments; links drawn but not interactive) |
 | `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | UIKit's SF Symbols geometry for every weight and scale (`UIImage.size` / `baselineOffsetFromBottom` exact against the probe); Apple's outlines locally (apple-assets/), open glyphs fitted to the same geometry elsewhere. Hierarchical rendering 🟡 (renders monochrome) |
 | `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out; `setCustomSpacing(_:after:)` / `customSpacing(after:)` |
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |

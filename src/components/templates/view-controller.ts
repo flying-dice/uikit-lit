@@ -150,8 +150,18 @@ export class UIViewController extends UIView {
     // The role attribute the containers' slot rules match (a subclass has its own tag name).
     this.toggleAttribute('view-controller', true);
     super.connectedCallback();
-    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); this.setNeedsUpdateContentUnavailableConfiguration(); }
+    this.loadViewIfNeeded();
   }
+
+  /** loadViewIfNeeded(): runs viewDidLoad now if it hasn't run (it runs on first connect otherwise). */
+  loadViewIfNeeded() {
+    if (this.didLoadView) return;
+    this.didLoadView = true;
+    this.viewDidLoad();
+    this.setNeedsUpdateContentUnavailableConfiguration();
+  }
+  /** UIViewController.isViewLoaded */
+  get isViewLoaded(): boolean { return this.didLoadView; }
 
   /** -[UIViewController viewWillAppear:]: called by containers before the controller becomes visible. */
   viewWillAppear(_animated: boolean): void {}

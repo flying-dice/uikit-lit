@@ -130,6 +130,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 136 | child.view.frame = view.bounds with autoresizingMask [.flexibleWidth, .flexibleHeight] (the page swaps its reader and editor children) | UIView.frame was read-only and autoresizingMask didn't exist | Setting frame places the view absolutely in its superview; flexibleWidth / flexibleHeight keep the margins so it follows the superview |
 | 137 | textView.sizeThatFits(CGSize(width:, height: .greatestFiniteMagnitude)).height (the page preview sizes itself) | No sizeThatFits | UIView.sizeThatFits(size) keeps the width and fits the height to the content |
 | 138 | paragraph.lineBreakMode = .byCharWrapping (the markdown renderer's code blocks) | NSParagraphStyle had no lineBreakMode | NSParagraphStyle.lineBreakMode; the text view breaks anywhere for byCharWrapping and clips or truncates for the single-line modes |
+| 139 | previewController.loadViewIfNeeded() before reading its preferredContentSize (LinkRouter's issue-link preview) | viewDidLoad ran only on first connect; no loadViewIfNeeded or isViewLoaded | loadViewIfNeeded() runs viewDidLoad now if it hasn't run; isViewLoaded |
 
 ## Open gaps
 

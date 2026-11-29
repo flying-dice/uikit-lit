@@ -90,8 +90,8 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** every catalog entry the Swift app uses is present.
 
 ### 3. Web mirror
-- [ ] `examples/projects/web`, mirroring the Swift app file by file; localStorage store with the same model and seed data
-      (M0–M2 on main; M3 accepted; M4–M6 in progress)
+- [x] `examples/projects/web`, mirroring the Swift app file by file; localStorage store with the same model and seed data
+      (M0–M6 on main)
 - [x] Registered as an app in the simulator
 - [x] No-app-CSS check in CI, with its allowlist (`.github/workflows/projects.yml`; 0 entries so far)
 - [ ] `MAPPING.md` complete
@@ -133,15 +133,20 @@ Expected work, confirmed against the catalog in phase 0:
 ## Status
 
 - Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md).
-- Phase 1: Swift M0–M6 are on main (store and seed, shell and navigation, issues, board, pages, search, and the M6
-  core). The parity screenshot set is in progress. The Swift build's SDK findings are in
-  `examples/projects/uikit/NOTES.md`.
+- Phase 1 done: Swift M0–M6 are on main (store and seed, shell and navigation, issues, board, pages, search, and the M6
+  core). The parity reference set is captured: 91 states × devices × variants, 738 screenshots, with a pinned clock.
+  The screenshots stay local (git-ignored; `capture.py` regenerates them); the manifest is committed. The Swift build's
+  SDK findings are in `examples/projects/uikit/NOTES.md`.
 - Phase 2: the catalog has no missing or partial rows (68 present, 9 deferred). The Swift M2 / M3 build surfaced
   more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring is
   logged in `examples/DOGFOODING.md`.
-- Phase 3: the web mirror's M0–M2 is on main and M3 is accepted (acceptance 69/69, 48/48, 17/17 in light and dark;
-  no app CSS); M4–M6 in progress.
+- Phase 3 done: the web mirror's M0–M6 are on main. Acceptance passes on iPhone 16 Pro and iPad Pro 13" in light and
+  dark: M1 69, M2 48, M3 17, M4 59, M5 38, M6 64. There's no app CSS.
+- Phase 4 in progress: the web capture of the same 91 states, the comparison against the Swift set, the checklist's
+  Web column, and the DX write-up.
 - Fidelity: SF Symbols draw at UIKit's exact geometry (UIImage.size and baseline match the probe 714/714). Locally
   they use Apple's outlines from the iOS 18 runtime (apple-assets/, git-ignored); on GitHub, open glyphs fitted to the same
-  geometry. The SF fonts are getting the same split: the real fonts locally, the closest open fonts committed.
+  geometry. The SF fonts follow the same split: Apple's iOS 18 fonts locally, at CoreText's weights, optical size and
+  tracking; elsewhere a measured open fallback (Inter, Nunito, Roboto Mono, Source Serif 4). Probe-measured fixes since
+  then cover the label line pitch, subtitle cells and list section spacing.
 - Phase 5: Settings meets the no-app-CSS bar.

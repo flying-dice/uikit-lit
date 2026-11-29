@@ -197,12 +197,14 @@ export class UICollectionView extends UIView {
     const level = this.indentationLevelForNextDequeue;
     this.indentationLevelForNextDequeue = null;
     if (level !== null && 'indentationLevel' in cell) (cell as C & { indentationLevel: number }).indentationLevel = level;
+    if (cell instanceof UIView) cell.inheritTraitEnvironment(this.traitEnvironment);
     registration.handler(cell, indexPath, item);
     return cell;
   }
   /** -[UICollectionView dequeueConfiguredReusableSupplementaryViewWithRegistration:forIndexPath:] */
   dequeueConfiguredReusableSupplementary<V extends HTMLElement>(registration: UICollectionViewSupplementaryRegistration<V>, indexPath: IndexPath): V {
     const view = registration.makeView();
+    if (view instanceof UIView) view.inheritTraitEnvironment(this.traitEnvironment);
     registration.handler(view, registration.elementKind, indexPath);
     return view;
   }

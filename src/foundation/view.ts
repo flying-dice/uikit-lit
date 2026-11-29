@@ -207,6 +207,16 @@ export class UIView extends LitElement {
     }
   }
 
+  /**
+   * @internal A view configured before it joins the hierarchy (a dequeued cell) takes the traits of the view it's
+   * joining, as a UIKit cell already has its collection view's traits when its registration handler runs.
+   */
+  inheritTraitEnvironment(env: TraitEnvironment) {
+    if (this.isConnected) return;
+    this.parentEnvironment = env;
+    this.recomputeTraits();
+  }
+
   #traitRegistrations = new Set<UITraitChangeRegistration>();
   /**
    * registerForTraitChanges(_:handler:) (iOS 17): call `handler(view, previousTraitCollection)` when any of the

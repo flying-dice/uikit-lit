@@ -19,6 +19,12 @@ import { ContinuousCorners } from './continuous-corners.js';
 import type { UndoManager } from './undo-manager.js';
 import type { UIKeyCommand } from './key-command.js';
 import { applyAccessibility, type UIAccessibilityTrait, type UIAccessibilityCustomAction } from './accessibility.js';
+import {
+  anchorFor, systemGuide, invalidateView, setNeedsLayout as autoLayoutSetNeedsLayout, layoutIfNeeded as autoLayoutLayoutIfNeeded,
+  setContentHuggingPriority, setContentCompressionResistancePriority, contentHuggingPriority, contentCompressionResistancePriority,
+  type UILayoutGuide, type UILayoutConstraintAxis,
+} from './auto-layout.js';
+import type { NSDirectionalEdgeInsets } from './geometry.js';
 import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
@@ -211,6 +217,8 @@ export class UIView extends LitElement {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    // A constrained view whose content changed re-lays out its host (its intrinsic size may have changed).
+    invalidateView(this);
     const a11y = ['isAccessibilityElement', 'accessibilityLabel', 'accessibilityValue', 'accessibilityHint', 'accessibilityTraits', 'accessibilityCustomActions'];
     if (a11y.some((k) => changed.has(k)) && (this.isAccessibilityElement !== null || this.accessibilityLabel || this.accessibilityTraits.length || this.accessibilityCustomActions.length)) {
       applyAccessibility(this, this);
@@ -241,6 +249,67 @@ export class UIView extends LitElement {
 
   /** Override point mirroring -layoutSubviews (called after every render). */
   protected layoutSubviews() {}
+
+  // MARK: View hierarchy and Auto Layout (auto-layout.ts)
+
+  /** UIView.translatesAutoresizingMaskIntoConstraints (set false on views you constrain, as in UIKit). */
+  translatesAutoresizingMaskIntoConstraints = true;
+  /** addSubview(_:) */
+  addSubview(view: HTMLElement) { this.append(view); }
+  /** insertSubview(_:at:) */
+  insertSubview(view: HTMLElement, at: number) { this.insertBefore(view, this.children[at] ?? null); }
+  /** removeFromSuperview() */
+  removeFromSuperview() { this.remove(); }
+  /** UIView.superview */
+  get superview(): HTMLElement | null { return this.parentElement; }
+  get leadingAnchor() { return anchorFor(this, 'leading'); }
+  get trailingAnchor() { return anchorFor(this, 'trailing'); }
+  get leftAnchor() { return anchorFor(this, 'left'); }
+  get rightAnchor() { return anchorFor(this, 'right'); }
+  get topAnchor() { return anchorFor(this, 'top'); }
+  get bottomAnchor() { return anchorFor(this, 'bottom'); }
+  get centerXAnchor() { return anchorFor(this, 'centerX'); }
+  get centerYAnchor() { return anchorFor(this, 'centerY'); }
+  get widthAnchor() { return anchorFor(this, 'width'); }
+  get heightAnchor() { return anchorFor(this, 'height'); }
+  get firstBaselineAnchor() { return anchorFor(this, 'firstBaseline'); }
+  get lastBaselineAnchor() { return anchorFor(this, 'lastBaseline'); }
+  /** UIView.layoutMarginsGuide */
+  get layoutMarginsGuide(): UILayoutGuide { return systemGuide(this, 'margins'); }
+  /** UIView.safeAreaLayoutGuide */
+  get safeAreaLayoutGuide(): UILayoutGuide { return systemGuide(this, 'safeArea'); }
+  /** UIView.keyboardLayoutGuide (no on-screen keyboard on the web: it sits on the safe area's bottom edge). */
+  get keyboardLayoutGuide(): UILayoutGuide { return systemGuide(this, 'keyboard'); }
+  /** addLayoutGuide(_:) */
+  addLayoutGuide(guide: UILayoutGuide) { guide.owningView = this; }
+  /** removeLayoutGuide(_:) */
+  removeLayoutGuide(guide: UILayoutGuide) { if (guide.owningView === this) guide.owningView = null; }
+  setContentHuggingPriority(priority: number, axis: UILayoutConstraintAxis) { setContentHuggingPriority(this, priority, axis); }
+  contentHuggingPriority(axis: UILayoutConstraintAxis) { return contentHuggingPriority(this, axis); }
+  setContentCompressionResistancePriority(priority: number, axis: UILayoutConstraintAxis) { setContentCompressionResistancePriority(this, priority, axis); }
+  contentCompressionResistancePriority(axis: UILayoutConstraintAxis) { return contentCompressionResistancePriority(this, axis); }
+  /**
+   * UIView.intrinsicContentSize for Auto Layout, in points; UIView.noIntrinsicMetric (-1) for an axis without one.
+   * null (the default) measures the view's natural size in the DOM.
+   */
+  get intrinsicContentSize(): { width: number; height: number } | null { return null; }
+  /** UIView.noIntrinsicMetric */
+  static readonly noIntrinsicMetric = -1;
+  /** invalidateIntrinsicContentSize(): re-lay out the constraints this view takes part in. */
+  invalidateIntrinsicContentSize() { invalidateView(this); }
+  /** setNeedsLayout() */
+  setNeedsLayout() { autoLayoutSetNeedsLayout(this); this.requestUpdate(); }
+  /** layoutIfNeeded() */
+  layoutIfNeeded() { autoLayoutLayoutIfNeeded(); }
+  /**
+   * The insets of layoutMarginsGuide when this view hosts constraints: directionalLayoutMargins if the view has
+   * them, else UIKit's default 8 pt. Cells and view controllers override this with their real margins.
+   */
+  autoLayoutMargins(): NSDirectionalEdgeInsets {
+    return (this as { directionalLayoutMargins?: NSDirectionalEdgeInsets | null }).directionalLayoutMargins ?? { top: 8, leading: 8, bottom: 8, trailing: 8 };
+  }
+  /** The insets of safeAreaLayoutGuide when this view hosts constraints. */
+  autoLayoutSafeArea(): NSDirectionalEdgeInsets { return { top: 0, leading: 0, bottom: 0, trailing: 0 }; }
 
   /** The environment this view provides to its subviews. */
   get traitEnvironment(): TraitEnvironment { return this._env; }

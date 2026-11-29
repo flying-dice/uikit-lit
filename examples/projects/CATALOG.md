@@ -19,8 +19,8 @@ SR Search · SB sidebar · ALL app-wide.
 | Containers and presentation | 15 | 0 | 0 | 1 |
 | Bars and menus | 10 | 2 | 0 | 3 |
 | Collection views and cells | 18 | 2 | 0 | 1 |
-| Controls, text and services | 16 | 1 | 0 | 1 |
-| **Total** | **62** | **5** | **0** | **9** |
+| Controls, text and services | 17 | 1 | 0 | 1 |
+| **Total** | **63** | **5** | **0** | **9** |
 
 No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
 view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
@@ -126,12 +126,12 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out |
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
 | `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
+| Auto Layout: `NSLayoutConstraint.activate`, layout anchors, `layoutMarginsGuide` / `safeAreaLayoutGuide` / `keyboardLayoutGuide`, priorities, hugging / compression, `intrinsicContentSize` | PE cells, PH summary, QuickAdd | ✅ | Built-in prioritised solver (lexicographic simplex) per layout host; intrinsic sizes measured (or declared); self-sizing cells; constant sizes inside stack views size in place; `addSubview` / `superview`. Cells are built with `new`, so their initializers can add subviews; `CellRegistration` takes the cell class |
 | `UIGraphicsImageRenderer`, `UIBezierPath`, `UIColor.setFill()`, `UIImage.draw(in:)` / `withTintColor` / `size` | project tiles, avatars | ✅ | Records vector drawing into an SVG image (symbols draw synchronously); colours resolve against the format's traits; `UITraitCollection { traits in … }` mutations closure |
 | `UIImageAsset` (variants per appearance and contrast) | project tiles, avatars | ✅ | `register(_:with:)`, `image(with:)`; image views and list content switch variants when their appearance changes |
 | `NSCollectionLayoutSection.list(using:layoutEnvironment:).contentInsets` | PE grids | ✅ | Inset-grouped sections report the width-stepped layout-margin inset (probe: list-width-* fixtures) |
 | Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ✅ | `accessibilityLabel` / `Value` / `Hint` / `Traits`, `isAccessibilityElement`, `accessibilityCustomActions` (menu from the ContextMenu key or ⇧F10), `UIAccessibility.post('announcement', …)`, reduce-motion / transparency / contrast queries |
 | `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | ✅ | `NSAttributedString` / `NSMutableAttributedString` / `NSParagraphStyle` with font, colours, link, underline / strikethrough, paragraph indents and spacing, heading level. Both apps build it from markdown; `UITextView` renders it |
-| `UIGraphicsImageRenderer` (project tiles, avatars) | PL, PE, PH, SB | ➖ | Web: SVG data URLs, as the Settings icons do |
 | `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | Web: `navigator.clipboard`, `window.open`, `Intl` |
 | `UIKeyboardLayoutGuide`, `keyboardDismissMode` | BL, IE, PG | ➖ | No software keyboard in the simulator |
 | `UIFindInteraction`, search tokens, `UIFeedbackGenerator`, `UIPointerInteraction`, focus system | PG, SR, BD, ALL | ⏸ | §0 |

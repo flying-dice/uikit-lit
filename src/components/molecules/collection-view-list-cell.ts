@@ -102,6 +102,9 @@ export class UICollectionViewListCell extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
     .slide { position: relative; isolation: isolate; z-index: 1; }
+    /* Constraint-laid-out content (contentView subviews): the row box spans the cell's solved height. */
+    :host([auto-layout]) .slide { height: 100%; }
+    :host([auto-layout]) .row { height: 100%; box-sizing: border-box; }
     .bg { position: absolute; inset: 0; z-index: -1; transition: background-color 0.3s; }
     :host([swiping]) { overflow: hidden; }
     .swipe { position: absolute; top: 0; bottom: 0; z-index: 0; display: flex; overflow: hidden; }
@@ -194,6 +197,17 @@ export class UICollectionViewListCell extends UIView {
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
   };
+
+  /** UICollectionViewListCell.contentView: custom subviews go here (the cell's own light DOM). */
+  get contentView(): HTMLElement { return this; }
+
+  /** contentView.layoutMargins for constraints: the row's leading / trailing padding and the list cell's vertical margin. */
+  override autoLayoutMargins() {
+    const row = this.shadowRoot?.querySelector('.row') as HTMLElement | null;
+    const cs = row ? getComputedStyle(row) : null;
+    const vertical = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-list-cell-vertical-margin')) || 11;
+    return { top: vertical, leading: cs ? parseFloat(cs.paddingInlineStart) || 16 : 16, bottom: vertical, trailing: cs ? parseFloat(cs.paddingInlineEnd) || 16 : 16 };
+  }
 
   /** Asks the containing collection view to show this cell's context menu. */
   private requestContextMenu(point: { x: number; y: number }): boolean {

@@ -10,7 +10,7 @@
  * Each configuration's defaults (fonts, colors, transforms, paddings) live in
  * `listContentDefaults` below so the probe/generator can replace them wholesale.
  */
-import { html, css, nothing } from 'lit';
+import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { fontDeclarations } from '../shared.js';
@@ -85,7 +85,20 @@ export class UIListContentView extends UIView {
     selectedForeground: { type: Boolean, attribute: 'selected-foreground' },
   };
 
-  configuration: UIListContentConfigurationName = 'cell';
+  /** UIListContentView.configuration: a UIListContentConfiguration (as in UIKit), or in markup a style name. */
+  configuration: UIListContentConfigurationName | UIListContentConfiguration = 'cell';
+  private get styleName(): UIListContentConfigurationName { return typeof this.configuration === 'string' ? this.configuration : this.configuration.style; }
+
+  /** UIListContentView(configuration:) */
+  constructor(configuration?: UIListContentConfiguration) {
+    super();
+    if (configuration) this.contentConfiguration = configuration;
+  }
+
+  protected override willUpdate(changed: PropertyValues) {
+    if (changed.has('configuration') && typeof this.configuration === 'object') this.contentConfiguration = this.configuration;
+    super.willUpdate(changed);
+  }
   text: string | null = null;
   secondaryText: string | null = null;
   image: string | UIImage | null = null;
@@ -147,7 +160,8 @@ export class UIListContentView extends UIView {
   `];
 
   get defaults(): ConfigDefaults {
-    const name = this.configuration === 'header' ? 'plainHeader' : this.configuration === 'footer' ? 'plainFooter' : this.configuration;
+    const style = this.styleName;
+    const name = style === 'header' ? 'plainHeader' : style === 'footer' ? 'plainFooter' : style;
     return listContentDefaults[name] ?? listContentDefaults.cell;
   }
 
@@ -162,7 +176,7 @@ export class UIListContentView extends UIView {
     const lines = this.numberOfLines ?? d.text.numberOfLines;
     const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
     // probe: image slot is 24 pt with the glyph centred; text follows 16 pt later (12 pt in sidebars)
-    const sidebarish = this.configuration.startsWith('sidebar') || this.configuration.startsWith('accompanied');
+    const sidebarish = this.styleName.startsWith('sidebar') || this.styleName.startsWith('accompanied');
     const imgPad = this.imageToTextPadding ?? (sidebarish ? 12 : 16);
     const reserved = this.imageReservedWidth ?? 24;
     const vPad = this.textToSecondaryTextVerticalPadding ?? 0;

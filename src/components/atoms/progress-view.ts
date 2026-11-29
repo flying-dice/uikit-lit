@@ -4,6 +4,7 @@
  */
 import { html, css } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
+import { metric } from '../../tokens/metrics.js';
 import { cssColor } from '../../foundation/color.js';
 
 export class UIProgressView extends UIView {
@@ -16,6 +17,15 @@ export class UIProgressView extends UIView {
   };
   progress = 0;
   progressViewStyle: 'default' | 'bar' = 'default';
+  /** UIProgressView's intrinsic height (no intrinsic width), as UIKit reports it. */
+  override get intrinsicContentSize() {
+    return { width: -1, height: metric(this.progressViewStyle === 'bar' ? 'progressViewBarHeight' : 'progressViewHeight', this.traitCollection.metricIdiom) };
+  }
+  /** UIProgressView(progressViewStyle:) */
+  constructor(progressViewStyle?: 'default' | 'bar') {
+    super();
+    if (progressViewStyle) this.progressViewStyle = progressViewStyle;
+  }
   progressTintColor: string | null = null;
   trackTintColor: string | null = null;
 

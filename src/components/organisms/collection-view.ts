@@ -134,13 +134,13 @@ export class UICollectionView extends UIView {
   dequeueConfiguredReusableCell<C extends HTMLElement, I>(registration: UICollectionViewCellRegistration<C, I>, indexPath: IndexPath, item: I): C {
     const reuse = this.reusableCellForNextDequeue;
     this.reusableCellForNextDequeue = null;
-    const cell = (reuse && reuse.localName === registration.cellTag ? reuse : document.createElement(registration.cellTag)) as C;
+    const cell = (reuse && registration.accepts(reuse) ? reuse : registration.makeCell()) as C;
     registration.handler(cell, indexPath, item);
     return cell;
   }
   /** -[UICollectionView dequeueConfiguredReusableSupplementaryViewWithRegistration:forIndexPath:] */
   dequeueConfiguredReusableSupplementary<V extends HTMLElement>(registration: UICollectionViewSupplementaryRegistration<V>, indexPath: IndexPath): V {
-    const view = document.createElement(registration.viewTag) as V;
+    const view = registration.makeView();
     registration.handler(view, registration.elementKind, indexPath);
     return view;
   }

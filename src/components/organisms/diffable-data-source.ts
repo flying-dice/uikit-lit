@@ -127,8 +127,25 @@ export class NSDiffableDataSourceSnapshot<S extends ItemIdentifier, I extends It
 
 /** UICollectionView.CellRegistration<Cell, Item>: configures a dequeued cell for an item. */
 export class UICollectionViewCellRegistration<Cell extends HTMLElement = UICollectionViewListCell, Item = ItemIdentifier> {
-  /** `cellTag` is the cell class: 'ui-collection-view-list-cell' (UICollectionViewListCell) or a custom cell element. */
-  constructor(readonly handler: (cell: Cell, indexPath: IndexPath, item: Item) => void, readonly cellTag = 'ui-collection-view-list-cell') {}
+  /**
+   * `cellClass` is the cell class (Swift's CellRegistration<Cell, Item> type parameter): a custom cell class such as
+   * `ProjectSummaryCell`, or a tag ('ui-collection-view-list-cell', the default UICollectionViewListCell).
+   */
+  constructor(readonly handler: (cell: Cell, indexPath: IndexPath, item: Item) => void, readonly cellClass: string | (new () => Cell) = 'ui-collection-view-list-cell') {}
+  /** @internal */ makeCell(): Cell { return makeView(this.cellClass) as Cell; }
+  /** @internal */ accepts(el: Element): el is Cell { return typeof this.cellClass === 'string' ? el.localName === this.cellClass : el instanceof this.cellClass; }
+  /** The cell's tag name. */
+  get cellTag(): string { return typeof this.cellClass === 'string' ? this.cellClass : customElements.getName(this.cellClass as CustomElementConstructor) ?? ''; }
+}
+
+/**
+ * Builds a cell or supplementary view with `new` (not createElement): a cell's initializer may add subviews to its
+ * contentView, as UIKit cells do in init(frame:), which custom-element constructors may only do when called directly.
+ */
+export function makeView(cls: string | (new () => HTMLElement)): HTMLElement {
+  if (typeof cls !== 'string') return new cls();
+  const C = customElements.get(cls) as (new () => HTMLElement) | undefined;
+  return C ? new C() : document.createElement(cls);
 }
 
 /** UICollectionView.elementKindSectionHeader / elementKindSectionFooter */
@@ -137,7 +154,8 @@ export const elementKindSectionFooter = 'UICollectionElementKindSectionFooter';
 
 /** UICollectionView.SupplementaryRegistration<View>: configures a section header or footer. */
 export class UICollectionViewSupplementaryRegistration<View extends HTMLElement = UICollectionViewListCell> {
-  constructor(readonly elementKind: string, readonly handler: (view: View, elementKind: string, indexPath: IndexPath) => void, readonly viewTag = 'ui-collection-view-list-cell') {}
+  constructor(readonly elementKind: string, readonly handler: (view: View, elementKind: string, indexPath: IndexPath) => void, readonly viewClass: string | (new () => View) = 'ui-collection-view-list-cell') {}
+  /** @internal */ makeView(): View { return makeView(this.viewClass) as View; }
 }
 
 export type UICollectionViewCellProvider<I> = (collectionView: UICollectionView, indexPath: IndexPath, item: I) => HTMLElement | null;

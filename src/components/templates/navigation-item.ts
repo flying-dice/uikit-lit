@@ -46,8 +46,8 @@ export class UINavigationItem {
   set leftBarButtonItem(item: HTMLElement | null) { this.leftBarButtonItems = item ? [item] : []; }
 
   /** UINavigationItem.searchController */
-  get searchController(): UISearchController | null { return this.vc.searchController; }
-  set searchController(sc: UISearchController | null) { this.vc.searchController = sc; }
+  get searchController(): UISearchController | null { return this.vc.navigationSearchController; }
+  set searchController(sc: UISearchController | null) { this.vc.navigationSearchController = sc; }
   get hidesSearchBarWhenScrolling() { return this.vc.hidesSearchBarWhenScrolling; }
   set hidesSearchBarWhenScrolling(v: boolean) { this.vc.hidesSearchBarWhenScrolling = v; }
   get preferredSearchBarPlacement() { return this.vc.preferredSearchBarPlacement; }

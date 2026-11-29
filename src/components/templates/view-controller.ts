@@ -70,9 +70,13 @@ export class UIViewController extends UIView {
   /** UINavigationItem.preferredSearchBarPlacement (stacked under the bar; the integrated placements fall back to stacked). */
   preferredSearchBarPlacement: 'automatic' | 'inline' | 'stacked' | 'integrated' | 'integratedButton' | 'integratedCentered' = 'automatic';
   #searchController: UISearchController | null = null;
-  /** UINavigationItem.searchController: its search bar goes under the navigation bar; its results controller over the content. */
-  get searchController(): UISearchController | null { return this.#searchController; }
-  set searchController(sc: UISearchController | null) {
+  /**
+   * @internal The storage behind UINavigationItem.searchController (set it through `navigationItem`, as in UIKit): its
+   * search bar goes under the navigation bar; its results controller over the content. Not named `searchController`,
+   * so a subclass can keep its own `searchController` property, as Swift view controllers do.
+   */
+  get navigationSearchController(): UISearchController | null { return this.#searchController; }
+  set navigationSearchController(sc: UISearchController | null) {
     const old = this.#searchController;
     if (old === sc) return;
     if (old) { old.searchBar.remove(); old.searchResultsController?.remove(); old.owner = null; }

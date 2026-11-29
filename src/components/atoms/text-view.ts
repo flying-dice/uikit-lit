@@ -99,6 +99,11 @@ export class UITextView extends UIView {
    * and the last clears the toolbar, as in UIKit. .never keeps the text at the edges.
    */
   contentInsetAdjustmentBehavior: 'automatic' | 'scrollableAxes' | 'never' | 'always' = 'automatic';
+  /**
+   * UITextView.linkTextAttributes: the attributes link runs draw with, over their own. null (the default) is UIKit's:
+   * the tint colour, whatever foreground colour the run has.
+   */
+  linkTextAttributes: NSAttributes | null = null;
   #safeAreaOverlap = { top: 0, bottom: 0 };
   /** UIScrollView.adjustedContentInset: the safe-area adjustment (contentInset is zero here). */
   get adjustedContentInset(): { top: number; left: number; bottom: number; right: number } {
@@ -253,7 +258,9 @@ export class UITextView extends UIView {
         if (a.attachment) return this.renderAttachment(a);
         if (!a.link) return html`<span style=${this.runStyle(a)}>${r.text}</span>`;
         const item: UITextItem = { content: { kind: 'link', url: a.link }, range, text: r.text, link: a.link };
-        return html`<a href=${a.link} style=${this.runStyle(a)} @click=${(e: Event) => this.onLink(e, item)}
+        // linkTextAttributes win over the run's own (UIKit draws links in the tint colour by default).
+        const linkStyle = this.runStyle({ ...a, foregroundColor: undefined, ...(this.linkTextAttributes ?? {}) });
+        return html`<a href=${a.link} style=${linkStyle} @click=${(e: Event) => this.onLink(e, item)}
           @pointerdown=${(e: PointerEvent) => this.linkPressStart(e, item)}
           @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${r.text}</a>`;
       });

@@ -9,6 +9,7 @@
  *   s.append(new NSAttributedString('link', { font: 'body', link: 'https://example.com' }));
  *   textView.attributedText = s;
  */
+import type { NSLineBreakMode } from './geometry.js';
 import type { UIFont } from './font.js';
 import type { UIImage } from './image.js';
 import type { UIColor } from './color.js';
@@ -44,6 +45,8 @@ export class NSParagraphStyle {
   paragraphSpacing = 0;
   paragraphSpacingBefore = 0;
   lineSpacing = 0;
+  /** lineBreakMode: byWordWrapping (default) or byCharWrapping (breaks anywhere: code, long URLs); truncation modes clip. */
+  lineBreakMode: NSLineBreakMode = 'byWordWrapping';
   /** tabStops: a tab at the head indent gives a hanging indent (list markers). */
   tabStops: NSTextTab[] = [];
   constructor(init: Partial<Omit<NSParagraphStyle, 'copy' | 'mutableCopy'>> = {}) { Object.assign(this, init); }

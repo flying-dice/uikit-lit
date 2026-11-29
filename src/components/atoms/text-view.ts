@@ -194,6 +194,9 @@ export class UITextView extends UIView {
         `margin-top:${ps.paragraphSpacingBefore}px`, `margin-bottom:${ps.paragraphSpacing}px`,
         ps.lineSpacing ? `line-height:calc(1lh + ${ps.lineSpacing}px)` : '',
         ps.alignment !== 'natural' ? `text-align:${ps.alignment === 'justified' ? 'justify' : ps.alignment}` : '',
+        ps.lineBreakMode === 'byCharWrapping' ? 'word-break:break-all' : '',
+        ps.lineBreakMode === 'byClipping' || ps.lineBreakMode.startsWith('byTruncating') ? 'white-space:nowrap;overflow:hidden' : '',
+        ps.lineBreakMode.startsWith('byTruncating') ? 'text-overflow:ellipsis' : '',
       ].filter(Boolean).join(';') : '';
       const runs = p.runs.map((r) => {
         const range = { location: offset, length: r.text.length };

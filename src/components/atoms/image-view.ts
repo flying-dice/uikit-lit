@@ -40,6 +40,12 @@ export class UIImageView extends UIView {
   contentMode: UIViewContentMode = 'scaleToFill';
   renderingMode: 'automatic' | 'alwaysOriginal' | 'alwaysTemplate' = 'automatic';
 
+  /** UIImageView(image:) */
+  constructor(image: string | UIImage | null = null) {
+    super();
+    if (image) this.image = image;
+  }
+
   static override styles = [UIView.baseStyles, css`
     :host { display: inline-flex; align-items: center; justify-content: center; line-height: 0; color: var(--ui-tint); flex: none; }
     svg { display: block; }

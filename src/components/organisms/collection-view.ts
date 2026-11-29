@@ -76,6 +76,8 @@ export interface UICollectionViewDelegate {
   didSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionView(_:didDeselectItemAt:) */
   didDeselectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+  /** collectionView(_:canPerformPrimaryActionForItemAt:): false keeps an item from acting on tap (default true). */
+  canPerformPrimaryActionForItemAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
   /** collectionView(_:performPrimaryActionForItemAt:): tap or keyboard activation, whether or not selection changes. */
   performPrimaryActionForItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionView(_:contextMenuConfigurationForItemsAt:point:): long-press or right-click on items. */
@@ -113,6 +115,20 @@ export class UICollectionView extends UIView {
   /** UICollectionView.allowsSelectionDuringEditing / allowsMultipleSelectionDuringEditing */
   allowsSelectionDuringEditing = false;
   allowsMultipleSelectionDuringEditing = false;
+
+  /**
+   * UICollectionView(frame:collectionViewLayout:). There is no frame: a collection view added to a view controller
+   * fills it (what `frame: view.bounds` with a flexible autoresizing mask does in UIKit).
+   */
+  constructor(init: { collectionViewLayout?: UICollectionViewCompositionalLayout | null } = {}) {
+    super();
+    if (init.collectionViewLayout) this.collectionViewLayout = init.collectionViewLayout;
+  }
+
+  private performPrimaryAction(indexPath: IndexPath) {
+    if (this.delegate?.canPerformPrimaryActionForItemAt?.(this, indexPath) === false) return;
+    this.delegate?.performPrimaryActionForItemAt?.(this, indexPath);
+  }
 
   static CellRegistration = UICollectionViewCellRegistration;
   static SupplementaryRegistration = UICollectionViewSupplementaryRegistration;
@@ -271,14 +287,14 @@ export class UICollectionView extends UIView {
     const selects = this.isEditing ? (this.allowsSelectionDuringEditing || this.allowsMultipleSelectionDuringEditing) : this.allowsSelection;
     if (!selects || (indexPath && this.delegate?.shouldSelectItemAt && !this.delegate.shouldSelectItemAt(this, indexPath))) {
       cell.isSelected = false;
-      if (indexPath && !this.isEditing) this.delegate?.performPrimaryActionForItemAt?.(this, indexPath);
+      if (indexPath && !this.isEditing) this.performPrimaryAction(indexPath);
       return;
     }
     const multiple = this.isEditing ? this.allowsMultipleSelectionDuringEditing : this.allowsMultipleSelection;
     if (!multiple) for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
     if (indexPath) {
       this.delegate?.didSelectItemAt?.(this, indexPath);
-      if (!this.isEditing) this.delegate?.performPrimaryActionForItemAt?.(this, indexPath);
+      if (!this.isEditing) this.performPrimaryAction(indexPath);
     }
   };
 

@@ -182,6 +182,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **The horizontal edit-menu bar after a touch long-press** (the editors' Insert Issue Link ▸ on iPhone): UIKit shows
   the edit menu as a horizontal bar above the selection for touch; the kit's `UIEditMenuInteraction` shows the vertical
   menu at the pointer for both pointer and touch (the iPadOS / Mac secondary-click style).
+- **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, at the default
+  size and AX5, light and dark with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver
+  twins, announcements and AX5 layout switches by hand. An axe-core pass over the same screens would be the web
+  equivalent; it isn't wired up.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
 

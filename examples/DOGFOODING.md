@@ -75,6 +75,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 65 | `private let searchController = UISearchController(…)` on a view controller subclass | `UIViewController.searchController` was public storage for the navigation item, so a subclass couldn't declare its own | Stored internally; `navigationItem.searchController` is the API, as in UIKit |
 | 66 | Every screen a `UIViewController` subclass; `ProjectsNavigationController: UINavigationController` as a group's managing navigation controller | Containers were found by tag name, so subclasses (own tags) weren't: no managing stack, `navigationController` null, every stacked controller painted | An inherited static kind marker for lookups (`isKind`, `closestKind`) and role attributes for slot rules; list cell subclasses found by `instanceof` |
 | 67 | An inset-grouped compositional list under a large title (Projects list, Project Home) | A 35 pt gap above the first header-less section (UIKit: none; measured 152.3 pt card top in the Swift build) | The section spacer sits between sections only |
+| 68 | Accessories `[.label(viewed), .customView(priority), .customView(avatar), .disclosureIndicator]` (Recent issue rows) | Laid out in array order (`13:15 !!! AS >`) | Custom views take the start of the trailing accessories, as UIKit's default placement does (`!!! AS 13:15 >`) |
 
 ## Open gaps
 

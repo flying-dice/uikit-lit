@@ -384,7 +384,11 @@ export class UICollectionViewListCell extends UIView {
     const editing = this.editing;
     const visible = this.accessories.filter((a) => isAccessoryVisible(a, editing));
     const leading = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'leading');
-    const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing');
+    // UICellAccessory.Placement.trailing()'s default position puts custom views at the start of the trailing
+    // accessories, before the system ones (the Swift issue row reads "!!! AS 13:15 >" for [label, priority, avatar,
+    // disclosure]); system accessories keep their order.
+    const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing')
+      .sort((a, b) => Number(b.type === 'customView') - Number(a.type === 'customView'));
     const sidebarSelected = sidebar && this.isSelected && !editing;
     const fg = sidebarSelected ? 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)' : undefined;
     const b = this.#backgroundConfiguration;

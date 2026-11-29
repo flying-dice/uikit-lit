@@ -18,6 +18,9 @@ import { devices, type DeviceName } from '../../tokens/metrics.js';
 import type { UIContentSizeCategory } from '../../tokens/typography.js';
 import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
+import { UndoManager } from '../../foundation/undo-manager.js';
+import { UIKeyCommand } from '../../foundation/key-command.js';
+import { materialCSS } from '../../tokens/materials.js';
 
 export class UIWindow extends UIView {
   static override properties = {
@@ -36,6 +39,7 @@ export class UIWindow extends UIView {
     statusBarStyle: { attribute: 'status-bar-style' },
     drawsSystemChrome: { type: Boolean, attribute: 'draws-system-chrome', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     measured: { state: true },
+    hudCommands: { state: true },
   };
   device: DeviceName | null = null;
   orientation: 'portrait' | 'landscape' = 'portrait';
@@ -55,6 +59,79 @@ export class UIWindow extends UIView {
   drawsSystemChrome = true;
   measured = { width: 0, height: 0 };
   private ro?: ResizeObserver;
+
+  /** The window's undo manager (UIResponder.undoManager resolves to it). */
+  readonly windowUndoManager = new UndoManager();
+  /** UIApplication's key window: the window that last took a pointer or focus event receives key commands. */
+  static keyWindow: UIWindow | null = null;
+  /** Commands listed in the shortcuts HUD while ⌘ is held. */
+  hudCommands: UIKeyCommand[] | null = null;
+  private hudTimer = 0;
+
+  private makeKey = () => { UIWindow.keyWindow = this; };
+
+  /** The deepest focused element inside this window, following shadow roots. */
+  private focusedElement(): Element | null {
+    let el: Element | null = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el && this.contains(el.getRootNode() instanceof ShadowRoot ? this.composedHost(el) : el) ? el : null;
+  }
+  private composedHost(el: Element): Element {
+    let n: Node = el;
+    while (n.getRootNode() instanceof ShadowRoot && !this.contains(n)) n = (n.getRootNode() as ShadowRoot).host;
+    return n as Element;
+  }
+
+  /** Key commands of the responder chain: from the focused element outward, else the visible view controllers. */
+  private responderChainCommands(): UIKeyCommand[] {
+    const out: UIKeyCommand[] = [];
+    const seen = new Set<Element>();
+    const collect = (el: Element | null) => {
+      for (let n: Node | null = el; n && n !== this; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
+        if (n instanceof Element && !seen.has(n) && 'keyCommands' in n) {
+          seen.add(n);
+          out.push(...((n as unknown as { keyCommands: UIKeyCommand[] }).keyCommands ?? []));
+        }
+      }
+    };
+    const focused = this.focusedElement();
+    if (focused) collect(focused);
+    // Visible view controllers, innermost first (the content the user is looking at).
+    const vcs = [...this.querySelectorAll<HTMLElement>('*')].filter((e) => 'viewDidLoad' in e && e.checkVisibility?.() !== false).reverse();
+    for (const vc of vcs) collect(vc);
+    return out.filter((c) => c.isEnabled);
+  }
+
+  private onKeyDown = (e: KeyboardEvent) => {
+    if (UIWindow.keyWindow !== this || e.defaultPrevented) return;
+    if (e.key === 'Meta') {
+      clearTimeout(this.hudTimer);
+      this.hudTimer = window.setTimeout(() => {
+        const cmds = this.responderChainCommands().filter((c) => c.discoverabilityTitle && c.modifierFlags.includes('command'));
+        if (cmds.length) this.hudCommands = cmds;
+      }, 700);
+      return;
+    }
+    clearTimeout(this.hudTimer);
+    this.hudCommands = null;
+    const focused = this.focusedElement();
+    const typing = !!focused && (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA' || (focused as HTMLElement).isContentEditable);
+    for (const cmd of this.responderChainCommands()) {
+      if (!cmd.matches(e)) continue;
+      if (typing && !cmd.wantsPriorityOverSystemBehavior && !cmd.modifierFlags.includes('command')) continue;
+      e.preventDefault();
+      cmd.action(cmd);
+      return;
+    }
+    // Standard Undo / Redo (text inputs keep their own undo).
+    if (!typing && e.metaKey && !e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) this.windowUndoManager.redo(); else this.windowUndoManager.undo();
+    }
+  };
+  private onKeyUp = (e: KeyboardEvent) => {
+    if (e.key === 'Meta') { clearTimeout(this.hudTimer); this.hudCommands = null; }
+  };
 
   constructor() { super(); this.isTraitRoot = true; }
 
@@ -113,8 +190,21 @@ export class UIWindow extends UIView {
       if (!this.device && (Math.abs(b.width - this.measured.width) > 0.5 || Math.abs(b.height - this.measured.height) > 0.5)) this.measured = { width: b.width, height: b.height };
     });
     this.ro.observe(this);
+    this.addEventListener('pointerdown', this.makeKey, true);
+    this.addEventListener('focusin', this.makeKey);
+    document.addEventListener('keydown', this.onKeyDown);
+    document.addEventListener('keyup', this.onKeyUp);
+    UIWindow.keyWindow ??= this;
   }
-  override disconnectedCallback() { super.disconnectedCallback(); this.ro?.disconnect(); }
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.ro?.disconnect();
+    this.removeEventListener('pointerdown', this.makeKey, true);
+    this.removeEventListener('focusin', this.makeKey);
+    document.removeEventListener('keydown', this.onKeyDown);
+    document.removeEventListener('keyup', this.onKeyUp);
+    if (UIWindow.keyWindow === this) UIWindow.keyWindow = null;
+  }
 
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
@@ -131,6 +221,10 @@ export class UIWindow extends UIView {
     :host([idiom=pad]) .status { ${sysFont(13, 'semibold')}; }
     .status .right { display: flex; gap: 5px; align-items: center; }
     .island { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; }
+    .hud { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1100; min-width: 320px; max-width: 80%; padding: 14px 18px;
+      border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); display: grid; gap: 8px; ${sysFont(15)}; color: var(--ui-color-label); pointer-events: none; }
+    .hud-row { display: flex; justify-content: space-between; gap: 32px; }
+    .hud-key { color: var(--ui-color-secondary-label); font-variant-numeric: tabular-nums; }
     .home { position: absolute; bottom: var(--ui-m-home-indicator-bottom); left: 50%; transform: translateX(-50%); width: var(--ui-m-home-indicator-width);
       height: var(--ui-m-home-indicator-height); border-radius: 100px; z-index: 900; pointer-events: none; }
   `];
@@ -159,7 +253,11 @@ export class UIWindow extends UIView {
           <ui-image-view image="battery.100" point-size="17" tint-color=${sbColor}></ui-image-view></span></div>` : nothing;
     const home = this.drawsSystemChrome && this.showsHomeIndicator && s.bottom > 0
       ? html`<div class="home" part="home-indicator" style="background:${dark ? '#fff' : '#000'}"></div>` : nothing;
-    return html`<div class="content" part="content"><slot></slot></div>${status}${home}`;
+    const m = materialCSS('systemThickMaterial', dark);
+    const hud = this.hudCommands ? html`<div class="hud" part="shortcuts-hud" role="dialog" aria-label="Keyboard Shortcuts"
+        style="background:${m.background};-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop}">
+        ${this.hudCommands.map((c) => html`<div class="hud-row"><span>${c.discoverabilityTitle}</span><span class="hud-key">${c.shortcutDisplay}</span></div>`)}</div>` : nothing;
+    return html`<div class="content" part="content"><slot></slot></div>${status}${home}${hud}`;
   }
 }
 define('ui-window', UIWindow);

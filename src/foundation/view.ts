@@ -16,6 +16,8 @@ import {
 import { applyTraitVariables, traitVariables } from './trait-variables.js';
 import { cssColor } from './color.js';
 import { ContinuousCorners } from './continuous-corners.js';
+import type { UndoManager } from './undo-manager.js';
+import type { UIKeyCommand } from './key-command.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
 export type CALayerCornerCurve = 'circular' | 'continuous';
@@ -71,6 +73,13 @@ export class UIView extends LitElement {
   /** UIView.traitOverrides (iOS 17) */
   traitOverrides: Partial<UITraitValues> = {};
   traitCollection: UITraitCollection = rootTraitEnvironment.traitCollection;
+
+  /** UIResponder.keyCommands: shortcuts this view offers while it is in the key window's responder chain. */
+  get keyCommands(): UIKeyCommand[] { return []; }
+  /** UIResponder.undoManager: the window's undo manager. */
+  get undoManager(): UndoManager | null {
+    return (this.closest('ui-window') as (HTMLElement & { windowUndoManager?: UndoManager }) | null)?.windowUndoManager ?? null;
+  }
 
   protected parentEnvironment: TraitEnvironment | null = null;
   private _env: TraitEnvironment = rootTraitEnvironment;

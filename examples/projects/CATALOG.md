@@ -15,12 +15,12 @@ SR Search · SB sidebar · ALL app-wide.
 
 | Area | ✅ | 🟡 | ❌ | ⏸ |
 |---|---|---|---|---|
-| App, scenes, state | 0 | 1 | 2 | 3 |
+| App, scenes, state | 2 | 1 | 0 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 9 | 2 | 1 | 3 |
 | Collection views and cells | 8 | 7 | 5 | 1 |
 | Controls, text and services | 11 | 2 | 1 | 1 |
-| **Total** | **40** | **14** | **10** | **9** |
+| **Total** | **42** | **14** | **8** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -34,8 +34,8 @@ The ❌ rows cluster in four areas, roughly in build order:
 
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
-| `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ❌ | Controls handle their own keys; no key-command registry or ⌘ HUD. Add `keyCommands` on view controllers, routed through the responder chain, and a HUD on held ⌘ |
-| `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ❌ | Add `UndoManager` (`registerUndo`, `setActionName`, grouping, `levelsOfUndo`) reachable as `undoManager` from views and controllers, with the standard key commands |
+| `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ✅ | `UIKeyCommand({ title, input, modifierFlags, action })` with `inputEscape` / arrows, `discoverabilityTitle`, `isEnabled`, `wantsPriorityOverSystemBehavior`; `keyCommands` on views and controllers, routed through the key window's responder chain; holding ⌘ shows the shortcuts HUD |
+| `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ✅ | `UndoManager` per window (`undoManager` on every view and controller): `registerUndo(target, handler)`, `setActionName`, grouping by event or explicit, undo / redo stacks with names, `levelsOfUndo`; ⌘Z / ⇧⌘Z |
 | `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | 🟡 | `traitCollectionDidChange(previous)` exists on every view; add the iOS 17 registration API |
 | `UIMenuBuilder` main menu | ALL | ⏸ | §0 |
 | `UIWindowScene` state restoration, `NSUserActivity` | ALL | ⏸ | §0 |

@@ -27,6 +27,8 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 17 | `UIStackView` for custom cell content | Missing (would have needed app CSS) | `<ui-stack-view>` with axis, spacing, alignment, distribution, margins |
 | 18 | `UITextView` for markdown descriptions and pages, `NSAttributedString` from a markdown renderer | Missing; rendering markdown would have needed app HTML and CSS | `<ui-text-view>` (editable plain text, self-sizing; read-only attributed text with links) and `NSAttributedString` / `NSParagraphStyle` |
 | 19 | `UIDatePicker` (`.compact`, `.inline`) | Missing | `<ui-date-picker>` compact capsule with popover calendar, inline calendar, min / max dates |
+| 20 | `undoManager.registerUndo(withTarget:handler:)`, ⌘Z | Missing | `UndoManager` per window, reached from every view and controller; grouping by event; named undo / redo; ⌘Z / ⇧⌘Z |
+| 21 | `override var keyCommands`, the ⌘ HUD | Missing | `UIKeyCommand`, routed through the key window's responder chain (focus first, then visible controllers); holding ⌘ shows the HUD |
 
 ## Open gaps
 

@@ -112,6 +112,9 @@ export class UICollectionViewListCell extends UIView {
       if (this.requestContextMenu({ x: e.clientX, y: e.clientY })) e.preventDefault();
     });
     this.addEventListener('keydown', (e) => {
+      // A text field (or other editable view) in the cell is the first responder: it keeps its keys, as in UIKit.
+      const origin = e.composedPath()[0];
+      if (origin instanceof HTMLElement && (origin.isContentEditable || origin.localName === 'input' || origin.localName === 'textarea' || origin.localName === 'select')) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.activate(); }
       // Outline rows: → expands, ← collapses (list keyboard navigation).
       else if (this.accessories.some((a) => a.type === 'outlineDisclosure') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {

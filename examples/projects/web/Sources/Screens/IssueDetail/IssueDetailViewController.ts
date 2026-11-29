@@ -3,7 +3,8 @@ import {
   UIAction, UIAlertAction, UIAlertController, UIBarButtonItem, UIButton, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView,
   UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UICollectionViewListCell, UIColor, UIDatePicker, UIDeferredMenuElement,
   UIFont, UIFontMetrics, UIImage, UIImageSymbolConfiguration, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
-  type NSNotification, type UICollectionViewDelegate,
+  type NSNotification, type UICollectionViewDelegate, type UITextItem, type UITextItemMenuConfiguration, type UITextView,
+  type UITextViewDelegate,
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import type { Issue } from '../../Model/Issue.js';
@@ -15,6 +16,8 @@ import { StoreChange } from '../../Store/StoreChange.js';
 import { DateText } from '../../Shared/DateText.js';
 import { InitialsAvatar } from '../../Shared/InitialsAvatar.js';
 import { IssueMenu } from '../../Shared/IssueMenu.js';
+import { LinkRouter } from '../../Shared/LinkRouter.js';
+import { MarkdownRenderer } from '../../Shared/MarkdownRenderer.js';
 import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
 import { LabelsPickerViewController } from '../LabelsPicker/LabelsPickerViewController.js';
@@ -32,7 +35,7 @@ type Item =
  * Read an issue and change its fields at once, without going into an editor (§4.10, D11).
  * Pushed in every context (D12). Every pop-up change is one undoable command.
  */
-export class IssueDetailViewController extends UIViewController implements UICollectionViewDelegate {
+export class IssueDetailViewController extends UIViewController implements UICollectionViewDelegate, UITextViewDelegate {
   private readonly store = Store.shared;
   private collectionView!: UICollectionView;
   private dataSource!: UICollectionViewDiffableDataSource<Section, Item>;
@@ -117,7 +120,13 @@ export class IssueDetailViewController extends UIViewController implements UICol
       this.configureRow(cell, { item });
     });
     const descriptionRegistration = new UICollectionView.CellRegistration<DescriptionTextCell, Item>((cell) => {
-      cell.textView.text = this.issue?.descriptionMarkdown ?? '';
+      const issue = this.issue;
+      if (!issue) return;
+      const store = this.store;
+      cell.textView.attributedText = MarkdownRenderer.render(issue.descriptionMarkdown, {
+        traitCollection: cell.traitCollection, linksIssueKey: (key) => store.issueWithKey(key) !== null,
+      });
+      cell.textView.delegate = this;
     }, DescriptionTextCell);
     this.dataSource = new UICollectionViewDiffableDataSource<Section, Item>(this.collectionView, (collectionView, indexPath, item) => {
       if (item === 'description') {
@@ -377,6 +386,17 @@ export class IssueDetailViewController extends UIViewController implements UICol
       case 'delete': this.confirmDelete(null, { sourceView: cell }); break;
       default: break;
     }
+  }
+
+  // MARK: - UITextViewDelegate (description links)
+
+  /** `projects://issue/…` pushes Issue Detail; http(s) links open in Safari (the default action). */
+  primaryActionFor(_textView: UITextView, textItem: UITextItem, defaultAction: UIAction): UIAction | null {
+    return LinkRouter.primaryAction(textItem, { defaultAction, store: this.store, navigationController: this.navigationController });
+  }
+
+  menuConfigurationFor(_textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null {
+    return LinkRouter.menuConfiguration(textItem, { defaultMenu, store: this.store, navigationController: this.navigationController });
   }
 
   // MARK: - Keyboard

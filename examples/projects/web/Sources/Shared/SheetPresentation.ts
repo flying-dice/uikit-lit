@@ -8,15 +8,20 @@ import { UINavigationController, type UIBarButtonItem, type UIViewController, ty
  *   popover adapts to a sheet with `[.medium(), .large()]` and a grabber.
  */
 export abstract class SheetPresentation {
-  static present(root: UIViewController, options: { from: UIViewController | UITabBarController; prefersLargeTitles?: boolean }): UINavigationController {
+  static present(root: UIViewController, options: {
+    from: UIViewController | UITabBarController; prefersLargeTitles?: boolean; compactDetents?: string[];
+  }): UINavigationController {
     const presenter = options.from;
+    const compactDetents = options.compactDetents ?? ['large'];
     const navigationController = new UINavigationController(root);
     navigationController.navigationBar.prefersLargeTitles = options.prefersLargeTitles ?? false;
     if (presenter.traitCollection.horizontalSizeClass === 'regular') {
       navigationController.modalPresentationStyle = 'formSheet';
     } else {
       navigationController.modalPresentationStyle = 'pageSheet';
-      navigationController.sheetPresentationController.detents = ['large'];
+      navigationController.sheetPresentationController.detents = compactDetents;
+      // Medium-detent sheets (Move Page) show a grabber.
+      navigationController.sheetPresentationController.prefersGrabberVisible = compactDetents.length > 1;
     }
     void presenter.present(navigationController, true);
     return navigationController;

@@ -25,6 +25,8 @@ import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewControl
 import { IssuePreviewViewController } from '../IssuePreview/IssuePreviewViewController.js';
 import { PeopleViewController } from '../People/PeopleViewController.js';
 import { IssueMenu } from '../../Shared/IssueMenu.js';
+import { PageMenu } from '../../Shared/PageMenu.js';
+import { PagePreviewViewController } from '../PagePreview/PagePreviewViewController.js';
 
 type Section = 'summary' | 'work' | 'dueSoon' | 'inProgress' | 'recentPages';
 const Section = {
@@ -99,8 +101,9 @@ export class ProjectHomeViewController extends UIViewController implements UICol
       new UIAction({ title: 'New Issue', image: 'plus', handler: () => {
         this.presentIssueEditor(null);
       } }),
-      // The New Page alert arrives in M4.
-      new UIAction({ title: 'New Page', image: 'doc.badge.plus', attributes: ['disabled'], handler: () => {} }),
+      new UIAction({ title: 'New Page', image: 'doc.badge.plus', handler: () => {
+        PageMenu.presentNewPageAlert({ in: this.projectID, parentID: null, from: this, store: this.store });
+      } }),
     ] });
     const addButton = new UIBarButtonItem({ image: 'plus', menu: addMenu });
     addButton.accessibilityLabel = 'Add';
@@ -299,9 +302,14 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     this.store.archiveProject(this.projectID, { undoManager: this.undoManager });
   }
 
-  /** The issue menu without Move to Top / Bottom, with a preview (§4.5). */
-  contextMenuConfigurationForItemsAt(_collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
-    const id = indexPaths.length === 1 ? this.issueID(indexPaths[0]) : null;
+  /** The issue menu without Move to Top / Bottom, and the page menu, with previews (§4.5). */
+  contextMenuConfigurationForItemsAt(collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
+    if (indexPaths.length !== 1) return null;
+    const item = this.dataSource.itemIdentifier(indexPaths[0]);
+    if (item !== null && Item.match(item).case === 'page') {
+      return this.pageContextMenu(Item.match(item).id, { sourceView: collectionView.cellForItem(indexPaths[0]) });
+    }
+    const id = this.issueID(indexPaths[0]);
     if (id === null) return null;
     return new UIContextMenuConfiguration({ identifier: id, previewProvider: () => new IssuePreviewViewController(id), actionProvider: () => {
       const issue = this.store.issue(id);
@@ -314,11 +322,29 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     } });
   }
 
+  private pageContextMenu(pageID: UUID, options: { sourceView: HTMLElement | null }): UIContextMenuConfiguration {
+    const { sourceView } = options;
+    return new UIContextMenuConfiguration({ identifier: `page:${pageID}`, previewProvider: () => new PagePreviewViewController(pageID), actionProvider: () => {
+      const page = this.store.page(pageID);
+      if (!page) return null;
+      return PageMenu.make(page, { store: this.store, undoManager: this.undoManager, handlers: {
+        open: () => { void this.navigationController?.pushViewController(new PageViewController({ pageID }), true); },
+        rename: null,
+        newChild: () => { PageMenu.presentNewPageAlert({ in: this.projectID, parentID: pageID, from: this, store: this.store }); },
+        move: () => { PageMenu.presentMoveSheet(pageID, { from: this }); },
+        delete: () => { PageMenu.confirmDelete(pageID, { from: this, sourceView, store: this.store }); },
+      } });
+    } });
+  }
+
   willPerformPreviewActionForMenuWith(_collectionView: UICollectionView, configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimator) {
-    const id = configuration.identifier;
-    if (!id) return;
+    const identifier = configuration.identifier;
+    if (!identifier) return;
+    const destination = identifier.startsWith('page:')
+      ? new PageViewController({ pageID: identifier.slice('page:'.length) })
+      : new IssueDetailViewController(identifier);
     animator.addCompletion(() => {
-      void this.navigationController?.pushViewController(new IssueDetailViewController(id), true);
+      void this.navigationController?.pushViewController(destination, true);
     });
   }
 
@@ -363,7 +389,7 @@ export class ProjectHomeViewController extends UIViewController implements UICol
       case 'backlog': destination = new BacklogViewController(this.projectID); break;
       case 'pages': destination = new PagesViewController(this.projectID); break;
       case 'dueSoonIssue': case 'inProgressIssue': destination = new IssueDetailViewController(id); break;
-      case 'page': destination = new PageViewController(id); break;
+      case 'page': destination = new PageViewController({ pageID: id }); break;
       default: return;
     }
     void this.navigationController?.pushViewController(destination, true);

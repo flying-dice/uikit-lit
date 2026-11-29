@@ -5,7 +5,7 @@ import { Issue } from '../Model/Issue.js';
 import { IssueDraft } from '../Model/IssueDraft.js';
 import type { IssuePriority } from '../Model/IssuePriority.js';
 import type { IssueType } from '../Model/IssueType.js';
-import type { Page } from '../Model/Page.js';
+import { Page } from '../Model/Page.js';
 import { Person } from '../Model/Person.js';
 import { Label } from '../Model/Label.js';
 import { IssueStatus } from '../Model/IssueStatus.js';
@@ -142,6 +142,40 @@ export class Store {
   }
 
   /** The label named `name`, compared case- and diacritic-insensitively. */
+  /** Sibling pages under `parentID` (`null` = top level), by `sortIndex`. */
+  childPages(parentID: UUID | null, options: { inProject: UUID }): Page[] {
+    return this.document.pages.filter((p) => p.projectId === options.inProject && p.parentId === parentID).sort((a, b) => a.sortIndex - b.sortIndex);
+  }
+
+  /** Every page below `pageID`, depth first. */
+  descendantPages(pageID: UUID): Page[] {
+    const page = this.page(pageID);
+    if (!page) return [];
+    return this.childPages(pageID, { inProject: page.projectId }).flatMap((child) => [child, ...this.descendantPages(child.id)]);
+  }
+
+  /** The page's ancestors, root first (the breadcrumb). */
+  ancestorPages(pageID: UUID): Page[] {
+    const ancestors: Page[] = [];
+    const parentOf = (page: Page | null) => (page?.parentId ? this.page(page.parentId) : null);
+    let current = parentOf(this.page(pageID));
+    while (current && !ancestors.some((a) => a.id === current!.id)) {
+      ancestors.unshift(current);
+      current = parentOf(current);
+    }
+    return ancestors;
+  }
+
+  /** `issue(withKey:)`: the issue with this displayed key (`MOB-4`) in an active project, if any. */
+  issueWithKey(key: string): Issue | null {
+    const parts = key.toUpperCase().split('-');
+    const number = parts.length === 2 && /^\d+$/.test(parts[1]) ? Number(parts[1]) : null;
+    if (number === null) return null;
+    const project = this.document.projects.find((p) => p.key === parts[0] && !p.isArchived);
+    if (!project) return null;
+    return this.document.issues.find((i) => i.projectId === project.id && i.number === number) ?? null;
+  }
+
   labelNamed(name: string, options: { excluding?: UUID | null } = {}): Label | null {
     return this.document.labels.find((l) => l.id !== options.excluding && l.name.localeCompare(name, undefined, { sensitivity: 'base' }) === 0) ?? null;
   }
@@ -465,6 +499,110 @@ export class Store {
       if (!issue) return;
       if (others.length && issue.rank > Math.max(...others)) return;
       issue.rank = Rank.after(others);
+    });
+  }
+
+  // MARK: - Page commands
+
+  /** Appends a page as the last of its siblings. An empty title becomes "Untitled" (§2.4). */
+  createPage(options: { in: UUID; parentID: UUID | null; title: string } & Undo & { now?: Date }): UUID {
+    const { in: projectID, parentID, title } = options;
+    const now = options.now ?? new Date();
+    const id = crypto.randomUUID();
+    this.perform('New Page', options, (document) => {
+      const siblings = document.pages.filter((p) => p.projectId === projectID && p.parentId === parentID).map((p) => p.sortIndex);
+      document.pages.push(new Page({ id, projectId: projectID, parentId: parentID, title: Store.pageTitle(title), bodyMarkdown: '',
+        sortIndex: Rank.after(siblings), createdAt: now, updatedAt: now, lastViewedAt: null }));
+    });
+    return id;
+  }
+
+  /** 1–120 characters after trimming; empty becomes "Untitled". */
+  static pageTitle(raw: string): string {
+    const trimmed = raw.trim();
+    return trimmed.length === 0 ? 'Untitled' : [...trimmed].slice(0, 120).join('');
+  }
+
+  renamePage(id: UUID, options: { to: string } & Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Rename Page', options, (document) => {
+      const page = document.pages.find((p) => p.id === id);
+      if (!page) return;
+      const title = Store.pageTitle(options.to);
+      if (page.title === title) return;
+      page.title = title;
+      page.updatedAt = now;
+    });
+  }
+
+  /** Saves the editor's text as one "Edit Page" step; bumps `updatedAt`. */
+  updatePageBody(id: UUID, options: { to: string } & Undo & { now?: Date }) {
+    const now = options.now ?? new Date();
+    this.perform('Edit Page', options, (document) => {
+      const page = document.pages.find((p) => p.id === id);
+      if (!page) return;
+      const body = [...options.to].slice(0, 100_000).join('');
+      if (page.bodyMarkdown === body) return;
+      page.bodyMarkdown = body;
+      page.updatedAt = now;
+    });
+  }
+
+  /** Deletes the page and its whole subtree; undo restores them all (§2.7). */
+  deletePage(id: UUID, options: Undo) {
+    const ids = new Set([id, ...this.descendantPages(id).map((p) => p.id)]);
+    this.perform(ids.size === 1 ? 'Delete Page' : 'Delete Pages', options, (document) => {
+      document.pages = document.pages.filter((p) => !ids.has(p.id));
+    });
+  }
+
+  /**
+   * Whether `pageID` may move under `parentID`: same project, and not itself or one of its
+   * descendants (no cycles, §2.4).
+   */
+  canMovePage(pageID: UUID, options: { toParent: UUID | null }): boolean {
+    const page = this.page(pageID);
+    if (!page) return false;
+    const parentID = options.toParent;
+    if (parentID === null) return true;
+    const parent = this.page(parentID);
+    if (!parent || parent.projectId !== page.projectId) return false;
+    return parentID !== pageID && !this.descendantPages(pageID).some((p) => p.id === parentID);
+  }
+
+  /**
+   * `movePage(_:toParent:before:)`: moves a page under `parentID`, before `nextSiblingID` (or last when `null`).
+   * Siblings are renumbered in the same write if the gap gets too small. Doesn't bump `updatedAt` (§2.4).
+   * `movePage(_:bySiblings:)`: Move Up / Move Down, swapping places with the neighbouring sibling.
+   */
+  movePage(id: UUID, options: ({ toParent: UUID | null; before?: UUID | null } | { bySiblings: number }) & Undo) {
+    if ('bySiblings' in options) {
+      const page = this.page(id);
+      if (!page) return;
+      const siblings = this.childPages(page.parentId, { inProject: page.projectId }).map((p) => p.id);
+      const index = siblings.indexOf(id);
+      const newIndex = index + options.bySiblings;
+      if (index < 0 || newIndex < 0 || newIndex >= siblings.length) return;
+      siblings.splice(index, 1);
+      this.movePage(id, { toParent: page.parentId, before: newIndex < siblings.length ? siblings[newIndex] : null, undoManager: options.undoManager });
+      return;
+    }
+    const parentID = options.toParent;
+    const nextSiblingID = options.before ?? null;
+    const projectID = this.page(id)?.projectId;
+    if (!this.canMovePage(id, { toParent: parentID }) || !projectID) return;
+    this.perform('Move Page', options, (document) => {
+      const siblings = document.pages.filter((p) => p.projectId === projectID && p.parentId === parentID && p.id !== id)
+        .sort((a, b) => a.sortIndex - b.sortIndex).map((p) => p.id);
+      const found = nextSiblingID !== null ? siblings.indexOf(nextSiblingID) : -1;
+      siblings.splice(found >= 0 ? found : siblings.length, 0, id);
+      const values = new Map(document.pages.map((p) => [p.id, p.sortIndex] as const));
+      const updates = Rank.place(id, { in: siblings, values });
+      for (const page of document.pages) {
+        if (page.id === id) page.parentId = parentID;
+        const value = updates.get(page.id);
+        if (value !== undefined) page.sortIndex = value;
+      }
     });
   }
 

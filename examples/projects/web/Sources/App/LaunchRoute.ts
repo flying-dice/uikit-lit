@@ -4,6 +4,7 @@ import {
 } from 'uikit-lit';
 import type { UUID } from '../Model/StoreDocument.js';
 import { SheetPresentation } from '../Shared/SheetPresentation.js';
+import { PageMenu } from '../Shared/PageMenu.js';
 import { IssueEditorViewController } from '../Screens/IssueEditor/IssueEditorViewController.js';
 import { Store } from '../Store/Store.js';
 import type { RootTabBarController } from './RootTabBarController.js';
@@ -29,7 +30,8 @@ import { ArchivedProjectsViewController } from '../Screens/ArchivedProjects/Arch
  * `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
  * `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
  * `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
- * `segment=<index>` (a segment of the compact board title).
+ * `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
+ * `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode).
  * (`orientation=` is the simulator's Rotate button on the web: apps can't rotate the page.)
  *
  * `?resetStore=YES` replaces the store with fresh sample data before the UI loads (UI tests).
@@ -95,7 +97,7 @@ export abstract class LaunchRoute {
       }
       case 'page': {
         const page = store.document.pages.find((p) => p.title === value);
-        if (page) void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController(page.id), true);
+        if (page) void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController({ pageID: page.id }), true);
         break;
       }
       case 'edit-list':
@@ -134,6 +136,22 @@ export abstract class LaunchRoute {
         const items = viewController ? [...viewController.navigationItem.rightBarButtonItems, ...viewController.navigationItem.leftBarButtonItems] as UIBarButtonItem[] : [];
         const item = items.find((i) => i.accessibilityLabel === value || i.title === value);
         item?.primaryAction?.performWithSender(null, { target: null });
+        break;
+      }
+      case 'new-page': {
+        const projectID = LaunchRoute.currentProjectID(root) ?? store.activeProjects[0]?.id ?? null;
+        if (projectID) {
+          const id = store.createPage({ in: projectID, parentID: null, title: value, undoManager: null });
+          void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController({ pageID: id }), true);
+        }
+        break;
+      }
+      case 'edit-page':
+        LaunchRoute.topViewController(root).setEditing(true, false);
+        break;
+      case 'move-page': {
+        const page = store.document.pages.find((p) => p.title === value);
+        if (page) PageMenu.presentMoveSheet(page.id, { from: LaunchRoute.topViewController(root) });
         break;
       }
       case 'segment': {

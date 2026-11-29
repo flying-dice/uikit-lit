@@ -5,6 +5,7 @@ import {
 import { IssuePriority } from '../../Model/IssuePriority.js';
 import type { UUID } from '../../Model/StoreDocument.js';
 import { Store } from '../../Store/Store.js';
+import { MarkdownRenderer } from '../../Shared/MarkdownRenderer.js';
 
 /**
  * The context-menu preview for an issue (§4.1.3): key and type in `.footnote`, title in
@@ -42,7 +43,10 @@ export class IssuePreviewViewController extends UIViewController {
     const stack = new UIStackView([keyLabel, titleLabel, metaLabel]);
     if (issue.descriptionMarkdown.length > 0) {
       const descriptionLabel = this.makeLabel('body', UIColor.label);
-      descriptionLabel.text = issue.descriptionMarkdown;
+      const store = this.store;
+      descriptionLabel.attributedText = MarkdownRenderer.render(issue.descriptionMarkdown, {
+        traitCollection: this.traitCollection, linksIssueKey: (key) => store.issueWithKey(key) !== null,
+      });
       descriptionLabel.numberOfLines = 6;
       stack.addArrangedSubview(descriptionLabel);
       stack.setCustomSpacing(12, { after: metaLabel });

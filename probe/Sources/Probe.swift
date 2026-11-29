@@ -39,6 +39,7 @@ final class Probe {
         note("environment done")
         dump["colors"] = Tokens.colors(variants: config["colorVariants"] as? [[String: Any]] ?? [])
         dump["typography"] = Tokens.typography()
+        dump["fonts"] = Tokens.fonts()
         dump["bezier"] = Tokens.bezier(cases: config["bezierCases"] as? [[Double]] ?? [])
         dump["bezierGrid"] = Tokens.bezierGrid()
         dump["symbolBoxes"] = Tokens.symbolBoxes(names: config["symbols"] as? [String] ?? [])

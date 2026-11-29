@@ -27,7 +27,10 @@
     "./src/foundation/view.ts"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && mkdir -p dist/assets && cp -R src/assets/. dist/assets/",
+    "fonts:extract": "python3 scripts/fonts/extract.py",
+    "fonts:fallback": "python3 scripts/fonts/fallback.py fetch && tsx scripts/fonts/fit-fallback.ts && python3 scripts/fonts/fallback.py build",
+    "harness:font-widths": "tsx harness/font-widths.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gallery": "vite --open /gallery/",
     "gallery:build": "tsx gallery/build-single.ts",

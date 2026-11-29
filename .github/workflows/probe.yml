@@ -104,13 +104,27 @@ jobs:
           if [ -f package.json ] && [ -f harness/capture-web.ts ]; then
             npm ci
             npx playwright-core install webkit || npx playwright install webkit
+            # The real iOS fonts from this runner's own simulator runtime, into the git-ignored apple-assets/ for this
+            # job only (never committed or published: the publish step below copies $OUT alone). Without them the
+            # captures use the kit's open fallback.
+            python3 -m venv /tmp/fonts-venv && /tmp/fonts-venv/bin/pip install --quiet fonttools brotli \
+              && /tmp/fonts-venv/bin/python scripts/fonts/extract.py 2>&1 | tee "$OUT/fonts-extract.log" \
+              || echo "fonts:extract failed; capturing with the open fallback" | tee -a "$OUT/fonts-extract.log"
             npx tsx harness/capture-web.ts --out "$OUT/web" 2>&1 | tee "$OUT/web-capture.log"
             npx tsx harness/compare.ts --uikit "$OUT" --web "$OUT/web" --report "$OUT/report" 2>&1 | tee "$OUT/compare.log"
             # Playwright's WebKit page.screenshot() leaves backdrop-filter elements out (it paints in software, not
-            # from the compositor; see web/backdrop-lab.json), so materials are measured in Chrome on the same
-            # runner, where system-ui is also SF Pro.
+            # from the compositor; see web/backdrop-lab.json), so materials are measured in Chrome on the same runner.
             npx tsx harness/capture-web.ts --browser chromium --out "$OUT/web-chromium" 2>&1 | tee "$OUT/web-chromium-capture.log"
             npx tsx harness/compare.ts --uikit "$OUT" --web "$OUT/web-chromium" --report "$OUT/report-chromium" 2>&1 | tee "$OUT/compare-chromium.log"
+            # The fonts against UIKit's own string widths (every design, weight, size and style): the real fonts, then
+            # the open fallback that GitHub Pages and anyone without apple-assets/ render with.
+            for b in webkit chromium; do
+              npx tsx harness/font-widths.ts --uikit "$OUT/phone/dump.json" --browser $b --json "$OUT/font-widths-$b.json" 2>&1 | tee "$OUT/font-widths-$b.log" || true
+            done
+            rm -rf apple-assets
+            for b in webkit chromium; do
+              npx tsx harness/font-widths.ts --uikit "$OUT/phone/dump.json" --browser $b --json "$OUT/font-widths-fallback-$b.json" 2>&1 | tee "$OUT/font-widths-fallback-$b.log" || true
+            done
           fi
 
       - name: Publish results to probe-results branch

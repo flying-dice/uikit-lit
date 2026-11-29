@@ -1,15 +1,17 @@
 import type { Preview } from '@storybook/web-components-vite';
 import 'uikit-lit';
-import { contentSizeCategories } from 'uikit-lit';
+import { contentSizeCategories, loadSystemFonts } from 'uikit-lit';
 import { loadSymbols } from '../examples/simulator/src/lib/symbols';
 import { withDevice, deviceKeys } from '../stories/support/device';
 
 // The simulator's system symbols (Lucide under SF Symbol names), registered once for every story.
 const symbols = loadSymbols();
+const fonts = loadSystemFonts();
 
 const preview: Preview = {
   decorators: [withDevice],
-  loaders: [async () => { await symbols; return {}; }],
+  // Stories render once the bundled iOS fonts have loaded, never in a fallback font.
+  loaders: [async () => { await Promise.all([symbols, fonts]); return {}; }],
   parameters: {
     layout: 'centered',
     controls: { expanded: true },

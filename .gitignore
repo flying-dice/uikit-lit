@@ -9,3 +9,6 @@ harness/out/
 storybook-static/
 stories/fixtures/
 examples/simulator/sf-symbols/
+# Apple's fonts and symbols, extracted locally (npm run fonts:extract): never committed or pushed.
+apple-assets/
+scripts/fonts/.cache/

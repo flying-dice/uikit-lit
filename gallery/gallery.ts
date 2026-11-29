@@ -1,5 +1,7 @@
 import { html, render, nothing } from 'lit';
 import '../src/index.js';
+// The real iOS fonts (and symbols) where extracted locally (apple-assets/, git-ignored); otherwise the open fallback.
+import.meta.glob('../apple-assets/*.register.ts', { eager: true });
 import fidelity from './fidelity.json';
 import {
   colorNames, colorVar, textStyles, metricsProvenance, blurEffectStyles,

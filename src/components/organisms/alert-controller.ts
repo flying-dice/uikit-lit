@@ -10,7 +10,7 @@
  * Slot <ui-text-field>s for addTextField(configurationHandler:).
  * Events: actionTriggered { title, style, index }.
  */
-import { html, css, nothing, type PropertyValues } from 'lit';
+import { html, css, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { UIView, define, closestComposed } from '../../foundation/view.js';
 import { materialCSS } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
@@ -18,6 +18,7 @@ import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { styleFont, sysFont } from '../shared.js';
 import { UIPresentedView } from './presentation.js';
 import { metric } from '../../tokens/metrics.js';
+import { cssWeight, cssTracking } from '../../tokens/typography.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { UITextField } from '../atoms/text-field.js';
 import '../atoms/text-field.js';
@@ -144,13 +145,14 @@ export class UIAlertController extends UIPresentedView {
       display: flex; flex-direction: column; gap: var(--ui-m-action-sheet-cancel-spacing); transform: translateY(100%); }
     :host([phase=shown]) .sheet { transform: translateY(0); }
     .group { position: relative; }
-    .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: 0.38px; }
+    /* UIKit's action sheet buttons: 20 pt with the font's own tracking for that size (probe label widths) */
+    .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: ${unsafeCSS(cssTracking(metric('actionSheetButtonFontSize', 'phone')))}; }
     /* probe: title 14.67 below the group top, message 6.33 below the title, 24.67 above the first action */
     .group .header { padding: 14.667px 16px 24.667px; }
     .group .message { margin-top: 6.333px; }
     .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
     .group .message { ${sysFont(13)}; color: var(--ui-color-secondary-label); }
-    .cancel-group .action { font-weight: 600; }
+    .cancel-group .action { font-weight: ${unsafeCSS(String(cssWeight.semibold))}; }
     .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); filter: drop-shadow(0 4px 24px rgba(0,0,0,0.18)); opacity: 0; transition: opacity 0.2s; }
     :host([phase=shown]) .popover { opacity: 1; }
   `];

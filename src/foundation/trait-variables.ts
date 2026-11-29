@@ -6,7 +6,7 @@
  *   --ui-hairline           1 physical pixel
  */
 import { colors, colorNames, colorVar, resolveColorSpec } from '../tokens/colors.js';
-import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar, pixelCeil } from '../tokens/typography.js';
+import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar, pixelCeil, fallbackTrackingDelta } from '../tokens/typography.js';
 import { metricNames, metricVar, metricsFor } from '../tokens/metrics.js';
 import type { UITraitCollection } from './trait-collection.js';
 
@@ -27,15 +27,16 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
     out[`--ui-font-${v}-emphasized`] = `${cssWeight[e.weight]} ${e.pointSize}px/${r(pixelCeil(e.lineHeight, tc.displayScale))}px ${SYSTEM_FONT_STACK}`;
     out[`--ui-font-size-${v}`] = `${m.pointSize}px`;
     out[`--ui-line-height-${v}`] = `${r(lh)}px`;
-    out[`--ui-tracking-${v}`] = `${r(m.tracking)}px`;
+    const d = fallbackTrackingDelta(m.pointSize);
+    out[`--ui-tracking-${v}`] = d ? `calc(${r(m.tracking)}px + ${d}px * var(--ui-font-fallback, 1))` : `${r(m.tracking)}px`;
   }
   const metrics = metricsFor(tc.metricIdiom);
   for (const name of metricNames) out[metricVar(name)] = `${metrics[name]}px`;
   out['--ui-hairline'] = `${r(1 / tc.displayScale)}px`;
   out['--ui-display-scale'] = String(tc.displayScale);
-  // Harness evidence (WebKit/macOS vs UIKit): system-ui already applies SF's 'trak' table, so explicit
-  // letter-spacing double-tracks (body text came out 0.43 pt/char narrow). Set to 1 for engines that don't.
-  out['--ui-tracking-scale'] = '0';
+  // CoreText applies each font's 'trak' table; WebKit does too for a web font that has one, Chromium doesn't. The
+  // bundled fonts leave 'trak' out (scripts/fonts/extract.py) and the kit applies it as letter-spacing everywhere.
+  out['--ui-tracking-scale'] = '1';
   out['--ui-scale-factor-body'] = String(r(preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17));
   // readableContentGuide width: 672 pt at the default text size (EST), scaling with the body font.
   out['--ui-readable-width'] = `${Math.round(672 * preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17)}px`;

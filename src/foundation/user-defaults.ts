@@ -58,6 +58,8 @@ export class UserDefaults {
   double(forKey: string): number { const v = Number(this.object(forKey)); return Number.isFinite(v) ? v : 0; }
   /** array(forKey:) */
   array(forKey: string): UserDefaultsValue[] | null { const v = this.object(forKey); return Array.isArray(v) ? v : null; }
+  /** stringArray(forKey:): the array under the key when every element is a string, else null. */
+  stringArray(forKey: string): string[] | null { const v = this.array(forKey); return v && v.every((e) => typeof e === 'string') ? v as string[] : null; }
 
   /** set(_:forKey:) — null removes the value. */
   set(value: UserDefaultsValue | undefined, options: { forKey: string }) {

@@ -8,4 +8,6 @@ harness/out/
 *.log
 storybook-static/
 stories/fixtures/
-examples/simulator/sf-symbols/
+
+# Apple artwork extracted locally (SF Symbols outlines, SF fonts): never commit or publish. See README → Apple assets.
+apple-assets/

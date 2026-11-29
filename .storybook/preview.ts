@@ -1,19 +1,19 @@
+/// <reference types="vite/client" />
 import type { Preview } from '@storybook/web-components-vite';
 import 'uikit-lit';
 import { contentSizeCategories } from 'uikit-lit';
-import { loadSymbols } from '../examples/simulator/src/lib/symbols';
 import { withDevice, deviceKeys } from '../stories/support/device';
 
-// The simulator's system symbols (Lucide under SF Symbol names), registered once for every story.
-const symbols = loadSymbols();
+// Apple's SF Symbols and SF fonts, when extracted on this machine (apple-assets/, git-ignored; README → Apple assets).
+// Matches nothing in a checkout without them, which runs on the open alternatives.
+import.meta.glob('../apple-assets/*.register.ts', { eager: true });
 
 const preview: Preview = {
   decorators: [withDevice],
-  loaders: [async () => { await symbols; return {}; }],
   parameters: {
     layout: 'centered',
     controls: { expanded: true },
-    options: { storySort: { order: ['Introduction', 'Simulator', 'Apps', 'Components', 'Fixtures'] } },
+    options: { storySort: { order: ['Introduction', 'Simulator', 'Apps', 'Foundations', 'Components', 'Fixtures'] } },
   },
   globalTypes: {
     device: {

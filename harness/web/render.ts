@@ -3,7 +3,12 @@
  * Swift probe places the UIKit original (leaf views at (40, 140) in the root view, lists at
  * (0, 120), navigation controllers at (0, 0), full-screen fixtures fill the window).
  */
+/// <reference types="vite/client" />
 import '../../src/index.js';
+
+// Apple's SF Symbols and SF fonts, when extracted on this machine (apple-assets/, git-ignored; README → Apple assets).
+// Matches nothing in a checkout without them, which runs on the open alternatives (so CI measures those).
+import.meta.glob('../../apple-assets/*.register.ts', { eager: true });
 import { menu as makeMenu, action, presentMenu } from '../../src/foundation/menu.js';
 import type { UIWindow } from '../../src/components/templates/window.js';
 

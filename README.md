@@ -150,21 +150,53 @@ The remaining outliers are bar materials (UIKit's luminance-curve filter is appr
 
 ## Symbols
 
-Use Apple's official SF Symbol names, as the HIG lists them for standard actions
+`UIImage(systemName:)` draws SF Symbols at UIKit's exact geometry. For every weight (ultralight to black) and scale
+(small, medium, large), `UIImage.size`, the alignment rect and `baselineOffsetFromBottom` round to the display's pixels
+as CoreUI rounds them. They match the UIKit probe for every symbol and configuration it measures (714 measurements on
+iPhone and iPad), and `npm test` checks them.
+
+What gets drawn inside that geometry depends on where the kit runs:
+
+- **On a machine with the Apple assets** (below), Apple's own outlines, as the probe's iOS 18 runtime draws them. That
+  includes eraser layers (gaps cut around overlapping shapes) and right-to-left mirroring.
+- **Everywhere else** (a fresh clone, CI, the published Storybook), the closest open glyph. That's Framework7 Icons,
+  drawn after SF Symbols, or Phosphor where Framework7 has none (`scripts/sf-symbols/open-map.ts`; MIT, see
+  THIRD_PARTY_NOTICES.md). Each glyph is fitted to the real symbol's alignment rect. Outline glyphs are thickened or
+  thinned to Apple's stem width for the weight, measured from `minus`; filled glyphs keep their own weight. Layout is
+  identical either way; only the drawing differs.
+
+Storybook's **Foundations → Symbols** page shows every symbol at any weight, scale and size, in whichever mode is active.
+
+Use the official names, as the HIG lists them for standard actions
 ([Icons → Standard icons](https://developer.apple.com/design/human-interface-guidelines/icons)): Copy is
-`document.on.document`, Share `square.and.arrow.up`, Filter `line.3.horizontal.decrease`, Archive `archivebox`, and so
-on. Renamed symbols resolve both ways (`doc.on.doc` ⇄ `document.on.document`).
+`document.on.document`, Share `square.and.arrow.up`, Filter `line.3.horizontal.decrease`. Former names
+(`doc.on.doc`) resolve too.
 
-SF Symbols' licence limits the glyphs to software for Apple platforms, so the kit can't ship them. It draws stand-ins
-for the symbols its components use, sized to UIKit's measured boxes, and apps register glyphs for the rest with
-`UIImage.registerSymbolProvider()`. The simulator and Storybook map every HIG standard name, and every symbol the Projects
-app uses, to [Lucide](https://lucide.dev) icons (ISC).
+The kit carries every symbol the repo uses, plus those in `scripts/sf-symbols/names.txt`. A name it doesn't carry
+logs a warning saying how to add it: add the name to `names.txt` (or use it in the sources) and run
+`npm run symbols:extract`.
 
-**Real SF Symbols, locally.** On a Mac with the [SF Symbols app](https://developer.apple.com/sf-symbols/), export
-templates (File → Export Template…, one file per symbol, named `<symbol name>.svg`) into
-`examples/simulator/sf-symbols/`. That folder is git-ignored, and the simulator and Storybook dev servers load it, never
-a build. `UIImage.registerSymbolTemplate(name, svg)` keeps every weight and scale in the template, so a symbol matches
-the weight of the text next to it, as the HIG recommends.
+**Custom symbols** register like an asset catalog's:
+- `UIImage.registerSymbolTemplate(name, svg)` takes an SF Symbols template (SF Symbols app → File → Export Template),
+  with every weight and scale;
+- `UIImage.registerSymbols()` takes plain SVG;
+- `UIImage.registerSymbolProvider()` takes a function.
+
+## Apple assets (local only)
+
+Pixel work needs Apple's real symbols and fonts, but they can't be published, so they stay on your machine.
+`npm run symbols:extract` (and the font extractor, when it lands) reads them from an installed iOS 18.x simulator
+runtime into `apple-assets/`. Git ignores that folder.
+
+- The simulator, Storybook and the fidelity harness load every `apple-assets/*.register.ts` they find. Locally you see
+  and measure against the real thing; a checkout without the folder runs on the open alternatives.
+- Requirements: macOS with Xcode and an iOS 18.x simulator runtime (Xcode → Settings → Components). The probe uses
+  the same runtime.
+- `npm run symbols:extract` also regenerates the committed geometry and open glyphs
+  (`src/foundation/generated/symbols.ts`). That file holds measured numbers and the open glyphs, not Apple's artwork.
+  `npm run symbols:extract -- --reuse` rebuilds it from an existing `apple-assets/` without the runtime, which is
+  handy when editing `open-map.ts`.
+- Never commit anything from `apple-assets/`, and don't paste its contents into issues or published builds.
 
 ## Development
 

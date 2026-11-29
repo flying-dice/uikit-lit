@@ -68,7 +68,8 @@ export class UIImageView extends UIView {
     const img = toImage(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
     if (!img) return html`<slot></slot>`;
     if (img.systemName) {
-      const r = UIImage.renderSymbol(img.systemName, this.symbolConfiguration, this.traitCollection.preferredContentSizeCategory);
+      const tc = this.traitCollection;
+      const r = UIImage.renderSymbol(img.systemName, this.symbolConfiguration, tc.preferredContentSizeCategory, tc.displayScale, tc.isRTL);
       if (!r) return nothing;
       // An image made with withTintColor(_:renderingMode:) keeps its colour; template images take the view's tint.
       const color = img.tintColor ? cssColor(img.tintColor)

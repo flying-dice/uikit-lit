@@ -4,9 +4,10 @@
 import type { UIFontTextStyle, UIFontWeightName, UIContentSizeCategory } from '../tokens/typography.js';
 import { preferredFontMetrics } from '../tokens/typography.js';
 import type { UIColor } from './color.js';
-import type { UITraitCollection } from './trait-collection.js';
 import type { UIImageAsset } from './graphics.js';
-import { lookupSymbol, probedExactSymbolBox, probedSymbolBox, registerSymbolProvider, registerSymbolTemplate, hasBuiltinSymbol, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
+import { customSymbolScaleFactor, hasSymbol, lookupCustomSymbol, registerSymbolProvider, registerSymbolTemplate, registerSymbols } from './symbols.js';
+import { drawSFSymbol, hasSFSymbol, symbolSVG } from './sf-symbols.js';
+import { UITraitCollection } from './trait-collection.js';
 
 export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
 export type UIImageSymbolWeight = 'unspecified' | UIFontWeightName;
@@ -97,7 +98,7 @@ export class UIImage {
   imageAsset: UIImageAsset | null = null;
   /** The variant for a trait collection (imageAsset?.image(with:)), or this image. */
   resolved(traits: UITraitCollection): UIImage { return this.imageAsset ? this.imageAsset.image(traits) : this; }
-  /** UIImage.size in points (symbols: the configured glyph box). */
+  /** UIImage.size in points (symbols: the glyph's content bounds, rounded to the current display's pixels). */
   get size(): { width: number; height: number } {
     if (this.systemName) {
       const r = UIImage.renderSymbol(this.systemName, this.symbolConfiguration ?? new UIImageSymbolConfiguration());
@@ -105,35 +106,55 @@ export class UIImage {
     }
     return this.naturalSize ?? { width: 0, height: 0 };
   }
+  /** UIImage.baselineOffsetFromBottom (symbols). */
+  get baselineOffsetFromBottom(): number | null {
+    if (!this.systemName) return null;
+    return UIImage.renderSymbol(this.systemName, this.symbolConfiguration ?? new UIImageSymbolConfiguration())?.baseline ?? null;
+  }
 
   static registerSymbols = registerSymbols;
   static registerSymbolProvider = registerSymbolProvider;
-  /** Register a symbol from an SF Symbols export template (local use only; see symbols.ts). */
+  /** Register a custom symbol from an SF Symbols template (every weight and scale it contains). */
   static registerSymbolTemplate = registerSymbolTemplate;
-  /** Whether the kit draws a stand-in for a symbol name. */
-  static hasBuiltinSymbol = hasBuiltinSymbol;
+  /** Whether UIImage(systemName:) can draw a name (a bundled SF Symbol, a former name of one, or a custom symbol). */
+  static hasSymbol = hasSymbol;
+  /** Whether a name is one of the bundled SF Symbols (or a former name of one). */
+  static hasSystemSymbol = hasSFSymbol;
 
-  /** Render a symbol to SVG markup + its point size. */
-  static renderSymbol(name: string, config: UIImageSymbolConfiguration, category: UIContentSizeCategory = 'large'): { svg: string; width: number; height: number } | null {
-    const glyph: SymbolGlyph | undefined = lookupSymbol(name);
-    if (!glyph) return null;
+  /**
+   * Render a symbol to SVG markup, with UIImage.size and baselineOffsetFromBottom in points. Sizes round to the pixels of
+   * `displayScale` (the trait collection's); `rtl` mirrors directional symbols.
+   */
+  static renderSymbol(name: string, config: UIImageSymbolConfiguration, category: UIContentSizeCategory = 'large',
+    displayScale = UITraitCollection.current.displayScale, rtl = UITraitCollection.current.isRTL): { svg: string; width: number; height: number; baseline: number } | null {
     const { size, weight, scale } = config.resolve(category);
-    // The probe measured UIImage.size per scale at 17 pt; sizes scale linearly with point size. Configurations
-    // probed exactly (UITabBar's 18 pt medium large, the floating tab bar's 17 pt medium) are used as measured.
-    const exact = probedExactSymbolBox(name, size, scale, weight);
-    const probed = exact ? undefined : probedSymbolBox(name, scale, weight);
-    const k = (size / 17) * symbolScaleFactor[scale];
+    const drawing = drawSFSymbol(name, size, weight, scale, displayScale, rtl);
+    if (drawing) {
+      const { width, height } = drawing;
+      return {
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${symbolSVG(drawing)}</svg>`,
+        width, height, baseline: drawing.baseline,
+      };
+    }
+    const glyph = lookupCustomSymbol(name);
+    if (!glyph) { missingSymbol(name); return null; }
     // A template-registered symbol draws the variant for the requested weight and scale (matching adjacent text).
     const variant = glyph.variants?.[`${weight}-${scale}`] ?? glyph.variants?.[`${weight}-medium`] ?? glyph.variants?.[`regular-${scale}`];
-    const height = round(exact ? exact[1] : probed ? probed[1] * (size / 17) : glyph.height * k);
-    const width = round(exact ? exact[0] : probed ? probed[0] * (size / 17) : variant ? height * variant.aspect : glyph.width * k);
-    const viewBox = variant?.viewBox ?? glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
-    const inner = variant?.svg ?? glyph.svg ?? glyph.draw(standInStroke[weight]);
+    const k = (size / 17) * customSymbolScaleFactor[scale];
+    const height = round(glyph.height * k);
+    const width = round(variant ? height * variant.aspect : glyph.width * k);
     return {
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${inner}</svg>`,
-      width, height,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${variant?.viewBox ?? glyph.viewBox}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${variant?.svg ?? glyph.svg}</svg>`,
+      width, height, baseline: 0,
     };
   }
+}
+
+const warned = new Set<string>();
+function missingSymbol(name: string) {
+  if (warned.has(name)) return;
+  warned.add(name);
+  console.warn(`[uikit-lit] No symbol "${name}": not one of the bundled SF Symbols or a registered custom symbol. To bundle another SF Symbol, add it to scripts/sf-symbols/names.txt and run \`npm run symbols:extract\`.`);
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

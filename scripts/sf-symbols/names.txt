@@ -1,0 +1,46 @@
+# Extra SF Symbols to bundle, besides the names the repo's sources use (npm run symbols:extract finds those itself).
+# The HIG's standard icons (developer.apple.com/design/human-interface-guidelines/icons → Standard icons):
+scissors
+document.on.document
+document.on.clipboard
+checkmark
+xmark
+trash
+arrow.uturn.backward
+arrow.uturn.forward
+square.and.pencil
+plus.square.on.square
+pencil
+folder
+paperclip
+plus
+ellipsis
+checkmark.circle
+textformat.superscript
+textformat.subscript
+bold
+italic
+underline
+text.alignleft
+text.aligncenter
+text.justify
+text.alignright
+magnifyingglass
+text.page.badge.magnifyingglass
+line.3.horizontal.decrease
+square.and.arrow.up
+printer
+person.crop.circle
+hand.thumbsdown
+hand.thumbsup
+square.3.layers.3d.top.filled
+square.3.layers.3d.bottom.filled
+square.2.layers.3d.top.filled
+square.2.layers.3d.bottom.filled
+alarm
+archivebox
+calendar
+# The status bar and the simulator's home screen
+wifi
+battery.100
+cellularbars

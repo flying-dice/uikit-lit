@@ -27,11 +27,13 @@
     "./src/foundation/view.ts"
   ],
   "scripts": {
+    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gallery": "vite --open /gallery/",
     "gallery:build": "tsx gallery/build-single.ts",
     "tokens:generate": "tsx harness/generate-tokens.ts",
+    "symbols:extract": "tsx scripts/sf-symbols/extract.ts",
     "harness:capture-web": "tsx harness/capture-web.ts",
     "harness:compare": "tsx harness/compare.ts",
     "projects:check-css": "node examples/projects/web/check-no-app-css.mjs",
@@ -46,18 +48,20 @@
     "lit": "^3.2.0"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "2.1.1",
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/web-components-vite": "^10.6.9",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",
+    "framework7-icons": "5.0.5",
     "jpeg-js": "^0.4.4",
-    "lucide-static": "^1.84.0",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.65.1",
     "pngjs": "^7.0.0",
     "storybook": "^10.6.9",
     "svelte": "^5.59.2",
+    "svgpath": "2.6.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

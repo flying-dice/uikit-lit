@@ -7,6 +7,7 @@ export * from './image.js';
 export * from './graphics.js';
 export * from './pasteboard.js';
 export * from './symbols.js';
+export { drawSFSymbol, registerSystemSymbolOutlines, sfSymbolNames, symbolSVG, systemSymbolSource, type SFSymbolData, type SymbolDrawing } from './sf-symbols.js';
 export * from './timing.js';
 export * from './continuous-corners.js';
 export * from './view.js';

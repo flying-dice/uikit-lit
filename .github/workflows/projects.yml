@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - 'test/**'
       - 'examples/projects/web/**'
       - 'package.json'
       - 'package-lock.json'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'test/**'
       - 'examples/projects/web/**'
       - 'package.json'
       - 'package-lock.json'
@@ -47,3 +49,5 @@ jobs:
         run: npx tsc -p examples/projects/web/tsconfig.json --noEmit
       - name: Model and store tests
         run: npm run projects:test
+      - name: Kit tests (continuous corners, SF Symbols vs the UIKit probe)
+        run: npm test

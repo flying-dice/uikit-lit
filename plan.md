@@ -33,8 +33,9 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
    - `examples/projects/CATALOG.md` maps every UIKit API the Swift app uses to its kit equivalent. Each one exists
      with UIKit semantics.
    - Every item on the design's iOS baseline UX checklist is covered or explicitly deferred with a reason.
-4. **Same behaviour.** The parity checklist below passes in both apps on iPhone 16 Pro and iPad Pro 13", in light,
-   dark, and one accessibility Dynamic Type size.
+4. **Same behaviour.** The parity checklist below passes in both apps on iPhone 16 Pro and iPad Pro 13", in light and
+   dark, at the default Dynamic Type size. Accessibility sizes are deferred by the user's decision (2026-11-29): they're
+   captured and reported, but they don't gate.
 5. **Measured parity.**
    - The same documented states are captured from both apps (`xcrun simctl io screenshot` / Playwright) and shown
      side by side.
@@ -99,11 +100,12 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** check passes; mapping complete; every feature works in the simulator.
 
 ### 4. Parity verification
-- [ ] Capture both apps in the same states (iPhone and iPad × light and dark × default and accessibility text sizes)
+- [x] Capture both apps in the same states (iPhone and iPad × light and dark × default and accessibility text sizes; only
+      the default size gates)
 - [ ] Run the parity checklist in both apps
 - [ ] DX write-up: lines of code per screen, API name mismatches, friction log, what's still awkward
 
-**Exit:** checklist passes; anchors within 1 pt; write-up published.
+**Exit:** checklist passes; anchors within 1 pt at the default text size; write-up published.
 
 ### 5. Simulator built-ins to the same bar
 - [x] Settings drops its inline styles (sample text, slider width), using the kit APIs from phase 2

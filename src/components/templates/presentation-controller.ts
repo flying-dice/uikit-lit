@@ -7,7 +7,7 @@
  * isModalInPresentation. present() wraps it in the matching presented view (<ui-sheet> or <ui-popover>) inside the
  * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
  */
-import { closestComposed } from '../../foundation/view.js';
+import { closestComposed, type UIView } from '../../foundation/view.js';
 import type { UIModalPresentationStyle } from '../organisms/sheet.js';
 import type { UISheet } from '../organisms/sheet.js';
 import type { UIPopover, UIPopoverArrowDirection } from '../organisms/popover.js';
@@ -59,9 +59,33 @@ export function presentedController(presenter: HTMLElement): UIPresentable | nul
 }
 
 /** The controller that presented `presented`, or the one whose presentation contains it (presentingViewController). */
-export function presentingController(presented: HTMLElement): HTMLElement | null {
+/** UIAdaptivePresentationControllerDelegate (the dismissal methods). */
+export interface UIAdaptivePresentationControllerDelegate {
+  /** presentationControllerDidAttemptToDismiss(_:) — the user tried to dismiss while dismissal was blocked. */
+  presentationControllerDidAttemptToDismiss?(presentationController: UIPresentationController): void;
+  /** presentationControllerDidDismiss(_:) — the user dismissed the presentation (not dismiss(animated:)). */
+  presentationControllerDidDismiss?(presentationController: UIPresentationController): void;
+}
+
+/** UIPresentationController: one per presented controller; set its delegate before or after presenting. */
+export class UIPresentationController {
+  delegate: UIAdaptivePresentationControllerDelegate | null = null;
+  constructor(readonly presentedViewController: HTMLElement) {}
+  /** The controller that presented it, while it is presented. */
+  get presentingViewController(): UIView | null { return presentingController(this.presentedViewController); }
+}
+
+const presentationControllers = new WeakMap<HTMLElement, UIPresentationController>();
+/** @internal The presentation controller of a presentable controller (created on first use). */
+export function presentationControllerFor(vc: HTMLElement): UIPresentationController {
+  let pc = presentationControllers.get(vc);
+  if (!pc) { pc = new UIPresentationController(vc); presentationControllers.set(vc, pc); }
+  return pc;
+}
+
+export function presentingController(presented: HTMLElement): UIView | null {
   const p = byPresented.get(presented) ?? containingPresentation(presented);
-  return p?.presenter ?? null;
+  return (p?.presenter as UIView | undefined) ?? null;
 }
 
 function containingPresentation(el: HTMLElement): Presentation | undefined {
@@ -119,6 +143,10 @@ export async function presentController(presenter: HTMLElement, vc: UIPresentabl
   container.append(vc);
   // A dismissal from the sheet itself (swipe down, tap outside) tears the presentation down too.
   container.addEventListener('didDismiss', () => finish(p), { once: true });
+  // The adaptive delegate hears blocked and completed interactive dismissals.
+  const pc = presentationControllerFor(vc);
+  container.addEventListener('didAttemptToDismiss', () => pc.delegate?.presentationControllerDidAttemptToDismiss?.(pc));
+  container.addEventListener('didDismiss', () => { if (!dismissing.has(vc)) pc.delegate?.presentationControllerDidDismiss?.(pc); }, { once: true });
   win.append(container);
   await container.updateComplete;
   await nextFrame();
@@ -135,9 +163,13 @@ function finish(p: Presentation) {
  * Called on the presented controller (or anything inside it), dismisses that presentation. Called on a presenter,
  * dismisses what it presented, as UIKit does.
  */
+/** Presented controllers being dismissed in code (dismiss(animated:)), whose delegates aren't told didDismiss. */
+const dismissing = new WeakSet<HTMLElement>();
+
 export async function dismissController(vc: HTMLElement, _animated = true): Promise<void> {
   const p = byPresenter.get(vc) ?? byPresented.get(vc) ?? containingPresentation(vc);
   if (!p) return;
+  dismissing.add(p.presented);
   p.container.dismiss();
   await new Promise((r) => setTimeout(r, 350));
 }

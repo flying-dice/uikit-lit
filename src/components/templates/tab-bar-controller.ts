@@ -364,7 +364,7 @@ export class UITabBarController extends UIView {
   /** UIViewController.presentedViewController */
   get presentedViewController(): UIPresentable | null { return presentedController(this); }
   /** UIViewController.presentingViewController */
-  get presentingViewController(): HTMLElement | null { return presentingController(this); }
+  get presentingViewController(): UIView | null { return presentingController(this); }
   /** UITabBarController.selectedViewController: the selected tab's view controller (a group's managing stack). */
   get selectedViewController(): HTMLElement | null {
     const sel = this.selectedTab;

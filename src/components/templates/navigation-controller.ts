@@ -12,7 +12,7 @@ import { html, css, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { UIViewController } from './view-controller.js';
-import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
+import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, presentationControllerFor, syncModality, type UIPresentationController, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 
 export class UINavigationController extends UIView {
   static override properties = {
@@ -73,7 +73,10 @@ export class UINavigationController extends UIView {
   /** UIViewController.presentedViewController */
   get presentedViewController(): UIPresentable | null { return presentedController(this); }
   /** UIViewController.presentingViewController */
-  get presentingViewController(): HTMLElement | null { return presentingController(this); }
+  get presentingViewController(): UIView | null { return presentingController(this); }
+  /** UIViewController.presentationController: the presentation's controller (its delegate hears dismiss attempts). */
+  get presentationController(): UIPresentationController { return presentationControllerFor(this); }
+
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; overflow: hidden; height: 100%; }

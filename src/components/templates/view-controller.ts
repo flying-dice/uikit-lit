@@ -20,7 +20,7 @@ import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 import type { UINavigationController } from './navigation-controller.js';
-import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
+import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, presentationControllerFor, syncModality, type UIPresentationController, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 import type { UISplitViewController } from './split-view-controller.js';
 import type { UITabBarController } from './tab-bar-controller.js';
 import '../organisms/navigation-bar.js';
@@ -224,7 +224,10 @@ export class UIViewController extends UIView {
   /** UIViewController.presentedViewController */
   get presentedViewController(): UIPresentable | null { return presentedController(this); }
   /** UIViewController.presentingViewController */
-  get presentingViewController(): HTMLElement | null { return presentingController(this); }
+  get presentingViewController(): UIView | null { return presentingController(this); }
+  /** UIViewController.presentationController: the presentation's controller (its delegate hears dismiss attempts). */
+  get presentationController(): UIPresentationController { return presentationControllerFor(this); }
+
 
   // MARK: Child view-controller containment
 

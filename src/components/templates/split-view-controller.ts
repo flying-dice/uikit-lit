@@ -18,6 +18,8 @@ import { UIView, define } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import type { UIViewController } from './view-controller.js';
+import type { UINavigationController } from './navigation-controller.js';
 
 export type UISplitViewControllerStyle = 'unspecified' | 'doubleColumn' | 'tripleColumn';
 export type UISplitViewControllerDisplayMode =
@@ -74,6 +76,24 @@ export class UISplitViewController extends UIView {
       : column === 'primary' ? (this.splitStyle === 'tripleColumn' ? 'twoBesideSecondary' : 'oneBesideSecondary') : 'oneBesideSecondary';
     this.dispatchEvent(new CustomEvent('willChangeToDisplayMode', { bubbles: true, composed: true, detail: { displayMode: this.displayMode } }));
   }
+  /**
+   * -[UISplitViewController showDetailViewController:sender:]. Collapsed (compact width): pushes `vc` onto the
+   * navigation controller in the compact or primary column. Expanded: replaces the secondary column's content (the
+   * root of its navigation controller, if it has one).
+   */
+  showDetailViewController(vc: UIViewController, animated = true) {
+    const nav = (slot: string) => this.querySelector<UINavigationController>(`:scope > ui-navigation-controller[slot=${slot}]`);
+    if (this.isCollapsed) {
+      const stack = nav('compact') ?? nav('primary');
+      if (stack) { void stack.pushViewController(vc, animated); return; }
+    }
+    const secondary = nav('secondary');
+    if (secondary) { secondary.setViewControllers([vc]); return; }
+    this.querySelector(':scope > [slot=secondary]')?.remove();
+    vc.slot = 'secondary';
+    this.append(vc);
+  }
+
   /** -[UISplitViewController hideColumn:] */
   hideColumn(column: 'primary' | 'supplementary') {
     this.displayMode = column === 'primary' && this.splitStyle === 'tripleColumn' ? 'oneBesideSecondary' : 'secondaryOnly';

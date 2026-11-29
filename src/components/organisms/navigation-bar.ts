@@ -48,7 +48,7 @@ export class UINavigationBar extends UIView {
     edgeImage: { state: true },
   };
   override title = '';
-  /** Whether the outermost leading / trailing item is an image item (its edge-side padding is taken back). */
+  /** Whether the outermost leading / trailing slotted item is an image item (measured on slotchange). */
   edgeImage = { leading: false, trailing: false };
   prompt: string | null = null;
   backButtonTitle: string | null = null;
@@ -114,7 +114,6 @@ export class UINavigationBar extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('role', 'navigation');
-    this.measureEdges();
   }
 
   private measureEdges() {
@@ -123,8 +122,7 @@ export class UINavigationBar extends UIView {
       const items = (slot?.assignedElements({ flatten: true }) ?? []).filter((el) => (el as HTMLElement).style.display !== 'none');
       return items[0] as (HTMLElement & { displaysImageOnly?: boolean }) | undefined;
     };
-    const backShown = this.backButtonTitle !== null && !this.hidesBackButton;
-    const next = { leading: !backShown && !!outermost('leading')?.displaysImageOnly, trailing: !!outermost('trailing')?.displaysImageOnly };
+    const next = { leading: !!outermost('leading')?.displaysImageOnly, trailing: !!outermost('trailing')?.displaysImageOnly };
     if (next.leading !== this.edgeImage.leading || next.trailing !== this.edgeImage.trailing) this.edgeImage = next;
   }
 
@@ -144,7 +142,7 @@ export class UINavigationBar extends UIView {
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="bar" part="bar">
-        <div class="leading ${this.edgeImage.leading ? 'edge-image' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
+        <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-image' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
           ${showBack ? html`<button class="back" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
               <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>

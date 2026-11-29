@@ -27,6 +27,8 @@ export class UINavigationController extends UIView {
   showsDisplayModeButton = false;
   private transitioning = false;
   private mo?: MutationObserver;
+  /** The controller that has received viewDidAppear (UIKit's appearance bookkeeping). */
+  private appeared: UIViewController | null = null;
 
   get viewControllers(): UIViewController[] {
     return Array.from(this.children).filter((c): c is UIViewController => c instanceof UIViewController);
@@ -53,6 +55,9 @@ export class UINavigationController extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.configureChildren();
+    // First appearance of the root controller.
+    const top = this.topViewController;
+    if (!this.appeared && top) { top.viewWillAppear(false); top.viewDidAppear(false); this.appeared = top; }
   }
 
   private configureChildren() {
@@ -87,7 +92,11 @@ export class UINavigationController extends UIView {
     vc.toggleAttribute('data-visible', true);
     this.transitioning = false;
     this.configureChildren();
-    if (!animated || !from) { from?.toggleAttribute('data-visible', false); return; }
+    const anim = animated && !!from;
+    from?.viewWillDisappear(anim);
+    vc.viewWillAppear(anim);
+    const finish = () => { from?.viewDidDisappear(anim); vc.viewDidAppear(anim); this.appeared = vc; };
+    if (!anim) { from?.toggleAttribute('data-visible', false); finish(); return; }
     this.transitioning = true;
     from.toggleAttribute('data-visible', true);
     vc.style.zIndex = '2';
@@ -97,8 +106,9 @@ export class UINavigationController extends UIView {
       this.animateTransition(from, 'translateX(0)', `translateX(${-30 * rtl}%)`, { content: true, dim: [1, 0] }),
     ]);
     vc.style.zIndex = '';
-    from.toggleAttribute('data-visible', false);
+    from!.toggleAttribute('data-visible', false);
     this.transitioning = false;
+    finish();
   }
 
   /** -[UINavigationController popViewControllerAnimated:] */
@@ -109,6 +119,8 @@ export class UINavigationController extends UIView {
     const below = vcs[vcs.length - 2];
     this.transitioning = true;
     below.toggleAttribute('data-visible', true);
+    top.viewWillDisappear(animated);
+    below.viewWillAppear(animated);
     if (animated) {
       top.style.zIndex = '2';
       const rtl = this.traitCollection.isRTL ? -1 : 1;
@@ -120,6 +132,9 @@ export class UINavigationController extends UIView {
     top.remove();
     this.transitioning = false;
     this.configureChildren();
+    top.viewDidDisappear(animated);
+    below.viewDidAppear(animated);
+    this.appeared = below;
     this.dispatchEvent(new CustomEvent('didShow', { bubbles: true, composed: true, detail: { viewController: below } }));
     return top;
   }
@@ -133,11 +148,17 @@ export class UINavigationController extends UIView {
 
   /** -[UINavigationController setViewControllers:animated:] */
   setViewControllers(vcs: UIViewController[], _animated = false) {
+    const old = this.topViewController;
+    const next = vcs.at(-1) ?? null;
+    if (old && old !== next) old.viewWillDisappear(false);
     this.transitioning = true;
     this.viewControllers.forEach((v) => v.remove());
     vcs.forEach((v) => this.appendChild(v));
     this.transitioning = false;
     this.configureChildren();
+    if (old && old !== next) old.viewDidDisappear(false);
+    if (next && next !== old) { next.viewWillAppear(false); next.viewDidAppear(false); }
+    this.appeared = next;
   }
 
   /** interactivePopGestureRecognizer: left-edge swipe. */

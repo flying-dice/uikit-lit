@@ -52,8 +52,12 @@ function position(s: Spring, t: number): number {
   } else if (zeta === 1) {
     x = Math.exp(-w0 * t) * (x0 + (v0 + w0 * x0) * t);
   } else {
-    const wd = w0 * Math.sqrt(zeta * zeta - 1);
-    x = Math.exp(-zeta * w0 * t) * (x0 * Math.cosh(wd * t) + ((zeta * w0 * x0 + v0) / wd) * Math.sinh(wd * t));
+    // Overdamped: the sum of two decaying exponentials. (The cosh/sinh form multiplies an underflowing exp by an
+    // overflowing cosh for stiff, heavily damped springs and yields NaN / ±Infinity.)
+    const root = w0 * Math.sqrt(zeta * zeta - 1);
+    const r1 = -zeta * w0 + root, r2 = -zeta * w0 - root;
+    const c2 = (r1 * x0 + v0) / (r1 - r2);
+    x = (x0 - c2) * Math.exp(r1 * t) + c2 * Math.exp(r2 * t);
   }
   return 1 - x;
 }
@@ -83,8 +87,8 @@ export function springEasing(s: Spring, samples = 60): { easing: string; duratio
  * real transitions (it inspects layer.animationKeys() mid-transition).
  */
 export const systemTransitions = {
-  /** UINavigationController push/pop (critically damped). */
-  navigationPush: springParameters(3, 1000, 500),
+  /** UINavigationController push/pop: critically damped, 0.35 s response (EST; settles in ≈ 0.5 s). */
+  navigationPush: springWithDampingRatio(1, 0.35),
   /** UISheetPresentationController present/detent change. */
   sheet: springWithDuration(0.5, 0),
   /** UIAlertController present (scale 1.2 → 1 + fade). */

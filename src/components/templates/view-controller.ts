@@ -18,6 +18,9 @@ import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
+import type { UINavigationController } from './navigation-controller.js';
+import type { UISplitViewController } from './split-view-controller.js';
+import type { UITabBarController } from './tab-bar-controller.js';
 import '../organisms/navigation-bar.js';
 import '../organisms/toolbar.js';
 import '../molecules/bar-button-item.js';
@@ -72,6 +75,35 @@ export class UIViewController extends UIView {
     ui-toolbar { position: absolute; left: 0; right: 0; bottom: 0; }
     .bar-layer { transition: opacity 0.25s; }
   `];
+
+  private didLoadView = false;
+
+  /**
+   * Called once, the first time the controller is connected (-[UIViewController viewDidLoad]). Subclasses build their
+   * content here, e.g. with lit's `render(html`…`, this)` into the light DOM.
+   */
+  viewDidLoad(): void {}
+
+  override connectedCallback() {
+    super.connectedCallback();
+    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); }
+  }
+
+  /** -[UIViewController viewWillAppear:]: called by containers before the controller becomes visible. */
+  viewWillAppear(_animated: boolean): void {}
+  /** -[UIViewController viewDidAppear:]: called once the transition that showed the controller has finished. */
+  viewDidAppear(_animated: boolean): void {}
+  /** -[UIViewController viewWillDisappear:] */
+  viewWillDisappear(_animated: boolean): void {}
+  /** -[UIViewController viewDidDisappear:] */
+  viewDidDisappear(_animated: boolean): void {}
+
+  /** The nearest ancestor navigation controller (UIViewController.navigationController). */
+  get navigationController(): UINavigationController | null { return this.closest('ui-navigation-controller'); }
+  /** The nearest ancestor split view controller (UIViewController.splitViewController). */
+  get splitViewController(): UISplitViewController | null { return this.closest('ui-split-view-controller'); }
+  /** The nearest ancestor tab bar controller (UIViewController.tabBarController). */
+  get tabBarController(): UITabBarController | null { return this.closest('ui-tab-bar-controller'); }
 
   get showsLargeTitle() {
     const m = this.largeTitleDisplayMode;

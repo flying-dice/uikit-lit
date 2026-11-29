@@ -22,6 +22,7 @@ import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
+import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 
 export class UICollectionView extends UIView {
   static override properties = {
@@ -31,12 +32,30 @@ export class UICollectionView extends UIView {
     listBackgroundColor: { attribute: 'list-background-color' },
     isEditing: { type: Boolean, attribute: 'editing' },
     scrolls: { type: Boolean, converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    allowsMultipleSelection: { type: Boolean, attribute: 'allows-multiple-selection' },
   };
   listAppearance: UICollectionLayoutListAppearance = 'insetGrouped';
   showsSeparators = true;
   listBackgroundColor: string | null = null;
   isEditing = false;
   scrolls = true;
+  /** UICollectionView.allowsMultipleSelection: when false (the default), selecting a cell deselects the others. */
+  allowsMultipleSelection = false;
+
+  /** Cells that belong to this collection view (not to one nested inside it). */
+  get cells(): UICollectionViewListCell[] {
+    return [...this.querySelectorAll<UICollectionViewListCell>('ui-collection-view-list-cell')].filter((c) => c.closest('ui-collection-view') === this);
+  }
+  /** UICollectionView.indexPathsForSelectedItems, as cells. */
+  get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
+  /** -[UICollectionView deselectItemAtIndexPath:animated:] */
+  deselectItem(cell: UICollectionViewListCell) { cell.isSelected = false; }
+
+  private onSelect = (e: Event) => {
+    const cell = (e as CustomEvent<{ cell?: UICollectionViewListCell }>).detail?.cell;
+    if (!cell || cell.closest('ui-collection-view') !== this || this.allowsMultipleSelection || this.isEditing) return;
+    for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
+  };
 
   private listProvider = new ContextProvider(this, { context: listContext, initialValue: defaultListEnvironment });
 
@@ -51,6 +70,7 @@ export class UICollectionView extends UIView {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.addEventListener('didSelectItem', this.onSelect);
     this.widthObserver ??= new ResizeObserver(([entry]) => {
       this.observedWidth = entry.contentRect.width;
       this.applyWidthInset();
@@ -60,6 +80,7 @@ export class UICollectionView extends UIView {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.removeEventListener('didSelectItem', this.onSelect);
     this.widthObserver?.disconnect();
   }
 

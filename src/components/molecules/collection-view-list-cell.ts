@@ -27,6 +27,10 @@ export class UICollectionViewListCell extends UIView {
     secondaryText: { attribute: 'secondary-text' },
     image: {},
     imageTintColor: { attribute: 'image-tint-color' },
+    // contentConfiguration.imageProperties
+    imageCornerRadius: { type: Number, attribute: 'image-corner-radius' },
+    imageMaximumSize: { type: Number, attribute: 'image-maximum-size' },
+    imageReservedWidth: { type: Number, attribute: 'image-reserved-width' },
     accessories: { converter: { fromAttribute: parseAccessories } },
     isSelected: { type: Boolean, attribute: 'selected', reflect: true },
     isHighlighted: { type: Boolean, attribute: 'highlighted', reflect: true },
@@ -46,6 +50,12 @@ export class UICollectionViewListCell extends UIView {
   secondaryText: string | null = null;
   image: string | null = null;
   imageTintColor: string | null = null;
+  /** contentConfiguration.imageProperties.cornerRadius */
+  imageCornerRadius = 0;
+  /** contentConfiguration.imageProperties.maximumSize (square) */
+  imageMaximumSize: number | null = null;
+  /** contentConfiguration.imageProperties.reservedLayoutSize.width */
+  imageReservedWidth: number | null = null;
   accessories: UICellAccessory[] = [];
   isSelected = false;
   isHighlighted = false;
@@ -163,7 +173,8 @@ export class UICollectionViewListCell extends UIView {
         <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
         <span class="content" part="content">${hasContent
           ? html`<ui-list-content-view .configuration=${this.configuration ?? (sidebar ? 'sidebarCell' : 'cell')} .text=${this.text}
-              .secondaryText=${this.secondaryText} .image=${this.image} .imageTintColor=${this.imageTintColor} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
+              .secondaryText=${this.secondaryText} .image=${this.image} .imageTintColor=${this.imageTintColor} .imageCornerRadius=${this.imageCornerRadius}
+              .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
           : nothing}<slot></slot></span>
         ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(a, state))}</span>` : nothing}
         <slot name="accessory"></slot>

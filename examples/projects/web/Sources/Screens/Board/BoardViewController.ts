@@ -47,7 +47,12 @@ export class BoardViewController extends UIViewController
   private filter: IssueFilter;
   private columnCells = new Map<IssueStatus, BoardColumnCell>();
   /** The anchor column: the one centred in compact, kept across width changes (§3.4). */
-  private centeredStatus: IssueStatus = IssueStatus.todo;
+  #centeredStatus: IssueStatus = IssueStatus.todo;
+  private get centeredStatus(): IssueStatus { return this.#centeredStatus; }
+  private set centeredStatus(newValue: IssueStatus) {
+    this.#centeredStatus = newValue;
+    this.updateScrollsToTop();
+  }
   private focusedIssueID: UUID | null = null;
   private filterButton!: UIBarButtonItem;
   private addButton!: UIBarButtonItem;
@@ -200,6 +205,7 @@ export class BoardViewController extends UIViewController
     cell.addIssue = (status) => { this.presentEditor(status); };
     cell.columnView.delegate = this;
     cell.columnView.dragDelegate = this;
+    this.updateScrollsToTop();
     cell.columnView.dropDelegate = this;
     cell.applySnapshot(this.issueIDs(status), { isFiltered: this.filter.isActive, animatingDifferences: false });
   }
@@ -281,6 +287,17 @@ export class BoardViewController extends UIViewController
     setTimeout(() => {
       this.segmentedControl.selectedSegmentIndex = nearest.indexPath.item;
     });
+  }
+
+  /**
+   * A status-bar tap scrolls one scroll view only when exactly one has `scrollsToTop` (§6 row 38):
+   * the centred column's.
+   */
+  private updateScrollsToTop() {
+    if (this.boardView) this.boardView.scrollsToTop = false;
+    for (const [status, cell] of this.columnCells) {
+      cell.columnView.scrollsToTop = status === this.centeredStatus;
+    }
   }
 
   /** Pages to a column (tapping a segment, after a move). Not animated with Reduce Motion. */
@@ -522,12 +539,37 @@ export class BoardViewController extends UIViewController
         new UIKeyCommand({ title: 'Move Down', action: () => this.moveDownCommand(), input: UIKeyCommand.inputDownArrow, modifierFlags: ['alternate', 'command'] }),
         new UIKeyCommand({ title: 'Move to Top', action: () => this.moveToTopCommand(), input: UIKeyCommand.inputUpArrow, modifierFlags: ['shift', 'alternate', 'command'] }),
         new UIKeyCommand({ title: 'Move to Bottom', action: () => this.moveToBottomCommand(), input: UIKeyCommand.inputDownArrow, modifierFlags: ['shift', 'alternate', 'command'] }),
+        new UIKeyCommand({ title: 'To Do', action: (command) => this.statusCommand(command), input: '1', modifierFlags: ['alternate', 'command'] }),
+        new UIKeyCommand({ title: 'In Progress', action: (command) => this.statusCommand(command), input: '2', modifierFlags: ['alternate', 'command'] }),
+        new UIKeyCommand({ title: 'Done', action: (command) => this.statusCommand(command), input: '3', modifierFlags: ['alternate', 'command'] }),
+        new UIKeyCommand({ title: 'Edit…', action: () => this.editCommand(), input: 'e', modifierFlags: ['command'] }),
+        new UIKeyCommand({ title: 'Delete', action: () => this.deleteCommand(), input: '\u{8}', modifierFlags: ['command'] }),
       );
     }
     return commands;
   }
 
   private newIssueCommand() { this.presentEditor(IssueStatus.todo); }
+
+  private statusCommand(command: UIKeyCommand) {
+    const id = this.focusedIssueID;
+    const index = /^\d+$/.test(command.input) ? Number(command.input) : null;
+    if (id === null || index === null) return;
+    this.move(id, { to: IssueStatus.allCases[index - 1] });
+  }
+
+  private editCommand() {
+    const id = this.focusedIssueID;
+    if (id === null) return;
+    SheetPresentation.present(new IssueEditorViewController({ projectID: this.projectID, issueID: id }), { from: this });
+  }
+
+  private deleteCommand() {
+    const id = this.focusedIssueID;
+    if (id === null) return;
+    this.store.deleteIssue(id, { undoManager: this.undoManager });
+    UIAccessibility.post('announcement', 'Issue deleted. Shake or press Command-Z to undo.');
+  }
 
   private moveFocusedStatus(offset: number) {
     const id = this.focusedIssueID;
@@ -541,7 +583,18 @@ export class BoardViewController extends UIViewController
   private nextStatusCommand() { this.moveFocusedStatus(1); }
   private moveUpCommand() { if (this.focusedIssueID !== null) this.moveWithinColumn(this.focusedIssueID, { by: -1 }); }
   private moveDownCommand() { if (this.focusedIssueID !== null) this.moveWithinColumn(this.focusedIssueID, { by: 1 }); }
-  private moveToTopCommand() { if (this.focusedIssueID !== null) this.store.moveIssueToTop(this.focusedIssueID, { undoManager: this.undoManager }); }
-  private moveToBottomCommand() { if (this.focusedIssueID !== null) this.store.moveIssueToBottom(this.focusedIssueID, { undoManager: this.undoManager }); }
+  private moveToTopCommand() {
+    const id = this.focusedIssueID;
+    if (id === null) return;
+    this.store.moveIssueToTop(id, { undoManager: this.undoManager });
+    this.#didMove(id);
+  }
+
+  private moveToBottomCommand() {
+    const id = this.focusedIssueID;
+    if (id === null) return;
+    this.store.moveIssueToBottom(id, { undoManager: this.undoManager });
+    this.#didMove(id);
+  }
 }
 define('projects-board-view-controller', BoardViewController);

@@ -19,6 +19,8 @@ export class IssueCardContentView extends UIView implements UIContentView {
   private readonly dueImageView = new UIImageView();
   private readonly dueLabel = new UILabel();
   private readonly avatarImageView = new UIImageView();
+  private avatarWidth!: NSLayoutConstraint;
+  private avatarHeight!: NSLayoutConstraint;
   private readonly footerStack = new UIStackView();
   private readonly footerSpacer = new UIView();
   private readonly dueStack = new UIStackView();
@@ -52,13 +54,13 @@ export class IssueCardContentView extends UIView implements UIContentView {
       imageView.setContentHuggingPriority(UILayoutPriority.required, 'horizontal');
     }
     this.dueImageView.image = UIImage.systemImage('calendar');
-    // A fixed 20 pt avatar, so the stacked footer at accessibility sizes can't stretch or clip it.
+    // A square frame sized to the avatar (§4.1.2: scaled by `.footnote` metrics), so the stacked
+    // footer at accessibility sizes can't stretch or clip it.
     this.avatarImageView.contentMode = 'center';
     this.avatarImageView.translatesAutoresizingMaskIntoConstraints = false;
-    NSLayoutConstraint.activate([
-      this.avatarImageView.widthAnchor.constraint({ equalToConstant: 20 }),
-      this.avatarImageView.heightAnchor.constraint({ equalToConstant: 20 }),
-    ]);
+    this.avatarWidth = this.avatarImageView.widthAnchor.constraint({ equalToConstant: 20 });
+    this.avatarHeight = this.avatarImageView.heightAnchor.constraint({ equalToConstant: 20 });
+    NSLayoutConstraint.activate([this.avatarWidth, this.avatarHeight]);
 
     const headerStack = new UIStackView([this.typeImageView, this.keyLabel, new UIView(), this.priorityImageView]);
     headerStack.spacing = 6;
@@ -103,7 +105,10 @@ export class IssueCardContentView extends UIView implements UIContentView {
     this.dueImageView.tintColor = configuration.dueColor;
     this.dueStack.isHidden = configuration.dueText === null;
     if (configuration.initials !== null) {
-      this.avatarImageView.image = InitialsAvatar.image(configuration.initials, 20);
+      const size = InitialsAvatar.scaledSize(this.traitCollection);
+      this.avatarImageView.image = InitialsAvatar.image(configuration.initials, size);
+      this.avatarWidth.constant = size;
+      this.avatarHeight.constant = size;
       this.avatarImageView.isHidden = false;
     } else {
       this.avatarImageView.isHidden = true;

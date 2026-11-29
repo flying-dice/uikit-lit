@@ -5,6 +5,7 @@ import {
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import { Store } from '../../Store/Store.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
 import { PageMenu } from '../../Shared/PageMenu.js';
 import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 import { PagesViewController } from '../Pages/PagesViewController.js';
@@ -230,13 +231,18 @@ export class PageViewController extends UIViewController {
     if (this.isEditing) {
       return [
         new UIKeyCommand({ title: 'Done', action: () => this.doneCommand(), input: '\r', modifierFlags: ['command'] }),
-        new UIKeyCommand({ title: 'Cancel', action: () => this.cancelCommand(), input: UIKeyCommand.inputEscape }),
+        KeyCommands.escape({ title: 'Cancel', action: () => this.cancelCommand() }),
       ];
     }
     return [
       new UIKeyCommand({ title: 'Edit', action: () => this.editCommand(), input: 'e', modifierFlags: ['command'] }),
       new UIKeyCommand({ title: 'New Child Page', action: () => this.newChildCommand(), input: 'n', modifierFlags: ['shift', 'command'] }),
+      new UIKeyCommand({ title: 'Delete Page', action: () => this.deleteCommand(), input: '\u{8}', modifierFlags: ['command'] }),
     ];
+  }
+
+  private deleteCommand() {
+    PageMenu.confirmDelete(this.pageID, { from: this, sourceItem: this.moreButton, store: this.store });
   }
 
   private doneCommand() { this.setEditing(false, true); }

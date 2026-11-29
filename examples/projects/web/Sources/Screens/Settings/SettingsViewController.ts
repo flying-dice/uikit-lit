@@ -5,6 +5,7 @@ import {
   type IndexPath, type NSNotification, type UICollectionViewDelegate, type UICollectionViewListCell,
 } from 'uikit-lit';
 import { Store } from '../../Store/Store.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
 import { PeopleViewController } from '../People/PeopleViewController.js';
 import { LabelsViewController } from '../Labels/LabelsViewController.js';
 import { ArchivedProjectsViewController } from '../ArchivedProjects/ArchivedProjectsViewController.js';
@@ -217,7 +218,7 @@ export class SettingsViewController extends UIViewController implements UICollec
 
   override get keyCommands(): UIKeyCommand[] {
     if (!this.showsDoneButton) return [];
-    return [new UIKeyCommand({ title: 'Done', action: () => this.doneCommand(), input: UIKeyCommand.inputEscape })];
+    return [KeyCommands.escape({ title: 'Done', action: () => this.doneCommand() })];
   }
 
   private doneCommand() {

@@ -160,11 +160,11 @@ export abstract class IssueMenu {
     ];
     if (includesMove) {
       actions.push(new UIAccessibilityCustomAction('Move to Top', () => {
-        store.moveIssueToTop(issue.id, { undoManager });
+        IssueMenu.moveToTop(issue.id, { store, undoManager });
         return true;
       }));
       actions.push(new UIAccessibilityCustomAction('Move to Bottom', () => {
-        store.moveIssueToBottom(issue.id, { undoManager });
+        IssueMenu.moveToBottom(issue.id, { store, undoManager });
         return true;
       }));
     }
@@ -177,6 +177,21 @@ export abstract class IssueMenu {
       return true;
     }));
     return actions;
+  }
+
+  /** Move to Top / Bottom with the announcement "MOB-4 moved to top" (§6 row 30). */
+  static moveToTop(issueID: UUID, options: { store: Store; undoManager: UndoManager | null }) {
+    const { store, undoManager } = options;
+    store.moveIssueToTop(issueID, { undoManager });
+    const issue = store.issue(issueID);
+    if (issue) UIAccessibility.post('announcement', `${store.key(issue)} moved to top`);
+  }
+
+  static moveToBottom(issueID: UUID, options: { store: Store; undoManager: UndoManager | null }) {
+    const { store, undoManager } = options;
+    store.moveIssueToBottom(issueID, { undoManager });
+    const issue = store.issue(issueID);
+    if (issue) UIAccessibility.post('announcement', `${store.key(issue)} moved to bottom`);
   }
 
   /** "MOB-4 moved to Done" (§4.1.3). */

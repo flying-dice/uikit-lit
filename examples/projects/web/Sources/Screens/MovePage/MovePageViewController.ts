@@ -6,6 +6,7 @@ import {
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import { Store } from '../../Store/Store.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
 import { PageTreeExpansion } from '../../Shared/PageTreeExpansion.js';
 import { ProjectTile } from '../../Shared/ProjectTile.js';
 
@@ -191,7 +192,7 @@ export class MovePageViewController extends UIViewController implements UICollec
   override get keyCommands(): UIKeyCommand[] {
     return [
       new UIKeyCommand({ title: 'Move', action: () => this.moveCommand(), input: '\r', modifierFlags: ['command'] }),
-      new UIKeyCommand({ title: 'Cancel', action: () => this.cancelCommand(), input: UIKeyCommand.inputEscape }),
+      KeyCommands.escape({ title: 'Cancel', action: () => this.cancelCommand() }),
     ];
   }
 

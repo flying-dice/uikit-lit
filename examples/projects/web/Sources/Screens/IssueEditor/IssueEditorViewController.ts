@@ -2,10 +2,10 @@ import {
   Calendar, NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NSLayoutConstraint, UIAccessibility, UIAction, UIAlertAction,
   UIAlertController, UIBarButtonItem, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView,
   UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UIColor, UIKeyCommand, UIListContentConfiguration, UIMenu,
-  UISwitch, UIViewController, define,
+  UISwitch, UIViewController, UserDefaults, define,
   type IndexPath, type NSRange, type UIAdaptivePresentationControllerDelegate, type UICollectionViewDelegate,
-  type UICollectionViewListCell, type UIDatePicker, type UIPresentationController, type UITextField, type UITextFieldDelegate,
-  type UITextView, type UITextViewDelegate,
+  type UICollectionViewListCell, type UIDatePicker, type UIMenuElement, type UIPresentationController, type UITextField,
+  type UITextFieldDelegate, type UITextView, type UITextViewDelegate,
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import { DateOnly } from '../../Model/DateOnly.js';
@@ -15,21 +15,25 @@ import { IssueStatus } from '../../Model/IssueStatus.js';
 import { IssueType } from '../../Model/IssueType.js';
 import { Store } from '../../Store/Store.js';
 import { DateText } from '../../Shared/DateText.js';
+import { InsertIssueLinkMenu } from '../../Shared/InsertIssueLinkMenu.js';
 import { IssueMenu } from '../../Shared/IssueMenu.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
+import { ProjectTile } from '../../Shared/ProjectTile.js';
 import { TextFieldCell } from '../../Shared/TextFieldCell.js';
 import { LabelsPickerViewController } from '../LabelsPicker/LabelsPickerViewController.js';
 import { DatePickerCell } from './DatePickerCell.js';
 import { SegmentedControlCell } from './SegmentedControlCell.js';
 import { TextViewCell } from './TextViewCell.js';
 
-/** Swift's `enum Section { case main, description, details }`. */
-type Section = 'main' | 'description' | 'details';
+/** Swift's `enum Section { case project, main, description, details }`. */
+type Section = 'project' | 'main' | 'description' | 'details';
 
 /**
- * Swift's `enum Item { case title, typeSegments, typePopUp, description, statusSegments, statusPopUp, priority,
+ * Swift's `enum Item { case project, title, typeSegments, typePopUp, description, statusSegments, statusPopUp, priority,
  * assignee, labels, dueDate, dueDatePicker }`.
  */
 type Item =
+  | 'project'
   | 'title'
   | 'typeSegments' | 'typePopUp'
   | 'description'
@@ -45,8 +49,12 @@ type Item =
 export class IssueEditorViewController extends UIViewController
   implements UICollectionViewDelegate, UITextFieldDelegate, UITextViewDelegate, UIAdaptivePresentationControllerDelegate {
   private readonly store = Store.shared;
-  readonly projectID: UUID;
+  #projectID: UUID;
+  get projectID(): UUID { return this.#projectID; }
   readonly issueID: UUID | null;
+  /** Opened outside a project (the global ⌘N): a Project row picks where the issue goes. */
+  private readonly choosesProject: boolean;
+  private static readonly lastProjectKey = 'issueEditor.lastProject';
   /** `#focus`: an element's `focus` is `HTMLElement.focus()`. */
   readonly #focus: IssueEditorViewController.Focus | null;
   private readonly initialDraft: IssueDraft;
@@ -57,12 +65,17 @@ export class IssueEditorViewController extends UIViewController
   private saveButton!: UIBarButtonItem;
 
   /**
+   * @param options.projectID where a new issue goes. `null` (create only) shows the Project row, which
+   *   defaults to the last project used (§4.11).
    * @param options.issueID the issue to edit, or `null` to create one in `projectID`.
    * @param options.draft initial fields for a new issue (title from quick add, status from a board column).
    */
-  constructor(options: { projectID: UUID; issueID?: UUID | null; draft?: IssueDraft | null; focus?: IssueEditorViewController.Focus | null }) {
+  constructor(options: { projectID: UUID | null; issueID?: UUID | null; draft?: IssueDraft | null; focus?: IssueEditorViewController.Focus | null }) {
     super();
-    this.projectID = options.projectID;
+    const active = Store.shared.activeProjects;
+    const lastUsed = UserDefaults.standard.string(IssueEditorViewController.lastProjectKey);
+    this.choosesProject = options.projectID === null && (options.issueID ?? null) === null;
+    this.#projectID = options.projectID ?? active.find((project) => project.id === lastUsed)?.id ?? active[0]?.id ?? crypto.randomUUID();
     this.issueID = options.issueID ?? null;
     const issue = this.issueID !== null ? Store.shared.issue(this.issueID) : null;
     const initial = issue ? new IssueDraft({ issue }) : options.draft ?? new IssueDraft();
@@ -143,7 +156,7 @@ export class IssueEditorViewController extends UIViewController
     return new UICollectionViewCompositionalLayout((sectionIndex, environment) => {
       const section = this.dataSource?.sectionIdentifier(sectionIndex) ?? null;
       const configuration = new UICollectionLayoutListConfiguration('insetGrouped');
-      configuration.headerMode = section === 'main' ? 'none' : 'supplementary';
+      configuration.headerMode = section === 'main' || section === 'project' ? 'none' : 'supplementary';
       configuration.footerMode = section === 'description' || (section === 'details' && !this.isCreating) ? 'supplementary' : 'none';
       const layoutSection = NSCollectionLayoutSection.list(configuration, environment);
       layoutSection.contentInsetsReference = 'readableContent';
@@ -248,6 +261,17 @@ export class IssueEditorViewController extends UIViewController
     const content = UIListContentConfiguration.valueCell();
     let accessories: UICellAccessory[] = [];
     switch (item) {
+      case 'project':
+        content.text = 'Project';
+        content.secondaryText = this.store.project(this.projectID)?.name ?? null;
+        accessories = [UICellAccessory.popUpMenu(new UIMenu({ options: ['singleSelection'], children: this.store.activeProjects.map((project) =>
+          new UIAction({ title: project.name, image: ProjectTile.image(project.symbolName, project.color, 22),
+            state: project.id === this.projectID ? 'on' : 'off', handler: () => {
+              this.#projectID = project.id;
+              this.reconfigure(['project']);
+            } }),
+        ) }))];
+        break;
       case 'typePopUp':
         content.text = 'Type';
         content.secondaryText = this.draft.type.title;
@@ -315,6 +339,10 @@ export class IssueEditorViewController extends UIViewController
   applySnapshot(animatingDifferences: boolean) {
     const isAccessibilitySize = this.traitCollection.isAccessibilityCategory;
     const snapshot = new NSDiffableDataSourceSnapshot<Section, Item>();
+    if (this.choosesProject) {
+      snapshot.appendSections(['project']);
+      snapshot.appendItems(['project'], 'project');
+    }
     snapshot.appendSections(['main', 'description', 'details']);
     // Segmented controls can't wrap, so accessibility sizes use pop-up rows instead.
     snapshot.appendItems(['title', isAccessibilitySize ? 'typePopUp' : 'typeSegments'], 'main');
@@ -423,6 +451,11 @@ export class IssueEditorViewController extends UIViewController
     this.draftDidChange();
   }
 
+  /** The edit menu gains Insert Issue Link ▸ (§4.11). */
+  editMenuForTextIn(textView: UITextView, range: NSRange, suggestedActions: UIMenuElement[]): UIMenu | null {
+    return new UIMenu({ children: [...suggestedActions, InsertIssueLinkMenu.menu(textView, { range, store: this.store })] });
+  }
+
   // MARK: - UICollectionViewDelegate
 
   shouldSelectItemAt(_collectionView: UICollectionView, _indexPath: IndexPath): boolean {
@@ -454,6 +487,9 @@ export class IssueEditorViewController extends UIViewController
       const id = this.store.createIssue({ in: this.projectID, draft: this.draft, undoManager });
       const issue = id !== null ? this.store.issue(id) : null;
       if (issue) {
+        if (this.choosesProject) {
+          UserDefaults.standard.set(this.projectID, { forKey: IssueEditorViewController.lastProjectKey });
+        }
         UIAccessibility.post('announcement', `${this.store.key(issue)} created`);
       }
     }
@@ -489,7 +525,7 @@ export class IssueEditorViewController extends UIViewController
   override get keyCommands(): UIKeyCommand[] {
     return [
       new UIKeyCommand({ title: this.isCreating ? 'Add' : 'Done', action: () => this.saveCommand(), input: '\r', modifierFlags: ['command'] }),
-      new UIKeyCommand({ title: 'Cancel', action: () => this.cancelCommand(), input: UIKeyCommand.inputEscape }),
+      KeyCommands.escape({ title: 'Cancel', action: () => this.cancelCommand() }),
     ];
   }
 

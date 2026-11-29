@@ -296,6 +296,8 @@ export class UIView extends LitElement {
   removeFromSuperview() { this.remove(); }
   /** UIView.superview */
   get superview(): HTMLElement | null { return this.parentElement; }
+  /** UIView.window: the window the view is in (across shadow roots), or null while it isn't in one. */
+  get window(): UIView | null { return closestComposed<UIView>(this, 'ui-window'); }
   get leadingAnchor() { return anchorFor(this, 'leading'); }
   get trailingAnchor() { return anchorFor(this, 'trailing'); }
   get leftAnchor() { return anchorFor(this, 'left'); }

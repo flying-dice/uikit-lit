@@ -107,6 +107,8 @@ export class UIViewController extends UIView {
     .body { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
     .search-dim { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.2); }
     ::slotted(:not([slot])) { flex: none; }
+    /* The content scroll view (a collection view added to view) fills the content area, as UIKit's fills the view. */
+    ::slotted(ui-collection-view:not([slot])) { flex: 1 0 auto; }
     /* probe: the bar's origin is navigationBarTop (56.33 on iPhone 16 Pro — not the 62 pt safe-area inset); its background extends up behind the status bar */
     ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)); --ui-safe-area-top-bar: var(--ui-m-navigation-bar-top); }
     ui-toolbar { position: absolute; left: 0; right: 0; bottom: 0; }
@@ -249,6 +251,12 @@ export class UIViewController extends UIView {
     completion?.(true);
   }
 
+  /**
+   * UIViewController.view. A controller is a custom element and is its own root view, so view calls read as in
+   * UIKit: `view.addSubview(collectionView)`, `view.backgroundColor`, `view.window`, `view.traitCollection`.
+   */
+  get view(): this { return this; }
+
   /** The nearest ancestor navigation controller (UIViewController.navigationController). */
   get navigationController(): UINavigationController | null { return this.closest('ui-navigation-controller'); }
   /** The nearest ancestor split view controller (UIViewController.splitViewController). */
@@ -268,7 +276,9 @@ export class UIViewController extends UIView {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    const bg = cssColor(this.viewBackgroundColor, 'var(--ui-color-system-background)');
+    // view.backgroundColor, else the content scroll view's background (it runs under the bars, as a UIKit scroll
+    // view filling the view does), else systemBackground.
+    const bg = cssColor(this.backgroundColor ?? this.viewBackgroundColor, 'var(--ui-content-scroll-view-background, var(--ui-color-system-background))');
     this.style.background = bg;
     this.style.setProperty('--_vc-bg', bg);
   }

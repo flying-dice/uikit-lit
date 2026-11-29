@@ -337,8 +337,12 @@ export class UICollectionView extends UIView {
   protected override render() {
     // UIView.backgroundColor wins; list layouts use the list's background; other layouts default to systemBackground.
     const compositional = !!this.#layout?.sectionProvider && !this.#layout.listConfiguration;
-    this.style.background = this.backgroundColor ? cssColor(this.backgroundColor)
+    const background = this.backgroundColor ? cssColor(this.backgroundColor)
       : compositional ? 'var(--ui-color-system-background)' : cssColor(this.listBackgroundColor, listBackgroundColor(this.listAppearance));
+    this.style.background = background;
+    // As a view controller's content scroll view, the background also shows under the controller's bars.
+    const parent = this.parentElement;
+    if (parent && !this.slot && 'viewDidLoad' in parent) parent.style.setProperty('--ui-content-scroll-view-background', background);
     this.setAttribute('role', 'list');
     const grouped = this.listAppearance === 'grouped' || this.listAppearance === 'insetGrouped';
     return html`${this.#backgroundView ? html`<div class="background" part="background"><slot name="background"></slot></div>` : nothing}<div class="content" part="content" style="--_top:${grouped ? '0px' : '0px'};--_bottom:${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'}"><slot></slot></div>`;

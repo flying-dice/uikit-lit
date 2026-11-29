@@ -209,6 +209,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   and the list starts about 10 pt higher than UIKit's.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
+- **No software keyboard** (Phase 4 parity): the web simulator has no software keyboard. States that the Swift shots
+  show with the keyboard up are keyboard-limited: the editors, quick add, search with focus and the text-input alerts.
+  Alerts and editors sit where they would without a keyboard, and `keyboardLayoutGuide` stays on the safe area.
+  `report.json` flags these states (`keyboardLimited`) and leaves them out of the ranking; they're still captured.
 
 ## Developer-experience notes
 

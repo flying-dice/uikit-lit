@@ -25,6 +25,19 @@ export function fontDeclarations(value: string | UIFont | null | undefined, fall
   return textStyleCSS(fallback);
 }
 
+/**
+ * The paragraph's font for its line boxes: the largest run font. UIKit's line height is the tallest run's, but a CSS
+ * line box also counts the block's own font (the text view's), which made a footnote paragraph as tall as body text.
+ */
+export function paragraphStrutCSS(runs: readonly { attributes: NSAttributes }[]): string {
+  let largest: UIFont | null = null;
+  for (const r of runs) {
+    const f = r.attributes.font;
+    if (f instanceof UIFont && (!largest || f.pointSize > largest.pointSize)) largest = f;
+  }
+  return largest ? fontDeclarations(largest) : '';
+}
+
 /** Inline CSS for a paragraph of an attributed string: indents, spacing, alignment, line breaking. */
 export function paragraphStyleCSS(ps: NSParagraphStyle | null): string {
   if (!ps) return '';

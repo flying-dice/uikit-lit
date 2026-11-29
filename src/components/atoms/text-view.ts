@@ -19,7 +19,7 @@ import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle, paragraphStyleCSS } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -250,7 +250,7 @@ export class UITextView extends UIView {
   private renderAttributed(s: NSAttributedString) {
     let offset = 0;
     return s.paragraphs().map((p) => {
-      const style = paragraphStyleCSS(p.paragraphStyle);
+      const style = [paragraphStrutCSS(p.runs), paragraphStyleCSS(p.paragraphStyle)].filter(Boolean).join(';');
       const runs = p.runs.map((r) => {
         const range = { location: offset, length: r.text.length };
         offset += r.text.length;

@@ -92,7 +92,8 @@ function locate(locator: Locator): { x: number; y: number; w: number; h: number 
     switch (locator.type ?? 'any') {
       case 'button':
         if (locator.bar) { if (tag === 'ui-bar-button-item' && (matches(label(el)) || matches((el as HTMLElement & { title: string }).title) || matches(el.shadowRoot?.textContent))) hits.push(el); return; }
-        if ((tag === 'ui-bar-button-item' || tag === 'button' || el.getAttribute('role') === 'menuitem' || el.getAttribute('role') === 'button') && (matches(label(el)) || matches(el.textContent))) hits.push(el);
+        if (tag === 'ui-bar-button-item' && (matches(label(el)) || matches((el as HTMLElement & { title: string }).title) || matches(el.shadowRoot?.textContent))) hits.push(el);
+        else if ((tag === 'button' || el.getAttribute('role') === 'menuitem' || el.getAttribute('role') === 'button') && (matches(label(el)) || matches(el.textContent))) hits.push(el);
         else if (ownText(el) && matches(ownText(el)) && el.closest?.('ui-menu, ui-alert-controller, ui-context-menu') === null && (el.getRootNode() as ShadowRoot).host?.localName?.match(/ui-menu|ui-alert|ui-context-menu|ui-button/)) hits.push(el);
         return;
       case 'cell': {
@@ -118,6 +119,8 @@ function locate(locator: Locator): { x: number; y: number; w: number; h: number 
   const pool = onTop.length ? onTop : hits;
   const el = pool[locator.index ?? 0] ?? null;
   if (!el) return null;
+  // Below the fold, or under a bar: scroll it into the middle and look again (the UIKit capture scrolls too).
+  if (!onTop.includes(el)) { el.scrollIntoView({ block: 'center' }); return null; }
   const r = el.getBoundingClientRect();
   return { x: r.x, y: r.y, w: r.width, h: r.height };
 }

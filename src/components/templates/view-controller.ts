@@ -20,7 +20,7 @@ import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 import type { UINavigationController } from './navigation-controller.js';
-import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIViewControllerPresentationStyle } from './presentation-controller.js';
+import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 import type { UISplitViewController } from './split-view-controller.js';
 import type { UITabBarController } from './tab-bar-controller.js';
 import '../organisms/navigation-bar.js';
@@ -218,7 +218,7 @@ export class UIViewController extends UIView {
   get isModalInPresentation() { return this.#modalInPresentation; }
   set isModalInPresentation(v: boolean) { this.#modalInPresentation = v; syncModality(this); }
   /** -[UIViewController presentViewController:animated:completion:] */
-  present(vc: UIPresentable, animated = true): Promise<void> { return presentController(this, vc, animated); }
+  present(vc: UIPresentableController, animated = true): Promise<void> { return presentController(this, vc, animated); }
   /** -[UIViewController dismissViewControllerAnimated:completion:] */
   dismiss(animated = true): Promise<void> { return dismissController(this, animated); }
   /** UIViewController.presentedViewController */

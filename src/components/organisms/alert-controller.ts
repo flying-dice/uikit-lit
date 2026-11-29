@@ -19,6 +19,9 @@ import { styleFont, sysFont } from '../shared.js';
 import { UIPresentedView } from './presentation.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import type { UITextField } from '../atoms/text-field.js';
+import '../atoms/text-field.js';
+import { UIPopoverPresentationController } from '../templates/presentation-controller.js';
 
 export type UIAlertActionStyle = 'default' | 'cancel' | 'destructive';
 export type UIAlertControllerStyle = 'alert' | 'actionSheet';
@@ -38,6 +41,14 @@ export class UIAlertAction extends UIView {
   /** UIAlertController.preferredAction === this */
   preferred = false;
   handler: ((action: UIAlertAction) => void) | null = null;
+
+  /** UIAlertAction(title:style:handler:) — `style` is UIAlertAction.style, stored as actionStyle (style is the DOM's). */
+  constructor(init: { title?: string; style?: UIAlertActionStyle; handler?: ((action: UIAlertAction) => void) | null } = {}) {
+    super();
+    if (init.title !== undefined) this.title = init.title;
+    if (init.style) this.actionStyle = init.style;
+    if (init.handler) this.handler = init.handler;
+  }
   static override styles = [UIView.baseStyles, css`:host { display: none; }`];
   protected override updated(c: PropertyValues) { super.updated(c); (this.closest('ui-alert-controller') as UIView | null)?.requestUpdate(); }
   protected override render() { return nothing; }
@@ -62,7 +73,43 @@ export class UIAlertController extends UIPresentedView {
   private corners: ContinuousCorners[] = [];
 
   get actions(): UIAlertAction[] { return Array.from(this.querySelectorAll(':scope > ui-alert-action')); }
-  get textFields(): HTMLElement[] { return Array.from(this.querySelectorAll(':scope > ui-text-field')); }
+  get textFields(): UITextField[] { return Array.from(this.querySelectorAll(':scope > ui-text-field')); }
+
+  /** UIAlertController(title:message:preferredStyle:) */
+  constructor(init: { title?: string | null; message?: string | null; preferredStyle?: UIAlertControllerStyle } = {}) {
+    super();
+    if (init.title) this.title = init.title;
+    if (init.message !== undefined) this.message = init.message;
+    if (init.preferredStyle) this.preferredStyle = init.preferredStyle;
+    // Return in a text field triggers the preferred action, as UIKit's alert does.
+    this.addEventListener('primaryActionTriggered', (e) => {
+      if (!(e.target instanceof HTMLElement) || e.target.localName !== 'ui-text-field' || e.target.parentElement !== this) return;
+      const preferred = this.preferredAction;
+      if (preferred?.isEnabled) this.trigger(preferred, this.actions.indexOf(preferred));
+    });
+  }
+
+  /** addAction(_:) */
+  addAction(action: UIAlertAction) { this.append(action); this.requestUpdate(); }
+  /** addTextField(configurationHandler:) — the field is configured before the alert shows. */
+  addTextField(configurationHandler?: (textField: UITextField) => void) {
+    const textField = document.createElement('ui-text-field') as UITextField;
+    this.append(textField);
+    configurationHandler?.(textField);
+    this.requestUpdate();
+  }
+  /** UIAlertController.preferredAction: bold, and triggered by Return. */
+  get preferredAction(): UIAlertAction | null { return this.actions.find((a) => a.preferred) ?? null; }
+  set preferredAction(action: UIAlertAction | null) { for (const a of this.actions) a.preferred = a === action; }
+  /** UIAlertController.popoverPresentationController: where an action sheet points on iPad (sourceView / sourceItem). */
+  readonly popoverPresentationController = new UIPopoverPresentationController();
+
+  override present() {
+    this.source ??= this.popoverPresentationController.sourceView;
+    super.present();
+    // The first text field becomes first responder.
+    void this.updateComplete.then(() => requestAnimationFrame(() => this.textFields[0]?.becomeFirstResponder()));
+  }
 
   protected override get dimsPresentingTint() { return true; }
 

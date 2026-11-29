@@ -12,7 +12,7 @@ import { html, css, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { UIViewController } from './view-controller.js';
-import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIViewControllerPresentationStyle } from './presentation-controller.js';
+import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 
 export class UINavigationController extends UIView {
   static override properties = {
@@ -67,7 +67,7 @@ export class UINavigationController extends UIView {
   get isModalInPresentation() { return this.#modalInPresentation; }
   set isModalInPresentation(v: boolean) { this.#modalInPresentation = v; syncModality(this); }
   /** -[UIViewController presentViewController:animated:completion:] */
-  present(vc: UIPresentable, animated = true): Promise<void> { return presentController(this, vc, animated); }
+  present(vc: UIPresentableController, animated = true): Promise<void> { return presentController(this, vc, animated); }
   /** -[UIViewController dismissViewControllerAnimated:completion:] */
   dismiss(animated = true): Promise<void> { return dismissController(this, animated); }
   /** UIViewController.presentedViewController */

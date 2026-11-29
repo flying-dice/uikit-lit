@@ -58,6 +58,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 48 | `UICollectionView(frame:collectionViewLayout:)`, `UIImageView(image:)`, `collectionView(_:canPerformPrimaryActionForItemAt:)` | Create, then assign; every tapped row acted | The initializers (no frame: the view fills its controller) and the delegate method |
 | 49 | `NSTextAttachment(image:)` in the issue row's due text; `addAttribute(_:value:range:)`; `NSAttributedString.size()` / `draw(at:)` for the initials avatar | No attachments; attributes applied to the whole string only; no text drawing; `withTintColor` ignored by image views | Attachments, ranged attribute edits, one-line text measurement and drawing in `UIGraphicsImageRenderer`; image tints kept |
 | 50 | `content.secondaryAttributedText`, `imageProperties.preferredSymbolConfiguration`, `secondaryTextProperties.numberOfLines`, `UIImage.SymbolConfiguration(font:)` (IssueRow) | Missing | Attributed runs and attachments in list content; the symbol configuration and secondary line limit; `withFont(_:)` |
+| 51 | `UIAlertController(title:message:preferredStyle:)`, `addAction`, `addTextField`, `preferredAction`, `popoverPresentationController.sourceItem`, `present(alert, animated:)` | Markup only (`<ui-alert-controller>` with action children); `present()` took view controllers only | The initializers and methods, Return triggers the preferred action, `present(alert)` |
 
 ## Open gaps
 

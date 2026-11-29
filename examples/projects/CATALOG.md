@@ -55,7 +55,7 @@ DESIGN.md §0.
 | `UIPopoverPresentationController` (source view / item, adaptive sheet in compact) | LP, action sheets | ✅ | `adaptiveSheetPresentationController.detents` to verify |
 | `isModalInPresentation` | IE, PE | ✅ | |
 | `presentationControllerDidAttemptToDismiss(_:)` | IE, PE | ✅ | Sheets dispatch `didAttemptToDismiss` when a swipe or tap outside is blocked by `isModalInPresentation` |
-| `UIAlertController` `.alert` with text field, `preferredAction`; `.actionSheet` as a popover on iPad | ST, PT, ID, IE | ✅ | |
+| `UIAlertController` `.alert` with text field, `preferredAction`; `.actionSheet` as a popover on iPad | ST, PT, ID, IE | ✅ | `new UIAlertController({ title, message, preferredStyle })`, `addAction(new UIAlertAction({ title, style, handler }))`, `addTextField(configurationHandler)`, `preferredAction` (Return triggers it), `popoverPresentationController.sourceView` / `sourceItem`; presented with `present(alert)` |
 | Child view-controller containment (reader ⇄ editor cross-dissolve) | PG | ✅ | `addChild`, `removeFromParent`, `willMove` / `didMove(toParent:)`, `childViewControllers` / `parentViewController` (`children` / `parent` collide with DOM names), `transition(from:to:duration:options:)` with cross-dissolve; children take the parent's bar insets |
 | `UIActivityViewController` | share, export | ⏸ | §0 |
 | `UISplitViewController` | — | ➖ | Not used by the design (D3). Present in the kit; the simulator's Settings uses it |

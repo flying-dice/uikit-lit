@@ -31,6 +31,9 @@ export class UISheetPresentationController {
 export class UIPopoverPresentationController {
   /** sourceView, or a bar button item element (sourceItem). */
   sourceView: HTMLElement | null = null;
+  /** sourceItem (iOS 16): a bar button item (or any element) to point at; the same anchor as sourceView here. */
+  get sourceItem(): HTMLElement | null { return this.sourceView; }
+  set sourceItem(item: HTMLElement | null) { this.sourceView = item; }
   permittedArrowDirections: UIPopoverArrowDirection = 'any';
   /** preferredContentSize.width of the presented controller. */
   preferredContentWidth = 320;
@@ -71,10 +74,25 @@ function containingPresentation(el: HTMLElement): Presentation | undefined {
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-export async function presentController(presenter: HTMLElement, vc: UIPresentable, _animated = true): Promise<void> {
+/** What present(_:animated:) takes: a view controller, or a controller that presents itself (UIAlertController). */
+export type UIPresentableController = UIPresentable | UIPresentedView;
+
+export async function presentController(presenter: HTMLElement, vc: UIPresentableController, _animated = true): Promise<void> {
   const win = closestComposed(presenter, 'ui-window');
   if (!win) throw new Error('present(): the presenting controller is not in a <ui-window>');
   if (byPresenter.has(presenter)) throw new Error('present(): this controller is already presenting a view controller');
+  // An alert controller is its own presented view: add it to the window and show it.
+  if (!('sheetPresentationController' in vc)) {
+    const p: Presentation = { container: vc, presenter, presented: vc as unknown as UIPresentable };
+    byPresented.set(vc, p);
+    byPresenter.set(presenter, p);
+    vc.addEventListener('didDismiss', () => finish(p), { once: true });
+    win.append(vc);
+    await vc.updateComplete;
+    await nextFrame();
+    vc.present();
+    return;
+  }
   let container: UIPresentedView;
   if (vc.modalPresentationStyle === 'popover') {
     const pop = document.createElement('ui-popover') as UIPopover;

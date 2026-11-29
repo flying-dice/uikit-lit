@@ -12,7 +12,8 @@ import UIKit
 /// `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
 /// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
 /// `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
-/// `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode).
+/// `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode),
+/// `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches).
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -21,6 +22,7 @@ enum LaunchRoute {
         guard UserDefaults.standard.bool(forKey: "resetStore") else { return }
         Store.shared.eraseAllData(undoManager: nil)
         Store.shared.restoreSampleData(undoManager: nil)
+        RecentSearches.clear()
     }
 
     static func apply(to root: RootTabBarController) {
@@ -106,6 +108,19 @@ enum LaunchRoute {
             if let page = store.document.pages.first(where: { $0.title == value }) {
                 PageMenu.presentMoveSheet(page.id, from: topViewController(root))
             }
+        case "query":
+            // Types into the Search field (`query=offline`, optionally `|issues` / `|pages` for the scope).
+            let parts = value.split(separator: "|").map(String.init)
+            guard let search = (root.selectedViewController as? UINavigationController)?.viewControllers.first as? SearchViewController,
+                  let controller = search.navigationItem.searchController else { break }
+            controller.isActive = true
+            controller.searchBar.text = parts.first
+            if parts.count > 1, let scope = SearchEngine.Scope.allCases.first(where: { $0.title.lowercased() == parts[1] }) {
+                controller.searchBar.selectedScopeButtonIndex = scope.rawValue
+            }
+            controller.searchResultsUpdater?.updateSearchResults(for: controller)
+        case "recent-searches":
+            for query in value.split(separator: "|") { RecentSearches.add(String(query)) }
         case "segment":
             // A tap on a segment of the top screen's segmented title (the compact board).
             let control = topViewController(root).navigationItem.titleView as? UISegmentedControl

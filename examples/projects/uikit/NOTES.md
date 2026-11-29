@@ -21,6 +21,7 @@ app into documented states for screenshots and UI tests through the same calls a
 | M2 issues | Done: IssueRow, Backlog (reorder, quick add, swipes, context menus with previews, filter, multi-select edit mode with toolbar and tab-bar hiding), Issue Detail (pop-ups, compact date picker, plain-text description until the M4 renderer), Issue Editor (segmented controls, inline date, dirty protection), Labels Picker (popover ⇄ sheet, push in the editor). Store commands for every field, rank moves and batches. `IssueCommandTests` and `IssueUITests` cover create, edit, rank, status and delete with undo. |
 | M3 board | Done: `BoardViewController` with the §4.9 compositional layout (compact paging `.groupPagingCentered` with a segmented title that tracks the centred column; three columns side by side in regular; 260 pt columns scrolling when three don't fit; 340 pt at accessibility sizes). `BoardColumnCell` hosts its own vertical collection view, and `IssueCardCell` carries the custom `IssueCardContentConfiguration` / `IssueCardContentView`. Cross-column drag and drop, plus the Status menu, VoiceOver custom actions and ⌥⌘← / ⌥⌘→. `BoardMoveTests` shows every route gives the same data. `BoardUITests` drags a card between columns on iPad and uses the menu route on iPhone. Edge auto-paging (cut line) is not built. |
 | M4 pages | Done: `MarkdownRenderer` (the §4.14.4 subset, `MarkdownRendererTests` row by row), also used for issue descriptions and previews. `PagesViewController` is an outline (`NSDiffableDataSourceSectionSnapshot`) with Recent, expansion kept per project, swipes (New Child, Delete), the page menu with previews, and reorder and nest by drag. `PageViewController` swaps `PageReaderViewController` ⇄ `PageEditorViewController` (`transition(from:to:)`): breadcrumb, child pages, internal links through `LinkRouter`, edit in place with discard protection, and the iPad Pages popover. Also `MovePageViewController` and the New Page alert. `PageCommandTests` and `PageUITests` cover reorganising by drag and by menu, edits persisting across launches, and links navigating. |
+| M5 search | Done: `SearchEngine` (AND over words, case- and diacritic-insensitive `localizedStandardRange(of:)`; tiers exact key › title prefix › title contains › label › description or body, then `updatedAt`; snippets; Go To for a typed key; active projects only). `SearchViewController` has a stacked search bar with All / Issues / Pages scopes, typing debounced by 150 ms, Recent Searches (8, deduplicated, `UserDefaults`), Go To, Issues (n) / Pages (n) capped at 20 with a Show All row, and "No Results" through `UIContentUnavailableConfiguration.search()`. Title matches are bold, and description and body matches show a snippet. ⌘F focuses the field from anywhere. Tokens and suggestions (cut line) are not built. `SearchEngineTests` and `SearchUITests` reach every §4.16 state. |
 
 How undo works: `perform` diffs the document before and after a change. It registers an inverse that restores only the
 entities the step touched, so a non-undoable change made in between (such as `lastViewedAt`) survives an undo. The
@@ -87,6 +88,8 @@ Also found:
   the preview instead of lifting the row. Upward drags lift, so the drag tests drag upward. On the iPad simulator the
   synthesized drag stays on the source row once the menu appears, so the nest-by-drag test runs on iPhone. The
   between-rows drag test runs on both.
+- **Search "No Results".** `UIContentUnavailableConfiguration.search()` gives the magnifying glass and "Check the
+  spelling or try a new search."; the title is set to "No Results for “…”".
 - **XCUITest drops ⌘ on the iPad simulator.** `typeKey("z", modifierFlags: .command)` arrives with empty modifier
   flags on the iPad (iOS 18.2 runtime, Xcode 27.2), but with ⌘ on the iPhone. The UI tests check ⌘Z / ⇧⌘Z on iPhone.
   On iPad, `-route "…,undo"` sends `undo:` to the first responder exactly as Edit ▸ Undo does. The chain handles it
@@ -104,6 +107,8 @@ Also found:
   until the page menu (M4). Long-press drag reordering in the Projects list and the Backlog is wired through drag and
   drop delegates and `reorderingHandlers`, but XCUITest can't drive a reorder drag. Edit-mode reordering is the path
   available. Export Data copies the JSON to the pasteboard (§0 defers the share sheet).
+- **M5 cut line:** search tokens and suggestions (`UISearchTextField.tokens`, `searchSuggestions`) aren't built.
+  A typed issue key still offers Go To.
 - **Cut by §0 in M4:** `titleMenuProvider` and `renameDelegate` (Rename… is an alert in the page's ⋯ menu), the iPad
   `.editor` style with centre undo, the formatting bar, Find in Page (`UIFindInteraction`), Share… (Copy as Markdown),
   Open in New Window, and spring loading (cut line).
@@ -162,6 +167,10 @@ Also found:
   `setEditing(_:animated:)`, `hidesBackButton`, `leftItemsSupplementBackButton` and
   `interactivePopGestureRecognizer.isEnabled`.
 - `navigationItem.prompt` (Move Page) and sheets with `[.medium(), .large()]` plus a grabber.
+- Search: `UISearchController` with `scopeButtonTitles`, `scopeBarActivation = .onSearchActivation`,
+  `preferredSearchBarPlacement = .stacked`, `searchResultsUpdater`, activation on appear (`isActive` then
+  `becomeFirstResponder`), `selectedScopeButtonIndexDidChange`, `UIContentUnavailableConfiguration.search()`, and
+  bold match runs inside `UIListContentConfiguration.attributedText` / `secondaryAttributedText`.
 - The responder chain for actions: `undo:` / `redo:` from ⌘Z, `canPerformAction(_:withSender:)`, and screens becoming
   first responder so key commands reach them.
 - `UICellAccessory.popUpMenu` (single-selection menus anchored to a row), `.detail()` (Backlog quick add),

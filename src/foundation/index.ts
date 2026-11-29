@@ -19,3 +19,4 @@ export { NSLayoutConstraint, NSLayoutAnchor, UILayoutGuide, UILayoutPriority, ty
 export * from './notification-center.js';
 export * from './application.js';
 export * from './calendar.js';
+export * from './user-defaults.js';

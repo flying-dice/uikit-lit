@@ -1,9 +1,134 @@
 # uikit-lit
 
-A mechanical port of **UIKit (iOS / iPadOS 18)** to [Lit](https://lit.dev) web components.
+A mechanical port of **UIKit for iOS / iPadOS 18** to [Lit](https://lit.dev) web components, organised as atoms → molecules → organisms → templates (layouts).
 
-* **API surface** mirrors the iOS 18.6 SDK UIKit headers — class, property and enum-case names are UIKit's (`<ui-button configuration="filled" button-size="large">`, `<ui-collection-view list-appearance="insetGrouped">`, `<ui-split-view-controller split-style="tripleColumn">`).
-* **Values** (colors, Dynamic Type, metrics, materials, corner curves) come from a **UIKit runtime probe** (`probe/`) that instantiates the real components in iOS 18 simulators and dumps them. Until a probe run lands, provisional values from Apple's published tables are used and every one is tagged with its provenance (`metricsProvenance()`).
-* **Verification**: `harness/` renders the same fixtures with uikit-lit in WebKit and diffs geometry and pixels against the UIKit dump.
+"Mechanical" here means two things, and both are enforced by tooling rather than by eye:
 
-See `docs/` (coming) for the component map. Work in progress.
+1. **The API is UIKit's.** Class, property and enum-case names are taken from the iOS 18.6 SDK UIKit headers. `UIButton.Configuration.filled()` with `buttonSize = .large` is `<ui-button configuration="filled" button-size="large">`; `UICollectionLayoutListConfiguration(appearance: .insetGrouped)` is `<ui-collection-view list-appearance="insetGrouped">`; `UISplitViewController(style: .tripleColumn)` is `<ui-split-view-controller split-style="tripleColumn">`. Events use `UIControl.Event` and delegate method names (`valueChanged`, `primaryActionTriggered`, `didSelectItem`, `textDidChange`…).
+2. **The values are UIKit's.** A Swift probe app (`probe/`) runs the real UIKit components in iOS 18 simulators on GitHub's macOS runners and dumps their view/layer trees, resolved colors, fonts, materials and bezier paths. `harness/generate-tokens.ts` turns that dump into `src/tokens/generated/*`, which overrides every provisional value. Each metric carries its provenance — call `metricsProvenance('pad')` to see which numbers came from the probe and which are still estimates.
+
+UIKit's implementation is closed source, so nothing here is a line-by-line translation of Apple's code; what is ported mechanically is the public API surface and the measured output.
+
+## Install & use
+
+```bash
+npm install uikit-lit lit
+```
+
+```html
+<script type="module">import 'uikit-lit';</script>
+
+<ui-window device="iPad Pro 13-inch (M4)" orientation="landscape">
+  <ui-split-view-controller split-style="doubleColumn">
+    <ui-navigation-controller slot="primary" prefers-large-titles>
+      <ui-view-controller title="Settings">
+        <ui-collection-view list-appearance="sidebar">
+          <ui-list-section>
+            <ui-collection-view-list-cell text="General" image="gear" selected></ui-collection-view-list-cell>
+          </ui-list-section>
+        </ui-collection-view>
+      </ui-view-controller>
+    </ui-navigation-controller>
+    <ui-navigation-controller slot="secondary">
+      <ui-view-controller title="General" view-background-color="systemGroupedBackground">
+        <ui-bar-button-item slot="trailing-items" system-item="add"></ui-bar-button-item>
+        <ui-collection-view list-appearance="insetGrouped">
+          <ui-list-section header="Storage">
+            <ui-collection-view-list-cell configuration="valueCell" text="iPad Storage"
+              secondary-text="128 GB" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+          </ui-list-section>
+        </ui-collection-view>
+      </ui-view-controller>
+    </ui-navigation-controller>
+  </ui-split-view-controller>
+</ui-window>
+```
+
+`<ui-window>` is the root of a trait hierarchy. It derives `userInterfaceIdiom`, size classes, display scale and safe areas from the device, renders the status bar and home indicator, and scopes presentations. Components also work without it; they then follow `prefers-color-scheme`.
+
+## Component map
+
+| Layer | Element | UIKit |
+|---|---|---|
+| foundation | `UITraitCollection`, `UIColor`, `UIFont`, `UIFontMetrics`, `UIImage`, `UIImage.SymbolConfiguration`, `UIMenu`/`UIAction`, spring/cubic timing, `UIBezierPath(roundedRect:)` continuous corners | same names |
+| atom | `ui-view` | UIView |
+| atom | `ui-label` | UILabel |
+| atom | `ui-image-view` | UIImageView |
+| atom | `ui-button` | UIButton + UIButton.Configuration (+ legacy `ButtonType`s) |
+| atom | `ui-switch`, `ui-slider`, `ui-stepper`, `ui-segmented-control` | UISwitch, UISlider, UIStepper, UISegmentedControl |
+| atom | `ui-progress-view`, `ui-activity-indicator-view`, `ui-page-control` | UIProgressView, UIActivityIndicatorView, UIPageControl |
+| atom | `ui-text-field`, `ui-search-text-field` | UITextField, UISearchTextField |
+| atom | `ui-visual-effect-view` | UIVisualEffectView (UIBlurEffect / UIVibrancyEffect) |
+| molecule | `ui-list-content-view` | UIListContentView + UIListContentConfiguration (all 16 configurations) |
+| molecule | `ui-collection-view-list-cell` | UICollectionViewListCell + UICellAccessory (all types) |
+| molecule | `ui-bar-button-item` | UIBarButtonItem (all `SystemItem`s) |
+| molecule | `ui-search-bar` | UISearchBar |
+| molecule | `ui-content-unavailable-view` | UIContentUnavailableView |
+| organism | `ui-collection-view`, `ui-list-section` | UICollectionView list layout (plain / grouped / insetGrouped / sidebar / sidebarPlain) |
+| organism | `ui-navigation-bar` | UINavigationBar + UINavigationItem + UINavigationBarAppearance |
+| organism | `ui-toolbar` | UIToolbar |
+| organism | `ui-tab-bar`, `ui-tab-bar-item` | UITabBar, UITabBarItem |
+| organism | `ui-floating-tab-bar` | the iPadOS 18 floating tab bar of UITabBarController |
+| organism | `ui-alert-controller`, `ui-alert-action` | UIAlertController (alert / actionSheet), UIAlertAction |
+| organism | `ui-menu` | UIMenu presentation (UIContextMenuInteraction) |
+| organism | `ui-popover` | UIPopoverPresentationController |
+| organism | `ui-sheet` | UISheetPresentationController (detents, grabber, form/page sheet) |
+| template | `ui-window` | UIWindow / UIWindowScene / UIScreen |
+| template | `ui-view-controller` | UIViewController + navigationItem + toolbarItems |
+| template | `ui-navigation-controller` | UINavigationController (push/pop, edge-swipe back, large-title collapse) |
+| template | `ui-split-view-controller` | UISplitViewController (column style, all display modes, collapse) |
+| template | `ui-tab-bar-controller`, `ui-tab`, `ui-tab-group`, `ui-search-tab` | UITabBarController with the iOS 18 `UITab` API and sidebar |
+
+### Names that collide with the DOM
+
+A few UIKit members share a name with a built-in `HTMLElement` member and are renamed:
+
+| UIKit | uikit-lit | Why |
+|---|---|---|
+| `UIButton.role` | `buttonRole` / `button-role` | `role` is the ARIA role |
+| `UIActivityIndicatorView.style`, `UIBarButtonItem.style`, `UIAlertAction.style`, `UISplitViewController.style` | `indicatorStyle`, `itemStyle`, `actionStyle`, `splitStyle` | `style` is the CSS attribute |
+| `UIScrollView.contentOffset.y` | `contentOffsetY` | `scrollTop` is the DOM scroll offset |
+| `UITab.isHidden` | `isTabHidden` (attribute `is-hidden`) | `hidden` is the DOM hidden flag |
+| `isEnabled` | `is-enabled="false"` or the `disabled` attribute | HTML boolean attributes default to false |
+
+`title` is kept (UIKit uses it everywhere). The attribute is read once and then removed, so browsers don't show it as a hover tooltip.
+
+## Fidelity pipeline
+
+```
+probe/ (Swift, XcodeGen)  ──►  dump.json + snapshots  (real UIKit, iOS 18.6 simulators: iPad Pro 13" M4, iPhone 16 Pro)
+harness/capture-web.ts     ──►  geometry.json + snapshots  (uikit-lit in WebKit on macOS, where system-ui is SF Pro)
+harness/compare.ts         ──►  report/index.html  (label/symbol anchor deltas, root sizes, pixel diffs)
+harness/generate-tokens.ts ──►  src/tokens/generated/*  (colors, Dynamic Type, SF tracking, materials, metrics)
+```
+
+`.github/workflows/probe.yml` runs all of this on `macos-15` and force-pushes the results to the `probe-results` branch. To refresh the tokens:
+
+```bash
+git fetch origin probe-results && git worktree add /tmp/probe origin/probe-results
+npx tsx harness/generate-tokens.ts --probe /tmp/probe
+npx tsx test/bezier.test.ts        # continuous-corner port vs UIBezierPath control points
+```
+
+### What's been verified against UIKit so far
+
+* All 54 UIColors × 8 trait variants (light/dark × normal/high contrast × base/elevated).
+* Dynamic Type for 11 text styles × 12 content size categories (point size, weight, `lineHeight`, ascender, descender, emphasized weight). SF tracking comes from the font's `trak` table.
+* Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.
+* `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's control points to 0.0000 pt for all non-clamped cases. The clamped (near-capsule) regime is interpolated from a probed grid.
+* Over 110 layout metrics per idiom, measured from real view trees: bars, controls, buttons by size, list cells/headers/footers, sidebar, the iPadOS 18 floating tab bar, alerts and safe areas.
+
+### Known limits
+
+* **SF Pro and SF Symbols are not bundled.** Apple's licences restrict them to Apple platforms. Text uses `system-ui`, which is SF on Apple devices. `UIImage(systemName:)` resolves through `UIImage.registerSymbols()` / `registerSymbolProvider()`; the bundled glyphs are geometric stand-ins sized to the probed symbol boxes.
+* Values still marked `EST` in `metricsProvenance()` have not been measured yet. The fixture list in `harness/fixtures.json` is the place to add coverage.
+* Interaction physics (springs, rubber-banding) use UIKit's documented spring model, but the exact system transition parameters are not yet probed.
+
+## Development
+
+```bash
+npm install
+npm run gallery        # component gallery (Vite)
+npm run typecheck
+npm run build
+```

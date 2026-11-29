@@ -2,19 +2,65 @@
  * Port of +[UIBezierPath bezierPathWithRoundedRect:cornerRadius:] (iOS 7+), i.e. the
  * "continuous" corner curve CALayer.cornerCurve = .continuous draws.
  *
- * The control-point table is the published reverse-engineering of UIKit's path
- * (each corner = line → cubic → line → cubic → cubic, extent 1.52866483 × radius).
+ * Control points start from the published reverse-engineering of UIKit's path (each corner =
+ * line → cubic → line → cubic → cubic, extent 1.52866483 × radius), corrected against the
+ * probe: in iOS 18 the first cubic ends exactly where the following (degenerate) line ends.
  * The probe dumps CGPath elements of real UIBezierPath(roundedRect:cornerRadius:)
  * instances for a grid of sizes/radii into `generated/metrics.json → bezier`, and
  * harness/compare.ts checks this function against them point by point.
  *
  * When the radius is too large for the continuous curve to fit (radius × 1.52866483 >
- * half the shorter side) UIKit falls back to circular arcs — capsules are true capsules.
+ * half a side) UIKit morphs the curve (probe data: it does NOT fall back to circular arcs);
+ * that regime is interpolated from the probe's bezier grid, circular arcs being the fallback
+ * only when no probe data is available.
  */
+import generatedMetrics from '../tokens/generated/metrics.js';
 
 export const CONTINUOUS_EXTENT = 1.52866483;
 
 const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString();
+
+/**
+ * When the continuous curve does not fit (half-side / radius < 1.52866483 on either axis) UIKit
+ * morphs the corner toward a circular arc with a formula that is not public. The probe samples
+ * UIBezierPath over a (kx, ky) grid; corners in that regime are bilinearly interpolated from it.
+ * Each grid corner is the top-right corner as [L, C, L, C, C] with points relative to the
+ * (maxX, minY) vertex in units of r: X measured leftwards, Y downwards.
+ */
+type GridCorner = { kx: number; ky: number; corner: (string | number)[][] };
+const grid = (generatedMetrics as { bezierGrid?: { ks: number[]; corners: GridCorner[] } }).bezierGrid;
+
+function gridCorner(kx: number, ky: number): number[][] | null {
+  if (!grid) return null;
+  const ks = grid.ks;
+  const clampK = (k: number) => Math.min(ks[ks.length - 1], Math.max(ks[0], k));
+  let a = clampK(kx); let b = clampK(ky);
+  const swap = b > a;
+  if (swap) [a, b] = [b, a];
+  const idx = (k: number) => { let i = 0; while (i < ks.length - 2 && ks[i + 1] < k) i++; return i; };
+  const i = idx(a); const j = idx(b);
+  const get = (x: number, y: number) => grid.corners.find((c) => Math.abs(c.kx - x) < 1e-6 && Math.abs(c.ky - y) < 1e-6);
+  const kx0 = ks[i], kx1 = ks[i + 1], ky0 = ks[j], ky1 = ks[Math.min(j + 1, ks.length - 1)];
+  const tx = (a - kx0) / (kx1 - kx0 || 1); const ty = (b - ky0) / (ky1 - ky0 || 1);
+  const c00 = get(kx0, ky0), c10 = get(kx1, ky0), c01 = get(kx0, Math.min(ky1, kx0)), c11 = get(kx1, Math.min(ky1, kx1));
+  const base = [c00, c10, c01, c11].find(Boolean);
+  if (!base) return null;
+  const pts = (c: GridCorner | undefined) => (c ?? base).corner.slice(0, 5).map((e) => e.slice(1) as number[]);
+  const p00 = pts(c00), p10 = pts(c10), p01 = pts(c01), p11 = pts(c11);
+  const out = p00.map((el, ei) => el.map((_, vi) => {
+    const v0 = p00[ei][vi] * (1 - tx) + p10[ei][vi] * tx;
+    const v1 = p01[ei][vi] * (1 - tx) + p11[ei][vi] * tx;
+    return v0 * (1 - ty) + v1 * ty;
+  }));
+  // Swapping axes mirrors the corner across its diagonal and reverses traversal.
+  if (!swap) return out;
+  const flat: [number, number][] = [];
+  out.forEach((el) => { for (let k = 0; k < el.length; k += 2) flat.push([el[k + 1], el[k]]); });
+  // Original sequence: L p0 | C c1 c2 p1 | L p2 | C c3 c4 p3 | C c5 c6 p4 ; reversed traversal from p4 back to p0.
+  const [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = flat;
+  void p4;
+  return [[...p4], [...c6, ...c5, ...p3], [...p2], [...c4, ...c3, ...p1], [...c2, ...c1, ...p0]] as number[][];
+}
 
 /**
  * SVG path data (absolute coordinates) for a continuous rounded rect.
@@ -25,7 +71,12 @@ export function continuousRoundedRectPath(x: number, y: number, w: number, h: nu
   const r = Math.max(0, radius);
   if (r === 0) return `M${fmt(x)} ${fmt(y)}H${fmt(x + w)}V${fmt(y + h)}H${fmt(x)}Z`;
   const half = Math.min(w, h) / 2;
-  if (r * CONTINUOUS_EXTENT > half) return circularRoundedRectPath(x, y, w, h, Math.min(r, half), corners);
+  if (r * CONTINUOUS_EXTENT > half) {
+    const rr = Math.min(r, half);
+    const tr = gridCorner(w / 2 / rr, h / 2 / rr);
+    if (!tr) return circularRoundedRectPath(x, y, w, h, rr, corners);
+    return gridPath(x, y, w, h, rr, tr, corners);
+  }
 
   const TL = (X: number, Y: number) => `${fmt(x + X * r)} ${fmt(y + Y * r)}`;
   const TR = (X: number, Y: number) => `${fmt(x + w - X * r)} ${fmt(y + Y * r)}`;
@@ -36,34 +87,64 @@ export function continuousRoundedRectPath(x: number, y: number, w: number, h: nu
   d.push(on(1) ? `M${TL(1.52866483, 0)}` : `M${fmt(x)} ${fmt(y)}`);
   if (on(2)) {
     d.push(`L${TR(1.52866471, 0)}`,
-      `C${TR(1.08849323, 0)} ${TR(0.86840689, 0)} ${TR(0.66993427, 0.065496)}`,
+      `C${TR(1.08849323, 0)} ${TR(0.86840689, 0)} ${TR(0.63149399, 0.074911)}`,
       `L${TR(0.63149399, 0.074911)}`,
       `C${TR(0.37282392, 0.16905899)} ${TR(0.16906013, 0.37282401)} ${TR(0.07491176, 0.63149399)}`,
       `C${TR(0, 0.86840701)} ${TR(0, 1.08849299)} ${TR(0, 1.52866483)}`);
   } else d.push(`L${fmt(x + w)} ${fmt(y)}`);
   if (on(4)) {
     d.push(`L${BR(0, 1.52866471)}`,
-      `C${BR(0, 1.08849323)} ${BR(0, 0.86840689)} ${BR(0.06549569, 0.66993493)}`,
+      `C${BR(0, 1.08849323)} ${BR(0, 0.86840689)} ${BR(0.07491111, 0.63149399)}`,
       `L${BR(0.07491111, 0.63149399)}`,
       `C${BR(0.16905883, 0.37282392)} ${BR(0.37282392, 0.16905883)} ${BR(0.63149399, 0.07491111)}`,
       `C${BR(0.86840689, 0)} ${BR(1.08849323, 0)} ${BR(1.52866471, 0)}`);
   } else d.push(`L${fmt(x + w)} ${fmt(y + h)}`);
   if (on(8)) {
     d.push(`L${BL(1.52866483, 0)}`,
-      `C${BL(1.08849299, 0)} ${BL(0.86840701, 0)} ${BL(0.66993397, 0.06549569)}`,
+      `C${BL(1.08849299, 0)} ${BL(0.86840701, 0)} ${BL(0.63149399, 0.07491111)}`,
       `L${BL(0.63149399, 0.07491111)}`,
       `C${BL(0.37282401, 0.16905883)} ${BL(0.16905883, 0.37282392)} ${BL(0.07491111, 0.63149399)}`,
       `C${BL(0, 0.86840689)} ${BL(0, 1.08849323)} ${BL(0, 1.52866471)}`);
   } else d.push(`L${fmt(x)} ${fmt(y + h)}`);
   if (on(1)) {
     d.push(`L${TL(0, 1.52866483)}`,
-      `C${TL(0, 1.08849299)} ${TL(0, 0.86840701)} ${TL(0.065496, 0.66993397)}`,
+      `C${TL(0, 1.08849299)} ${TL(0, 0.86840701)} ${TL(0.074911, 0.63149399)}`,
       `L${TL(0.074911, 0.63149399)}`,
       `C${TL(0.16905899, 0.37282401)} ${TL(0.37282401, 0.16905899)} ${TL(0.63149399, 0.074911)}`,
       `C${TL(0.86840701, 0)} ${TL(1.08849299, 0)} ${TL(1.52866483, 0)}`);
   }
   d.push('Z');
   return d.join('');
+}
+
+/** Assemble a full path from an interpolated top-right corner (applied to all four corners by symmetry). */
+function gridPath(x: number, y: number, w: number, h: number, r: number, tr: number[][], corners: number): string {
+  // Top-right corner traverses along the top edge then down; mirror for the others.
+  const map = (sx: number, sy: number, ox: number, oy: number, swapXY: boolean) => (X: number, Y: number) => {
+    const [u, v] = swapXY ? [Y, X] : [X, Y];
+    return `${fmt(ox + sx * u * r)} ${fmt(oy + sy * v * r)}`;
+  };
+  // For BR/TL we need the corner traversed in the opposite axis order: reuse the TR data with axes swapped.
+  const trF = map(-1, 1, x + w, y, false);   // top-right: X leftwards from maxX, Y down from minY
+  const brF = map(-1, -1, x + w, y + h, false); // bottom-right: point reflection of TR across the horizontal axis, traversed in reverse
+  const blF = map(1, -1, x, y + h, false);  // bottom-left: enters along bottom edge
+  const tlF = map(1, 1, x, y, false);        // top-left: mirror of TR across the vertical axis, traversed in reverse
+  const seg = (f: (X: number, Y: number) => string, el: number[][], reverse: boolean) => {
+    // el = [ [p0], [c1 c2 p1], [p2], [c3 c4 p3], [c5 c6 p4] ] for the canonical TR traversal.
+    const flat: [number, number][] = [];
+    el.forEach((e) => { for (let k = 0; k < e.length; k += 2) flat.push([e[k], e[k + 1]]); });
+    let [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = flat;
+    if (reverse) [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = [p4, c6, c5, p3, p2, c4, c3, p1, c2, c1, p0];
+    const P = (p: [number, number]) => f(p[0], p[1]);
+    return `L${P(p0)}C${P(c1)} ${P(c2)} ${P(p1)}L${P(p2)}C${P(c3)} ${P(c4)} ${P(p3)}C${P(c5)} ${P(c6)} ${P(p4)}`;
+  };
+  const on = (bit: number) => (corners & bit) !== 0;
+  let d = `M${fmt(on(1) ? x + tr[0][0] * r : x)} ${fmt(y)}`;
+  d += on(2) ? seg(trF, tr, false) : `L${fmt(x + w)} ${fmt(y)}`;
+  d += on(4) ? seg(brF, tr, true) : `L${fmt(x + w)} ${fmt(y + h)}`;
+  d += on(8) ? seg(blF, tr, false) : `L${fmt(x)} ${fmt(y + h)}`;
+  d += on(1) ? seg(tlF, tr, true) : '';
+  return `${d}Z`;
 }
 
 export function circularRoundedRectPath(x: number, y: number, w: number, h: number, r: number, corners = 0b1111): string {

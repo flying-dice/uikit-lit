@@ -148,6 +148,20 @@ enum Tokens {
         }
     }
 
+    /// UIBezierPath(roundedRect:cornerRadius:) sampled over half-side/radius ratios (kx, ky) at r = 100,
+    /// covering the regime where the continuous curve no longer fits and UIKit morphs it toward a capsule.
+    static func bezierGrid() -> [String: Any] {
+        let ks: [Double] = [1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.52866483, 1.6]
+        var paths: [[String: Any]] = []
+        for kx in ks {
+            for ky in ks where ky <= kx {
+                let c = bezier(cases: [[2 * kx * 100, 2 * ky * 100, 100]])
+                if var p = c.first { p["kx"] = kx; p["ky"] = ky; paths.append(p) }
+            }
+        }
+        return ["radius": 100, "ks": ks, "paths": paths]
+    }
+
     static func symbolBoxes(names: [String]) -> [String: Any] {
         var out: [String: Any] = [:]
         let configs: [(String, UIImage.SymbolConfiguration)] = [

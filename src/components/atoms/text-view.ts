@@ -19,6 +19,7 @@ import { UIEditMenuConfiguration, UIEditMenuInteraction } from '../../foundation
 import type { UIMenuElement } from '../../foundation/menu.js';
 import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
+import { snapCaretToWordBoundary } from './text-field.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
 import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
@@ -267,6 +268,7 @@ export class UITextView extends UIView {
   readonly textContainer = new NSTextContainer(this);
   autocapitalizationType: 'none' | 'words' | 'sentences' | 'allCharacters' = 'sentences';
   delegate: UITextViewDelegate | null = null;
+  #tapStartsEditing = false;
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; min-height: 0; }
@@ -415,6 +417,8 @@ export class UITextView extends UIView {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
+        @pointerdown=${(e: Event) => { this.#tapStartsEditing = (this.renderRoot as ShadowRoot).activeElement !== e.currentTarget; }}
+        @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLTextAreaElement); this.#tapStartsEditing = false; }}
         @contextmenu=${this.#onContextMenu}
         @input=${(e: Event) => { this.text = (e.target as HTMLTextAreaElement).value; this.autoSize(); if (!this.#replacing) this.delegate?.textViewDidChange?.(this); }}></textarea>`;
     }

@@ -168,6 +168,8 @@ export class UITextField extends UIControl {
     return `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};text-align:${textAlignCSS(this.textAlignment)}`;
   }
 
+  #tapStartsEditing = false;
+
   protected override render() {
     const autocap = { none: 'off', words: 'words', sentences: 'sentences', allCharacters: 'characters' }[this.autocapitalizationType];
     return html`${this.renderBorder()}${this.renderLeading()}
@@ -176,6 +178,8 @@ export class UITextField extends UIControl {
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
         @beforeinput=${this.onBeforeInput}
         @input=${this.onInput}
+        @pointerdown=${() => { this.#tapStartsEditing = !this.isEditing; }}
+        @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLInputElement); this.#tapStartsEditing = false; }}
         spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
         @focus=${() => { this.isEditing = true; if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
         @blur=${() => { this.isEditing = false; this.sendActions('editingDidEnd', { text: this.text }); this.delegate?.textFieldDidEndEditing?.(this); }}
@@ -189,6 +193,22 @@ export class UITextField extends UIControl {
       ${this.visible(this.rightViewMode) ? html`<span class="side"><slot name="right-view"></slot></span>` : nothing}`;
   }
 }
+/**
+ * A tap that starts editing puts the caret at the nearest word boundary, as UIKit does: a tap inside a word goes to its
+ * nearer end ("downlo|ads" → "downloads|"). Taps while editing place the caret exactly.
+ */
+export function snapCaretToWordBoundary(input: HTMLInputElement | HTMLTextAreaElement) {
+  const i = input.selectionStart, j = input.selectionEnd;
+  if (i === null || i !== j) return;
+  const v = input.value;
+  let start = i, end = i;
+  while (start > 0 && !/\s/.test(v[start - 1])) start--;
+  while (end < v.length && !/\s/.test(v[end])) end++;
+  if (start === i || end === i) return;
+  const k = i - start <= end - i ? start : end;
+  input.setSelectionRange(k, k);
+}
+
 /** The replacement a beforeinput event proposes, as UITextFieldDelegate sees it: the range it replaces and the new string. */
 function proposedChange(input: HTMLInputElement, e: InputEvent): { range: NSRange; string: string } | null {
   const start = input.selectionStart ?? input.value.length;

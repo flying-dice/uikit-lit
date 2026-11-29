@@ -166,6 +166,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 172 | textView.becomeFirstResponder() and selectedTextRange right after the editor is created (the page editor's beginEditing) | Before the first render there was no textarea, so focus and the caret were silently dropped and typing went nowhere | becomeFirstResponder() and selectedTextRange wait for the first render and apply then |
 | 173 | Search fields' default autocapitalization; the labels picker sets searchBar.autocapitalizationType = .none | UISearchBar and UISearchTextField defaulted to .none, but UIKit's search keyboard starts shifted in the simulator shots, and the Swift labels picker's explicit .none implies the default isn't none | UISearchBar and UISearchTextField default to .sentences |
 | 174 | Search's empty state below an active search bar with a scope bar | The empty state's area started at the safe area's top, under the pinned search bar, so it centred too high | A pinned search bar's height (scope bar included) adds to the top of the area the content unavailable view centres in, as UIKit's safe area includes a search bar in the navigation bar |
+| 175 | Tapping the issue editor's Title field, then typing (issue-editor-discard-confirm) | The caret landed exactly under the tap, mid-word, so the text went into the middle of a word ("downloa (edited)ds") | A tap that starts editing a text field or text view snaps the caret to the nearer end of the word under it, as UIKit does; taps while editing place it exactly |
 
 ## Open gaps
 

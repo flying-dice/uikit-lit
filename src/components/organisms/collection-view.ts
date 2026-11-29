@@ -205,11 +205,35 @@ export class UICollectionView extends UIView {
   get indexPathsForSelectedItems(): IndexPath[] {
     return this.selectedCells.map((c) => this.indexPathForCell(c)).filter((p): p is IndexPath => !!p);
   }
-  /** -[UICollectionView selectItemAtIndexPath:animated:scrollPosition:] (no delegate callback, as in UIKit) */
-  selectItemAt(indexPath: IndexPath | null) {
-    if (!this.allowsMultipleSelection) for (const c of this.selectedCells) c.isSelected = false;
+  /**
+   * selectItem(at:animated:scrollPosition:) — `collectionView.selectItem(indexPath, { animated: false, scrollPosition: [] })`.
+   * Selects without calling the delegate, as in UIKit. Without multiple selection (in or out of editing, as set) it
+   * deselects the others first; null clears the selection. A scroll position scrolls the item there (scrollToItem).
+   */
+  selectItem(indexPath: IndexPath | null, o: { animated?: boolean; scrollPosition?: UICollectionViewScrollPosition | UICollectionViewScrollPosition[] } = {}) {
+    const multiple = this.isEditing ? this.allowsMultipleSelectionDuringEditing : this.allowsMultipleSelection;
+    if (!multiple || indexPath === null) for (const c of this.selectedCells) c.isSelected = false;
     const cell = indexPath ? (this.cellForItemAt(indexPath) as UICollectionViewListCell | null) : null;
     if (cell) cell.isSelected = true;
+    const positions = o.scrollPosition === undefined ? [] : Array.isArray(o.scrollPosition) ? o.scrollPosition : [o.scrollPosition];
+    if (indexPath && positions.length) this.scrollToItem(indexPath, { at: positions, animated: o.animated });
+  }
+  /** The earlier name of selectItem(at:animated:scrollPosition:), kept as an alias. */
+  selectItemAt(indexPath: IndexPath | null) { this.selectItem(indexPath); }
+
+  /** UICollectionView.indexPathsForVisibleItems: the items whose cells are at least partly inside the visible bounds. */
+  get indexPathsForVisibleItems(): IndexPath[] {
+    const scroller = (this.scrollHeight > this.clientHeight + 1 ? this
+      : (this.closest('ui-view-controller') as (HTMLElement & { contentScrollView?: HTMLElement | null }) | null)?.contentScrollView) ?? this;
+    const bounds = scroller.getBoundingClientRect();
+    return this.cells.filter((cell) => {
+      const r = cell.getBoundingClientRect();
+      // A cell in a horizontally scrolling section is visible only inside its row too.
+      const row = (cell.parentElement as HTMLElement | null)?.shadowRoot?.querySelector('.items.row') as HTMLElement | null;
+      const rb = row?.getBoundingClientRect() ?? bounds;
+      return r.width > 0 && r.bottom > bounds.top && r.top < bounds.bottom && r.right > rb.left && r.left < rb.right;
+    }).map((cell) => this.indexPathForCell(cell)).filter((p): p is IndexPath => !!p)
+      .sort((a, b) => a.section - b.section || a.item - b.item);
   }
 
   /** Cells that belong to this collection view (not to one nested inside it). */

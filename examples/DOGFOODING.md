@@ -125,6 +125,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 126 | A plain list without section headers under a large title (the Backlog: footerMode .supplementary only) | The first plain section always had the 22 pt header top padding, so the first row sat about 20 pt lower than in UIKit | The padding applies only when the first section has a header (header text, or a slotted supplementary header) |
 | 127 | content.imageProperties.preferredSymbolConfiguration = .init(textStyle: .body) on a subtitle cell (IssueRow's type symbol) | The cell's default (body at large scale) stayed under the preferred configuration, so the symbols drew about 22 pt wide against UIKit's 17 | A preferred symbol configuration replaces the cell's default, as in UIKit |
 | 128 | UIListContentConfiguration.footer() in a plain list (the Backlog's "6 issues · 2 in progress") | plainFooter was an estimate: 13 pt footnote | 15 pt semibold secondaryLabel like the probed plain header, matching the Swift M2 shot |
+| 134 | A plain list's first row (the Backlog: a hairline above MOB-4, inset like the row separators) | Rows drew only their bottom separators | In a plain list the section's first row also draws a top separator at the same inset (UIKit's topSeparatorVisibility .automatic) |
 
 ## Open gaps
 

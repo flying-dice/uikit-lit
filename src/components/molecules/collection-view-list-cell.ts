@@ -145,7 +145,10 @@ export class UICollectionViewListCell extends UIView {
     .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
     .leading { display: flex; align-items: center; }
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
-    :host(:last-child) .separator { display: none; }
+    :host(:last-child) .separator:not(.top) { display: none; }
+    /* A plain list draws a separator above its first row too (UIKit's topSeparatorVisibility .automatic). */
+    .separator.top { top: 0; bottom: auto; display: none; }
+    :host([first-in-section]) .separator.top { display: block; }
     :host([sidebar]) { padding-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
     /* probe: the selection pill spans the row inside the host's 16 pt inset (the .slide box), not a second inset */
     :host([sidebar]) .bg { inset: 0; border-radius: var(--ui-m-sidebar-cell-corner-radius); }
@@ -428,6 +431,8 @@ export class UICollectionViewListCell extends UIView {
         <slot name="accessory"></slot>
       </div>
       ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
+      ${this.env.showsSeparators && !this.separatorHidden && this.env.appearance === 'plain'
+        ? html`<div class="separator top" part="top-separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
       </div>`;
   }
 

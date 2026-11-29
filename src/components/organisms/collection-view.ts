@@ -564,6 +564,12 @@ export class UIListSection extends UIView {
     } else if (this.corners) { this.corners.detach(); this.corners = undefined; if (cells) cells.style.clipPath = ''; }
   }
 
+  /** Marks the section's first row (the one a plain list draws a top separator on). */
+  #markFirstCell = (e: Event) => {
+    const rows = (e.target as HTMLSlotElement).assignedElements();
+    rows.forEach((row, n) => row.toggleAttribute('first-in-section', n === 0));
+  };
+
   private headerConfig() {
     const a = this.sectionEnvironment.appearance;
     if (a === 'sidebar' || a === 'sidebarPlain') return 'sidebarHeader';
@@ -591,7 +597,7 @@ export class UIListSection extends UIView {
       ? html`<div class="footer" part="footer"><ui-list-content-view configuration=${grouped ? 'groupedFooter' : 'plainFooter'} .text=${this.footer}></ui-list-content-view></div>`
       : nothing;
     return html`<slot name="header" @slotchange=${() => this.requestUpdate()}>${header}</slot>
-      <div class="cells" part="cells" style="background:${cellBackgroundColor(a)}" role="group"><slot></slot></div>
+      <div class="cells" part="cells" style="background:${cellBackgroundColor(a)}" role="group"><slot @slotchange=${this.#markFirstCell}></slot></div>
       <slot name="footer">${footer}</slot>`;
   }
 }

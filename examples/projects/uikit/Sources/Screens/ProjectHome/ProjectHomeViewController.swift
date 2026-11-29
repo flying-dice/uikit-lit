@@ -68,8 +68,10 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
             UIAction(title: "New Issue", image: UIImage(systemName: "plus")) { [weak self] _ in
                 self?.presentIssueEditor(issueID: nil)
             },
-            // The New Page alert arrives in M4.
-            UIAction(title: "New Page", image: UIImage(systemName: "doc.badge.plus"), attributes: .disabled) { _ in },
+            UIAction(title: "New Page", image: UIImage(systemName: "doc.badge.plus")) { [weak self] _ in
+                guard let self else { return }
+                PageMenu.presentNewPageAlert(in: projectID, parentID: nil, from: self, store: store)
+            },
         ])
         let addButton = UIBarButtonItem(image: UIImage(systemName: "plus"), menu: addMenu)
         addButton.accessibilityLabel = "Add"
@@ -268,10 +270,14 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
         store.archiveProject(projectID, undoManager: undoManager)
     }
 
-    /// The issue menu without Move to Top / Bottom, with a preview (§4.5).
+    /// The issue menu without Move to Top / Bottom, and the page menu, with previews (§4.5).
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard indexPaths.count == 1, let id = issueID(at: indexPaths[0]) else { return nil }
+        guard indexPaths.count == 1 else { return nil }
+        if case .page(let pageID) = dataSource.itemIdentifier(for: indexPaths[0]) {
+            return pageContextMenu(for: pageID, sourceView: collectionView.cellForItem(at: indexPaths[0]))
+        }
+        guard let id = issueID(at: indexPaths[0]) else { return nil }
         return UIContextMenuConfiguration(identifier: id.uuidString as NSString, previewProvider: {
             IssuePreviewViewController(issueID: id)
         }, actionProvider: { [weak self] _ in
@@ -283,11 +289,39 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
         })
     }
 
+    private func pageContextMenu(for pageID: UUID, sourceView: UIView?) -> UIContextMenuConfiguration {
+        UIContextMenuConfiguration(identifier: "page:\(pageID.uuidString)" as NSString, previewProvider: {
+            PagePreviewViewController(pageID: pageID)
+        }, actionProvider: { [weak self] _ in
+            guard let self, let page = store.page(pageID) else { return nil }
+            return PageMenu.make(for: page, store: store, undoManager: undoManager, handlers: .init(
+                open: { [weak self] in self?.navigationController?.pushViewController(PageViewController(pageID: pageID), animated: true) },
+                rename: nil,
+                newChild: { [weak self] in
+                    guard let self else { return }
+                    PageMenu.presentNewPageAlert(in: projectID, parentID: pageID, from: self, store: store)
+                },
+                move: { [weak self] in self.map { PageMenu.presentMoveSheet(pageID, from: $0) } },
+                delete: { [weak self] in
+                    guard let self else { return }
+                    PageMenu.confirmDelete(pageID, from: self, sourceView: sourceView, store: store)
+                }))
+        })
+    }
+
     func collectionView(_ collectionView: UICollectionView, willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
                         animator: any UIContextMenuInteractionCommitAnimating) {
-        guard let identifier = configuration.identifier as? String, let id = UUID(uuidString: identifier) else { return }
+        guard let identifier = configuration.identifier as? String else { return }
+        let destination: UIViewController
+        if identifier.hasPrefix("page:"), let id = UUID(uuidString: String(identifier.dropFirst(5))) {
+            destination = PageViewController(pageID: id)
+        } else if let id = UUID(uuidString: identifier) {
+            destination = IssueDetailViewController(issueID: id)
+        } else {
+            return
+        }
         animator.addCompletion { [weak self] in
-            self?.navigationController?.pushViewController(IssueDetailViewController(issueID: id), animated: true)
+            self?.navigationController?.pushViewController(destination, animated: true)
         }
     }
 

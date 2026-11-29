@@ -39,7 +39,9 @@ final class IssuePreviewViewController: UIViewController {
         let stack = UIStackView(arrangedSubviews: [keyLabel, titleLabel, metaLabel])
         if !issue.descriptionMarkdown.isEmpty {
             let descriptionLabel = makeLabel(textStyle: .body, color: .label)
-            descriptionLabel.text = issue.descriptionMarkdown
+            descriptionLabel.attributedText = MarkdownRenderer.render(issue.descriptionMarkdown, traitCollection: traitCollection) { [store] in
+                store.issue(withKey: $0) != nil
+            }
             descriptionLabel.numberOfLines = 6
             stack.addArrangedSubview(descriptionLabel)
             stack.setCustomSpacing(12, after: metaLabel)

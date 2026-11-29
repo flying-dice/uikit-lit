@@ -82,6 +82,36 @@ final class Store {
         document.pages.filter { $0.projectId == projectID }
     }
 
+    /// Sibling pages under `parentID` (`nil` = top level), by `sortIndex`.
+    func childPages(of parentID: UUID?, inProject projectID: UUID) -> [Page] {
+        document.pages.filter { $0.projectId == projectID && $0.parentId == parentID }.sorted { $0.sortIndex < $1.sortIndex }
+    }
+
+    /// Every page below `pageID`, depth first.
+    func descendantPages(of pageID: UUID) -> [Page] {
+        guard let page = page(pageID) else { return [] }
+        return childPages(of: pageID, inProject: page.projectId).flatMap { [$0] + descendantPages(of: $0.id) }
+    }
+
+    /// The page's ancestors, root first (the breadcrumb).
+    func ancestorPages(of pageID: UUID) -> [Page] {
+        var ancestors: [Page] = []
+        var current = page(pageID)?.parentId.flatMap(page)
+        while let ancestor = current, !ancestors.contains(where: { $0.id == ancestor.id }) {
+            ancestors.insert(ancestor, at: 0)
+            current = ancestor.parentId.flatMap(page)
+        }
+        return ancestors
+    }
+
+    /// The issue with this displayed key (`MOB-4`) in an active project, if any.
+    func issue(withKey key: String) -> Issue? {
+        let parts = key.uppercased().split(separator: "-")
+        guard parts.count == 2, let number = Int(parts[1]),
+              let project = document.projects.first(where: { $0.key == parts[0] && !$0.isArchived }) else { return nil }
+        return document.issues.first { $0.projectId == project.id && $0.number == number }
+    }
+
     /// People by name (`localizedStandardCompare`).
     var people: [Person] {
         document.people.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -417,6 +447,93 @@ final class Store {
             if let highest = others.max(), document.issues[index].rank > highest { return }
             document.issues[index].rank = Rank.after(others)
         }
+    }
+
+    // MARK: - Page commands
+
+    /// Appends a page as the last of its siblings. An empty title becomes "Untitled" (§2.4).
+    @discardableResult
+    func createPage(in projectID: UUID, parentID: UUID?, title: String, undoManager: UndoManager?, now: Date = Date()) -> UUID {
+        let id = UUID()
+        perform("New Page", undoManager: undoManager) { document in
+            let siblings = document.pages.filter { $0.projectId == projectID && $0.parentId == parentID }.map(\.sortIndex)
+            document.pages.append(Page(id: id, projectId: projectID, parentId: parentID, title: Store.pageTitle(title), bodyMarkdown: "",
+                                       sortIndex: Rank.after(siblings), createdAt: now, updatedAt: now, lastViewedAt: nil))
+        }
+        return id
+    }
+
+    /// 1–120 characters after trimming; empty becomes "Untitled".
+    static func pageTitle(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Untitled" : String(trimmed.prefix(120))
+    }
+
+    func renamePage(_ id: UUID, to title: String, undoManager: UndoManager?, now: Date = Date()) {
+        perform("Rename Page", undoManager: undoManager) { document in
+            guard let index = document.pages.firstIndex(where: { $0.id == id }) else { return }
+            let title = Store.pageTitle(title)
+            guard document.pages[index].title != title else { return }
+            document.pages[index].title = title
+            document.pages[index].updatedAt = now
+        }
+    }
+
+    /// Saves the editor's text as one "Edit Page" step; bumps `updatedAt`.
+    func updatePageBody(_ id: UUID, to body: String, undoManager: UndoManager?, now: Date = Date()) {
+        perform("Edit Page", undoManager: undoManager) { document in
+            guard let index = document.pages.firstIndex(where: { $0.id == id }) else { return }
+            let body = String(body.prefix(100_000))
+            guard document.pages[index].bodyMarkdown != body else { return }
+            document.pages[index].bodyMarkdown = body
+            document.pages[index].updatedAt = now
+        }
+    }
+
+    /// Deletes the page and its whole subtree; undo restores them all (§2.7).
+    func deletePage(_ id: UUID, undoManager: UndoManager?) {
+        let ids = Set([id] + descendantPages(of: id).map(\.id))
+        perform(ids.count == 1 ? "Delete Page" : "Delete Pages", undoManager: undoManager) { document in
+            document.pages.removeAll { ids.contains($0.id) }
+        }
+    }
+
+    /// Whether `pageID` may move under `parentID`: same project, and not itself or one of its
+    /// descendants (no cycles, §2.4).
+    func canMovePage(_ pageID: UUID, toParent parentID: UUID?) -> Bool {
+        guard let page = page(pageID) else { return false }
+        guard let parentID else { return true }
+        guard let parent = self.page(parentID), parent.projectId == page.projectId else { return false }
+        return parentID != pageID && !descendantPages(of: pageID).contains { $0.id == parentID }
+    }
+
+    /// Moves a page under `parentID`, before `nextSiblingID` (or last when `nil`). Siblings are
+    /// renumbered in the same write if the gap gets too small. Doesn't bump `updatedAt` (§2.4).
+    func movePage(_ id: UUID, toParent parentID: UUID?, before nextSiblingID: UUID? = nil, undoManager: UndoManager?) {
+        guard canMovePage(id, toParent: parentID), let projectID = page(id)?.projectId else { return }
+        perform("Move Page", undoManager: undoManager) { document in
+            var siblings = document.pages.filter { $0.projectId == projectID && $0.parentId == parentID && $0.id != id }
+                .sorted { $0.sortIndex < $1.sortIndex }.map(\.id)
+            let insertAt = nextSiblingID.flatMap { siblings.firstIndex(of: $0) } ?? siblings.count
+            siblings.insert(id, at: insertAt)
+            let values = Dictionary(uniqueKeysWithValues: document.pages.map { ($0.id, $0.sortIndex) })
+            let updates = Rank.place(id, in: siblings, values: values)
+            for index in document.pages.indices {
+                let pageID = document.pages[index].id
+                if pageID == id { document.pages[index].parentId = parentID }
+                if let value = updates[pageID] { document.pages[index].sortIndex = value }
+            }
+        }
+    }
+
+    /// Move Up / Move Down: swaps places with the neighbouring sibling.
+    func movePage(_ id: UUID, bySiblings offset: Int, undoManager: UndoManager?) {
+        guard let page = page(id) else { return }
+        var siblings = childPages(of: page.parentId, inProject: page.projectId).map(\.id)
+        guard let index = siblings.firstIndex(of: id), siblings.indices.contains(index + offset) else { return }
+        siblings.remove(at: index)
+        let newIndex = index + offset
+        movePage(id, toParent: page.parentId, before: newIndex < siblings.count ? siblings[newIndex] : nil, undoManager: undoManager)
     }
 
     // MARK: - Recent

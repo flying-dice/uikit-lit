@@ -8,14 +8,17 @@ import UIKit
 @MainActor
 enum SheetPresentation {
     @discardableResult
-    static func present(_ root: UIViewController, from presenter: UIViewController, prefersLargeTitles: Bool = false) -> UINavigationController {
+    static func present(_ root: UIViewController, from presenter: UIViewController, prefersLargeTitles: Bool = false,
+                        compactDetents: [UISheetPresentationController.Detent] = [.large()]) -> UINavigationController {
         let navigationController = UINavigationController(rootViewController: root)
         navigationController.navigationBar.prefersLargeTitles = prefersLargeTitles
         if presenter.traitCollection.horizontalSizeClass == .regular {
             navigationController.modalPresentationStyle = .formSheet
         } else {
             navigationController.modalPresentationStyle = .pageSheet
-            navigationController.sheetPresentationController?.detents = [.large()]
+            navigationController.sheetPresentationController?.detents = compactDetents
+            // Medium-detent sheets (Move Page) show a grabber.
+            navigationController.sheetPresentationController?.prefersGrabberVisible = compactDetents.count > 1
         }
         presenter.present(navigationController, animated: true)
         return navigationController

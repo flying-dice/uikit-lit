@@ -183,8 +183,7 @@ final class RecentViewController: UIViewController, UICollectionViewDelegate {
         false
     }
 
-    /// The issue menu plus **Remove from Recent** (§4.6). Pages get Open and Remove until the
-    /// page menu arrives in M4.
+    /// The issue or page menu plus **Remove from Recent** (§4.6), with previews.
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
         guard indexPaths.count == 1, let id = dataSource.itemIdentifier(for: indexPaths[0]), let item = items[id] else { return nil }
@@ -208,12 +207,25 @@ final class RecentViewController: UIViewController, UICollectionViewDelegate {
                 return menu.replacingChildren(menu.children + [UIMenu(options: .displayInline, children: [remove])])
             })
         case .page:
-            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-                UIMenu(children: [
-                    UIAction(title: "Open", image: UIImage(systemName: "arrow.right.circle")) { _ in self?.open(item) },
-                    UIMenu(options: .displayInline, children: [remove]),
-                ])
-            }
+            let cell = collectionView.cellForItem(at: indexPaths[0])
+            return UIContextMenuConfiguration(identifier: id.uuidString as NSString, previewProvider: {
+                PagePreviewViewController(pageID: id)
+            }, actionProvider: { [weak self] _ in
+                guard let self, let page = store.page(id) else { return nil }
+                let menu = PageMenu.make(for: page, store: store, undoManager: undoManager, handlers: .init(
+                    open: { [weak self] in self?.open(item) },
+                    rename: nil,
+                    newChild: { [weak self] in
+                        guard let self else { return }
+                        PageMenu.presentNewPageAlert(in: page.projectId, parentID: id, from: self, store: store)
+                    },
+                    move: { [weak self] in self.map { PageMenu.presentMoveSheet(id, from: $0) } },
+                    delete: { [weak self] in
+                        guard let self else { return }
+                        PageMenu.confirmDelete(id, from: self, sourceView: cell, store: store)
+                    }))
+                return menu.replacingChildren(menu.children + [UIMenu(options: .displayInline, children: [remove])])
+            })
         }
     }
 

@@ -11,7 +11,8 @@ import UIKit
 /// `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
 /// `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
 /// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
-/// `segment=<index>` (a segment of the compact board title).
+/// `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
+/// `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode).
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -94,6 +95,17 @@ enum LaunchRoute {
                 (viewController.navigationItem.rightBarButtonItems ?? []) + (viewController.navigationItem.leftBarButtonItems ?? [])
             }?.first { $0.accessibilityLabel == value || $0.title == value }
             item?.primaryAction?.performWithSender(nil, target: nil)
+        case "new-page":
+            if let projectID = currentProjectID(root) ?? store.activeProjects.first?.id {
+                let id = store.createPage(in: projectID, parentID: nil, title: value, undoManager: nil)
+                topNavigationController(root)?.pushViewController(PageViewController(pageID: id), animated: true)
+            }
+        case "edit-page":
+            topViewController(root).setEditing(true, animated: false)
+        case "move-page":
+            if let page = store.document.pages.first(where: { $0.title == value }) {
+                PageMenu.presentMoveSheet(page.id, from: topViewController(root))
+            }
         case "segment":
             // A tap on a segment of the top screen's segmented title (the compact board).
             let control = topViewController(root).navigationItem.titleView as? UISegmentedControl

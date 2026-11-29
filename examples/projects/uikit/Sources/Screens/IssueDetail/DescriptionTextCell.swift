@@ -1,7 +1,7 @@
 import UIKit
 
 /// Issue Detail's description (§4.10): one cell hosting a read-only, selectable `UITextView`
-/// with scrolling off, no insets and a clear background. Plain text until the M4 renderer.
+/// with scrolling off, no insets and a clear background, showing rendered markdown (§4.14.4).
 final class DescriptionTextCell: UICollectionViewListCell {
     let textView = UITextView()
 

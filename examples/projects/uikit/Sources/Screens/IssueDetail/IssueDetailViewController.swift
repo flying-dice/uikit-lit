@@ -2,7 +2,7 @@ import UIKit
 
 /// Read an issue and change its fields at once, without going into an editor (§4.10, D11).
 /// Pushed in every context (D12). Every pop-up change is one undoable command.
-final class IssueDetailViewController: UIViewController, UICollectionViewDelegate {
+final class IssueDetailViewController: UIViewController, UICollectionViewDelegate, UITextViewDelegate {
     enum Section: Hashable {
         case title, details, description, actions
     }
@@ -103,7 +103,11 @@ final class IssueDetailViewController: UIViewController, UICollectionViewDelegat
             self?.configureRow(cell, item: item)
         }
         let descriptionRegistration = UICollectionView.CellRegistration<DescriptionTextCell, Item> { [weak self] cell, _, _ in
-            cell.textView.text = self?.issue?.descriptionMarkdown
+            guard let self, let issue else { return }
+            cell.textView.attributedText = MarkdownRenderer.render(issue.descriptionMarkdown, traitCollection: cell.traitCollection) { [store] in
+                store.issue(withKey: $0) != nil
+            }
+            cell.textView.delegate = self
         }
         dataSource = UICollectionViewDiffableDataSource<Section, Item>(collectionView: collectionView) { collectionView, indexPath, item in
             if item == .description {
@@ -347,6 +351,17 @@ final class IssueDetailViewController: UIViewController, UICollectionViewDelegat
         case .delete: confirmDelete(sourceItem: nil, sourceView: cell)
         default: break
         }
+    }
+
+    // MARK: - UITextViewDelegate (description links)
+
+    /// `projects://issue/…` pushes Issue Detail; http(s) links open in Safari (the default action).
+    func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
+        LinkRouter.primaryAction(for: textItem, defaultAction: defaultAction, store: store, navigationController: navigationController)
+    }
+
+    func textView(_ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu) -> UITextItem.MenuConfiguration? {
+        LinkRouter.menuConfiguration(for: textItem, defaultMenu: defaultMenu, store: store, navigationController: navigationController)
     }
 
     // MARK: - Keyboard

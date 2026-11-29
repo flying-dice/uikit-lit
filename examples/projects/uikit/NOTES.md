@@ -16,10 +16,11 @@ app into documented states for screenshots and UI tests through the same calls a
 
 | | Status |
 |---|---|
-| M0 store and seed | Done: `Store` (one JSON document in `Application Support/Projects/store.json`, atomic writes debounced by 0.5 s, flushed on background, one `Store.didChangeNotification` with a `StoreChange` of IDs), `Rank` (§2.8, with rebalance), undoable commands through `Store.perform(_:undoManager:_:)`, `SeedData` (§9, relative dates). Unit tests in `Tests/`. **The markdown renderer is deferred to M4**, with its tests. |
+| M0 store and seed | Done: `Store` (one JSON document in `Application Support/Projects/store.json`, atomic writes debounced by 0.5 s, flushed on background, one `Store.didChangeNotification` with a `StoreChange` of IDs), `Rank` (§2.8, with rebalance), undoable commands through `Store.perform(_:undoManager:_:)`, `SeedData` (§9, relative dates). Unit tests in `Tests/`. The markdown renderer arrived with M4. |
 | M1 shell and navigation | Done: root tab bar (§3.1), Projects List, Project Home, Recent, Settings (People, Labels, Archived Projects), Project Editor sheet. UI tests in `UITests/` tap through the §3 paths. |
 | M2 issues | Done: IssueRow, Backlog (reorder, quick add, swipes, context menus with previews, filter, multi-select edit mode with toolbar and tab-bar hiding), Issue Detail (pop-ups, compact date picker, plain-text description until the M4 renderer), Issue Editor (segmented controls, inline date, dirty protection), Labels Picker (popover ⇄ sheet, push in the editor). Store commands for every field, rank moves and batches. `IssueCommandTests` and `IssueUITests` cover create, edit, rank, status and delete with undo. |
 | M3 board | Done: `BoardViewController` with the §4.9 compositional layout (compact paging `.groupPagingCentered` with a segmented title that tracks the centred column; three columns side by side in regular; 260 pt columns scrolling when three don't fit; 340 pt at accessibility sizes). `BoardColumnCell` hosts its own vertical collection view, and `IssueCardCell` carries the custom `IssueCardContentConfiguration` / `IssueCardContentView`. Cross-column drag and drop, plus the Status menu, VoiceOver custom actions and ⌥⌘← / ⌥⌘→. `BoardMoveTests` shows every route gives the same data. `BoardUITests` drags a card between columns on iPad and uses the menu route on iPhone. Edge auto-paging (cut line) is not built. |
+| M4 pages | Done: `MarkdownRenderer` (the §4.14.4 subset, `MarkdownRendererTests` row by row), also used for issue descriptions and previews. `PagesViewController` is an outline (`NSDiffableDataSourceSectionSnapshot`) with Recent, expansion kept per project, swipes (New Child, Delete), the page menu with previews, and reorder and nest by drag. `PageViewController` swaps `PageReaderViewController` ⇄ `PageEditorViewController` (`transition(from:to:)`): breadcrumb, child pages, internal links through `LinkRouter`, edit in place with discard protection, and the iPad Pages popover. Also `MovePageViewController` and the New Page alert. `PageCommandTests` and `PageUITests` cover reorganising by drag and by menu, edits persisting across launches, and links navigating. |
 
 How undo works: `perform` diffs the document before and after a change. It registers an inverse that restores only the
 entities the step touched, so a non-undoable change made in between (such as `lastViewedAt`) survives an undo. The
@@ -76,6 +77,16 @@ Also found:
   for iPhone), and every screen becomes first responder in `viewDidAppear`, so the chain is screen → navigation
   controller → root → window. That chain also carries the screens' own key commands (⌘N, ⌥⌘↑ and so on) and
   shake to undo.
+- **Pages tree drag and drop.** With `reorderingHandlers` set, the collection view commits a local drop between rows
+  as an interactive reorder through the diffable data source, and `performDrop` isn't called. When `canReorderItem`
+  returned false outside edit mode, that commit threw. Changing the store inside `didReorder` re-entered `apply` and
+  also threw. Now `canReorderItem` is always true for pages, and `didReorder` works out "sibling before the row below
+  the gap" from the final visible order, then writes the move on the next run-loop turn. Drops onto the middle of a row
+  (`.insertIntoDestinationIndexPath`) reach `performDrop` and nest the page.
+- **XCUITest gestures with context menus.** From a long press, a downward drag scrolls the context menu that sits under
+  the preview instead of lifting the row. Upward drags lift, so the drag tests drag upward. On the iPad simulator the
+  synthesized drag stays on the source row once the menu appears, so the nest-by-drag test runs on iPhone. The
+  between-rows drag test runs on both.
 - **XCUITest drops ⌘ on the iPad simulator.** `typeKey("z", modifierFlags: .command)` arrives with empty modifier
   flags on the iPad (iOS 18.2 runtime, Xcode 27.2), but with ⌘ on the iPhone. The UI tests check ⌘Z / ⇧⌘Z on iPhone.
   On iPad, `-route "…,undo"` sends `undo:` to the first responder exactly as Edit ▸ Undo does. The chain handles it
@@ -93,6 +104,13 @@ Also found:
   until the page menu (M4). Long-press drag reordering in the Projects list and the Backlog is wired through drag and
   drop delegates and `reorderingHandlers`, but XCUITest can't drive a reorder drag. Edit-mode reordering is the path
   available. Export Data copies the JSON to the pasteboard (§0 defers the share sheet).
+- **Cut by §0 in M4:** `titleMenuProvider` and `renameDelegate` (Rename… is an alert in the page's ⋯ menu), the iPad
+  `.editor` style with centre undo, the formatting bar, Find in Page (`UIFindInteraction`), Share… (Copy as Markdown),
+  Open in New Window, and spring loading (cut line).
+- The markdown renderer has no cache: it's a pure function, fast at this data size, and issue-key links depend on
+  live store state.
+- The page tree's first expansion state (before the user toggles anything) expands the parents of recently viewed
+  pages. That reproduces the §5.2.7 wireframe: Product Brief and Architecture open, Meeting Notes closed.
 - **Cut by §0 in M2:** the formatting bar (plain markdown editing), Share… (the issue menu has **Copy as Markdown**
   instead), Open in New Window, the multi-item context menu, drag in from and out to other apps, and haptics.
 - The board's keyboard moves (⌥⌘← / ⌥⌘→ / ⌥⌘↑ / ⌥⌘↓) follow the focused card. They can't be UI-tested here: XCUITest
@@ -130,6 +148,20 @@ Also found:
   `updateConfiguration(using:)` for highlight.
 - `UIContentUnavailableView` as a column's `backgroundView`, `accessibilityContainerType = .semanticGroup` with
   positional announcements, and `focusGroupIdentifier` per column.
+- The markdown renderer's output: `NSParagraphStyle` hanging indents with tab stops, U+2028 line breaks inside a
+  paragraph, `NSTextAttachment` symbol images with accessibility labels, `.accessibilityTextHeadingLevel`, `.link`
+  runs, and symbolic font traits.
+- `UITextView` link handling through `textView(_:primaryActionFor:defaultAction:)` and
+  `textView(_:menuConfigurationFor:defaultMenu:)` with `UITextItem.MenuConfiguration(preview: .view(...), menu:)`.
+- `NSDiffableDataSourceSectionSnapshot`: `append(_:to:)`, `expand` / `collapse`, `level(of:)`, `visibleItems`,
+  `sectionSnapshotHandlers.willExpandItem` / `willCollapseItem`, `reorderingHandlers` with `sectionTransactions`,
+  `.outlineDisclosure(options: .init(style: .cell))`, and `indentationLevel` / `indentationWidth`.
+- Drop proposals that switch between `.insertAtDestinationIndexPath` and `.insertIntoDestinationIndexPath` by the
+  location within a row.
+- Child view controller swapping with `transition(from:to:duration:options:)`, `editButtonItem` driving
+  `setEditing(_:animated:)`, `hidesBackButton`, `leftItemsSupplementBackButton` and
+  `interactivePopGestureRecognizer.isEnabled`.
+- `navigationItem.prompt` (Move Page) and sheets with `[.medium(), .large()]` plus a grabber.
 - The responder chain for actions: `undo:` / `redo:` from ⌘Z, `canPerformAction(_:withSender:)`, and screens becoming
   first responder so key commands reach them.
 - `UICellAccessory.popUpMenu` (single-selection menus anchored to a row), `.detail()` (Backlog quick add),

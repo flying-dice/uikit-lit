@@ -186,6 +186,7 @@ export async function presentController(asker: HTMLElement, vc: UIPresentableCon
     sheet.largestUndimmedDetentIdentifier = cfg.largestUndimmedDetentIdentifier;
     sheet.preferredCornerRadius = cfg.preferredCornerRadius;
     sheet.isModalInPresentation = vc.isModalInPresentation;
+    sheet.presentingElement = presenter;
     container = sheet;
   }
   const p: Presentation = { container, presenter, presented: vc };

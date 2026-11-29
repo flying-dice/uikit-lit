@@ -48,6 +48,7 @@ export class UIWindow extends UIView {
     bezel: { type: Boolean },
     statusBarStyle: { attribute: 'status-bar-style' },
     drawsSystemChrome: { type: Boolean, attribute: 'draws-system-chrome', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    recededByPresentation: { state: true },
     measured: { state: true },
     hudCommands: { state: true },
   };
@@ -67,6 +68,8 @@ export class UIWindow extends UIView {
   statusBarStyle: 'default' | 'lightContent' | 'darkContent' = 'default';
   /** Draw the status bar and home indicator (system UI outside the app's window in UIKit). Safe areas apply either way. */
   drawsSystemChrome = true;
+  /** @internal A large sheet on a phone has scaled the content back over the bare window: the status bar is light. */
+  recededByPresentation = false;
   measured = { width: 0, height: 0 };
   private ro?: ResizeObserver;
 
@@ -279,7 +282,7 @@ export class UIWindow extends UIView {
     this.style.setProperty('--ui-safe-area-right', `${s.right}px`);
     this.setAttribute('idiom', this.idiom);
     const dark = this.traitCollection.isDark;
-    const sbColor = this.statusBarStyle === 'lightContent' ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');
+    const sbColor = this.statusBarStyle === 'lightContent' || this.recededByPresentation ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');
     const phone = this.idiom === 'phone';
     const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
     const sbH = this.device ? devices[this.device].statusBar : s.top;

@@ -144,6 +144,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 150 | A footnote paragraph (the page breadcrumb and Updated line) above body text in one attributed string | Each paragraph's line boxes also counted the text view's own font, so footnote lines were as tall as body lines and the page sat about 4 pt low | A paragraph's line boxes take its largest run font, as UIKit's line height is the tallest run's |
 | 151 | U+2028 line breaks inside a paragraph (the markdown renderer's single newlines) | CSS doesn't break at U+2028, so "signal, so they can keep / navigating" ran on as one line | A run's U+2028 renders as a line break inside its paragraph |
 | 152 | Dropping a page near a row's top edge in the Pages tree: the pointer lands in the gap the lifted row opened, and dropTarget asks indexPathForItem(at:) | The lifted cell left the collection view, so the gap answered nil and the drop was refused | While a cell is lifted, its index path's layout attributes are the gap where it will land, and indexPathForItem(at:) finds it there, as in UIKit |
+| 153 | A header-less first section in an inset-grouped list under a standard navigation bar (Issue Detail's title card) | The section spacer was dropped above every first section, so Issue Detail's title card sat 35 pt high against the Swift shot (it's flush only under a large title) | The 35 pt gap stays above a header-less first section unless the controller shows a large title |
 
 ## Open gaps
 

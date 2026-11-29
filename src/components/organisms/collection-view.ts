@@ -15,7 +15,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer, ContextProvider } from '@lit/context';
-import { UIView, define, closestComposed } from '../../foundation/view.js';
+import { UIView, define, closestComposed, closestKind } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { CGRectMake, CGRectContainsPoint, CGRectGetMidX, CGRectGetMidY, type CGPoint, type CGRect, type CGSize } from '../../foundation/geometry.js';
@@ -577,9 +577,9 @@ export class UIListSection extends UIView {
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
-    /* A compositional (in)set-grouped list has no gap above its first section when it has no header: the Swift build's
-       first card sits at the content top (152.3 pt under a large title on iPhone 16 Pro), with 35 pt between sections. */
-    :host(:first-child) .spacer { display: none; }
+    /* A header-less first (in)set-grouped section sits flush with the content top under a large title (the Swift build's
+       Projects list and Project Home: 152.3 pt on iPhone 16 Pro) and 35 pt below a standard bar (Issue Detail: 136 pt). */
+    :host(:first-child[under-large-title]) .spacer { display: none; }
     /* Header and footer views from a supplementary registration sit where the header and footer text would. */
     ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
@@ -596,6 +596,8 @@ export class UIListSection extends UIView {
     super.updated(changed);
     this.setAttribute('appearance', this.sectionEnvironment.appearance);
     this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
+    const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean }) | null;
+    this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle);
     // contentInsetsReference: the section's own inset is the list inset measured from that reference.
     const reference = this.layoutSection?.contentInsetsReference ?? 'automatic';
     if (reference === 'automatic' || reference === 'none' || reference === 'safeArea') this.style.removeProperty('--_section-inset');

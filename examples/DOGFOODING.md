@@ -191,6 +191,11 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   size and AX5, light and dark with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver
   twins, announcements and AX5 layout switches by hand. An axe-core pass over the same screens would be the web
   equivalent; it isn't wired up.
+- **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5): UIKit puts the image beside
+  the first line and wraps the following lines under it, using the row's full width; the kit keeps the image in its
+  own column, centred, so the text column is narrower and wraps more.
+- **Large title at accessibility sizes** (the Backlog at AX5): the web large title sits partly under the navigation bar
+  and the list starts about 10 pt higher than UIKit's.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
 

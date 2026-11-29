@@ -12,6 +12,8 @@ on:
     paths:
       - 'probe/**'
       - 'harness/**'
+      - 'src/**'
+      - 'package.json'
       - '.github/workflows/probe.yml'
 
 permissions:

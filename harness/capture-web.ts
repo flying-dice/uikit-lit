@@ -10,6 +10,7 @@
  * in which text metrics can be compared with UIKit.
  */
 import { createServer } from 'vite';
+import { PNG } from 'pngjs';
 import { chromium, webkit, type Browser } from 'playwright-core';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -76,6 +77,29 @@ for (const idiom of ['pad', 'phone'] as const) {
   }
   writeFileSync(join(dir, 'geometry.json'), JSON.stringify(geometry, null, 2));
   console.log(`[${idiom}] ${Object.keys(geometry).length} fixtures`);
+  await page.close();
+}
+
+// backdrop-filter lab: which ancestor configurations cut a backdrop off in this engine.
+{
+  const page = await browser.newPage({ viewport: { width: 460, height: 360 }, deviceScaleFactor: 1 });
+  await page.goto(url.replace('index.html', 'backdrop-lab.html'));
+  await page.waitForFunction(() => (window as any).labReady === true);
+  await page.waitForTimeout(300);
+  const boxes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.case')].map((el) => {
+    const r = el.getBoundingClientRect(); return { id: el.dataset.id!, component: el.dataset.kind === 'component', x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }));
+  const buf = await page.screenshot();
+  writeFileSync(join(out, 'backdrop-lab.png'), buf);
+  const png = PNG.sync.read(buf);
+  const result: Record<string, { rgb: number[]; seesBackdrop: boolean }> = {};
+  for (const b of boxes) {
+    const i = (Math.round(b.y) * png.width + Math.round(b.x)) * 4;
+    const rgb = [png.data[i], png.data[i + 1], png.data[i + 2]];
+    result[b.id] = { rgb, seesBackdrop: b.component ? rgb[1] > 40 || rgb[0] < 200 : rgb[0] < 128 && rgb[1] > 128 };
+  }
+  writeFileSync(join(out, 'backdrop-lab.json'), JSON.stringify({ engine: browser.browserType().name(), version: browser.version(), result }, null, 1));
+  console.log('backdrop lab:', Object.entries(result).map(([k, v]) => `${k}=${v.seesBackdrop ? 'ok' : 'CUT'}`).join(' '));
   await page.close();
 }
 

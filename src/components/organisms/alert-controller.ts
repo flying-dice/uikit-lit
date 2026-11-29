@@ -184,7 +184,7 @@ export class UIAlertController extends UIPresentedView {
     return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
         ${group}
-        ${cancel ? html`<div class="group cancel-group"><div class="material" style=${this.materialBg()}></div><div class="material" style="background:color-mix(in srgb, var(--ui-color-secondary-system-grouped-background) 70%, transparent)"></div>
+        ${cancel ? html`<div class="group cancel-group"><!-- probe: _UIAlertControlleriOSActionSheetCancelBackgroundView is opaque secondarySystemGroupedBackground (white / elevated #2C2C2E) --><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
           <div class="body"><div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
       </div>`;
   }

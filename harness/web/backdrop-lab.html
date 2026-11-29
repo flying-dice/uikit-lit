@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>backdrop-filter lab</title>
+<style>
+  /* Which ancestor configurations let a backdrop-filter see content behind its ancestors?
+     Every case paints red behind a 40×40 element with backdrop-filter: invert(1).
+     Cyan in the screenshot = the filter saw the red; red = it saw nothing. */
+  html, body { margin: 0; background: #fff; }
+  #grid { display: grid; grid-template-columns: repeat(6, 60px); gap: 10px; padding: 10px; }
+  .case { position: relative; width: 60px; height: 60px; background: rgb(255, 0, 0); }
+  .p { position: absolute; inset: 0; }
+  .bf { position: absolute; left: 10px; top: 10px; width: 40px; height: 40px;
+        -webkit-backdrop-filter: invert(1); backdrop-filter: invert(1); }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+  class LabHost extends HTMLElement {
+    constructor() {
+      super();
+      const css = this.getAttribute('host-css') ?? '';
+      const inner = this.getAttribute('inner-css') ?? '';
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        `<style>:host { position: absolute; inset: 0; display: block; ${css} }
+         .bf { position: absolute; left: 10px; top: 10px; width: 40px; height: 40px;
+               -webkit-backdrop-filter: invert(1); backdrop-filter: invert(1); ${inner} }</style><div class="bf"></div>`;
+    }
+  }
+  customElements.define('lab-host', LabHost);
+
+  // [id, parent style, bf style] or [id, 'shadow', host css, bf css]
+  const cases = [
+    ['control', '', ''],
+    ['isolation', 'isolation:isolate', ''],
+    ['zindex0', 'z-index:0', ''],
+    ['zindex10', 'z-index:10', ''],
+    ['bfZNegInIsolated', 'isolation:isolate', 'z-index:-1'],
+    ['bfZNegInZ0', 'z-index:0', 'z-index:-1'],
+    ['containLayout', 'contain:layout', ''],
+    ['containPaint', 'contain:paint', ''],
+    ['overflowRadius', 'overflow:hidden;border-radius:12px', ''],
+    ['clipPath', 'clip-path:inset(0)', ''],
+    ['opacity', 'opacity:0.999', ''],
+    ['willChangeTransform', 'will-change:transform', ''],
+    ['transform', 'transform:translateZ(0)', ''],
+    ['bfOpacity', '', 'opacity:0.999'],
+    ['bfClipPath', '', 'clip-path:inset(0 round 8px)'],
+    ['bfBorderRadius', '', 'border-radius:8px;overflow:hidden'],
+    ['bfClipPathPath', '', "clip-path:path('M4 0H36Q40 0 40 4V36Q40 40 36 40H4Q0 40 0 36V4Q0 0 4 0Z')"],
+    ['bfOpacityTransition', '', 'opacity:0;transition:opacity 0.1s', 'fade'],
+    ['bfTransparentBg', '', 'background:transparent'],
+    ['shadow', 'shadow', '', ''],
+    ['shadowIsolate', 'shadow', 'isolation:isolate', ''],
+    ['shadowPosIsolate', 'shadow', 'position:absolute;isolation:isolate', ''],
+    ['shadowZNeg', 'shadow', 'isolation:isolate', 'z-index:-1'],
+    ['shadowContainLayout', 'shadow', 'contain:layout', ''],
+    ['grandIsolation', 'grand:isolation:isolate', ''],
+    ['grandZ10', 'grand:z-index:10', ''],
+    ['grandContainLayout', 'grand:contain:layout', ''],
+  ];
+
+  const grid = document.getElementById('grid');
+  for (const c of cases) {
+    const box = document.createElement('div');
+    box.className = 'case'; box.dataset.id = c[0];
+    if (c[1] === 'shadow') {
+      const h = document.createElement('lab-host');
+      h.setAttribute('host-css', c[2]); h.setAttribute('inner-css', c[3]);
+      box.append(h);
+    } else {
+      const grand = c[1].startsWith('grand:');
+      const p = document.createElement('div'); p.className = 'p';
+      const bf = document.createElement('div'); bf.className = 'bf'; bf.setAttribute('style', c[2]);
+      if (c[3] === 'fade') setTimeout(() => { bf.style.opacity = '1'; }, 30);
+      if (grand) {
+        const g = document.createElement('div'); g.className = 'p'; g.setAttribute('style', c[1].slice(6));
+        p.append(bf); g.append(p); box.append(g);
+      } else {
+        p.setAttribute('style', c[1]); p.append(bf); box.append(p);
+      }
+    }
+    grid.append(box);
+  }
+  // The same question for real uikit-lit structures (shadow roots, :host isolation, z-index −1 layers).
+  // A material over red stops being pure red only if it can see the red.
+  await import('/src/index.ts');
+  const comp = [
+    ['uiVisualEffectView', `<ui-visual-effect-view effect="systemMaterial" style="position:absolute;inset:10px"></ui-visual-effect-view>`],
+    ['uiVisualEffectViewInUIView', `<ui-view style="position:absolute;inset:0"><ui-visual-effect-view effect="systemMaterial" style="position:absolute;inset:10px"></ui-visual-effect-view></ui-view>`],
+    ['uiShapeInvertInUIView', `<ui-view style="position:absolute;inset:0"><ui-shape radius="8" fill="transparent" style="position:absolute;inset:10px;-webkit-backdrop-filter:invert(1);backdrop-filter:invert(1)"></ui-shape></ui-view>`],
+  ];
+  for (const [id, markup] of comp) {
+    const box = document.createElement('div');
+    box.className = 'case'; box.dataset.id = id; box.dataset.kind = 'component';
+    box.innerHTML = markup; grid.append(box);
+  }
+  await new Promise((r) => setTimeout(r, 200));
+  window.labReady = true;
+</script>
+</body>
+</html>

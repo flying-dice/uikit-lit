@@ -39,6 +39,14 @@ export class UIFont {
    * text style's (body 1.713 pt at the default size, so lines are 22 pt apart); system fonts have none.
    */
   leading = 0;
+  /**
+   * UIFont.capHeight: the height of a capital letter above the baseline. The system fonts' OS/2 cap heights: SF Pro
+   * (and Rounded) 1443 / 2048 em, SF Mono 1434 / 2048, New York 1405 / 2048.
+   */
+  get capHeight(): number {
+    const ratio = this.design === 'monospaced' ? 1434 / 2048 : this.design === 'serif' ? 1405 / 2048 : 1443 / 2048;
+    return this.pointSize * ratio;
+  }
   #derive(f: UIFont): UIFont {
     f.monospacedDigits = this.monospacedDigits; f.italic = this.italic;
     if (f.pointSize === this.pointSize && f.textStyle === this.textStyle) f.leading = this.leading;

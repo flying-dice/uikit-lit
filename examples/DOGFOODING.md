@@ -147,6 +147,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 153 | A header-less first section in an inset-grouped list under a standard navigation bar (Issue Detail's title card) | The section spacer was dropped above every first section, so Issue Detail's title card sat 35 pt high against the Swift shot (it's flush only under a large title) | The 35 pt gap stays above a header-less first section unless the controller shows a large title |
 | 154 | columnView.scrollsToTop = status == centeredStatus (only the centred board column scrolls to top) | No scrollsToTop | UICollectionView.scrollsToTop exists for parity; the web has no status-bar tap, so it does nothing (documented) |
 | 155 | textView(_:editMenuForTextIn:suggestedActions:) adds Insert Issue Link ▸ to the editors' edit menus; position(from:offset:) and replace(_:withText:) insert the key | No edit menu, no UIEditMenuInteraction, and no position / replace on UITextView | UIEditMenuInteraction (UIEditMenuConfiguration, menuFor:suggestedActions:) and UIView.addInteraction; UITextView presents its delegate's menu on secondary click or long press, with Cut / Copy / Paste / Select All suggested and the selection read as the menu opens; replace keeps the textarea's undo |
+| 156 | font.capHeight centring an inline avatar attachment (IssueRow at accessibility sizes) | UIFont had no capHeight | UIFont.capHeight from the system fonts' OS/2 cap heights (SF Pro 1443/2048 em, SF Mono, New York) |
 
 ## Open gaps
 

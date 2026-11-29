@@ -19,6 +19,9 @@ import { UIPresentedView } from './presentation.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import '../atoms/image-view.js';
 
+/** The separator between menu groups (one shared template, so neighbouring groups can see one is already there). */
+const groupGap = html`<div class="gap"></div>`;
+
 export class UIMenuView extends UIPresentedView {
   protected override get dismissesOnEscape() { return true; }
   static override properties = {
@@ -81,12 +84,14 @@ export class UIMenuView extends UIPresentedView {
 
   private renderElements(elements: UIMenuElement[], parent: UIMenu, depth = 0): unknown[] {
     const out: unknown[] = [];
+    const gap = groupGap;
     const anyChecked = elements.some((e) => e.kind === 'action' && e.state !== 'off');
     elements.forEach((e, i) => {
       if (e.kind === 'menu' && e.displaysInline) {
-        if (i > 0) out.push(html`<div class="gap"></div>`);
+        // One 8 pt gap between neighbouring groups, even when both are inline groups.
+        if (i > 0 && out[out.length - 1] !== gap) out.push(gap);
         out.push(...this.renderElements(e.children, e, depth));
-        if (i < elements.length - 1) out.push(html`<div class="gap"></div>`);
+        if (i < elements.length - 1) out.push(gap);
         return;
       }
       if (e.kind === 'menu') {

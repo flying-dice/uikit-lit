@@ -171,6 +171,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 177 | Alerts, sheets and context menus over the status bar and home indicator (every presented state in the parity set) | The status bar and home indicator sat below presentations, so alert and sheet dimming and the context-menu blur covered them; UIKit keeps both sharp | The status bar and home indicator draw above presentations, as system UI |
 | 178 | Large page sheets on iPhone in the simulator (the editors, Settings): UIKit scales the presenting app back over the black window | The sheet scaled the window's first child, which in the simulator is the SpringBoard, so the app never receded; the status bar stayed dark | The sheet recedes the window child that holds its presenter (the app's layer), hides other layers behind it so the black window shows, and the status bar turns light |
 | 179 | descriptionLabel.attributedText = MarkdownRenderer.render(…) in the issue preview (lines of a paragraph joined with U+2028) | UILabel ignored U+2028 LINE SEPARATOR (CSS doesn't honour it), so the preview joined lines UIKit breaks; UITextView already handled it | UILabel breaks the line at U+2028 in attributed and plain text, as UITextView does |
+| 180 | Issue context menus built from consecutive inline groups (Open | Status, Priority, Assignee | Edit, Copy… | Delete) | Two neighbouring inline groups each drew an 8 pt gap, so a 16 pt gap appeared between them and the panel was 17 pt taller than UIKit's | One 8 pt gap between neighbouring groups |
 
 ## Open gaps
 

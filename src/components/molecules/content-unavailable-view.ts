@@ -29,7 +29,7 @@ export class UIContentUnavailableView extends UIView {
   alignment: 'center' | 'natural' = 'center';
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--ui-m-layout-margin-horizontal); }
+    :host { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-wrap: pretty; padding: var(--ui-m-layout-margin-horizontal); }
     :host([alignment=natural]) { align-items: flex-start; text-align: start; }
     .img { margin-bottom: var(--ui-m-content-unavailable-image-to-text); }
     .sec { margin-top: var(--ui-m-content-unavailable-text-to-secondary); }

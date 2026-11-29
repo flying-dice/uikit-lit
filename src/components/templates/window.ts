@@ -34,6 +34,7 @@ export class UIWindow extends UIView {
     showsHomeIndicator: { type: Boolean, attribute: 'shows-home-indicator', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     bezel: { type: Boolean },
     statusBarStyle: { attribute: 'status-bar-style' },
+    drawsSystemChrome: { type: Boolean, attribute: 'draws-system-chrome', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     measured: { state: true },
   };
   device: DeviceName | null = null;
@@ -50,6 +51,8 @@ export class UIWindow extends UIView {
   bezel = false;
   /** UIStatusBarStyle */
   statusBarStyle: 'default' | 'lightContent' | 'darkContent' = 'default';
+  /** Draw the status bar and home indicator (system UI outside the app's window in UIKit). Safe areas apply either way. */
+  drawsSystemChrome = true;
   measured = { width: 0, height: 0 };
   private ro?: ResizeObserver;
 
@@ -147,14 +150,14 @@ export class UIWindow extends UIView {
     const phone = this.idiom === 'phone';
     const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
     const sbH = this.device ? devices[this.device].statusBar : s.top;
-    const status = this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
+    const status = this.drawsSystemChrome && this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
         <span>${phone ? '9:41' : html`9:41&nbsp;&nbsp;Mon Jun 10`}</span>
         ${hasIsland ? html`<span class="island"></span>` : nothing}
         <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="17" tint-color=${sbColor}></ui-image-view>` : nothing}
           <ui-image-view image="wifi" point-size="15" tint-color=${sbColor}></ui-image-view>
           ${phone ? nothing : html`<span>100%</span>`}
           <ui-image-view image="battery.100" point-size="17" tint-color=${sbColor}></ui-image-view></span></div>` : nothing;
-    const home = this.showsHomeIndicator && s.bottom > 0
+    const home = this.drawsSystemChrome && this.showsHomeIndicator && s.bottom > 0
       ? html`<div class="home" part="home-indicator" style="background:${dark ? '#fff' : '#000'}"></div>` : nothing;
     return html`<div class="content" part="content"><slot></slot></div>${status}${home}`;
   }

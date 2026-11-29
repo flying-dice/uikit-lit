@@ -33,7 +33,8 @@ export class UILabel extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; min-width: 0; }
-    .text { display: block; white-space: pre-wrap; overflow-wrap: break-word; }
+    /* UILabel's default lineBreakStrategy (.standard) avoids orphaned last words ≈ text-wrap: pretty */
+    .text { display: block; white-space: pre-wrap; overflow-wrap: break-word; text-wrap: pretty; }
     .single { white-space: pre; overflow: hidden; }
     .multi { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   `];

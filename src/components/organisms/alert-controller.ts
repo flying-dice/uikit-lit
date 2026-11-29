@@ -75,7 +75,7 @@ export class UIAlertController extends UIPresentedView {
     :host([phase=shown]) .material, :host([phase=shown]) .body { opacity: 1; }
     .material { position: absolute; inset: 0; z-index: -1; }
     .body { position: relative; }
-    .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; }
+    .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; text-wrap: pretty; }
     .title { ${styleFont('headline')}; color: var(--ui-color-label); }
     .message { ${styleFont('footnote')}; color: var(--ui-color-label); margin-top: var(--ui-m-alert-title-message-spacing); }
     .fields { padding: 0 var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); display: flex; flex-direction: column; gap: 0; }

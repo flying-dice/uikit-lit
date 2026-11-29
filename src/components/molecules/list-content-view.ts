@@ -111,7 +111,7 @@ export class UIListContentView extends UIView {
     .image img { display: block; object-fit: cover; }
     .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .texts.side { flex-direction: row; align-items: baseline; justify-content: space-between; }
-    .text, .secondary { min-width: 0; overflow-wrap: anywhere; }
+    .text, .secondary { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
     .texts.side .text { flex: 1 1 auto; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }

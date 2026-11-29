@@ -15,8 +15,9 @@ const DEVICES = { pad: 'iPad Pro 13-inch (M4)', phone: 'iPhone 16 Pro' } as cons
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, unknown> = {}, children: (Node | string)[] = []): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith('.')) (e as any)[k.slice(1)] = v;
+    if (v === undefined || v === null) continue;
+    if (k.startsWith('.')) { (e as any)[k.slice(1)] = v; continue; }
+    if (v === false) continue;
     else e.setAttribute(k, v === true ? '' : String(v));
   }
   for (const c of children) e.append(c);
@@ -42,7 +43,8 @@ async function settle(ms = 600) {
 
 export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: 'light' | 'dark'): Promise<{ selector: string; fullScreen: boolean }> {
   document.body.innerHTML = '';
-  const win = el('ui-window', { device: DEVICES[idiom], 'user-interface-style': style, id: 'win' }) as UIWindow;
+  // UIKit snapshots (drawHierarchy on the app window) never contain the status bar or home indicator.
+  const win = el('ui-window', { device: DEVICES[idiom], 'user-interface-style': style, id: 'win', 'draws-system-chrome': 'false' }) as UIWindow;
   document.body.append(win);
   await win.updateComplete;
   const screenW = win.screenSize.width;
@@ -114,7 +116,7 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       node = leaf(tb, W, screenW, true); break;
     }
     case 'tabBarController': {
-      const tbc = el('ui-tab-bar-controller', { mode: p.mode, 'sidebar-hidden': p.sidebarVisible ? undefined : true });
+      const tbc = el('ui-tab-bar-controller', { mode: p.mode, '.sidebarHidden': !p.sidebarVisible });
       (p.tabs as Props[]).forEach((t, i) => {
         const nav = el('ui-navigation-controller');
         nav.append(el('ui-view-controller', { title: t.title }));

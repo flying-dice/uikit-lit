@@ -402,7 +402,8 @@ export class UICollectionViewListCell extends UIView {
     let bg = cssColor(this.cellBackgroundColor, b ? (b.adaptsToList ? listBackground : cssColor(b.backgroundColor, 'transparent')) : listBackground);
     // probe (iPadOS 18): an unfocused sidebar selection is a raised systemBackground pill, not a tint fill
     if (sidebarSelected) bg = this.traitCollection.isDark ? 'var(--ui-color-tertiary-system-background)' : 'var(--ui-color-system-background)';
-    else if (this.isHighlighted || (this.isSelected && !editing)) bg = behaviors.cellHighlightColor;
+    // A selected cell keeps the selection background while editing too (multiple selection: systemGray4, as on iOS 18).
+    else if (this.isHighlighted || this.isSelected) bg = behaviors.cellHighlightColor;
     const state = { selected: this.isSelected, expanded: this.isExpanded, foreground: fg };
     const indent = this.indentationLevel * this.indentationWidth;
     // probe: list cells inset their content by the list's layout margin (same value as the inset-grouped inset)

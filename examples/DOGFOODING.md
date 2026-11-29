@@ -109,6 +109,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 99 | A collection view pinned to view.topAnchor and keyboardLayoutGuide.topAnchor (the Backlog), relying on automatic content insets | The view controller reported no safe area to Auto Layout and scroll views had no adjusted inset, so the rows sat under the navigation bar and large title | The controller's safe area includes its bars; a constrained collection view pads its content by the overlap (contentInsetAdjustmentBehavior, adjustedContentInset) |
 | 100 | A self-sizing UITextView (isScrollEnabled = false) in a cell of a presented editor (the Issue Editor's description) | The text view measured its height while the sheet wasn't laid out yet and kept 0, so the description was invisible | It measures once laid out and again whenever its width changes |
 | 101 | Multi-select checkmarks in the Backlog's select mode | A view whose tintColor went from a colour back to the inherited tint kept the old colour (Lit reuses the accessory's image view), so selected circles were grey | Going back to the inherited tint removes the earlier --ui-tint value |
+| 102 | Selected rows in the Backlog's multi-select edit mode | Selected cells showed no selection background while editing | Selected cells keep the systemGray4 selection background in edit mode, as the Swift build shows (209, 209, 214) |
 
 ## Open gaps
 

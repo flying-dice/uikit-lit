@@ -1,5 +1,6 @@
 /**
- * Web capture of the parity screenshot set (plan.md §4): every state in `../uikit/manifest.json`, on every device and
+ * Web capture of the parity screenshot set (plan.md §4), with each shot's element frames (`<id>.json`, the XCUIElement
+ * export's counterpart, from the kit's accessibility tree and DOM rects): every state in `../uikit/manifest.json`, on every device and
  * variant the UIKit set has, driven through the simulator by the same launch route and gestures, and written to
  * `examples/projects/parity/web/<device>/<variant>/<id>.png` at the UIKit shots' pixel size (the full screen: status
  * bar and home indicator included, no device corners or sensor housing, as `simctl io screenshot` takes it).
@@ -217,6 +218,144 @@ async function perform(page: Page, action: Action, shoot: () => Promise<void>): 
   }
 }
 
+/** An element as XCUITest would list it, in screen points. */
+interface FrameElement {
+  type: 'staticText' | 'button' | 'link' | 'textField' | 'secureTextField' | 'searchField' | 'textView' | 'switch' | 'cell' | 'navigationBar' | 'tabBar' | 'segmentedControl';
+  label: string;
+  identifier: string;
+  value: string | null;
+  frame: [number, number, number, number];
+  /** staticText: the number of text lines, and the text's alignment (centred labels compare centres, not widths). */
+  lines?: number;
+  align?: 'natural' | 'center' | 'right';
+  /** Under a presentation or out of sight (another element is on top at its centre). */
+  covered?: boolean;
+}
+
+/**
+ * Runs in the page: the visible elements in the kit's accessibility tree and their DOM rects, in window points, the way
+ * the UIKit capture exports XCUIElements. Static texts are each label's text runs (their tight text bounds, as the
+ * harness compares text with UILabel frames); controls are their element boxes, labelled as XCUITest sees them.
+ */
+function collectFrames(): FrameElement[] {
+  const win = document.querySelector('ui-window') as HTMLElement;
+  const wr = win.getBoundingClientRect();
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const rel = (r: DOMRect | { left: number; top: number; width: number; height: number }): [number, number, number, number] =>
+    [round(r.left - wr.left), round(r.top - wr.top), round(r.width), round(r.height)];
+  const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.right > wr.left && r.left < wr.right && r.bottom > wr.top && r.top < wr.bottom;
+  const norm = (s: string | null | undefined) => (s ?? '').replace(/[\s\u00a0\u2028]+/g, ' ').trim();
+  const parentOf = (n: Node): Node | null => n.parentNode instanceof ShadowRoot ? n.parentNode.host : (n as Element).assignedSlot ?? n.parentNode;
+  const ancestors = function* (n: Node) { for (let p: Node | null = n; p; p = parentOf(p)) yield p; };
+  const topAt = (x: number, y: number) => {
+    let e: Element | null = document.elementFromPoint(x, y);
+    while (e?.shadowRoot) { const inner = e.shadowRoot.elementFromPoint(x, y); if (!inner || inner === e) break; e = inner; }
+    return e;
+  };
+  const covered = (el: Element, r: DOMRect) => {
+    const hit = topAt(Math.min(Math.max(r.left + r.width / 2, wr.left + 1), wr.right - 1), Math.min(Math.max(r.top + r.height / 2, wr.top + 1), wr.bottom - 1));
+    if (!hit) return true;
+    for (const a of ancestors(hit)) if (a === el) return false;
+    for (const a of ancestors(el)) if (a === hit) return false;
+    return true;
+  };
+  const visible = (el: Element) => (el as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false;
+  const label = (el: Element) => norm((el as HTMLElement & { accessibilityLabel?: string | null }).accessibilityLabel ?? el.getAttribute('aria-label'));
+
+  // Elements that XCUITest lists as one control: their text isn't a separate static text.
+  const controlType = (el: Element): FrameElement['type'] | null => {
+    const tag = el.localName, role = el.getAttribute('role');
+    if (tag === 'ui-navigation-bar') return 'navigationBar';
+    if (tag === 'ui-tab-bar' || tag === 'ui-floating-tab-bar') return 'tabBar';
+    if (tag === 'ui-segmented-control') return 'segmentedControl';
+    if (tag === 'ui-switch' || role === 'switch') return 'switch';
+    if (tag === 'ui-search-text-field') return 'searchField';
+    if (tag === 'ui-text-field') return 'textField';
+    if (tag === 'ui-text-view' && el.shadowRoot?.querySelector('textarea')) return 'textView';
+    if (tag === 'ui-collection-view-list-cell' || (tag.endsWith('-cell') && role === 'listitem')) return 'cell';
+    if (tag === 'a') return 'link';
+    if (tag === 'button' || tag === 'ui-bar-button-item' || tag === 'ui-button' || role === 'button' || role === 'menuitem' || role === 'tab') return 'button';
+    return null;
+  };
+  // Controls whose text belongs to them (leaf elements in XCUITest).
+  const leafControl = (t: FrameElement['type']) => t === 'button' || t === 'link' || t === 'switch' || t === 'textField' || t === 'searchField' || t === 'textView';
+
+  const out: FrameElement[] = [];
+  const texts = new Map<Element, { nodes: Text[] }>();
+  const seen = new Set<Element>();
+  const walk = (n: Node, insideLeaf: boolean) => {
+    if (n.nodeType === Node.TEXT_NODE) {
+      if (insideLeaf || !norm(n.textContent)) return;
+      const parent = parentOf(n) as Element | null;
+      if (!parent) return;
+      // A label's runs group under the label (a <ui-label> host), else under their parent element.
+      let group: Element = parent;
+      for (const a of ancestors(parent)) { if (a instanceof Element && a.localName === 'ui-label') { group = a; break; } }
+      const g = texts.get(group) ?? { nodes: [] };
+      g.nodes.push(n as Text);
+      texts.set(group, g);
+      return;
+    }
+    if (!(n instanceof Element) || seen.has(n)) return;
+    seen.add(n);
+    if (n.localName === 'style' || n.localName === 'script') return;
+    const cs = getComputedStyle(n);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    let leaf = insideLeaf;
+    const type = insideLeaf ? null : controlType(n);
+    if (type && visible(n)) {
+      let r = n.getBoundingClientRect();
+      // UINavigationBar starts below the status bar: from the bar row down, not the background under the status bar.
+      if (type === 'navigationBar') {
+        const bar = n.shadowRoot?.querySelector('[part=bar]')?.getBoundingClientRect();
+        if (bar) r = new DOMRect(r.left, bar.top, r.width, r.bottom - bar.top);
+      }
+      if (onScreen(r)) {
+        const input = n.shadowRoot?.querySelector('input, textarea') as HTMLInputElement | HTMLTextAreaElement | null;
+        let text = label(n);
+        if (!text && type === 'navigationBar') text = norm((n as HTMLElement & { title?: string }).title);
+        if (!text && (type === 'textField' || type === 'searchField')) text = norm(input?.getAttribute('placeholder'));
+        if (!text && type !== 'navigationBar' && type !== 'tabBar' && type !== 'cell') text = norm(n.shadowRoot ? n.shadowRoot.textContent + ' ' + n.textContent : n.textContent);
+        if (!text && type === 'cell') text = norm((n as HTMLElement & { contentConfiguration?: { text?: string } }).contentConfiguration?.text);
+        const symbol = (n as HTMLElement & { image?: unknown }).image;
+        if (!text && typeof symbol === 'string') text = symbol;
+        out.push({ type: input && (input as HTMLInputElement).type === 'password' ? 'secureTextField' : type, label: text,
+          identifier: n.id ?? '', value: input ? input.value : null, frame: rel(r), covered: covered(n, r) });
+      }
+      if (leafControl(type)) leaf = true;
+    }
+    if (n.shadowRoot) n.shadowRoot.childNodes.forEach((c) => walk(c, leaf));
+    if (n.localName === 'slot') (n as HTMLSlotElement).assignedNodes({ flatten: true }).forEach((c) => walk(c, leaf));
+    else if (!n.shadowRoot) n.childNodes.forEach((c) => walk(c, leaf));
+  };
+  // The app's elements only, as XCUIApplication lists them: its layer and its presentations, not the window's own
+  // chrome (status bar, home indicator) or a host's other layers (the simulator's home screen).
+  const appLayer = win.querySelector(':scope > .app-layer');
+  const roots = appLayer
+    ? [appLayer, ...[...win.children].filter((c) => /^ui-(sheet|alert-controller|popover|menu|context-menu)$/.test(c.localName))]
+    : [...win.children];
+  for (const root of roots) walk(root, false);
+
+  for (const [group, { nodes }] of texts) {
+    if (!visible(group)) continue;
+    const range = document.createRange();
+    const rects: DOMRect[] = [];
+    for (const t of nodes) { range.selectNodeContents(t); rects.push(...range.getClientRects()); }
+    const live = rects.filter((r) => r.width > 0 && r.height > 0);
+    if (!live.length) continue;
+    const left = Math.min(...live.map((r) => r.left)), top = Math.min(...live.map((r) => r.top));
+    const right = Math.max(...live.map((r) => r.right)), bottom = Math.max(...live.map((r) => r.bottom));
+    const box = new DOMRect(left, top, right - left, bottom - top);
+    if (!onScreen(box)) continue;
+    const lines = new Set(live.map((r) => Math.round(r.top))).size;
+    const alignEl = (nodes[0].parentNode instanceof Element ? nodes[0].parentNode : group) as Element;
+    const ta = getComputedStyle(alignEl).textAlign;
+    out.push({ type: 'staticText', label: norm(nodes.map((t) => t.textContent).join('')), identifier: '', value: null, frame: rel(box),
+      lines, align: ta === 'center' ? 'center' : ta === 'right' || ta === 'end' ? 'right' : 'natural', covered: covered(group, box) });
+  }
+  return out;
+}
+
 async function capture(browser: Browser, job: Job) {
   const device = manifest.devices[job.device];
   const v = manifest.variants[job.variant];
@@ -259,6 +398,9 @@ async function capture(browser: Browser, job: Job) {
       if (!box) throw new Error('no window');
       const [w, h] = device.points;
       await page.screenshot({ path: out, clip: { x: Math.round(box.x), y: Math.round(box.y), width: w, height: h } });
+      // The frames the UIKit capture exports as XCUIElements, at the same moment.
+      const elements = await page.evaluate(collectFrames);
+      writeFileSync(out.replace(/\.png$/, '.json'), JSON.stringify({ device: job.device, variant: job.variant, id: job.state.id, elements }, null, 1));
     };
     let shot = false;
     for (const action of actions) shot = (await perform(page, action, shoot)) || shot;

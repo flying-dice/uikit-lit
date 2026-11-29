@@ -16,6 +16,9 @@ scripts/fonts/.cache/
 # The parity screenshot sets (examples/projects/parity/uikit/capture.py, and the web capture): local only, ~230 MB,
 # regenerated deterministically (pinned clock). The manifest and capture scripts are committed.
 examples/projects/parity/**/*.png
+# Their element frames (per state, both sides): local only too.
+examples/projects/parity/*/iphone/
+examples/projects/parity/*/ipad/
 # The web parity capture's local log and HTML report (examples/projects/parity/web/compare.ts).
 examples/projects/parity/web/capture-log.json
 examples/projects/parity/web/report/

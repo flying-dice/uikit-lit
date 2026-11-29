@@ -216,10 +216,11 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   size and AX5, light and dark with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver
   twins, announcements and AX5 layout switches by hand. An axe-core pass over the same screens would be the web
   equivalent; it isn't wired up.
-- **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5): UIKit puts the image beside
+- **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5). *Deferred by the user's
+  decision: parity is judged at the default text size for now.* UIKit puts the image beside
   the first line and wraps the following lines under it, using the row's full width; the kit keeps the image in its
   own column, centred, so the text column is narrower and wraps more.
-- **Large title at accessibility sizes** (the Backlog at AX5): UIKit's large-title area grows from 52 to 73 pt (the
+- **Large title at accessibility sizes** (the Backlog at AX5). *Deferred by the user's decision, as above.* UIKit's large-title area grows from 52 to 73 pt (the
   list's first separator moves from 152.3 to 173.3 pt on iPhone 16 Pro). Its title glyphs, cap top to descender, span
   about 43 pt, which suggests the bar caps the title near 46 pt rather than the text style's AX5 size. The kit keeps
   52 pt and scales the title to the full text style, so the title sits partly under the bar. UIKit also drops the back
@@ -233,6 +234,9 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   divided out. The probe should read `tintColor` while dimmed, in light and dark.
 - **Home indicator**: UIKit's simulator draws it dim (about 46–76 grey in dark, about 97 over some light screens)
   where the kit draws pure black or white. It's 144 pt wide on iPhone 16 Pro, not the kit's 134 pt.
+- **Other AX5 differences** (the labels picker, context menus and the other AX5 parity shots): *deferred by the user's
+  decision, as above.* AX5 is still captured and compared, reported separately in `report.json` (`ax5`) and not
+  ranked.
 - **No software keyboard** (Phase 4 parity): the web simulator has no software keyboard. States that the Swift shots
   show with the keyboard up are keyboard-limited: the editors, quick add, search with focus and the text-input alerts.
   Alerts and editors sit where they would without a keyboard, and `keyboardLayoutGuide` stays on the safe area.

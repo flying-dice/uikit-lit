@@ -209,6 +209,19 @@ export function metricsProvenance(idiom: Idiom): Record<MetricName, { value: num
   ) as Record<MetricName, { value: number; source: string }>;
 }
 
+/**
+ * Inset-grouped section inset as a function of the list's own width. UIKit derives it from
+ * the list's layout margins, which step with width (probe: list-width-* fixtures). Step
+ * lookup: the entry with the largest width ≤ the list width; below the table, the first entry.
+ */
+export function listInsetForWidth(idiom: Idiom, width: number): number {
+  const table = (gen[idiom] as Record<string, unknown> | undefined)?.listInsetByWidth as [number, number][] | undefined;
+  if (!table?.length) return metric('listInsetGroupedInset', idiom);
+  let inset = table[0][1];
+  for (const [w, v] of table) if (width + 0.5 >= w) inset = v;
+  return inset;
+}
+
 export const metricNames = Object.keys(shared) as MetricName[];
 export const metricVar = (name: MetricName) =>
   `--ui-m-${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`;

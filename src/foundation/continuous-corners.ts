@@ -27,39 +27,66 @@ const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString();
  * Each grid corner is the top-right corner as [L, C, L, C, C] with points relative to the
  * (maxX, minY) vertex in units of r: X measured leftwards, Y downwards.
  */
-type GridCorner = { kx: number; ky: number; corner: (string | number)[][] };
-const grid = (generatedMetrics as { bezierGrid?: { ks: number[]; corners: GridCorner[] } }).bezierGrid;
+type El = (string | number)[];
+type GridEntry = { kx: number; ky: number; tr: El[]; br: El[]; bl: El[]; tl: El[] };
+const grid = (generatedMetrics as { bezierGrid?: { ks: number[]; corners: GridEntry[] } }).bezierGrid;
+type Corner = 'tr' | 'br' | 'bl' | 'tl';
 
-function gridCorner(kx: number, ky: number): number[][] | null {
-  if (!grid) return null;
+/** Bilinear interpolation of all four corners at (kx, ky) with ky ≤ kx (the grid's half). */
+function interpolate(kx: number, ky: number): Record<Corner, El[]> | null {
+  if (!grid?.corners?.length || !('tr' in grid.corners[0])) return null;
   const ks = grid.ks;
-  const clampK = (k: number) => Math.min(ks[ks.length - 1], Math.max(ks[0], k));
-  let a = clampK(kx); let b = clampK(ky);
-  const swap = b > a;
-  if (swap) [a, b] = [b, a];
+  const clamp = (k: number) => Math.min(ks[ks.length - 1], Math.max(ks[0], k));
+  const a = clamp(kx); const b = Math.min(clamp(ky), a);
   const idx = (k: number) => { let i = 0; while (i < ks.length - 2 && ks[i + 1] < k) i++; return i; };
   const i = idx(a); const j = idx(b);
-  const get = (x: number, y: number) => grid.corners.find((c) => Math.abs(c.kx - x) < 1e-6 && Math.abs(c.ky - y) < 1e-6);
-  const kx0 = ks[i], kx1 = ks[i + 1], ky0 = ks[j], ky1 = ks[Math.min(j + 1, ks.length - 1)];
-  const tx = (a - kx0) / (kx1 - kx0 || 1); const ty = (b - ky0) / (ky1 - ky0 || 1);
-  const c00 = get(kx0, ky0), c10 = get(kx1, ky0), c01 = get(kx0, Math.min(ky1, kx0)), c11 = get(kx1, Math.min(ky1, kx1));
-  const base = [c00, c10, c01, c11].find(Boolean);
+  const get = (x: number, y: number) => grid.corners.find((c) => Math.abs(c.kx - x) < 1e-6 && Math.abs(c.ky - Math.min(y, x)) < 1e-6);
+  const kx0 = ks[i], kx1 = ks[i + 1], ky0 = ks[j], ky1 = ks[j + 1] ?? ks[j];
+  const c00 = get(kx0, ky0), c10 = get(kx1, ky0), c01 = get(kx0, ky1), c11 = get(kx1, ky1);
+  const base = c00 ?? c10 ?? c01 ?? c11;
   if (!base) return null;
-  const pts = (c: GridCorner | undefined) => (c ?? base).corner.slice(0, 5).map((e) => e.slice(1) as number[]);
-  const p00 = pts(c00), p10 = pts(c10), p01 = pts(c01), p11 = pts(c11);
-  const out = p00.map((el, ei) => el.map((_, vi) => {
-    const v0 = p00[ei][vi] * (1 - tx) + p10[ei][vi] * tx;
-    const v1 = p01[ei][vi] * (1 - tx) + p11[ei][vi] * tx;
-    return v0 * (1 - ty) + v1 * ty;
-  }));
-  // Swapping axes mirrors the corner across its diagonal and reverses traversal.
-  if (!swap) return out;
-  const flat: [number, number][] = [];
-  out.forEach((el) => { for (let k = 0; k < el.length; k += 2) flat.push([el[k + 1], el[k]]); });
-  // Original sequence: L p0 | C c1 c2 p1 | L p2 | C c3 c4 p3 | C c5 c6 p4 ; reversed traversal from p4 back to p0.
-  const [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = flat;
-  void p4;
-  return [[...p4], [...c6, ...c5, ...p3], [...p2], [...c4, ...c3, ...p1], [...c2, ...c1, ...p0]] as number[][];
+  const tx = kx1 > kx0 ? (a - kx0) / (kx1 - kx0) : 0;
+  const ty = ky1 > ky0 ? (b - ky0) / (ky1 - ky0) : 0;
+  const out = {} as Record<Corner, El[]>;
+  for (const k of ['tr', 'br', 'bl', 'tl'] as Corner[]) {
+    const src = (c: GridEntry | undefined) => (c ?? base)[k];
+    out[k] = base[k].map((el, ei) => [el[0], ...el.slice(1).map((_, vi) => {
+      const v = (c: GridEntry | undefined) => Number(src(c)[ei][vi + 1]);
+      return (v(c00) * (1 - tx) + v(c10) * tx) * (1 - ty) + (v(c01) * (1 - tx) + v(c11) * tx) * ty;
+    })]);
+  }
+  return out;
+}
+
+/** Natural reversal of a corner's element list (geometry preserved; element types may reorder). */
+function reverseCorner(els: El[]): El[] {
+  // Flatten to a polyline of segments starting at the first element's point.
+  const start = els[0].slice(1) as number[];
+  type Seg = { t: string; pts: number[][] };
+  const segs: Seg[] = []; let cur = start;
+  for (const el of els.slice(1)) {
+    const v = el.slice(1) as number[];
+    const pts: number[][] = []; for (let q = 0; q < v.length; q += 2) pts.push([v[q], v[q + 1]]);
+    segs.push({ t: String(el[0]), pts: [cur, ...pts] }); cur = pts[pts.length - 1];
+  }
+  const out: El[] = [['L', ...cur]];
+  for (const sg of segs.reverse()) {
+    const p = [...sg.pts].reverse();
+    out.push([sg.t, ...p.slice(1).flat()]);
+  }
+  return out;
+}
+
+const transpose = (els: El[]): El[] => els.map((e) => [e[0], ...(() => { const v = e.slice(1) as number[]; const o: number[] = []; for (let q = 0; q < v.length; q += 2) o.push(v[q + 1], v[q]); return o; })()]);
+
+/** The four corners for a w×h rect at radius r, from the probe grid (wide rects directly; tall rects by transposition). */
+function gridCorners(w: number, h: number, r: number): Record<Corner, El[]> | null {
+  const kx = w / 2 / r; const ky = h / 2 / r;
+  if (ky <= kx) return interpolate(kx, ky);
+  // Tall: transpose of the wide rect (h × w). Its TR ↔ wide BL, BR ↔ BR, BL ↔ TR, TL ↔ TL, each traversed in reverse.
+  const wide = interpolate(ky, kx);
+  if (!wide) return null;
+  return { tr: reverseCorner(transpose(wide.bl)), br: reverseCorner(transpose(wide.br)), bl: reverseCorner(transpose(wide.tr)), tl: reverseCorner(transpose(wide.tl)) };
 }
 
 /**
@@ -73,9 +100,9 @@ export function continuousRoundedRectPath(x: number, y: number, w: number, h: nu
   const half = Math.min(w, h) / 2;
   if (r * CONTINUOUS_EXTENT > half) {
     const rr = Math.min(r, half);
-    const tr = gridCorner(w / 2 / rr, h / 2 / rr);
-    if (!tr) return circularRoundedRectPath(x, y, w, h, rr, corners);
-    return gridPath(x, y, w, h, rr, tr, corners);
+    const cs = gridCorners(w, h, rr);
+    if (!cs) return circularRoundedRectPath(x, y, w, h, rr, corners);
+    return gridPath(x, y, w, h, rr, cs, corners);
   }
 
   const TL = (X: number, Y: number) => `${fmt(x + X * r)} ${fmt(y + Y * r)}`;
@@ -117,33 +144,28 @@ export function continuousRoundedRectPath(x: number, y: number, w: number, h: nu
   return d.join('');
 }
 
-/** Assemble a full path from an interpolated top-right corner (applied to all four corners by symmetry). */
-function gridPath(x: number, y: number, w: number, h: number, r: number, tr: number[][], corners: number): string {
-  // Top-right corner traverses along the top edge then down; mirror for the others.
-  const map = (sx: number, sy: number, ox: number, oy: number, swapXY: boolean) => (X: number, Y: number) => {
-    const [u, v] = swapXY ? [Y, X] : [X, Y];
-    return `${fmt(ox + sx * u * r)} ${fmt(oy + sy * v * r)}`;
+/** Assemble a path from four per-corner element lists (each in its corner's local frame). */
+function gridPath(x: number, y: number, w: number, h: number, r: number, cs: Record<Corner, El[]>, corners: number): string {
+  const frames: Record<Corner, (X: number, Y: number) => string> = {
+    tr: (X, Y) => `${fmt(x + w - X * r)} ${fmt(y + Y * r)}`,
+    br: (X, Y) => `${fmt(x + w - X * r)} ${fmt(y + h - Y * r)}`,
+    bl: (X, Y) => `${fmt(x + X * r)} ${fmt(y + h - Y * r)}`,
+    tl: (X, Y) => `${fmt(x + X * r)} ${fmt(y + Y * r)}`,
   };
-  // For BR/TL we need the corner traversed in the opposite axis order: reuse the TR data with axes swapped.
-  const trF = map(-1, 1, x + w, y, false);   // top-right: X leftwards from maxX, Y down from minY
-  const brF = map(-1, -1, x + w, y + h, false); // bottom-right: point reflection of TR across the horizontal axis, traversed in reverse
-  const blF = map(1, -1, x, y + h, false);  // bottom-left: enters along bottom edge
-  const tlF = map(1, 1, x, y, false);        // top-left: mirror of TR across the vertical axis, traversed in reverse
-  const seg = (f: (X: number, Y: number) => string, el: number[][], reverse: boolean) => {
-    // el = [ [p0], [c1 c2 p1], [p2], [c3 c4 p3], [c5 c6 p4] ] for the canonical TR traversal.
-    const flat: [number, number][] = [];
-    el.forEach((e) => { for (let k = 0; k < e.length; k += 2) flat.push([e[k], e[k + 1]]); });
-    let [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = flat;
-    if (reverse) [p0, c1, c2, p1, p2, c3, c4, p3, c5, c6, p4] = [p4, c6, c5, p3, p2, c4, c3, p1, c2, c1, p0];
-    const P = (p: [number, number]) => f(p[0], p[1]);
-    return `L${P(p0)}C${P(c1)} ${P(c2)} ${P(p1)}L${P(p2)}C${P(c3)} ${P(c4)} ${P(p3)}C${P(c5)} ${P(c6)} ${P(p4)}`;
-  };
+  const emit = (k: Corner) => cs[k].map((e) => {
+    const v = e.slice(1) as number[]; const pts: string[] = [];
+    for (let q = 0; q < v.length; q += 2) pts.push(frames[k](v[q], v[q + 1]));
+    return `${e[0]}${pts.join(' ')}`;
+  }).join('');
   const on = (bit: number) => (corners & bit) !== 0;
-  let d = `M${fmt(on(1) ? x + tr[0][0] * r : x)} ${fmt(y)}`;
-  d += on(2) ? seg(trF, tr, false) : `L${fmt(x + w)} ${fmt(y)}`;
-  d += on(4) ? seg(brF, tr, true) : `L${fmt(x + w)} ${fmt(y + h)}`;
-  d += on(8) ? seg(blF, tr, false) : `L${fmt(x)} ${fmt(y + h)}`;
-  d += on(1) ? seg(tlF, tr, true) : '';
+  // UIKit moves to TOP_LEFT(1.52866483, 0) even when the corner is clamped, and in the
+  // clamped regime the TL curve ends short of that point, so close it with a line.
+  const start = on(1) ? frames.tl(1.52866483, 0) : `${fmt(x)} ${fmt(y)}`;
+  let d = `M${start}`;
+  d += on(2) ? emit('tr') : `L${fmt(x + w)} ${fmt(y)}`;
+  d += on(4) ? emit('br') : `L${fmt(x + w)} ${fmt(y + h)}`;
+  d += on(8) ? emit('bl') : `L${fmt(x)} ${fmt(y + h)}`;
+  d += on(1) ? `${emit('tl')}L${start}` : '';
   return `${d}Z`;
 }
 

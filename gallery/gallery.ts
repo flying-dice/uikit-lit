@@ -1,5 +1,6 @@
 import { html, render, nothing } from 'lit';
 import '../src/index.js';
+import fidelity from './fidelity.json';
 import {
   colorNames, colorVar, textStyles, metricsProvenance, blurEffectStyles,
   menu, action, UIButtonConfiguration,
@@ -253,10 +254,21 @@ function provenance() {
   <div class="card"><table class="prov">${rows.map(([k, v]) => html`<tr><td>${k}</td><td>${v.value}</td><td><span class="tag ${v.source.startsWith('probe') ? 'probe' : v.source.startsWith('EST') ? 'est' : ''}">${v.source}</span></td></tr>`)}</table></div>`;
 }
 
+function fidelityReport() {
+  const data = fidelity as { source?: string; pad?: Record<string, [number | null, number | null]>; phone?: Record<string, [number | null, number | null]> };
+  const rows = Object.entries(data[state.idiom] ?? {}).sort((a, b) => (a[1][0] ?? 99) - (b[1][0] ?? 99));
+  if (!rows.length) return nothing;
+  const cls = (v: number | null) => (v == null ? '' : v <= 1 ? 'probe' : v <= 3 ? '' : 'est');
+  return html`<h2>Fidelity <small>uikit-lit vs UIKit · ${state.idiom}</small></h2>
+  <p class="lead">Pixel mismatch between each UIKit fixture (iOS ${data.source ?? '18'} simulator) and the same fixture rendered by uikit-lit in WebKit, light and dark. Produced by <code>harness/compare.ts</code> on every probe run.</p>
+  <div class="card"><table class="prov"><tr><td><b>fixture</b></td><td><b>light</b></td><td><b>dark</b></td></tr>
+  ${rows.map(([k, [l, d]]) => html`<tr><td>${k}</td><td><span class="tag ${cls(l)}">${l == null ? '–' : `${l}%`}</span></td><td><span class="tag ${cls(d)}">${d == null ? '–' : `${d}%`}</span></td></tr>`)}</table></div>`;
+}
+
 function app() {
   return html`<ui-view override-user-interface-style=${state.dark ? 'dark' : 'light'} .traitOverrides=${{ userInterfaceIdiom: state.idiom }}
       style="display:block;background:var(--ui-color-system-grouped-background);padding:8px 0 40px">
-    ${foundations()}${atoms()}${molecules()}${organisms()}${templates()}${provenance()}
+    ${foundations()}${atoms()}${molecules()}${organisms()}${templates()}${fidelityReport()}${provenance()}
   </ui-view>`;
 }
 

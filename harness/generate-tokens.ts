@@ -389,15 +389,23 @@ for (const idiom of ['pad', 'phone'] as const) {
 
 // Bezier verification data (consumed by tests).
 const bezier = (dumps.pad ?? dumps.phone).bezier;
-// Normalised top-right corner of each grid path: points relative to the (maxX, minY) corner, in units of r.
+// Each grid path's four corners, in UIKit's element order, normalised to the corner's own frame:
+// X = distance from the corner vertex along the horizontal edge (inwards), Y likewise vertically, in units of r.
 const grid = (dumps.pad ?? dumps.phone).bezierGrid;
 const bezierGrid = grid ? {
   ks: grid.ks,
   corners: (grid.paths as any[]).map((p) => {
-    const w = p.width; const r = grid.radius;
-    // Elements 1..6 of UIKit's path are the top edge line + the top-right corner (L C L C C L).
-    const corner = (p.elements as any[]).slice(1, 7).map((e) => [e[0], ...e.slice(1).map((v: number, i: number) => r3((i % 2 === 0 ? (w - v) : v) / r))]);
-    return { kx: p.kx, ky: p.ky, corner };
+    const w = p.width; const h = p.height; const r = grid.radius;
+    const els = p.elements as any[];
+    const norm = (slice: any[], fx: (x: number) => number, fy: (y: number) => number) =>
+      slice.map((e) => [e[0], ...e.slice(1).map((v: number, i: number) => r3((i % 2 === 0 ? fx(v) : fy(v)) / r))]);
+    return {
+      kx: p.kx, ky: p.ky,
+      tr: norm(els.slice(1, 6), (x) => w - x, (y) => y),
+      br: norm(els.slice(6, 11), (x) => w - x, (y) => h - y),
+      bl: norm(els.slice(11, 16), (x) => x, (y) => h - y),
+      tl: norm(els.slice(16, 21), (x) => x, (y) => y),
+    };
   }),
 } : undefined;
 

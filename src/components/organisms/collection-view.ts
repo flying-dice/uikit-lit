@@ -18,6 +18,7 @@ import { ContextConsumer, ContextProvider } from '@lit/context';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
@@ -44,6 +45,35 @@ export class UICollectionView extends UIView {
     :host([scrolls=false]) { overflow: visible; }
     .content { padding-bottom: var(--_bottom, 0); padding-top: var(--_top, 0); }
   `];
+
+  private widthObserver?: ResizeObserver;
+  private observedWidth = 0;
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.widthObserver ??= new ResizeObserver(([entry]) => {
+      this.observedWidth = entry.contentRect.width;
+      this.applyWidthInset();
+    });
+    this.widthObserver.observe(this);
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.widthObserver?.disconnect();
+  }
+
+  /** The section inset tracks the list's own width (layout margins), not the window's. */
+  private applyWidthInset() {
+    if (!this.observedWidth) return;
+    const inset = listInsetForWidth(this.traitCollection.metricIdiom, this.observedWidth);
+    this.style.setProperty('--ui-m-list-inset-grouped-inset', `${inset}px`);
+  }
+
+  protected override layoutSubviews() {
+    super.layoutSubviews();
+    this.applyWidthInset();
+  }
 
   /** -[UICollectionView setEditing:] (UICollectionView.isEditing, iOS 14) */
   setEditing(editing: boolean) { this.isEditing = editing; }

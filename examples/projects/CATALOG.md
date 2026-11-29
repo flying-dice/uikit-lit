@@ -1,0 +1,134 @@
+# UIKit catalog: Projects app vs uikit-lit
+
+Every UIKit API the Projects app uses within the frozen parity scope ([DESIGN.md §0](DESIGN.md)), with its status
+in uikit-lit. It comes from the design's component inventory (§7). Phase 2 of [plan.md](../../plan.md) is done when
+every row the Swift build uses is ✅.
+
+**Status:** ✅ present with UIKit semantics · 🟡 partial (the gap is noted) · ❌ missing · ⏸ deferred by §0 ·
+➖ platform concern, not a kit API (persistence, date formatting, pasteboard)
+
+Screen codes follow DESIGN.md §7: PL Projects List · PE Project Editor · PH Project Home · RC Recent · ST Settings ·
+BL Backlog · BD Board · ID Issue Detail · IE Issue Editor · LP Labels Picker · PT Pages Tree · PG Page · MP Move Page ·
+SR Search · SB sidebar · ALL app-wide.
+
+## Summary
+
+| Area | ✅ | 🟡 | ❌ | ⏸ |
+|---|---|---|---|---|
+| App, scenes, state | 0 | 1 | 2 | 3 |
+| Containers and presentation | 9 | 4 | 2 | 1 |
+| Bars and menus | 7 | 3 | 2 | 3 |
+| Collection views and cells | 5 | 7 | 8 | 1 |
+| Controls, text and services | 6 | 4 | 4 | 1 |
+| **Total** | **27** | **19** | **18** | **9** |
+
+The ❌ rows cluster in four areas, roughly in build order:
+1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
+   sections.
+2. **List interactions:** swipe actions, context menus with previews, drag and drop, reordering.
+3. **Text and input:** `UITextView`, `UIDatePicker`, `UIStackView`, key commands, `UndoManager`.
+4. **View-controller plumbing:** `present(_:animated:)`, `editButtonItem` / `setEditing`,
+   `contentUnavailableConfiguration`, and the accessibility API.
+
+## App, scenes and state (§7.1)
+
+| UIKit API | Used in | Status | Notes / work |
+|---|---|---|---|
+| `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ❌ | Controls handle their own keys; no key-command registry or ⌘ HUD. Add `keyCommands` on view controllers, routed through the responder chain, and a HUD on held ⌘ |
+| `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ❌ | Add `UndoManager` (`registerUndo`, `setActionName`, grouping, `levelsOfUndo`) reachable as `undoManager` from views and controllers, with the standard key commands |
+| `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | 🟡 | `traitCollectionDidChange(previous)` exists on every view; add the iOS 17 registration API |
+| `UIMenuBuilder` main menu | ALL | ⏸ | §0 |
+| `UIWindowScene` state restoration, `NSUserActivity` | ALL | ⏸ | §0 |
+| Multiple scenes | ALL (iPad) | ⏸ | §0 |
+| `UserDefaults`, `Codable` JSON store | ALL | ➖ | Swift: `FileManager` atomic write. Web: IndexedDB, same JSON shape |
+
+## Containers and presentation (§7.2)
+
+| UIKit API | Used in | Status | Notes / work |
+|---|---|---|---|
+| `UITabBarController` `mode = .tabSidebar`, `tabs`, `selectedTab`, `isTabBarHidden` | root | ✅ | `<ui-tab-bar-controller mode selected-tab tab-bar-hidden>` |
+| `UITab` identifier, title, image, subtitle, badgeValue, `preferredPlacement` | Recent, Settings, projects | ✅ | `.sidebarOnly` behaviour to verify |
+| `UITabGroup` | Projects | 🟡 | Has children and `allows-reordering`. Missing `managingNavigationController` (project screens push onto one stack), `sidebarActions` (New Project), and rebuilding children with stable identifiers |
+| `UISearchTab` | Search | ✅ | |
+| Sidebar delegate hooks (item tint, context menu), footer | SB | ❌ | Needed for project icon tints and Edit / Archive from the sidebar |
+| `UINavigationController` push / pop / large titles / toolbar / appearance callbacks | each tab, sheets | ✅ | Appearance callbacks added during dogfooding |
+| `interactivePopGestureRecognizer.isEnabled` | PG edit | 🟡 | Edge swipe always on; add a switch |
+| `UIViewController.present(_:animated:)` / `dismiss(animated:)` | IE, PE, LP, MP, alerts | ❌ | Presented views exist (`<ui-sheet>`, `<ui-popover>`, `<ui-alert-controller>` with `present()`). Missing the controller-level API that wraps a view controller in the right presentation |
+| `UISheetPresentationController` detents, grabber, selected detent | IE, PE, LP, MP | ✅ | `prefersScrollingExpandsWhenScrolledToEdge` to verify |
+| `modalPresentationStyle` `.pageSheet` / `.formSheet` | IE, PE, MP | ✅ | |
+| `UIPopoverPresentationController` (source view / item, adaptive sheet in compact) | LP, action sheets | ✅ | `adaptiveSheetPresentationController.detents` to verify |
+| `isModalInPresentation` | IE, PE | ✅ | |
+| `presentationControllerDidAttemptToDismiss(_:)` | IE, PE | 🟡 | Swipe-down is blocked when modal, but no attempt event to hook the discard action sheet |
+| `UIAlertController` `.alert` with text field, `preferredAction`; `.actionSheet` as a popover on iPad | ST, PT, ID, IE | ✅ | |
+| Child view-controller containment (reader ⇄ editor cross-dissolve) | PG | 🟡 | DOM append works; no `addChild` / `transition(from:to:)` API |
+| `UIActivityViewController` | share, export | ⏸ | §0 |
+| `UISplitViewController` | — | ➖ | Not used by the design (D3). Present in the kit; the simulator's Settings uses it |
+
+## Bars and menus (§7.3)
+
+| UIKit API | Used in | Status | Notes / work |
+|---|---|---|---|
+| `UINavigationItem` title, `largeTitleDisplayMode`, `hidesBackButton`, `prompt`, `titleView` | all | ✅ | |
+| `UINavigationItem.searchController`, `hidesSearchBarWhenScrolling`, stacked placement | SR, LP | 🟡 | Search bar slots into the bar. Missing `UISearchController` behaviour (activation, Cancel, results updating, scope bar on activation); field inset is 8 pt where UIKit aligns it with the large title |
+| `UIBarButtonItem` system items | PL, PT, ID, editors | ✅ | |
+| `UIBarButtonItem` image + `menu` (tap shows the menu) | PL, PH, ID, PG, BL, BD | ✅ | |
+| `UIBarButtonItem(primaryAction:menu:)` (tap acts, long-press shows the menu) | BL | 🟡 | To verify the long-press path |
+| `editButtonItem` + `setEditing(_:animated:)` | PT, PG, BL | ❌ | Collection view has `editing`; add the controller-level editing state, `editButtonItem` (Edit ⇄ Done), and propagation to lists |
+| Title-only items, `flexibleSpace` | BL, PG | ✅ | |
+| `UIToolbar` (navigation toolbar) | BL edit | ✅ | |
+| `UIMenu` / `UIAction`: inline, single selection, destructive, disabled, `keepsMenuPresented`, `state` | ALL | ✅ | |
+| `UIDeferredMenuElement.uncached` | assignee menus | ❌ | Small: resolve the menu when it opens |
+| `UIContextMenuConfiguration` (`previewProvider`, `actionProvider`, commit) | PL, PH, RC, BL, BD, PT, SR, SB | 🟡 | `<ui-menu>` presents menus in the context-menu style. Missing the long-press interaction on cells and views, the preview, and the commit callback |
+| `UISegmentedControl` with actions | IE, BD compact title | ✅ | |
+| `titleMenuProvider`, `renameDelegate`, `.editor` centre items | PG | ⏸ | §0 |
+| Formatting bar (`inputAccessoryView`, `inputAssistantItem`) | IE, PG | ⏸ | §0 |
+| `UIBarButtonItemGroup` | PG | ⏸ | Only for deferred centre items |
+
+## Collection views and cells (§7.4)
+
+| UIKit API | Used in | Status | Notes / work |
+|---|---|---|---|
+| `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | ❌ | Today the app renders cells as templates. Add an ID-keyed data source that renders through cell registrations and diffs snapshots, so the web code has the same shape as Swift |
+| `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ❌ | Pairs with the data source |
+| `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
+| `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ❌ | Lists exist as a fixed list layout. The board needs sections of column cells with orthogonal scrolling (`.groupPagingCentered` on iPhone, side by side on iPad) and inner collection views |
+| `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | |
+| `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ❌ | Swipe to reveal, full swipe performs the first action, destructive style |
+| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | Inset tracks list width; `.readableContent` and orthogonal scrolling missing |
+| `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ❌ | With the compositional layout |
+| `NSCollectionLayoutDecorationItem.background` | PE grids | ❌ | |
+| `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
+| `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | Accessories render. Their interactions are separate rows: reorder, delete-when-editing |
+| `.reorder` accessory + reordering interaction | PL, BL, PT | 🟡 | Accessory renders; no reordering |
+| `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | 🟡 | Editing toggles selection; check the toolbar flow end to end |
+| `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | 🟡 | Custom content goes in through slots; no `UIContentConfiguration` / `UIContentView` API |
+| `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | 🟡 | Styles and image properties ✅ (image properties added during dogfooding). `textProperties` overrides missing (ID title `.title2`) |
+| `UIListContentView` standalone | PH | ✅ | |
+| `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | 🟡 | `cell-background-color` only |
+| `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ❌ | In-app drag and drop between and within collection views, with insertion indicators and lift previews |
+| `collectionView(_:performPrimaryActionForItemAt:)` | lists, BD | ❌ | Small: an activation event without persistent selection |
+| Single selection by default | lists | ✅ | Added during dogfooding |
+| Spring loading, multiple-selection pan | PT, BL | ⏸ | §0 |
+
+## Controls, text and system services (§7.5)
+
+| UIKit API | Used in | Status | Notes / work |
+|---|---|---|---|
+| `UIContentUnavailableConfiguration` `.empty()` / `.search()` with button; `contentUnavailableConfiguration` on controllers | PL, RC, BL, BD, PT, PG, SR, ST, LP | 🟡 | `<ui-content-unavailable-view>` with text, secondary text and button. Missing the controller property and `.search()` preset |
+| `UIContentUnavailableView` as a collection view's `backgroundView` | BD | 🟡 | View exists; no `backgroundView` slot |
+| `UISearchBar` scopes | SR | ✅ | `scope-button-titles`, `selectedScopeButtonIndexDidChange` |
+| `UITextView` (editable / selectable, attributed text, links, non-scrolling in cells) | ID, IE, PG | ❌ | Needs multi-line editing, attributed (markdown-rendered) display, link activation and self-sizing |
+| `UITextField` placeholder, autocapitalization, return key, clear button | PE, IE, BL, alerts | ✅ | |
+| `UIDatePicker` `.compact` and `.inline`, `.date` mode | ID, IE | ❌ | |
+| `UISwitch`, `UIButton.Configuration` (`.plain`, `.filled`), `UIProgressView` | IE, BD, ID, PH | ✅ | |
+| `UILabel` text style, colour, lines | ALL | ✅ | |
+| `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | Hierarchical rendering 🟡 (renders monochrome) |
+| `UIStackView` | BD cards, PE, PH | ❌ | Needed so custom content views build layout without CSS: axis, spacing, alignment, distribution |
+| Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
+| `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
+| Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ❌ | Components use ARIA internally; no UIKit-named API on `UIView`, and no custom actions |
+| `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | 🟡 | App-level renderer on both sides. The web side needs `UITextView.attributedText` to display it |
+| `UIGraphicsImageRenderer` (project tiles, avatars) | PL, PE, PH, SB | ➖ | Web: SVG data URLs, as the Settings icons do |
+| `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | Web: `navigator.clipboard`, `window.open`, `Intl` |
+| `UIKeyboardLayoutGuide`, `keyboardDismissMode` | BL, IE, PG | ➖ | No software keyboard in the simulator |
+| `UIFindInteraction`, search tokens, `UIFeedbackGenerator`, `UIPointerInteraction`, focus system | PG, SR, BD, ALL | ⏸ | §0 |

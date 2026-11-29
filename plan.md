@@ -49,10 +49,11 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
 ## Phases
 
 ### 0. Spec → catalog
-- [ ] Independent design round, from Apple's guidelines, written to `examples/projects/DESIGN.md` (in progress)
-- [ ] Review and freeze the spec (MVP scope, data model, screens, wireframes, seed data)
-- [ ] Turn the design's component inventory into `CATALOG.md`, marking each UIKit API present / partial / missing in
-      the kit
+- [x] Independent design round, from Apple's guidelines, written to `examples/projects/DESIGN.md`
+- [x] Review and freeze the spec: DESIGN.md §0 freezes M0–M5 without cut-line items, plus the core of M6, and lists
+      what's deferred on both platforms
+- [x] Turn the design's component inventory into `examples/projects/CATALOG.md`: 27 present, 19 partial, 18 missing,
+      9 deferred
 
 **Exit:** spec frozen; catalog lists every API with its status.
 
@@ -130,4 +131,4 @@ Expected work, confirmed against the catalog in phase 0:
 - Kit fixes from dogfooding so far (see `examples/DOGFOODING.md`): `viewDidLoad` and appearance callbacks, container
   accessors, `showDetailViewController`, cell image properties, single selection, and the spring easing bug that broke
   every navigation push.
-- Design round in progress.
+- Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md). Next: phase 1, the Swift reference app.

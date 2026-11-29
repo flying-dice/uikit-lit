@@ -30,6 +30,37 @@ Projects is a project tracker and wiki in one app: issues on a board and a ranke
 
 ---
 
+## 0. Parity build scope (frozen 2026-11-29)
+
+This spec drives two builds that are compared row by row: UIKit and uikit-lit. For that comparison, the scope is
+frozen at **milestones M0–M5 without their cut-line items, plus the core of M6**. Both builds follow this section where
+it differs from the rest of the document. Status per API is tracked in [`CATALOG.md`](CATALOG.md).
+
+**In scope**
+- **M0–M5:** store and seed, shell and navigation, issues, board, pages, and search, minus every item marked
+  *(cut line)*.
+- **From M6:** key commands with the iPad ⌘ discoverability HUD; Dynamic Type up to AX5; dark mode and Increase
+  Contrast; VoiceOver labels, values, headings, and the custom-action twin of every drag.
+
+**Deferred on both platforms** (recorded as *deferred*, not as gaps)
+
+| Deferred | Instead |
+|---|---|
+| Multiple windows, Open in New Window, `NSUserActivity` state restoration across launches | One window. Drafts live in memory only |
+| Main menu (`UIMenuBuilder`) | Key commands on view controllers feed the ⌘ HUD |
+| Focus groups, Full Keyboard Access audit, `UIFocusHaloEffect` | Default focus behaviour |
+| `UIFindInteraction` (find and replace in pages) | — |
+| Dragging into or out of other apps; spring loading; iPhone edge auto-paging while dragging | In-app drag and drop between and within lists and board columns |
+| Tab customization (`customizationIdentifier`, pinning projects into the floating bar) | Projects stay in the sidebar group |
+| `titleMenuProvider` + `renameDelegate`; iPad `.editor` style with centre undo | Rename Page through an alert with a text field |
+| Formatting bar (`inputAccessoryView` / `inputAssistantItem`) | Plain markdown editing |
+| `UIActivityViewController` (Share, Export Data) | Copy as Markdown to the pasteboard |
+| Search tokens and suggestions; multi-item context menus; VoiceOver drag/drop descriptors | Scopes, recent searches; single-item context menus; custom actions |
+| Haptics (`UIFeedbackGenerator`), pointer effects (`UIPointerInteraction`) | Swift keeps whatever the system gives for free; the web build has none |
+
+**Parity rules** (from [`plan.md`](../../plan.md)): the web build mirrors the Swift build file for file. It uses only
+kit APIs, and writes no CSS except where the Swift build has the same explicit layout or appearance call (§1.6).
+
 ## 1. Principles and scope
 
 ### 1.1 Principles

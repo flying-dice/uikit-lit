@@ -12,7 +12,7 @@ import { define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSTextAlignment } from '../../foundation/geometry.js';
 import { fontDeclarations } from '../shared.js';
-import type { UIFont } from '../../foundation/font.js';
+import { UIFont } from '../../foundation/font.js';
 import '../../foundation/shape.js';
 import './image-view.js';
 
@@ -56,6 +56,7 @@ export class UITextField extends UIControl {
     autocapitalizationType: { attribute: 'autocapitalization-type' },
     autocorrectionType: { attribute: 'autocorrection-type' },
     clearsOnBeginEditing: { type: Boolean, attribute: 'clears-on-begin-editing' },
+    adjustsFontForContentSizeCategory: { type: Boolean, attribute: 'adjusts-font-for-content-size-category' },
     spellCheckingType: { attribute: 'spell-checking-type' },
     isEditing: { type: Boolean, attribute: 'editing', reflect: true },
   };
@@ -76,6 +77,8 @@ export class UITextField extends UIControl {
   /** UITextInputTraits.spellCheckingType */
   spellCheckingType: 'default' | 'no' | 'yes' = 'default';
   clearsOnBeginEditing = false;
+  /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the field's content size category. */
+  adjustsFontForContentSizeCategory = false;
   /** UITextField.delegate */
   delegate: UITextFieldDelegate | null = null;
   isEditing = false;
@@ -144,7 +147,8 @@ export class UITextField extends UIControl {
   }
 
   protected inputStyle() {
-    return `${fontDeclarations(this.font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};text-align:${textAlignCSS(this.textAlignment)}`;
+    const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
+    return `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};text-align:${textAlignCSS(this.textAlignment)}`;
   }
 
   protected override render() {

@@ -10,7 +10,7 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
 import { fontDeclarations } from '../shared.js';
-import type { UIFont } from '../../foundation/font.js';
+import { UIFont } from '../../foundation/font.js';
 
 export class UILabel extends UIView {
   static override properties = {
@@ -22,6 +22,7 @@ export class UILabel extends UIView {
     lineBreakMode: { attribute: 'line-break-mode' },
     numberOfLines: { type: Number, attribute: 'number-of-lines' },
     isEnabled: { type: Boolean, attribute: 'is-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    adjustsFontForContentSizeCategory: { type: Boolean, attribute: 'adjusts-font-for-content-size-category' },
   };
 
   text: string | null = null;
@@ -32,6 +33,11 @@ export class UILabel extends UIView {
   lineBreakMode: NSLineBreakMode = 'byTruncatingTail';
   numberOfLines = 1;
   isEnabled = true;
+  /**
+   * UIContentSizeCategoryAdjusting.adjustsFontForContentSizeCategory: a font from UIFontMetrics.scaledFont(for:) is
+   * scaled again for the label's content size category. (Text-style fonts always follow Dynamic Type here.)
+   */
+  adjustsFontForContentSizeCategory = false;
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; min-width: 0; }
@@ -47,7 +53,8 @@ export class UILabel extends UIView {
     const ellipsis = truncates ? 'ellipsis' : 'clip';
     const lines = this.numberOfLines;
     const cls = lines === 1 ? 'text single' : lines > 1 ? 'text multi' : 'text';
-    const style = `${fontDeclarations(this.font)} color:${color}; text-align:${textAlignCSS(this.textAlignment)};`
+    const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
+    const style = `${fontDeclarations(font)} color:${color}; text-align:${textAlignCSS(this.textAlignment)};`
       + `text-overflow:${ellipsis};` + (lines > 1 ? `-webkit-line-clamp:${lines};` : '')
       + (this.lineBreakMode === 'byCharWrapping' ? 'word-break: break-all;' : '')
       + (this.lineBreakMode === 'byTruncatingHead' ? 'direction: rtl; text-align: end;' : '');

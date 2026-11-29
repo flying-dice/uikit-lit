@@ -24,6 +24,13 @@ export class UIFont {
   ) {}
   /** Monospaced (tabular) digits: monospacedDigitSystemFont, or withMonospacedDigits(). */
   monospacedDigits = false;
+  /** Set by UIFontMetrics.scaledFont(for:): the text style and unscaled size it scales, so views with
+   *  adjustsFontForContentSizeCategory can re-scale it for their own content size category. */
+  scaling: { textStyle: UIFontTextStyle; pointSize: number } | null = null;
+  /** The font for a trait collection: a UIFontMetrics-scaled font scaled again for `traits`, else this font. */
+  adjusted(traits: UITraitCollection): UIFont {
+    return this.scaling ? new UIFontMetrics(this.scaling.textStyle).scaledFont(this.withSize(this.scaling.pointSize), traits) : this;
+  }
   #derive(f: UIFont): UIFont { f.monospacedDigits = this.monospacedDigits; return f; }
   /** The same font with monospaced digits (UIFontDescriptor's monospaced-number feature). */
   withMonospacedDigits(): UIFont { const f = this.#derive(this.withSize(this.pointSize)); f.monospacedDigits = true; return f; }
@@ -103,7 +110,9 @@ export class UIFontMetrics {
   }
   /** -[UIFontMetrics scaledFontForFont:compatibleWithTraitCollection:] */
   scaledFont(font: UIFont, traits: UITraitCollection = UITraitCollection.current): UIFont {
-    return font.withSize(Math.round(this.scaledValue(font.pointSize, traits) * 100) / 100);
+    const scaled = font.withSize(Math.round(this.scaledValue(font.pointSize, traits) * 100) / 100);
+    scaled.scaling = { textStyle: this.textStyle, pointSize: font.pointSize };
+    return scaled;
   }
 }
 

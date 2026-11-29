@@ -71,6 +71,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 61 | `navigationController?.presentationController?.delegate = self` with `presentationControllerDidAttemptToDismiss(_:)`; `presentingViewController?.undoManager` | A `didAttemptToDismiss` DOM event on the sheet only; `presentingViewController` typed `HTMLElement` | `presentationController` with `UIAdaptivePresentationControllerDelegate` (did attempt / did dismiss); `presentingViewController` is a `UIView` |
 | 62 | `backingView.isHidden = true`; `layer.cornerRadius = 10; layer.cornerCurve = .continuous` | The `hidden` attribute; corner properties on the view itself | `UIView.isHidden` and a `layer` facade (`cornerRadius`, `cornerCurve`, `masksToBounds`) |
 | 63 | `layout.register(GroupedBackgroundView.self, forDecorationViewOfKind:)` with a `UICollectionReusableView` subclass | No reusable view class; every decoration drew a built-in shape, inset from the collection view edge | `UICollectionReusableView`; registered decoration views drawn per section, inset from the content-insets reference |
+| 64 | `label.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: …)` with `adjustsFontForContentSizeCategory = true` | No such property; a scaled font kept the size of the traits it was made with | The property on labels and text fields; scaled fonts re-scale for the view's content size category |
 
 ## Open gaps
 

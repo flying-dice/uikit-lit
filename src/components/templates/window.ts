@@ -275,7 +275,9 @@ export class UIWindow extends UIView {
     const { width, height } = this.screenSize;
     const s = this.safeAreaInsets;
     if (this.device) { this.style.width = `${width}px`; this.style.height = `${height}px`; }
-    if (this.device) this.style.borderRadius = `${devices[this.device].cornerRadius}px`;
+    // The display's rounded corners belong to the device frame; a window drawn without system chrome (the harness, like
+    // UIKit's drawHierarchy snapshots) is square.
+    this.style.borderRadius = this.device && this.drawsSystemChrome ? `${devices[this.device].cornerRadius}px` : '';
     this.style.setProperty('--ui-safe-area-top', `${s.top}px`);
     this.style.setProperty('--ui-safe-area-bottom', `${s.bottom}px`);
     this.style.setProperty('--ui-safe-area-left', `${s.left}px`);

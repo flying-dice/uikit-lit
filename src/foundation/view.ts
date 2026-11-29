@@ -159,11 +159,12 @@ export class UIView extends LitElement {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    if (changed.has('backgroundColor')) {
+    // Only touch inline styles this view owns: components may paint their own host background.
+    if (changed.has('backgroundColor') && (this.backgroundColor || changed.get('backgroundColor'))) {
       if (this.backgroundColor) this.style.backgroundColor = cssColor(this.backgroundColor);
       else this.style.removeProperty('background-color');
     }
-    if (changed.has('alpha')) {
+    if (changed.has('alpha') && (this.alpha !== 1 || changed.get('alpha') !== undefined)) {
       if (this.alpha !== 1) this.style.opacity = String(this.alpha);
       else this.style.removeProperty('opacity');
     }

@@ -123,7 +123,8 @@ export function lookupSymbol(name: string): SymbolGlyph | undefined {
   const g = registry.get(name) ?? registry.get(n) ?? providers.map((p) => p(name)).find(Boolean) ?? builtinSymbols[n];
   if (!g) return undefined;
   const box = probeBoxes[name] ?? probeBoxes[n];
-  return box ? { ...g, width: box[0], height: box[1] } : g;
+  // Keep the drawing's own coordinate space; only the rendered box takes UIKit's measured size.
+  return box ? { ...g, viewBox: g.viewBox ?? `0 0 ${g.width} ${g.height}`, width: box[0], height: box[1] } : g;
 }
 
 export const isStandIn = (name: string) => !registry.has(name) && !registry.has(aliases[name] ?? name);

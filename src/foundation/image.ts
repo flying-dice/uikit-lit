@@ -88,7 +88,7 @@ export class UIImage {
     const viewBox = glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
     const inner = glyph.svg ?? glyph.draw(standInStroke[weight]);
     return {
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${inner}</svg>`,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${inner}</svg>`,
       width, height,
     };
   }

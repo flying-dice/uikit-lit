@@ -13,7 +13,7 @@ import { define } from '../../foundation/view.js';
 import { materialCSS } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
-import { setMenuPresenter, type UIMenu, type UIMenuAction, type UIMenuElement } from '../../foundation/menu.js';
+import { setMenuPresenter, resolveDeferredElements, type UIMenu, type UIMenuAction, type UIMenuElement } from '../../foundation/menu.js';
 import { styleFont } from '../shared.js';
 import { UIPresentedView } from './presentation.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
@@ -95,7 +95,8 @@ export class UIMenuView extends UIPresentedView {
         if (open) out.push(html`<div class="sub">${this.renderElements(e.children, e, depth + 1)}</div>`);
         return;
       }
-      if (e.isHidden) return;
+      // Deferred elements are resolved before presentation (resolveDeferredElements).
+      if (e.kind === 'deferred' || e.isHidden) return;
       out.push(html`<button class="row ${e.isDestructive ? 'destructive' : ''}" ?disabled=${e.isDisabled} @click=${() => this.choose(e, parent)}>
         ${anyChecked ? html`<span class="check">${e.state === 'on' ? html`<ui-image-view image="checkmark" point-size="15" symbol-weight="semibold" tint-color=${e.isDestructive ? 'systemRed' : 'label'}></ui-image-view>` : nothing}</span>` : nothing}
         <span class="text"><span>${e.title}</span>${e.subtitle ? html`<span class="subtitle">${e.subtitle}</span>` : nothing}</span>
@@ -155,7 +156,8 @@ setMenuPresenter((menu, source, options) => {
   const win = source.closest('ui-window') ?? (source.getRootNode() as ShadowRoot).host?.closest?.('ui-window') ?? document.body;
   const el = document.createElement('ui-menu') as UIMenuView;
   el.dataset.transient = 'true';
-  el.menu = menu;
+  const resolve = () => { el.menu = resolveDeferredElements(menu, resolve); };
+  resolve();
   el.source = source;
   if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
   if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }

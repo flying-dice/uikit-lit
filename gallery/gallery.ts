@@ -100,7 +100,7 @@ function molecules() {
         <ui-collection-view-list-cell text="checkmark" accessories="checkmark"></ui-collection-view-list-cell>
         <ui-collection-view-list-cell text="detail" accessories="detail"></ui-collection-view-list-cell>
       </ui-list-section></ui-collection-view></div>
-    <div class="card" style="padding:0;overflow:hidden"><ui-collection-view list-appearance="insetGrouped" scrolls="false" editing>
+    <div class="card" style="padding:0;overflow:hidden"><ui-collection-view list-appearance="insetGrouped" scrolls="false" editing allows-multiple-selection-during-editing>
       <ui-list-section header="Editing accessories">
         <ui-collection-view-list-cell text="delete + reorder" accessories="delete reorder"></ui-collection-view-list-cell>
         <ui-collection-view-list-cell text="insert" accessories="insert"></ui-collection-view-list-cell>

@@ -64,6 +64,8 @@ export interface UICollectionViewDelegate {
   didSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionView(_:didDeselectItemAt:) */
   didDeselectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+  /** collectionView(_:performPrimaryActionForItemAt:): tap or keyboard activation, whether or not selection changes. */
+  performPrimaryActionForItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionView(_:contextMenuConfigurationForItemsAt:point:): long-press or right-click on items. */
   contextMenuConfigurationForItemsAt?(collectionView: UICollectionView, indexPaths: IndexPath[], point: { x: number; y: number } | null): UIContextMenuConfiguration | null;
   /** collectionView(_:willPerformPreviewActionForMenuWith:animator:): the preview was tapped. */
@@ -79,6 +81,9 @@ export class UICollectionView extends UIView {
     isEditing: { type: Boolean, attribute: 'editing' },
     scrolls: { type: Boolean, converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     allowsMultipleSelection: { type: Boolean, attribute: 'allows-multiple-selection' },
+    allowsSelection: { type: Boolean, attribute: 'allows-selection', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    allowsSelectionDuringEditing: { type: Boolean, attribute: 'allows-selection-during-editing' },
+    allowsMultipleSelectionDuringEditing: { type: Boolean, attribute: 'allows-multiple-selection-during-editing' },
   };
   listAppearance: UICollectionLayoutListAppearance = 'insetGrouped';
   showsSeparators = true;
@@ -87,6 +92,11 @@ export class UICollectionView extends UIView {
   scrolls = true;
   /** UICollectionView.allowsMultipleSelection: when false (the default), selecting a cell deselects the others. */
   allowsMultipleSelection = false;
+  /** UICollectionView.allowsSelection: when false, taps don't select (performPrimaryActionForItemAt still fires). */
+  allowsSelection = true;
+  /** UICollectionView.allowsSelectionDuringEditing / allowsMultipleSelectionDuringEditing */
+  allowsSelectionDuringEditing = false;
+  allowsMultipleSelectionDuringEditing = false;
 
   static CellRegistration = UICollectionViewCellRegistration;
   static SupplementaryRegistration = UICollectionViewSupplementaryRegistration;
@@ -179,9 +189,18 @@ export class UICollectionView extends UIView {
     const cell = (e as CustomEvent<{ cell?: UICollectionViewListCell }>).detail?.cell;
     if (!cell || cell.closest('ui-collection-view') !== this) return;
     const indexPath = this.indexPathForCell(cell);
-    if (indexPath && this.delegate?.shouldSelectItemAt && !this.delegate.shouldSelectItemAt(this, indexPath)) { cell.isSelected = false; return; }
-    if (!this.allowsMultipleSelection && !this.isEditing) for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
-    if (indexPath) this.delegate?.didSelectItemAt?.(this, indexPath);
+    const selects = this.isEditing ? (this.allowsSelectionDuringEditing || this.allowsMultipleSelectionDuringEditing) : this.allowsSelection;
+    if (!selects || (indexPath && this.delegate?.shouldSelectItemAt && !this.delegate.shouldSelectItemAt(this, indexPath))) {
+      cell.isSelected = false;
+      if (indexPath && !this.isEditing) this.delegate?.performPrimaryActionForItemAt?.(this, indexPath);
+      return;
+    }
+    const multiple = this.isEditing ? this.allowsMultipleSelectionDuringEditing : this.allowsMultipleSelection;
+    if (!multiple) for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
+    if (indexPath) {
+      this.delegate?.didSelectItemAt?.(this, indexPath);
+      if (!this.isEditing) this.delegate?.performPrimaryActionForItemAt?.(this, indexPath);
+    }
   };
 
   private onDeselect = (e: Event) => {

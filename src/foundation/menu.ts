@@ -73,11 +73,48 @@ export class UIMenu {
   get isSingleSelection() { return this.options.includes('singleSelection'); }
   /** UIMenu.selectedElements */
   get selectedElements(): UIMenuAction[] {
-    return this.children.flatMap((c) => (c.kind === 'action' ? (c.state === 'on' ? [c] : []) : c.displaysInline ? c.selectedElements : []));
+    return this.children.flatMap((c) => (c.kind === 'action' ? (c.state === 'on' ? [c] : []) : c.kind === 'menu' && c.displaysInline ? c.selectedElements : []));
   }
 }
 
-export type UIMenuElement = UIMenu | UIMenuAction;
+/**
+ * UIDeferredMenuElement: children supplied when the menu opens. `new UIDeferredMenuElement(provider)` loads once and
+ * caches; `UIDeferredMenuElement.uncached(provider)` asks every time (e.g. an Assignee menu that tracks People).
+ */
+export class UIDeferredMenuElement {
+  readonly kind = 'deferred' as const;
+  #cache: UIMenuElement[] | null = null;
+  constructor(readonly provider: (completion: (elements: UIMenuElement[]) => void) => void, readonly isCached = true) {}
+  static uncached(provider: (completion: (elements: UIMenuElement[]) => void) => void) { return new UIDeferredMenuElement(provider, false); }
+
+  /** @internal The elements now (null while an asynchronous provider is pending; `onLoad` fires when it completes). */
+  load(onLoad: () => void): UIMenuElement[] | null {
+    if (this.isCached && this.#cache) return this.#cache;
+    let now: UIMenuElement[] | null = null;
+    let sync = true;
+    this.provider((elements) => {
+      if (this.isCached) this.#cache = elements;
+      if (sync) now = elements; else { pending.set(this, elements); onLoad(); }
+    });
+    sync = false;
+    return now ?? pending.get(this) ?? null;
+  }
+}
+const pending = new WeakMap<UIDeferredMenuElement, UIMenuElement[]>();
+
+export type UIMenuElement = UIMenu | UIMenuAction | UIDeferredMenuElement;
+
+/** A copy of `menu` with deferred elements replaced by what they load ("Loading…" while pending). */
+export function resolveDeferredElements(menu: UIMenu, onLoad: () => void): UIMenu {
+  const children = menu.children.flatMap((c): UIMenuElement[] => {
+    if (c.kind === 'deferred') return c.load(onLoad) ?? [new UIMenuAction({ title: 'Loading…', attributes: ['disabled'] })];
+    if (c.kind === 'menu') return [resolveDeferredElements(c, onLoad)];
+    return [c];
+  });
+  const copy = new UIMenu({ title: menu.title, subtitle: menu.subtitle ?? undefined, image: menu.image, identifier: menu.identifier,
+    options: menu.options, preferredElementSize: menu.preferredElementSize, children });
+  return copy;
+}
 
 /** UIAction (UIAction.h): `new UIAction({ title, image, handler })`. The same class menus use (UIMenuAction). */
 export const UIAction = UIMenuAction;

@@ -86,6 +86,8 @@ export class UITabBar extends UIView {
     :host([idiom=pad][inline]) .item { padding-top: max(0px, calc(2 * var(--ui-m-tab-bar-inline-center-y) - var(--ui-m-tab-bar-height))); }
     .title { ${sysFont(10, 'medium')}; white-space: nowrap; }
     :host([inline]) .title { ${sysFont(13, 'medium')}; }
+    /* iPad's titles are footnote Regular (probe: .SFUI-Regular 13), side by side or stacked. */
+    :host([idiom=pad]) .title, :host([idiom=pad][inline]) .title { ${sysFont(13)}; }
     .img { position: relative; display: flex; height: 28px; align-items: center; justify-content: center; }
     :host([inline]) .img { height: auto; }
     .imgbox { position: relative; display: inline-flex; }

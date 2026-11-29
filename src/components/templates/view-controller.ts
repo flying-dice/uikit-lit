@@ -16,6 +16,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 import type { UINavigationController } from './navigation-controller.js';
@@ -29,6 +30,9 @@ import '../molecules/content-unavailable-view.js';
 import type { UIContentUnavailableConfiguration } from '../molecules/content-unavailable-configuration.js';
 import { UINavigationItem } from './navigation-item.js';
 import type { UISearchController } from './search-controller.js';
+
+/** UIContentUnavailableConfigurationState */
+export interface UIContentUnavailableConfigurationState { traitCollection: UITraitCollection; searchText: string | null }
 
 export class UIViewController extends UIView {
   static override properties = {
@@ -126,7 +130,7 @@ export class UIViewController extends UIView {
 
   override connectedCallback() {
     super.connectedCallback();
-    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); }
+    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); this.setNeedsUpdateContentUnavailableConfiguration(); }
   }
 
   /** -[UIViewController viewWillAppear:]: called by containers before the controller becomes visible. */
@@ -176,6 +180,31 @@ export class UIViewController extends UIView {
   /** UIViewController.contentUnavailableConfiguration: an empty state over the content; null hides it. */
   get contentUnavailableConfiguration() { return this.contentUnavailable; }
   set contentUnavailableConfiguration(c: UIContentUnavailableConfiguration | null) { this.contentUnavailable = c; }
+
+  #contentUnavailableUpdatePending = false;
+  /**
+   * updateContentUnavailableConfiguration(using:) (iOS 17): override to set contentUnavailableConfiguration from the
+   * current state. UIKit calls it when the view first lays out, when traits change, and after
+   * setNeedsUpdateContentUnavailableConfiguration().
+   */
+  updateContentUnavailableConfiguration(_state: UIContentUnavailableConfigurationState): void {}
+  /** setNeedsUpdateContentUnavailableConfiguration(): asks for an update before the next frame (coalesced). */
+  setNeedsUpdateContentUnavailableConfiguration() {
+    if (this.#contentUnavailableUpdatePending) return;
+    this.#contentUnavailableUpdatePending = true;
+    queueMicrotask(() => {
+      this.#contentUnavailableUpdatePending = false;
+      this.updateContentUnavailableConfiguration(this.contentUnavailableConfigurationState);
+    });
+  }
+  /** contentUnavailableConfigurationState: the traits (and search text) the configuration is updated for. */
+  get contentUnavailableConfigurationState(): UIContentUnavailableConfigurationState {
+    return { traitCollection: this.traitCollection, searchText: this.navigationItem.searchController?.searchBar.text ?? null };
+  }
+  protected override traitCollectionDidChange(previous: UITraitCollection) {
+    super.traitCollectionDidChange(previous);
+    if (this.didLoadView) this.setNeedsUpdateContentUnavailableConfiguration();
+  }
 
   // ── Presentation (UIViewController.h) ──
   /** UIViewController.modalPresentationStyle */

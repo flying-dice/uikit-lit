@@ -231,7 +231,9 @@ export class UICollectionViewListCell extends UIView {
   override autoLayoutMargins() {
     const row = this.shadowRoot?.querySelector('.row') as HTMLElement | null;
     const cs = row ? getComputedStyle(row) : null;
-    const vertical = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-list-cell-vertical-margin')) || 11;
+    // contentView's vertical layout margins are 8 pt (the 11 pt list-content margin is UIListContentConfiguration's own):
+    // the Swift TextFieldCell (a ≥ 28 pt field pinned to the margins) is 44 pt with its separator, ProjectSummaryCell 76.7 pt.
+    const vertical = 8;
     return { top: vertical, leading: cs ? parseFloat(cs.paddingInlineStart) || 16 : 16, bottom: vertical, trailing: cs ? parseFloat(cs.paddingInlineEnd) || 16 : 16 };
   }
 

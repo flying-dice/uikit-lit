@@ -13,6 +13,9 @@ enum IssueMenu {
         var managePeople: () -> Void
         /// Replaces the immediate delete (Issue Detail confirms first).
         var delete: (() -> Void)?
+        /// Called after a status change instead of the default announcement (the board pages to
+        /// the card and announces its position).
+        var statusChanged: ((IssueStatus) -> Void)?
     }
 
     /// The full menu. `includesMove` adds Move to Top / Bottom (Backlog and Board only).
@@ -23,7 +26,7 @@ enum IssueMenu {
             sections.append(UIAction(title: "Open", image: UIImage(systemName: "arrow.right.circle")) { _ in open() })
         }
         sections.append(UIMenu(options: .displayInline, children: [
-            statusMenu(for: issue, store: store, undoManager: undoManager),
+            statusMenu(for: issue, store: store, undoManager: undoManager, onChange: handlers.statusChanged),
             priorityMenu(for: issue, store: store, undoManager: undoManager),
             assigneeMenu(for: issue, store: store, undoManager: undoManager, managePeople: handlers.managePeople),
         ]))
@@ -69,13 +72,18 @@ enum IssueMenu {
     }
 
     /// `○ To Do  ◐ In Progress  ✓ Done`, single selection, keeping rank (D8).
-    static func statusMenu(for issue: Issue, store: Store, undoManager: UndoManager?, inline: Bool = false) -> UIMenu {
+    static func statusMenu(for issue: Issue, store: Store, undoManager: UndoManager?, inline: Bool = false,
+                           onChange: ((IssueStatus) -> Void)? = nil) -> UIMenu {
         let actions = IssueStatus.allCases.map { status in
             UIAction(title: status.title, image: UIImage(systemName: status.symbolName),
                      state: issue.status == status ? .on : .off) { _ in
                 guard store.issue(issue.id)?.status != status else { return }
                 store.setStatus(status, forIssue: issue.id, undoManager: undoManager)
-                announceMove(of: issue, to: status, store: store)
+                if let onChange {
+                    onChange(status)
+                } else {
+                    announceMove(of: issue, to: status, store: store)
+                }
             }
         }
         return UIMenu(title: "Status", image: UIImage(systemName: issue.status.symbolName),

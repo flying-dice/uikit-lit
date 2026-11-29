@@ -37,7 +37,9 @@ enum InitialsAvatar {
         return UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
             UIColor.tertiarySystemFill.resolvedColor(with: traits).setFill()
             UIBezierPath(ovalIn: bounds).fill()
-            let base = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: traits)
+            // `.caption2` at the default size, scaled with the circle: callers scale `size` for
+            // Dynamic Type, so the initials always fit.
+            let base = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
             let font = UIFont.systemFont(ofSize: base.pointSize * size / baseSize, weight: .semibold)
             let text = NSAttributedString(string: initials, attributes: [
                 .font: font,

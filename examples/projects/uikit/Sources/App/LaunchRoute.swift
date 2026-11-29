@@ -10,7 +10,8 @@ import UIKit
 /// `editor=new|<KEY>`, `push=board|backlog|pages|people|labels|archived`,
 /// `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
 /// `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
-/// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows).
+/// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
+/// `segment=<index>` (a segment of the compact board title).
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -93,6 +94,12 @@ enum LaunchRoute {
                 (viewController.navigationItem.rightBarButtonItems ?? []) + (viewController.navigationItem.leftBarButtonItems ?? [])
             }?.first { $0.accessibilityLabel == value || $0.title == value }
             item?.primaryAction?.performWithSender(nil, target: nil)
+        case "segment":
+            // A tap on a segment of the top screen's segmented title (the compact board).
+            let control = topViewController(root).navigationItem.titleView as? UISegmentedControl
+            let index = Int(value) ?? 0
+            control?.selectedSegmentIndex = index
+            control?.actionForSegment(at: index)?.performWithSender(control, target: nil)
         case "select":
             guard let collectionView = topCollectionView(root) else { break }
             for item in 0..<(Int(value) ?? 1) {

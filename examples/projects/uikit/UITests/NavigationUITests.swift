@@ -20,6 +20,14 @@ final class NavigationUITests: XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "missing \(element)", file: file, line: line)
     }
 
+    /// Swipes a row left until its trailing action shows (a swipe can land mid-animation).
+    private func swipeOpen(_ row: XCUIElement, revealing action: String) {
+        for _ in 0..<3 {
+            row.swipeLeft()
+            if app.buttons[action].firstMatch.waitForExistence(timeout: 1.5) { return }
+        }
+    }
+
     private func back(to title: String) {
         app.navigationBars.buttons[title].firstMatch.tap()
         waitFor(app.navigationBars[title])
@@ -67,7 +75,9 @@ final class NavigationUITests: XCTestCase {
         launch()
         waitFor(app.navigationBars["Projects"])
         app.navigationBars["Projects"].buttons["More"].tap()
-        app.buttons["Settings…"].firstMatch.tap()
+        let settings = app.buttons["Settings…"].firstMatch
+        waitFor(settings)
+        settings.tap()
         waitFor(app.navigationBars["Settings"])
         for (row, title) in [("People", "People"), ("Labels", "Labels"), ("Archived Projects", "Archived Projects")] {
             app.staticTexts[row].firstMatch.tap()
@@ -97,16 +107,18 @@ final class NavigationUITests: XCTestCase {
 
         let row = app.staticTexts["Garden Shed"].firstMatch
         waitFor(row)
-        row.swipeLeft()
+        swipeOpen(row, revealing: "Archive")
         app.buttons["Archive"].firstMatch.tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 3))
 
         app.navigationBars["Projects"].buttons["More"].tap()
-        app.buttons["Archived Projects"].firstMatch.tap()
+        let archivedItem = app.buttons["Archived Projects"].firstMatch
+        waitFor(archivedItem)
+        archivedItem.tap()
         waitFor(app.navigationBars["Archived Projects"])
         let archived = app.staticTexts["Garden Shed"].firstMatch
         waitFor(archived)
-        archived.swipeLeft()
+        swipeOpen(archived, revealing: "Delete")
         app.buttons["Delete"].firstMatch.tap()
         let alert = app.alerts["Delete Garden Shed Permanently?"]
         waitFor(alert)

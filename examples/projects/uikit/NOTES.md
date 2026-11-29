@@ -19,6 +19,7 @@ app into documented states for screenshots and UI tests through the same calls a
 | M0 store and seed | Done: `Store` (one JSON document in `Application Support/Projects/store.json`, atomic writes debounced by 0.5 s, flushed on background, one `Store.didChangeNotification` with a `StoreChange` of IDs), `Rank` (§2.8, with rebalance), undoable commands through `Store.perform(_:undoManager:_:)`, `SeedData` (§9, relative dates). Unit tests in `Tests/`. **The markdown renderer is deferred to M4**, with its tests. |
 | M1 shell and navigation | Done: root tab bar (§3.1), Projects List, Project Home, Recent, Settings (People, Labels, Archived Projects), Project Editor sheet. UI tests in `UITests/` tap through the §3 paths. |
 | M2 issues | Done: IssueRow, Backlog (reorder, quick add, swipes, context menus with previews, filter, multi-select edit mode with toolbar and tab-bar hiding), Issue Detail (pop-ups, compact date picker, plain-text description until the M4 renderer), Issue Editor (segmented controls, inline date, dirty protection), Labels Picker (popover ⇄ sheet, push in the editor). Store commands for every field, rank moves and batches. `IssueCommandTests` and `IssueUITests` cover create, edit, rank, status and delete with undo. |
+| M3 board | Done: `BoardViewController` with the §4.9 compositional layout (compact paging `.groupPagingCentered` with a segmented title that tracks the centred column; three columns side by side in regular; 260 pt columns scrolling when three don't fit; 340 pt at accessibility sizes). `BoardColumnCell` hosts its own vertical collection view, and `IssueCardCell` carries the custom `IssueCardContentConfiguration` / `IssueCardContentView`. Cross-column drag and drop, plus the Status menu, VoiceOver custom actions and ⌥⌘← / ⌥⌘→. `BoardMoveTests` shows every route gives the same data. `BoardUITests` drags a card between columns on iPad and uses the menu route on iPhone. Edge auto-paging (cut line) is not built. |
 
 How undo works: `perform` diffs the document before and after a change. It registers an inverse that restores only the
 entities the step touched, so a non-undoable change made in between (such as `lastViewedAt`) survives an undo. The
@@ -94,6 +95,8 @@ Also found:
   available. Export Data copies the JSON to the pasteboard (§0 defers the share sheet).
 - **Cut by §0 in M2:** the formatting bar (plain markdown editing), Share… (the issue menu has **Copy as Markdown**
   instead), Open in New Window, the multi-item context menu, drag in from and out to other apps, and haptics.
+- The board's keyboard moves (⌥⌘← / ⌥⌘→ / ⌥⌘↑ / ⌥⌘↓) follow the focused card. They can't be UI-tested here: XCUITest
+  drops ⌘ on the iPad simulator. They call the same move functions as the VoiceOver custom actions.
 - Backlog edit mode puts "3 Selected" in the navigation title (the Mail pattern), not in a toolbar label. The toolbar
   has no title area, and on iPhone four items plus a label don't fit.
 - The Issue Editor's Project row (create outside a project) waits for the global ⌘N in M6. Every M2 entry point is
@@ -112,6 +115,21 @@ Also found:
   views switch with appearance and nothing re-renders.
 - `UIListContentView` used on its own in the Project Home summary cell.
 - `UndoManager` with `registerUndo(withTarget:)`, `setActionName` and redo-during-undo semantics.
+- The board's layout: an orthogonal `.groupPagingCentered` section with `visibleItemsInvalidationHandler` driving
+  the segmented title, `scrollToItem(at:at:.centeredHorizontally:)` into an orthogonal section, and item and group
+  sizes from `environment.container.effectiveContentSize`.
+  `NSCollectionLayoutGroup.horizontal(layoutSize:repeatingSubitem:count:)` did **not** size items to fit (each took
+  the full group width), so the side-by-side columns use `.fractionalWidth(1/3)` items with half-gap content insets.
+- Collection views inside collection-view cells (a column per cell, each with its own diffable data source,
+  delegates and drag and drop), all routed to one view controller.
+- Drag and drop between collection views: `itemsForAddingTo` (multi-card drags), `session.localContext` to accept
+  only the board's own cards, `dropSessionDidEnter` / `DidExit` / `DidEnd` for the column tint, preview parameters
+  with a rounded `visiblePath`, and `coordinator.drop(_:toItemAt:)` after the store change.
+- A custom `UIContentConfiguration` whose `updated(for:)` reads the trait collection (accessibility sizes stack the
+  footer), and a `UICollectionViewCell` that rebuilds its background configuration in
+  `updateConfiguration(using:)` for highlight.
+- `UIContentUnavailableView` as a column's `backgroundView`, `accessibilityContainerType = .semanticGroup` with
+  positional announcements, and `focusGroupIdentifier` per column.
 - The responder chain for actions: `undo:` / `redo:` from ⌘Z, `canPerformAction(_:withSender:)`, and screens becoming
   first responder so key commands reach them.
 - `UICellAccessory.popUpMenu` (single-selection menus anchored to a row), `.detail()` (Backlog quick add),

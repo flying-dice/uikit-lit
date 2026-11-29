@@ -63,4 +63,20 @@ final class ScreenshotStatesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 3))
         hold("backlog-swipe-leading")
     }
+
+    func testBoardContextMenu() {
+        open("Board")
+        let card = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "MOB-6,")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        card.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Move to Top"].waitForExistence(timeout: 3))
+        hold("board-context-menu")
+    }
+
+    func testBoardFilterMenu() {
+        open("Board")
+        app.navigationBars.buttons["Filter"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Type"].waitForExistence(timeout: 3))
+        hold("board-filter-menu")
+    }
 }

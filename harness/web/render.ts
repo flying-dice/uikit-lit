@@ -113,7 +113,8 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
     case 'tabBar': {
       const tb = el('ui-tab-bar', { 'selected-index': p.selected ?? 0 });
       for (const d of p.items ?? []) tb.append(el('ui-tab-bar-item', { title: d.title, image: d.image, 'badge-value': d.badge }));
-      node = leaf(tb, W, screenW, true); break;
+      tb.style.setProperty('--ui-safe-area-bottom', '0px');
+      node = leaf(tb, W, screenW); break;
     }
     case 'tabBarController': {
       const tbc = el('ui-tab-bar-controller', { mode: p.mode, '.sidebarHidden': !p.sidebarVisible });

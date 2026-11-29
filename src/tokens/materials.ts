@@ -79,7 +79,11 @@ export function materialRecipe(style: UIBlurEffectStyle, dark: boolean): Materia
  */
 export const BLUR_SIGMA_PER_RADIUS = 1;
 
-export function fitLuminanceCurve(curve: number[], amount: number, add = 0): { a: number; b: number } {
+/**
+ * Weighted least squares: the curve is not monotonic, so the affine fit is anchored where the
+ * material is actually used — near white for light variants (anchor = 1), near black for dark (anchor = 0).
+ */
+export function fitLuminanceCurve(curve: number[], amount: number, add = 0, anchor = 0.5, spread = 0.3): { a: number; b: number } {
   if (curve.length < 2) return { a: 1, b: add };
   const knots = curve.map((v, i) => [i / (curve.length - 1), v] as const);
   const f = (L: number) => {
@@ -89,22 +93,22 @@ export function fitLuminanceCurve(curve: number[], amount: number, add = 0): { a
     }
     return knots[knots.length - 1][1];
   };
-  const n = 64; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  const n = 64; let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
   for (let i = 0; i <= n; i++) {
     const L = i / n;
+    const w = Math.exp(-(((L - anchor) / spread) ** 2));
     const y = (1 - amount) * L + amount * f(L) + add;
-    sx += L; sy += y; sxx += L * L; sxy += L * y;
+    sw += w; sx += w * L; sy += w * y; sxx += w * L * L; sxy += w * L * y;
   }
-  const N = n + 1;
-  const a = (N * sxy - sx * sy) / (N * sxx - sx * sx);
-  return { a, b: (sy - a * sx) / N };
+  const a = (sw * sxy - sx * sy) / (sw * sxx - sx * sx);
+  return { a, b: (sy - a * sx) / sw };
 }
 
 export function materialCSS(style: UIBlurEffectStyle, dark: boolean): { backdrop: string; background: string } {
   const m = materialRecipe(style, dark);
   const parts = [`blur(${Math.round(m.blurRadius * BLUR_SIGMA_PER_RADIUS * 10) / 10}px)`];
   if (m.luminanceCurve && m.luminanceCurve.length >= 2) {
-    const { a, b } = fitLuminanceCurve(m.luminanceCurve, m.luminanceAmount ?? 1, m.brightness ?? 0);
+    const { a, b } = fitLuminanceCurve(m.luminanceCurve, m.luminanceAmount ?? 1, m.brightness ?? 0, dark ? 0 : 1);
     const k = Math.max(0.01, 2 * b + a);
     const c = Math.max(0.01, a / k);
     const sat = Math.min(12, m.saturation / (c * k));

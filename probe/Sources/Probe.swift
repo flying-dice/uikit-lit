@@ -399,7 +399,8 @@ final class Probe {
             }
             t.items = items
             t.selectedItem = items.indices.contains(Int(num(p, "selected") ?? 0)) ? items[Int(num(p, "selected") ?? 0)] : nil
-            return host(t, width: width ?? window.bounds.width, height: nil, atBottom: true)
+            // Off the bottom edge: drawHierarchy omits the home-indicator band, so measure the bar itself.
+            return host(t, width: width ?? window.bounds.width, height: nil, atBottom: false)
         case "tabBarController":
             let tabs = (p["tabs"] as? [[String: Any]] ?? []).enumerated().map { (i, d) -> UITab in
                 let title = d["title"] as? String ?? "Tab"

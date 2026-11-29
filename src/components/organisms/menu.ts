@@ -33,6 +33,8 @@ export class UIMenuView extends UIPresentedView {
   source: HTMLElement | null = null;
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
   dismissesOnOutsideTap = true;
+  /** Draw the source control at 50% while the menu shows (not for a context menu's preview). */
+  dimsSource = true;
   expanded = new Set<string>();
   private corners?: ContinuousCorners;
   private matCorners?: ContinuousCorners;
@@ -124,7 +126,7 @@ export class UIMenuView extends UIPresentedView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     // probe: the source control is drawn at 50% while its menu is presented
-    if (changed.has('isPresented') && this.source) this.source.style.opacity = this.isPresented ? '0.5' : '';
+    if (changed.has('isPresented') && this.source && this.dimsSource) this.source.style.opacity = this.isPresented ? '0.5' : '';
     const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
     const mat = this.renderRoot.querySelector('.material') as HTMLElement | null;
     if (clip && mat && !this.corners) {
@@ -162,6 +164,7 @@ setMenuPresenter((menu, source, options) => {
   el.source = source;
   if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
   if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }
+  if (options?.dimsSource === false) el.dimsSource = false;
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
   return el;

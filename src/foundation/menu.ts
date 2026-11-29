@@ -143,6 +143,8 @@ export interface MenuPresentationOptions {
   preferredEdge?: 'top' | 'bottom' | 'auto';
   /** false: no full-window tap catcher (a context menu's backdrop handles outside taps). */
   dismissesOnOutsideTap?: boolean;
+  /** false: the source isn't drawn at 50% while the menu shows (a context menu's preview stays opaque). */
+  dimsSource?: boolean;
 }
 type MenuPresenter = (menu: UIMenu, source: HTMLElement, options?: MenuPresentationOptions) => HTMLElement | void;
 let presenter: MenuPresenter | null = null;

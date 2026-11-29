@@ -283,4 +283,28 @@ export class UIWindow extends UIView {
   }
 }
 define('ui-window', UIWindow);
+
+/**
+ * UIDevice (UIDevice.h): the device the app runs on. On the web that's the window's device: the key window's, else
+ * the first <ui-window> in the page (the simulator's device frame).
+ *
+ *   const device = UIDevice.current.userInterfaceIdiom === 'pad' ? 'iPad' : 'iPhone';
+ */
+export class UIDevice {
+  /** UIDevice.current */
+  static readonly current = new UIDevice();
+  private get window(): UIWindow | null {
+    return UIWindow.keyWindow?.isConnected ? UIWindow.keyWindow : (typeof document !== 'undefined' && typeof document.querySelector === 'function' ? document.querySelector('ui-window') : null);
+  }
+  /** UIDevice.userInterfaceIdiom ('phone' when there is no window). */
+  get userInterfaceIdiom(): UIUserInterfaceIdiom { return this.window?.idiom ?? 'phone'; }
+  /** UIDevice.model: "iPhone" or "iPad". */
+  get model(): string { return this.userInterfaceIdiom === 'pad' ? 'iPad' : 'iPhone'; }
+  /** UIDevice.name: the device's name, e.g. "iPad Pro 13-inch (M4)". */
+  get name(): string { return this.window?.device ?? this.model; }
+  /** UIDevice.systemName */
+  readonly systemName = 'iOS';
+  /** UIDevice.systemVersion (the SDK the kit ports). */
+  readonly systemVersion = '18.6';
+}
 declare global { interface HTMLElementTagNameMap { 'ui-window': UIWindow } }

@@ -47,6 +47,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 37 | `NotificationCenter.default.addObserver(self, selector:name:object:)` for `Store.didChangeNotification`; `Store.flush()` in `sceneDidEnterBackground` | Missing; no lifecycle signal | `NotificationCenter` / `NSNotification` (selector observers held weakly, block observers with tokens, synchronous `post`); `UIApplication` / `UIScene` did-enter-background and will-enter-foreground notifications posted when the page hides or shows; the simulator posts the scene pair on its home gesture |
 | 38 | `Calendar.current.startOfDay(for:)`, `date(byAdding: .day, …)`, `dateComponents([.day], from:to:)` in DateOnly, DateText, SeedData and the Recent buckets | Missing (app code would hand-roll date math) | `Calendar` / `DateComponents` with Foundation names; formatting stays on Intl (➖) |
 | 39 | `UserDefaults.standard.bool(forKey: "sidebarHidden")`; `-route` / `-resetStore` launch arguments (LaunchRoute) | Missing | `UserDefaults` over localStorage; the query string is the argument domain and wins over stored values |
+| 40 | `UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"` in footers | Missing | `UIDevice.current` reads the window's device |
 
 ## Open gaps
 

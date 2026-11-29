@@ -18,9 +18,9 @@ SR Search · SB sidebar · ALL app-wide.
 | App, scenes, state | 0 | 1 | 2 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 7 | 3 | 2 | 3 |
-| Collection views and cells | 7 | 7 | 6 | 1 |
+| Collection views and cells | 8 | 7 | 5 | 1 |
 | Controls, text and services | 6 | 4 | 4 | 1 |
-| **Total** | **32** | **17** | **15** | **9** |
+| **Total** | **33** | **17** | **14** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -93,7 +93,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ❌ | Lists exist as a fixed list layout. The board needs sections of column cells with orthogonal scrolling (`.groupPagingCentered` on iPhone, side by side on iPad) and inner collection views |
 | `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItemAt` |
-| `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ❌ | Swipe to reveal, full swipe performs the first action, destructive style |
+| `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ✅ | Providers on `UICollectionLayoutListConfiguration`; drag to reveal, snap open, full swipe performs the first action, tap outside closes; `UIContextualAction` style, image, background colour, completion handler |
 | `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | Inset tracks list width; `.readableContent` and orthogonal scrolling missing |
 | `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ❌ | With the compositional layout |
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ❌ | |

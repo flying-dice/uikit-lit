@@ -19,6 +19,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 9 | A sheet's navigation bar starts at the sheet's top | Content inherited the window's safe area and status-bar offset (bar 56 pt too low) | Sheets and popovers reset safe areas for their content |
 | 10 | `UITabGroup.managingNavigationController`, `sidebarActions`, `UITab(viewControllerProvider:)` | Groups only selected their first child | Managed groups show one stack (`[root, child]`); popping to the root reselects the group; provider-built tab content; sidebar action rows |
 | 11 | `UICollectionViewDiffableDataSource`, `CellRegistration`, `defaultContentConfiguration()`, `UICellAccessory.disclosureIndicator()` | Cells were templates with attributes, a different shape from Swift | Snapshots, ID-keyed apply that keeps unchanged cells, `reconfigureItems` / `reloadItems`, registrations, `UIListContentConfiguration`, accessory factories, list layout configuration, `delegate.didSelectItemAt` |
+| 12 | `trailingSwipeActionsConfigurationProvider` with `UIContextualAction` | Missing | Swipe to reveal, snap open, full swipe performs the first action, tap outside closes, completion handler |
 
 ## Open gaps
 

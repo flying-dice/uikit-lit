@@ -19,6 +19,9 @@ import { behaviors } from '../shared.js';
 import type { UIListContentConfigurationName } from './list-content-view.js';
 import './list-content-view.js';
 import { UIListContentConfiguration } from './list-content-configuration.js';
+import type { UISwipeActionsConfiguration, UIContextualAction } from './swipe-actions.js';
+import { sysFont } from '../shared.js';
+import '../atoms/image-view.js';
 
 export class UICollectionViewListCell extends UIView {
   static override properties = {
@@ -47,6 +50,8 @@ export class UICollectionViewListCell extends UIView {
     cellBackgroundColor: { attribute: 'cell-background-color' },
     env: { state: true },
     separatorInset: { state: true },
+    swipeOffset: { state: true },
+    swipeAnimating: { state: true },
   };
 
   configuration: UIListContentConfigurationName | null = null;
@@ -78,6 +83,11 @@ export class UICollectionViewListCell extends UIView {
   cellBackgroundColor: string | null = null;
   env: ListEnvironment = defaultListEnvironment;
   separatorInset = 0;
+  /** Horizontal offset of the content while swiping: negative reveals trailing actions, positive leading ones. */
+  swipeOffset = 0;
+  swipeAnimating = false;
+  private swipeConfig: UISwipeActionsConfiguration | null = null;
+  private static readonly actionWidth = 74;
 
   constructor() {
     super();
@@ -88,7 +98,14 @@ export class UICollectionViewListCell extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
+    .slide { position: relative; isolation: isolate; z-index: 1; }
     .bg { position: absolute; inset: 0; z-index: -1; transition: background-color 0.3s; }
+    :host([swiping]) { overflow: hidden; }
+    .swipe { position: absolute; top: 0; bottom: 0; z-index: 0; display: flex; overflow: hidden; }
+    .swipe-trailing { inset-inline-end: 0; }
+    .swipe-leading { inset-inline-start: 0; }
+    .swipe-action { all: unset; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; color: #fff;
+      ${sysFont(15)}; white-space: nowrap; overflow: hidden; transition: flex-grow 0.2s; }
     :host([highlighted]) .bg { transition: none; }
     .row { display: flex; align-items: center; min-height: var(--ui-m-list-cell-min-height); padding-inline: var(--_margin) var(--ui-m-list-inset-grouped-inset); gap: 0; }
     .content { flex: 1; min-width: 0; display: flex; align-items: center; }
@@ -120,20 +137,104 @@ export class UICollectionViewListCell extends UIView {
   private get editing() { return this.isEditing || this.env.isEditing; }
 
   private onDown = (e: PointerEvent) => {
-    if (!this.isSelectable || e.button !== 0) return;
+    if (e.button !== 0) return;
     const path = e.composedPath() as HTMLElement[];
+    if (path.some((el) => el instanceof HTMLElement && el.classList?.contains('swipe-action'))) return;
     if (path.some((el) => el instanceof HTMLElement && (el.tagName === 'UI-SWITCH' || el.tagName === 'UI-BUTTON' || el.tagName === 'INPUT'))) return;
-    this.isHighlighted = true;
-    this.dispatchEvent(new CustomEvent('didHighlightItem', { bubbles: true, composed: true }));
-    const startY = e.clientY;
-    const move = (ev: PointerEvent) => { if (Math.abs(ev.clientY - startY) > 10) cancel(); };
+    const selectable = this.isSelectable && !this.swipeOffset;
+    if (selectable) {
+      this.isHighlighted = true;
+      this.dispatchEvent(new CustomEvent('didHighlightItem', { bubbles: true, composed: true }));
+    }
+    const startX = e.clientX, startY = e.clientY, startOffset = this.swipeOffset;
+    let swiping = false;
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!swiping && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.beginSwipe(startOffset + dx)) {
+        swiping = true;
+        this.isHighlighted = false;
+      }
+      if (swiping) { this.swipeOffset = this.clampSwipe(startOffset + dx); return; }
+      if (Math.abs(dy) > 10 || Math.abs(dx) > 10) cancel();
+    };
     const cancel = () => { this.isHighlighted = false; cleanup(); };
-    const up = () => { const was = this.isHighlighted; this.isHighlighted = false; cleanup(); if (was) this.activate(); };
+    const up = () => {
+      const was = this.isHighlighted;
+      this.isHighlighted = false;
+      cleanup();
+      if (swiping) this.endSwipe();
+      else if (startOffset) this.closeSwipe();
+      else if (was) this.activate();
+    };
     const cleanup = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
   };
+
+  // ── Swipe actions (UICollectionLayoutListConfiguration leading/trailing swipe-actions providers) ──
+
+  private get rtlSign() { return this.traitCollection.isRTL ? -1 : 1; }
+
+  /** Asks the list for the configuration on the side being revealed. Returns false when there is none. */
+  private beginSwipe(offset: number): boolean {
+    if (this.editing) return false;
+    const list = this.closest('ui-collection-view') as (HTMLElement & {
+      indexPathForCell(c: HTMLElement): unknown;
+      collectionViewLayout: { listConfiguration: { leadingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null; trailingSwipeActionsConfigurationProvider?: ((ip: never) => UISwipeActionsConfiguration | null) | null } | null } | null;
+    }) | null;
+    const cfg = list?.collectionViewLayout?.listConfiguration;
+    const indexPath = list?.indexPathForCell(this);
+    if (!cfg || !indexPath) return false;
+    const trailing = offset * this.rtlSign < 0;
+    const provider = trailing ? cfg.trailingSwipeActionsConfigurationProvider : cfg.leadingSwipeActionsConfigurationProvider;
+    const config = provider?.(indexPath as never) ?? null;
+    if (!config?.actions.length) return false;
+    this.swipeConfig = config;
+    this.swipeAnimating = false;
+    this.toggleAttribute('swiping', true);
+    return true;
+  }
+
+  private get revealWidth() { return (this.swipeConfig?.actions.length ?? 0) * UICollectionViewListCell.actionWidth; }
+
+  private clampSwipe(offset: number): number {
+    const width = this.getBoundingClientRect().width;
+    const max = this.swipeConfig?.performsFirstActionWithFullSwipe ? width : this.revealWidth * 1.15;
+    const sign = Math.sign(this.swipeOffset || offset);
+    return sign * Math.min(Math.abs(offset), max);
+  }
+
+  private endSwipe() {
+    const width = this.getBoundingClientRect().width;
+    const amount = Math.abs(this.swipeOffset);
+    const sign = Math.sign(this.swipeOffset);
+    this.swipeAnimating = true;
+    if (this.swipeConfig?.performsFirstActionWithFullSwipe && amount > width * 0.6) {
+      this.swipeOffset = sign * width;
+      this.perform(this.swipeConfig.actions[0]);
+    } else if (amount > this.revealWidth / 2) {
+      this.swipeOffset = sign * this.revealWidth;
+      window.addEventListener('pointerdown', this.closeOnOutsidePointer, true);
+    } else this.closeSwipe();
+  }
+
+  private closeOnOutsidePointer = (e: PointerEvent) => {
+    if ((e.composedPath() as Element[]).some((el) => el instanceof HTMLElement && el.classList?.contains('swipe-action'))) return;
+    this.closeSwipe();
+  };
+
+  /** Hide the swipe actions (UICollectionView resets swipe state after an action completes). */
+  closeSwipe() {
+    window.removeEventListener('pointerdown', this.closeOnOutsidePointer, true);
+    this.swipeAnimating = true;
+    this.swipeOffset = 0;
+    setTimeout(() => { if (!this.swipeOffset) { this.swipeConfig = null; this.toggleAttribute('swiping', false); this.requestUpdate(); } }, 300);
+  }
+
+  private perform(action: UIContextualAction) {
+    action.handler(action, this, () => this.closeSwipe());
+  }
 
   private activate() {
     if (!this.isSelectable) return;
@@ -186,7 +287,10 @@ export class UICollectionViewListCell extends UIView {
     const margin = `calc(var(--ui-m-list-inset-grouped-inset) + ${indent}px)`;
     const cfg = this.#contentConfiguration;
     const hasContent = cfg != null || this.text != null || this.image != null || this.secondaryText != null;
-    return html`<div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
+    const swipeTransition = this.swipeAnimating ? 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+    return html`${this.renderSwipeActions(swipeTransition)}
+      <div class="slide" style="transform:translateX(${this.swipeOffset}px);transition:${swipeTransition}">
+      <div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
       <div class="row" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
         <span class="content" part="content">${cfg
@@ -200,7 +304,28 @@ export class UICollectionViewListCell extends UIView {
         ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(a, state))}</span>` : nothing}
         <slot name="accessory"></slot>
       </div>
-      ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}`;
+      ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
+      </div>`;
+  }
+
+  /** The revealed buttons: each grows with the swipe; a full swipe gives everything to the first action. */
+  private renderSwipeActions(transition: string) {
+    const cfg = this.swipeConfig;
+    if (!cfg || !this.swipeOffset) return nothing;
+    const trailing = this.swipeOffset * this.rtlSign < 0;
+    const width = Math.abs(this.swipeOffset);
+    const full = cfg.performsFirstActionWithFullSwipe && width > this.revealWidth * 1.15;
+    // Trailing actions are laid out from the edge inward: actions[0] is outermost.
+    const ordered = trailing ? [...cfg.actions].reverse() : cfg.actions;
+    return html`<div class="swipe ${trailing ? 'swipe-trailing' : 'swipe-leading'}" style="width:${width}px;transition:${transition === 'none' ? 'none' : transition.replace('transform', 'width')}">
+      ${ordered.map((a) => {
+        const first = a === cfg.actions[0];
+        const grow = full ? (first ? 1 : 0) : 1;
+        const bg = a.backgroundColor ?? (a.style === 'destructive' ? 'var(--ui-color-system-red)' : 'var(--ui-color-system-gray)');
+        return html`<button class="swipe-action" style="flex-grow:${grow};background:${bg}" aria-label=${a.title ?? ''}
+            @click=${(e: Event) => { e.stopPropagation(); this.perform(a); }}>
+          ${a.image ? html`<ui-image-view .image=${a.image} point-size="20" tint-color="#fff"></ui-image-view>` : html`<span>${a.title}</span>`}</button>`;
+      })}</div>`;
   }
 }
 define('ui-collection-view-list-cell', UICollectionViewListCell);

@@ -23,6 +23,7 @@ import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroun
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
+import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
 import {
   IndexPath, UICollectionViewCellRegistration, UICollectionViewSupplementaryRegistration, elementKindSectionHeader, elementKindSectionFooter,
   type UICollectionViewDataSource,
@@ -34,6 +35,10 @@ export class UICollectionLayoutListConfiguration {
   footerMode: 'none' | 'supplementary' = 'none';
   showsSeparators = true;
   backgroundColor: string | null = null;
+  /** leadingSwipeActionsConfigurationProvider: actions revealed by swiping toward the trailing edge. */
+  leadingSwipeActionsConfigurationProvider: ((indexPath: IndexPath) => UISwipeActionsConfiguration | null) | null = null;
+  /** trailingSwipeActionsConfigurationProvider: actions revealed by swiping toward the leading edge. */
+  trailingSwipeActionsConfigurationProvider: ((indexPath: IndexPath) => UISwipeActionsConfiguration | null) | null = null;
   constructor(public appearance: UICollectionLayoutListAppearance) {}
 }
 

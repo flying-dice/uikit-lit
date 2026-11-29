@@ -8,7 +8,8 @@ export type UIMenuElementSize = 'small' | 'medium' | 'large' | 'automatic';
 export type UIMenuOption = 'displayInline' | 'destructive' | 'singleSelection' | 'displayAsPalette';
 
 export interface UIActionInit {
-  title: string;
+  /** Defaults to "", as UIAction(handler:) does. */
+  title?: string;
   subtitle?: string;
   image?: string | null;
   identifier?: string;
@@ -28,7 +29,7 @@ export class UIMenuAction {
   state: UIMenuElementState;
   handler: ((action: UIMenuAction) => void) | null;
   constructor(init: UIActionInit) {
-    this.title = init.title;
+    this.title = init.title ?? '';
     this.subtitle = init.subtitle ?? null;
     this.image = init.image ?? null;
     this.identifier = init.identifier ?? `action-${Math.random().toString(36).slice(2)}`;

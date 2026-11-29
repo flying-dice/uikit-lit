@@ -65,6 +65,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 55 | `var button = UIButton.Configuration.filled(); configuration.button = button` (empty states) | `UIButton.Configuration` not nested; the empty state's button took only `{ title, style }` | `UIButton.Configuration`; the empty state takes it |
 | 56 | `section.contentInsetsReference = .readableContent` on every list and grid section (§4.1.1); the editor grids inset by `list(…).contentInsets` from the same reference | Applied to compositional sections only, from the 16 / 20 pt root-view margins: list cards at 20 pt (Swift: 28 pt on iPhone), grids 8–12 pt inside the cards | List sections apply it too; the reference is the collection view's 8 pt margins / readable column (measured against the Swift build) |
 | 57 | `present(_:animated:)` from the root tab bar controller; the controller as its own `UITabBarController.Sidebar.Delegate` | Only view and navigation controllers presented; the delegate's `update` hook overrode LitElement's `update()` | Presentation on tab bar controllers, `selectedViewController`; the hook is `updateItem` (its Objective-C name) |
+| 58 | `UIAction { _ in … }` (untitled primary and control actions) | `title` required | Optional, defaulting to "" |
 
 ## Open gaps
 

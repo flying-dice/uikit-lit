@@ -115,6 +115,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 105 | Submenus in the issue menu (Status, Priority, Assignee) and the filter menu (Type, Assignee) | Submenu rows ended with a chevron and showed no image | Submenu rows lead with the chevron (turning down when open) and end with the submenu's image, as iOS 18 draws them |
 | 106 | An empty board column: UIContentUnavailableConfiguration with textProperties.font = subheadline, color = secondaryLabel | The configuration had no text properties; the title was always title2 emphasized in label colour | textProperties and secondaryTextProperties (font, colour), defaulting to the system styles |
 | 107 | boardView.alwaysBounceVertical = false (the board's horizontal paging row) | No alwaysBounceVertical / alwaysBounceHorizontal | Both exist; browsers never rubber-band content that fits, which is UIKit's false, and true has no visible effect |
+| 108 | UIView() as a flexible spacer in a stack (the board column header and card header) | The base UIView wasn't a registered element, so new UIView() threw Illegal constructor; a plain view was UIViewElement | UIView itself is <ui-view>, with a default render that shows its subviews; UIViewElement stays as an alias |
 
 ## Open gaps
 

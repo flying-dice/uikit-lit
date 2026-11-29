@@ -7,7 +7,7 @@
  *  - backgroundColor, alpha, isHidden (the `hidden` attribute), layer.cornerRadius + cornerCurve
  *  - traitCollectionDidChange(previous) / layoutSubviews() hooks
  */
-import { LitElement, css, type PropertyValues, type CSSResultGroup } from 'lit';
+import { LitElement, css, html, type PropertyValues, type CSSResultGroup } from 'lit';
 import { ContextConsumer, ContextProvider, ContextRoot } from '@lit/context';
 import {
   UITraitCollection, traitEnvironmentContext, rootTraitEnvironment,
@@ -262,6 +262,9 @@ export class UIView extends LitElement {
   /** Override point mirroring -layoutSubviews (called after every render). */
   protected layoutSubviews() {}
 
+  /** A plain view (UIView()) shows its subviews; kit views override render with their own content. */
+  protected override render(): unknown { return html`<slot></slot>`; }
+
   // MARK: Responder chain (UIResponder)
 
   /** UIResponder.canBecomeFirstResponder (override to return true for screens that take key commands and undo). */
@@ -469,6 +472,9 @@ export function closestKind<E extends Element>(from: Element, kind: UIKitKind): 
 export function define(name: string, ctor: CustomElementConstructor) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }
+
+// UIView itself is <ui-view>, so `new UIView()` makes a plain view, as UIView() does in UIKit (a spacer, a container).
+if (typeof customElements !== 'undefined') define('ui-view', UIView);
 
 /**
  * Runs the pending Lit renders a view's layout depends on, so it can be measured now: its ancestors' (outermost

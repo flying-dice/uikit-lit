@@ -18,6 +18,7 @@ import { ContextConsumer, ContextProvider } from '@lit/context';
 import { UIView, define, closestComposed } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { CGRectMake, CGRectContainsPoint, CGRectGetMidX, CGRectGetMidY, type CGPoint, type CGRect, type CGSize } from '../../foundation/geometry.js';
 import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
@@ -105,6 +106,14 @@ export interface UICollectionViewDelegate {
 
 /** UICollectionView.ScrollPosition */
 export type UICollectionViewScrollPosition = 'top' | 'centeredVertically' | 'bottom' | 'left' | 'centeredHorizontally' | 'right';
+
+/** UICollectionViewLayoutAttributes: an item's place in the layout (`attributes.frame`). */
+export class UICollectionViewLayoutAttributes {
+  readonly representedElementCategory = 'cell' as const;
+  constructor(readonly indexPath: IndexPath, readonly frame: CGRect) {}
+  get size(): CGSize { return { ...this.frame.size }; }
+  get center(): CGPoint { return { x: CGRectGetMidX(this.frame), y: CGRectGetMidY(this.frame) }; }
+}
 
 export class UICollectionView extends UIView {
   static override properties = {
@@ -210,6 +219,24 @@ export class UICollectionView extends UIView {
     const section = this.sectionViews.indexOf(view.parentElement as HTMLElement);
     const slot = view.getAttribute('slot');
     return section >= 0 && (slot === 'header' || slot === 'footer') ? new IndexPath(section, 0) : null;
+  }
+  /**
+   * layoutAttributesForItem(at:) — the item's frame in the collection view's coordinate space (points, with the
+   * scrolled content's origin, as UIKit's bounds origin is the content offset), or null when it has no cell.
+   */
+  layoutAttributesForItem(indexPath: IndexPath): UICollectionViewLayoutAttributes | null {
+    const cell = this.cellForItemAt(indexPath);
+    return cell ? new UICollectionViewLayoutAttributes(indexPath, this.#frameInContent(cell)) : null;
+  }
+  /** indexPathForItem(at:) — the item whose cell contains a point in the collection view's coordinate space. */
+  indexPathForItem(point: CGPoint): IndexPath | null {
+    const cell = this.cells.find((c) => c.offsetWidth > 0 && CGRectContainsPoint(this.#frameInContent(c), point));
+    return cell ? this.indexPathForCell(cell) : null;
+  }
+  #frameInContent(el: HTMLElement): CGRect {
+    const r = this.getBoundingClientRect(), e = el.getBoundingClientRect();
+    const k = r.width && this.offsetWidth ? r.width / this.offsetWidth : 1;
+    return CGRectMake((e.left - r.left) / k + this.scrollLeft, (e.top - r.top) / k + this.scrollTop, e.width / k, e.height / k);
   }
   /** -[UICollectionView indexPathForCell:] */
   indexPathForCell(cell: HTMLElement): IndexPath | null {

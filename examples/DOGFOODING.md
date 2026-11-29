@@ -134,6 +134,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 140 | systemLayoutSizeFitting in viewDidLoad of a preview loaded before it's shown (loadViewIfNeeded in LinkRouter) | A view outside the document measured as zero | A view not yet in a window is measured offscreen in the window, as UIKit measures without one |
 | 141 | navigationItem.leftItemsSupplementBackButton = true (the page keeps its back button beside the Pages button) | Left bar items always sat beside the back button, and the property didn't exist | leftItemsSupplementBackButton, false by default: left bar items replace the back button unless it's true, as in UIKit |
 | 142 | The page editor puts the caret at the end: textView.selectedTextRange = textView.textRange(from: end, to: end); the reader sets alwaysBounceVertical | UITextView had no UITextInput positions or selection, and no alwaysBounceVertical | UITextPosition / UITextRange, beginningOfDocument, endOfDocument, textRange(from:to:), selectedTextRange; alwaysBounceVertical / Horizontal |
+| 143 | The Pages tree's drop target: collectionView.indexPathForItem(at: session.location(in:)) and layoutAttributesForItem(at:)?.frame.maxY | No indexPathForItem(at:) or layoutAttributesForItem(at:); location(in:) was in unscaled client pixels and ignored the scroll offset | Both exist and share one coordinate space with location(in:) (points, plus the scroll offset); CGRectGetMinY / MaxY / Height and CGRectContainsPoint stand in for rect.minY etc. |
 
 ## Open gaps
 

@@ -40,8 +40,15 @@ export class UIDragSession {
   localContext: unknown = null;
   /** @internal */ point = { x: 0, y: 0 };
   constructor(readonly sourceCollectionView: UICollectionView, readonly sourceIndexPath: IndexPath) {}
-  /** location(in:) — the pointer in the view's coordinate space. */
-  location(view: HTMLElement) { const r = view.getBoundingClientRect(); return { x: this.point.x - r.left, y: this.point.y - r.top }; }
+  /**
+   * location(in:) — the pointer in the view's coordinate space: points from its top-left, plus its scroll offset (a
+   * scroll view's bounds origin is its content offset), so it matches layoutAttributesForItem(at:) frames.
+   */
+  location(view: HTMLElement) {
+    const r = view.getBoundingClientRect();
+    const k = r.width && view.offsetWidth ? r.width / view.offsetWidth : 1;
+    return { x: (this.point.x - r.left) / k + view.scrollLeft, y: (this.point.y - r.top) / k + view.scrollTop };
+  }
   /** UIDropSession.localDragSession */
   get localDragSession() { return this; }
 }

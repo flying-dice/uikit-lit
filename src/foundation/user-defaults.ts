@@ -12,7 +12,8 @@
 export type UserDefaultsValue = string | number | boolean | null | UserDefaultsValue[] | { [key: string]: UserDefaultsValue };
 
 function storage(): Storage | null {
-  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+  // Node 25 defines a localStorage global without methods unless it's given a file: treat that as no storage.
+  try { return typeof localStorage !== 'undefined' && typeof localStorage?.getItem === 'function' ? localStorage : null; } catch { return null; }
 }
 
 function launchArguments(): Map<string, string> {

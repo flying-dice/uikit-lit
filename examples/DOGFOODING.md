@@ -103,6 +103,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 93 | textField(_:shouldChangeCharactersIn:replacementString:) (Backlog quick add splits pasted lines into issues; the Issue Editor strips newlines from the title) | UITextFieldDelegate had no change-validation method | The delegate is asked before each typed, pasted or deleted change with an NSRange and the new string; false cancels it |
 | 94 | IssuePreviewViewController sizes itself: stack.systemLayoutSizeFitting(..., layoutFittingCompressedSize.height ...) and stack.setCustomSpacing(12, after: metaLabel) | Neither fitting sizes nor per-view stack spacing existed | systemLayoutSizeFitting measures the content (flushing pending renders so viewDidLoad can call it); UIStackView custom spacing after a view |
 | 95 | presenter.view.bounds.midX (SheetPresentation.presentPicker's sourceRect) and view.subviews (the launch route finds the top collection view) | UIView had no bounds, frame or subviews | UIView.bounds and frame (CGRect, in points, unaffected by transforms) and subviews |
+| 96 | A context-menu preview controller that sets preferredContentSize in viewDidLoad (IssuePreviewViewController) | The preview had a fixed frame, and the controller loaded before its container was shown, so it couldn't measure anything | The menu presents, renders the preview slot, then loads the controller and sizes the preview from its preferredContentSize |
 
 ## Open gaps
 

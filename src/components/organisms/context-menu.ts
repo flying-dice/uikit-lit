@@ -47,17 +47,25 @@ export class UIContextMenuView extends UIPresentedView {
     this.preview = cfg?.previewProvider?.() ?? null;
     if (this.preview && src) {
       // Preview at the source's position, as wide as fits, leaving room for the menu below.
-      const width = Math.min(winRect.width - 32, 400);
-      const height = Math.min(winRect.height * 0.42, 440);
-      const left = (winRect.width - width) / 2;
-      const top = Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
-      this.previewFrame = { left, top, width, height };
+      const frame = (width: number, height: number) => {
+        const left = (winRect.width - width) / 2;
+        const top = Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
+        return { left, top, width, height };
+      };
+      const defaultWidth = Math.min(winRect.width - 32, 400), defaultHeight = Math.min(winRect.height * 0.42, 440);
+      // The preview controller loads in its container, presented and with a provisional frame that renders the slot,
+      // so viewDidLoad can measure its content; then its preferredContentSize sizes the preview.
+      this.previewFrame = frame(defaultWidth, defaultHeight);
+      super.present();
+      this.performUpdate();
       this.preview.slot = 'preview';
       this.append(this.preview);
+      const preferred = (this.preview as HTMLElement & { preferredContentSize?: { width: number; height: number } }).preferredContentSize;
+      this.previewFrame = frame(Math.min(winRect.width - 16, preferred?.width || defaultWidth), Math.min(winRect.height - 120, preferred?.height || defaultHeight));
     } else if (src) {
       this.sourceHole = { x: src.left - winRect.left, y: src.top - winRect.top, w: src.width, h: src.height, W: winRect.width, H: winRect.height };
     }
-    super.present();
+    if (!this.isPresented) super.present();
     requestAnimationFrame(() => requestAnimationFrame(() => this.showMenu()));
   }
 

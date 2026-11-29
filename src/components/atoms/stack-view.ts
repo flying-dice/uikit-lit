@@ -62,9 +62,24 @@ export class UIStackView extends UIView {
   insertArrangedSubview(view: HTMLElement, index: number) { this.insertBefore(view, this.arrangedSubviews[index] ?? null); }
   removeArrangedSubview(view: HTMLElement) { if (view.parentElement === this) view.remove(); }
 
+  #customSpacing = new Map<HTMLElement, number>();
+  /** setCustomSpacing(_:after:) — the space after one arranged subview, in place of `spacing`. */
+  setCustomSpacing(spacing: number, options: { after: HTMLElement }) {
+    this.#customSpacing.set(options.after, spacing);
+    this.requestUpdate();
+  }
+  /** customSpacing(after:) — the custom space after an arranged subview, or `spacing` when it has none. */
+  customSpacing(options: { after: HTMLElement }): number { return this.#customSpacing.get(options.after) ?? this.spacing; }
+
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.style.setProperty('--_spacing', `${this.spacing}px`);
+    // Custom spacing after a view: the gap plus a margin making up the difference.
+    const side = this.axis === 'vertical' ? 'marginBottom' : 'marginInlineEnd';
+    for (const [view, spacing] of this.#customSpacing) {
+      if (view.parentElement !== this) { this.#customSpacing.delete(view); continue; }
+      view.style[side] = `${spacing - this.spacing}px`;
+    }
     this.style.alignItems = align[this.alignment] ?? 'stretch';
     const m = this.directionalLayoutMargins;
     this.style.padding = this.isLayoutMarginsRelativeArrangement ? `${m.top}px ${m.trailing}px ${m.bottom}px ${m.leading}px` : '';

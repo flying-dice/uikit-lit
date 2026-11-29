@@ -101,6 +101,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 91 | content.textProperties.alignment = .center (the Backlog's centred "6 issues · 2 in progress" footer) | UIListContentConfiguration text properties had no alignment | textProperties / secondaryTextProperties.alignment: natural, center or justified |
 | 92 | UIBarButtonItem(primaryAction: UIAction(image: plus) { … }, menu: …) (the Backlog's + button) | The item drew only its own title or image, so an action-only item was blank | An item without its own title or image shows its primary action's image (or title), as UIKit does |
 | 93 | textField(_:shouldChangeCharactersIn:replacementString:) (Backlog quick add splits pasted lines into issues; the Issue Editor strips newlines from the title) | UITextFieldDelegate had no change-validation method | The delegate is asked before each typed, pasted or deleted change with an NSRange and the new string; false cancels it |
+| 94 | IssuePreviewViewController sizes itself: stack.systemLayoutSizeFitting(..., layoutFittingCompressedSize.height ...) and stack.setCustomSpacing(12, after: metaLabel) | Neither fitting sizes nor per-view stack spacing existed | systemLayoutSizeFitting measures the content (flushing pending renders so viewDidLoad can call it); UIStackView custom spacing after a view |
 
 ## Open gaps
 

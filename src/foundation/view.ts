@@ -24,7 +24,7 @@ import {
   setContentHuggingPriority, setContentCompressionResistancePriority, contentHuggingPriority, contentCompressionResistancePriority,
   type UILayoutGuide, type UILayoutConstraintAxis,
 } from './auto-layout.js';
-import type { NSDirectionalEdgeInsets } from './geometry.js';
+import type { CGSize, NSDirectionalEdgeInsets } from './geometry.js';
 import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
@@ -339,6 +339,35 @@ export class UIView extends LitElement {
   get readableContentGuide(): UILayoutGuide { return systemGuide(this, 'readable'); }
   /** UIView.keyboardLayoutGuide (no on-screen keyboard on the web: it sits on the safe area's bottom edge). */
   get keyboardLayoutGuide(): UILayoutGuide { return systemGuide(this, 'keyboard'); }
+  /** UIView.layoutFittingCompressedSize: the smallest size; pass its height to fit to the content's height. */
+  static readonly layoutFittingCompressedSize: CGSize = { width: 0, height: 0 };
+  /** UIView.layoutFittingExpandedSize: the largest size. */
+  static readonly layoutFittingExpandedSize: CGSize = { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY };
+
+  /**
+   * systemLayoutSizeFitting(_:withHorizontalFittingPriority:verticalFittingPriority:) — the size the view's content
+   * needs. A side whose fitting priority is required (1000) takes the target's value; a lower priority sizes that
+   * side to the content. Pending renders in the view's subtree are flushed first, so it can run in viewDidLoad as in
+   * UIKit. A view that isn't in the document measures as zero.
+   *
+   *   stack.systemLayoutSizeFitting({ width: 308, height: UIView.layoutFittingCompressedSize.height },
+   *     { withHorizontalFittingPriority: UILayoutPriority.required, verticalFittingPriority: UILayoutPriority.fittingSizeLevel })
+   */
+  systemLayoutSizeFitting(targetSize: CGSize, o: { withHorizontalFittingPriority?: number; verticalFittingPriority?: number } = {}): CGSize {
+    if (!this.isConnected) return { width: 0, height: 0 };
+    flushPendingRenders(this);
+    const fixedWidth = (o.withHorizontalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.width);
+    const fixedHeight = (o.verticalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.height);
+    const st = this.style;
+    const saved = [st.position, st.left, st.top, st.width, st.height, st.maxWidth, st.minWidth, st.maxHeight];
+    st.position = 'absolute'; st.left = '0px'; st.top = '0px'; st.maxWidth = 'none'; st.minWidth = '0px'; st.maxHeight = 'none';
+    st.width = fixedWidth ? `${targetSize.width}px` : 'max-content';
+    st.height = fixedHeight ? `${targetSize.height}px` : 'auto';
+    const size = { width: this.offsetWidth, height: this.offsetHeight };
+    [st.position, st.left, st.top, st.width, st.height, st.maxWidth, st.minWidth, st.maxHeight] = saved;
+    return size;
+  }
+
   /** addLayoutGuide(_:) */
   addLayoutGuide(guide: UILayoutGuide) { guide.owningView = this; }
   /** removeLayoutGuide(_:) */
@@ -429,4 +458,27 @@ export function closestKind<E extends Element>(from: Element, kind: UIKitKind): 
 
 export function define(name: string, ctor: CustomElementConstructor) {
   if (!customElements.get(name)) customElements.define(name, ctor);
+}
+
+/**
+ * Runs the pending Lit renders a view's layout depends on, so it can be measured now: its ancestors' (outermost
+ * first: a controller that hasn't rendered has no slot for its subviews yet), then the view's and everything inside
+ * it (light and shadow trees).
+ */
+function flushPendingRenders(root: Element) {
+  type Reactive = Element & { isUpdatePending?: boolean; performUpdate?: () => void };
+  const flush = (el: Element) => {
+    const reactive = el as Reactive;
+    if (reactive.isUpdatePending && typeof reactive.performUpdate === 'function') reactive.performUpdate();
+  };
+  const ancestors: Element[] = [];
+  for (let el: Element | null = root.parentElement ?? ((root.getRootNode() as ShadowRoot).host ?? null); el;
+    el = el.parentElement ?? (el.getRootNode() instanceof ShadowRoot ? (el.getRootNode() as ShadowRoot).host : null)) ancestors.push(el);
+  for (const el of ancestors.reverse()) flush(el);
+  const visit = (el: Element) => {
+    flush(el);
+    for (const child of el.children) visit(child);
+    if (el.shadowRoot) for (const child of el.shadowRoot.children) visit(child);
+  };
+  visit(root);
 }

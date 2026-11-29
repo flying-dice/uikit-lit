@@ -17,14 +17,13 @@ SR Search · SB sidebar · ALL app-wide.
 |---|---|---|---|---|
 | App, scenes, state | 3 | 0 | 0 | 3 |
 | Containers and presentation | 15 | 0 | 0 | 1 |
-| Bars and menus | 10 | 2 | 0 | 3 |
+| Bars and menus | 11 | 1 | 0 | 3 |
 | Collection views and cells | 18 | 2 | 0 | 1 |
 | Controls, text and services | 17 | 1 | 0 | 1 |
-| **Total** | **63** | **5** | **0** | **9** |
+| **Total** | **64** | **4** | **0** | **9** |
 
 No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
 view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
-- `UISearchController` behaviour;
 - hierarchical section snapshots;
 - readable-content insets;
 - font APIs on arbitrary content;
@@ -69,7 +68,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
 | `UINavigationItem` title, `largeTitleDisplayMode`, `hidesBackButton`, `prompt`, `titleView` | all | ✅ | |
-| `UINavigationItem.searchController`, `hidesSearchBarWhenScrolling`, stacked placement | SR, LP | 🟡 | Search bar slots into the bar. Missing `UISearchController` behaviour (activation, Cancel, results updating, scope bar on activation); field inset is 8 pt where UIKit aligns it with the large title |
+| `UINavigationItem.searchController`, `hidesSearchBarWhenScrolling`, stacked placement | SR, LP | ✅ | `new UISearchController(resultsController)`: `searchBar` (placeholder, scopeButtonTitles), `isActive`, `searchResultsUpdater`, `delegate`, `obscuresBackgroundDuringPresentation`, `hidesNavigationBarDuringPresentation`, `automaticallyShowsCancelButton`, `scopeBarActivation`, results controller over the content; `navigationItem.searchController`, `hidesSearchBarWhenScrolling` (false pins it), `preferredSearchBarPlacement` (integrated placements fall back to stacked). Search suggestions and tokens not yet |
 | `UIBarButtonItem` system items | PL, PT, ID, editors | ✅ | |
 | `UIBarButtonItem` image + `menu` (tap shows the menu) | PL, PH, ID, PG, BL, BD | ✅ | |
 | `UIBarButtonItem(primaryAction:menu:)` (tap acts, long-press shows the menu) | BL | 🟡 | To verify the long-press path |

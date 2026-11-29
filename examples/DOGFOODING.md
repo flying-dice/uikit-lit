@@ -39,6 +39,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 29 | `ProjectTile` (Swift): `UIGraphicsImageRenderer`, `UIBezierPath`, `UIImageAsset` variants, `UIColor.setFill()`; editor grids reading `NSCollectionLayoutSection.list(…).contentInsets` | Missing; `UIColor.systemBlue` untyped in TS (only `SystemColor`); list content took image strings only | Drawing records SVG; image views resolve asset variants per appearance; `UIColor` statics typed (`UIColor(white:alpha:)` is `UIColor.withWhite`); list content takes `UIImage` |
 | 30 | Auto Layout in the Swift M1 cells (`ProjectSummaryCell`, `TextFieldCell`, `SymbolGridCell`, `ProjectPreviewCell`); `UIListContentView(configuration:)`, `UIProgressView(progressViewStyle:)` | No constraints at all; cells built with `createElement`, so an initializer adding subviews failed (custom-element rule); list content view's `configuration` was a style name | `NSLayoutConstraint` / anchors / guides with a built-in prioritised solver; `intrinsicContentSize`; cells built with `new`; registrations take the cell class; `configuration` takes the configuration object. A third-party solver (kiwi.js) was considered; adding the dependency needs the user's go-ahead |
 | 31 | Swift M2 (in progress): `.popUpMenu` cells with single-selection menus, `insertSegment(action:at:animated:)`, `setToolbarHidden(_:animated:)` | The pop-up accessory only drew its title; segments were a fixed `items` list; no toolbar / bar hiding methods | Pop-up cells present their menu and report the change; the segment-editing API with UIAction segments; `setToolbarHidden` / `setNavigationBarHidden` |
+| 32 | `UISearchController` (Swift Search and Labels Picker): `navigationItem.searchController`, `hidesSearchBarWhenScrolling`, `preferredSearchBarPlacement`, `scopeBarActivation`, `searchResultsUpdater`, `obscuresBackgroundDuringPresentation` | Only a search bar slotted under the navigation bar; field inset 8 pt | Search controller with activation, Cancel, scope bar, results updating, results controller and dimming, and the bar hiding on iPhone; the field lines up with the large title (16 pt) |
 
 ## Open gaps
 
@@ -47,7 +48,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **Symbols**: the kit bundles 54 stand-in glyphs. Apps need a symbol provider for everything else. The simulator
   registers Lucide icons (ISC) under SF Symbol names through `UIImage.registerSymbolProvider()`, and that API worked
   as intended.
-- **Search bar in a navigation bar**: the field starts 8 pt from the edge; UIKit aligns it with the large title.
 - **Subtitle cell with a large leading image** (the Settings account row): there's no way to size a symbol image
   beyond the default.
 

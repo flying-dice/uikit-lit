@@ -4,6 +4,7 @@
  * reads as it does in Swift. rightBarButtonItems[0] is the outermost item.
  */
 import type { UIViewController } from './view-controller.js';
+import type { UISearchController } from './search-controller.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 
 function slotted(host: HTMLElement, slot: string): HTMLElement[] {
@@ -43,6 +44,14 @@ export class UINavigationItem {
   set leftBarButtonItems(items: HTMLElement[]) { replaceSlotted(this.vc, 'leading-items', items); }
   get leftBarButtonItem(): HTMLElement | null { return this.leftBarButtonItems[0] ?? null; }
   set leftBarButtonItem(item: HTMLElement | null) { this.leftBarButtonItems = item ? [item] : []; }
+
+  /** UINavigationItem.searchController */
+  get searchController(): UISearchController | null { return this.vc.searchController; }
+  set searchController(sc: UISearchController | null) { this.vc.searchController = sc; }
+  get hidesSearchBarWhenScrolling() { return this.vc.hidesSearchBarWhenScrolling; }
+  set hidesSearchBarWhenScrolling(v: boolean) { this.vc.hidesSearchBarWhenScrolling = v; }
+  get preferredSearchBarPlacement() { return this.vc.preferredSearchBarPlacement; }
+  set preferredSearchBarPlacement(v: UIViewController['preferredSearchBarPlacement']) { this.vc.preferredSearchBarPlacement = v; }
 
   get titleView(): HTMLElement | null { return slotted(this.vc, 'title-view')[0] ?? null; }
   set titleView(view: HTMLElement | null) { replaceSlotted(this.vc, 'title-view', view ? [view] : []); }

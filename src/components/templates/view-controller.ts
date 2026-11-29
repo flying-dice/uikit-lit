@@ -28,6 +28,7 @@ import { UIBarButtonItem } from '../molecules/bar-button-item.js';
 import '../molecules/content-unavailable-view.js';
 import type { UIContentUnavailableConfiguration } from '../molecules/content-unavailable-configuration.js';
 import { UINavigationItem } from './navigation-item.js';
+import type { UISearchController } from './search-controller.js';
 
 export class UIViewController extends UIView {
   static override properties = {
@@ -38,6 +39,8 @@ export class UIViewController extends UIView {
     backButtonTitle: { attribute: 'back-button-title' },
     backButtonDisplayMode: { attribute: 'back-button-display-mode' },
     hidesBackButton: { type: Boolean, attribute: 'hides-back-button' },
+    hidesSearchBarWhenScrolling: { type: Boolean, attribute: 'hides-search-bar-when-scrolling', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    preferredSearchBarPlacement: { attribute: 'preferred-search-bar-placement' },
     itemStyle: { attribute: 'item-style' },
     viewBackgroundColor: { attribute: 'view-background-color' },
     scrolls: { type: Boolean, converter: { fromAttribute: (v: string | null) => v !== 'false' } },
@@ -57,6 +60,25 @@ export class UIViewController extends UIView {
   backButtonTitle: string | null = null;
   backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
   hidesBackButton = false;
+  /** UINavigationItem.hidesSearchBarWhenScrolling (false pins the search bar under the navigation bar). */
+  hidesSearchBarWhenScrolling = true;
+  /** UINavigationItem.preferredSearchBarPlacement (stacked under the bar; the integrated placements fall back to stacked). */
+  preferredSearchBarPlacement: 'automatic' | 'inline' | 'stacked' | 'integrated' | 'integratedButton' | 'integratedCentered' = 'automatic';
+  #searchController: UISearchController | null = null;
+  /** UINavigationItem.searchController: its search bar goes under the navigation bar; its results controller over the content. */
+  get searchController(): UISearchController | null { return this.#searchController; }
+  set searchController(sc: UISearchController | null) {
+    const old = this.#searchController;
+    if (old === sc) return;
+    if (old) { old.searchBar.remove(); old.searchResultsController?.remove(); old.owner = null; }
+    this.#searchController = sc;
+    if (sc) {
+      sc.owner = this;
+      this.append(sc.searchBar);
+      if (sc.searchResultsController) { sc.searchResultsController.slot = 'search-results'; this.append(sc.searchResultsController); }
+    }
+    this.requestUpdate();
+  }
   itemStyle: UINavigationItemStyle = 'navigator';
   viewBackgroundColor: string | null = null;
   scrolls = true;
@@ -74,6 +96,11 @@ export class UIViewController extends UIView {
     .scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     :host([scrolls=false]) .scroller { overflow: hidden; }
     .inset { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+    /* In a navigation item the search field lines up with the large title (the layout margin), not UISearchBar's own 8 pt. */
+    .search { --ui-m-search-bar-field-inset-h: var(--ui-m-layout-margin-horizontal, 16px); }
+    .search.pinned { position: sticky; z-index: 3; background: var(--_vc-bg, var(--ui-color-system-background)); }
+    .body { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
+    .search-dim { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.2); }
     ::slotted(:not([slot])) { flex: none; }
     /* probe: the bar's origin is navigationBarTop (56.33 on iPhone 16 Pro — not the 62 pt safe-area inset); its background extends up behind the status bar */
     ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)); --ui-safe-area-top-bar: var(--ui-m-navigation-bar-top); }
@@ -236,11 +263,17 @@ export class UIViewController extends UIView {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    this.style.background = cssColor(this.viewBackgroundColor, 'var(--ui-color-system-background)');
+    const bg = cssColor(this.viewBackgroundColor, 'var(--ui-color-system-background)');
+    this.style.background = bg;
+    this.style.setProperty('--_vc-bg', bg);
   }
 
   protected override render() {
-    const showBar = this.inNavigationController && !this.isNavigationBarHidden;
+    const sc = this.#searchController;
+    // UISearchController.hidesNavigationBarDuringPresentation: on iPhone the bar slides away and the search bar moves up.
+    const searchPresented = !!sc?.isActive && sc.hidesNavigationBarDuringPresentation && this.traitCollection.horizontalSizeClass === 'compact';
+    const hasBar = this.inNavigationController && !this.isNavigationBarHidden;
+    const showBar = hasBar && !searchPresented;
     const showToolbar = this.inNavigationController && !this.isToolbarHidden;
     const large = this.showsLargeTitle;
     const largeH = 52;
@@ -248,7 +281,7 @@ export class UIViewController extends UIView {
     const hasSearch = !!this.querySelector(':scope > [slot=search]');
     // A child view controller's safe area includes its parent's bars (UIKit propagates safeAreaInsets to children).
     const child = this.hasAttribute('child-view-controller');
-    const top = showBar
+    const top = searchPresented ? 'var(--ui-safe-area-top, 0px)' : showBar
       ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
       : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
     const bottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))'
@@ -256,8 +289,12 @@ export class UIViewController extends UIView {
     return html`
       <div class="scroller" part="content" @scroll=${this.onScroll}>
         <div class="inset" style="padding-top:${top};padding-bottom:${bottom}${child ? '' : `;--_parent-content-top:${top};--_parent-content-bottom:${bottom}`}">
-          ${hasSearch && showBar ? html`<slot name="search"></slot>` : nothing}
-          <slot></slot>
+          ${hasSearch && hasBar ? html`<div class="search ${!this.hidesSearchBarWhenScrolling || searchPresented ? 'pinned' : ''}" style="top:${top}"><slot name="search"></slot></div>` : nothing}
+          ${sc ? html`<div class="body">
+              <slot></slot>
+              ${sc.isObscuringBackground ? html`<div class="search-dim" part="search-dimming" @click=${() => { sc.isActive = false; }}></div>` : nothing}
+              ${sc.isShowingResults ? html`<slot name="search-results"></slot>` : nothing}
+            </div>` : html`<slot></slot>`}
         </div>
       </div>
       ${showBar ? html`<ui-navigation-bar class="bar-layer" part="navigation-bar" .title=${this.title} .prompt=${this.prompt}

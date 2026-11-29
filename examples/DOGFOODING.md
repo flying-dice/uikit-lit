@@ -67,6 +67,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 57 | `present(_:animated:)` from the root tab bar controller; the controller as its own `UITabBarController.Sidebar.Delegate` | Only view and navigation controllers presented; the delegate's `update` hook overrode LitElement's `update()` | Presentation on tab bar controllers, `selectedViewController`; the hook is `updateItem` (its Objective-C name) |
 | 58 | `UIAction { _ in … }` (untitled primary and control actions) | `title` required | Optional, defaulting to "" |
 | 59 | Drag and drop delegates plus `reorderingHandlers` on the Projects list (local moves applied by the data source) | With a drop delegate set, `reorderingHandlers` never ran | Local insert-at moves reorder through the data source, then `performDrop` runs |
+| 60 | `cell.backgroundConfiguration = .listCell()` on a `UICollectionViewListCell` subclass | Only `cellBackgroundColor` | `backgroundConfiguration` on list cells; `.listCell()` follows the list appearance |
 
 ## Open gaps
 

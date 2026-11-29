@@ -42,11 +42,13 @@ export class UIBackgroundConfiguration {
   cornerRadius = 0;
   strokeColor: string | UIColor | null = null;
   strokeWidth = 0;
+  /** @internal From listCell(): in a list cell, the colour follows the list's appearance (plain, grouped, sidebar). */
+  adaptsToList = false;
   /** Inset from the cell's edges (backgroundInsets). */
   backgroundInsets = { top: 0, leading: 0, bottom: 0, trailing: 0 };
 
   /** iOS 18 `.listCell()`: the list's cell background, here secondarySystemGroupedBackground. */
-  static listCell() { const c = new UIBackgroundConfiguration(); c.backgroundColor = 'secondarySystemGroupedBackground'; return c; }
+  static listCell() { const c = new UIBackgroundConfiguration(); c.backgroundColor = 'secondarySystemGroupedBackground'; c.adaptsToList = true; return c; }
   static listGroupedCell() { return UIBackgroundConfiguration.listCell(); }
   static listPlainCell() { const c = new UIBackgroundConfiguration(); c.backgroundColor = 'systemBackground'; return c; }
   static clear() { return new UIBackgroundConfiguration(); }

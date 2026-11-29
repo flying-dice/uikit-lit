@@ -19,6 +19,7 @@ import { behaviors } from '../shared.js';
 import type { UIListContentConfigurationName } from './list-content-view.js';
 import './list-content-view.js';
 import { UIListContentConfiguration } from './list-content-configuration.js';
+import type { UIBackgroundConfiguration } from './collection-view-cell.js';
 import type { UISwipeActionsConfiguration, UIContextualAction } from './swipe-actions.js';
 import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
@@ -88,6 +89,13 @@ export class UICollectionViewListCell extends UIView {
   separatorHidden = false;
   /** backgroundConfiguration.backgroundColor override */
   cellBackgroundColor: string | UIColor | null = null;
+  #backgroundConfiguration: UIBackgroundConfiguration | null = null;
+  /**
+   * UICollectionViewCell.backgroundConfiguration (a copy, like UIKit's value type). `.listCell()` follows the list's
+   * appearance; `.clear()` and explicit colours replace it.
+   */
+  get backgroundConfiguration(): UIBackgroundConfiguration | null { return this.#backgroundConfiguration; }
+  set backgroundConfiguration(c: UIBackgroundConfiguration | null) { this.#backgroundConfiguration = c?.copy() ?? null; this.requestUpdate(); }
   env: ListEnvironment = defaultListEnvironment;
   separatorInset = 0;
   /** Horizontal offset of the content while swiping: negative reveals trailing actions, positive leading ones. */
@@ -379,7 +387,9 @@ export class UICollectionViewListCell extends UIView {
     const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing');
     const sidebarSelected = sidebar && this.isSelected && !editing;
     const fg = sidebarSelected ? 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)' : undefined;
-    let bg = cssColor(this.cellBackgroundColor, cellBackgroundColor(this.env.appearance));
+    const b = this.#backgroundConfiguration;
+    const listBackground = cellBackgroundColor(this.env.appearance);
+    let bg = cssColor(this.cellBackgroundColor, b ? (b.adaptsToList ? listBackground : cssColor(b.backgroundColor, 'transparent')) : listBackground);
     // probe (iPadOS 18): an unfocused sidebar selection is a raised systemBackground pill, not a tint fill
     if (sidebarSelected) bg = this.traitCollection.isDark ? 'var(--ui-color-tertiary-system-background)' : 'var(--ui-color-system-background)';
     else if (this.isHighlighted || (this.isSelected && !editing)) bg = behaviors.cellHighlightColor;

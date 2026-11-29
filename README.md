@@ -114,6 +114,15 @@ npx tsx test/bezier.test.ts        # continuous-corner port vs UIBezierPath cont
 
 ### What's been verified against UIKit so far
 
+Latest probe run (iOS 18.6 simulators, scored as described below; per-fixture table in the gallery):
+
+| | fixtures | median pixel mismatch | ≤ 1 % | worst | median text-anchor Δ |
+|---|---|---|---|---|---|
+| iPad Pro 13" (M4) | 58 | 0.14 % | 52 | 3.1 % (tab bar) | 0.56 pt |
+| iPhone 16 Pro | 48 | 0.08 % | 41 | 3.3 % (tab bar) | 0.33 pt |
+
+The remaining outliers are bar materials (UIKit's luminance-curve filter is approximated with CSS filter functions), the large activity indicator's spoke shading, and symbols (stand-in glyphs, see Known limits).
+
 * All 54 UIColors × 8 trait variants (light/dark × normal/high contrast × base/elevated).
 * Dynamic Type for 11 text styles × 12 content size categories (point size, weight, `lineHeight`, ascender, descender, emphasized weight). SF tracking comes from the font's `trak` table.
 * Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.

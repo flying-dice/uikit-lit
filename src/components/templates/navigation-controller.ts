@@ -167,6 +167,11 @@ export class UINavigationController extends UIView {
     if (this.viewControllers.length > 1) await this.popViewController(animated);
   }
 
+  /** setToolbarHidden(_:animated:) */
+  setToolbarHidden(hidden: boolean, _animated = true) { this.isToolbarHidden = hidden; this.configureChildren(); }
+  /** setNavigationBarHidden(_:animated:) */
+  setNavigationBarHidden(hidden: boolean, _animated = true) { this.isNavigationBarHidden = hidden; this.configureChildren(); }
+
   /** -[UINavigationController setViewControllers:animated:] */
   setViewControllers(vcs: UIViewController[], _animated = false) {
     const old = this.topViewController;

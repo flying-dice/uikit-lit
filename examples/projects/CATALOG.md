@@ -79,7 +79,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UIMenu` / `UIAction`: inline, single selection, destructive, disabled, `keepsMenuPresented`, `state` | ALL | ✅ | |
 | `UIDeferredMenuElement.uncached` | assignee menus | ✅ | `new UIDeferredMenuElement(provider)` (cached) and `UIDeferredMenuElement.uncached(provider)`, resolved when the menu opens ("Loading…" while an asynchronous provider is pending) |
 | `UIContextMenuConfiguration` (`previewProvider`, `actionProvider`, commit) | PL, PH, RC, BL, BD, PT, SR, SB | ✅ | `delegate.contextMenuConfigurationForItemsAt` on long-press (0.5 s) or right-click; `UIContextMenuConfiguration` with `previewProvider` and `actionProvider`; blurred backdrop with the preview card, or the source kept sharp; tapping the preview calls `willPerformPreviewActionForMenuWith` and the animator's completions run after dismissal. Multi-item menus are deferred (§0) |
-| `UISegmentedControl` with actions | IE, BD compact title | ✅ | |
+| `UISegmentedControl` with actions | IE, BD compact title | ✅ | `UISegmentedControl({ items | actions })`, `insertSegment({ withTitle | with | action, at, animated })`, `removeSegment`, `setTitle(_:forSegmentAt:)`, `setEnabled`, `setAction`; an action segment's handler runs on selection |
 | `titleMenuProvider`, `renameDelegate`, `.editor` centre items | PG | ⏸ | §0 |
 | Formatting bar (`inputAccessoryView`, `inputAssistantItem`) | IE, PG | ⏸ | §0 |
 | `UIBarButtonItemGroup` | PG | ⏸ | Only for deferred centre items |
@@ -98,7 +98,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ✅ | Fractional / absolute / estimated dimensions; horizontal groups (grid rows, `count`), vertical groups; `interItemSpacing`, `interGroupSpacing`, `contentInsets` |
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ✅ | A grouped rounded background behind the section, with insets |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
-| `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing) |
+| `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing). `.popUpMenu(menu, { selectedElementDidChangeHandler })`: tapping the cell shows the menu from the accessory; single-selection menus show their selection |
 | `.reorder` accessory + reordering interaction | PL, BL, PT | ✅ | `dataSource.reorderingHandlers` (`canReorderItem`, `didReorder` with initial / final snapshots) reorder by dragging, in or out of edit mode |
 | `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | ✅ | `allowsSelection`, `allowsSelectionDuringEditing`, `allowsMultipleSelectionDuringEditing` with UIKit's defaults; multiselect accessories; the batch-action toolbar is `setToolbarItems` + `setEditing` |
 | `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | ✅ | `<ui-collection-view-cell>` (subclassable) with `contentConfiguration` (`UIContentConfiguration.makeContentView()` → `UIContentView`, reused per configuration type) or subviews in `contentView`; tap selection and context menus |

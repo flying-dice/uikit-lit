@@ -22,6 +22,7 @@ import { UIListContentConfiguration } from './list-content-configuration.js';
 import type { UISwipeActionsConfiguration, UIContextualAction } from './swipe-actions.js';
 import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
+import { presentMenu } from '../../foundation/menu.js';
 
 export class UICollectionViewListCell extends UIView {
   static override properties = {
@@ -282,6 +283,17 @@ export class UICollectionViewListCell extends UIView {
 
   private activate() {
     if (!this.isSelectable) return;
+    // UICellAccessory.popUpMenu: the cell acts as a pop-up button, showing the menu from the accessory.
+    const popUp = this.editing ? undefined : this.accessories.find((a) => a.type === 'popUpMenu' && a.menu && !a.isHidden && (a.displayed ?? 'always') !== 'whenEditing');
+    if (popUp?.menu) {
+      const anchor = this.shadowRoot?.querySelector('[data-accessory=popUpMenu]') as HTMLElement | null;
+      const menuEl = presentMenu(popUp.menu, anchor ?? this, { preferredEdge: 'auto' });
+      menuEl?.addEventListener('menuActionTriggered', () => {
+        this.requestUpdate();
+        popUp.selectedElementDidChangeHandler?.(popUp.menu!);
+      });
+      return;
+    }
     if (this.accessories.some((a) => a.type === 'outlineDisclosure')) {
       this.isExpanded = !this.isExpanded;
       this.dispatchEvent(new CustomEvent(this.isExpanded ? 'didExpandItem' : 'didCollapseItem', { bubbles: true, composed: true }));

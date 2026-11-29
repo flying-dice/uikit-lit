@@ -16,8 +16,9 @@ import { sysFont } from '../shared.js';
 import { metric } from '../../tokens/metrics.js';
 import '../../foundation/shape.js';
 import './image-view.js';
+import type { UIMenuAction } from '../../foundation/menu.js';
 
-export interface UISegment { title?: string; image?: string; enabled?: boolean }
+export interface UISegment { title?: string; image?: string; enabled?: boolean; /** insertSegment(action:at:animated:) */ action?: UIMenuAction }
 
 export class UISegmentedControl extends UIControl {
   static override properties = {
@@ -37,6 +38,43 @@ export class UISegmentedControl extends UIControl {
   pressedIndex = -1;
 
   get numberOfSegments() { return this.items.length; }
+
+  /** UISegmentedControl(items:) / UISegmentedControl(frame:actions:) */
+  constructor(init: { items?: (string | UISegment)[]; actions?: UIMenuAction[] } = {}) {
+    super();
+    if (init.items) this.items = init.items.map((i) => (typeof i === 'string' ? { title: i } : i));
+    if (init.actions) this.items = init.actions.map((a) => ({ title: a.title, image: a.image ?? undefined, action: a }));
+  }
+  /** insertSegment(withTitle:at:animated:), insertSegment(with:at:animated:) (an image), insertSegment(action:at:animated:) */
+  insertSegment(o: { withTitle?: string; with?: string; action?: UIMenuAction; at: number; animated?: boolean }) {
+    const segment: UISegment = o.action ? { title: o.action.title, image: o.action.image ?? undefined, action: o.action } : { title: o.withTitle, image: o.with };
+    const items = [...this.items];
+    items.splice(Math.max(0, Math.min(o.at, items.length)), 0, segment);
+    if (this.selectedSegmentIndex >= o.at) this.selectedSegmentIndex++;
+    this.items = items;
+  }
+  /** removeSegment(at:animated:) */
+  removeSegment(o: { at: number; animated?: boolean }) {
+    this.items = this.items.filter((_, i) => i !== o.at);
+    if (this.selectedSegmentIndex === o.at) this.selectedSegmentIndex = -1;
+    else if (this.selectedSegmentIndex > o.at) this.selectedSegmentIndex--;
+  }
+  /** removeAllSegments() */
+  removeAllSegments() { this.items = []; this.selectedSegmentIndex = -1; }
+  /** setTitle(_:forSegmentAt:) */
+  setTitle(title: string | null, forSegmentAt: number) { this.items = this.items.map((s, i) => (i === forSegmentAt ? { ...s, title: title ?? undefined } : s)); }
+  /** titleForSegment(at:) */
+  titleForSegment(at: number) { return this.items[at]?.title ?? null; }
+  /** setImage(_:forSegmentAt:) */
+  setImage(image: string | null, forSegmentAt: number) { this.items = this.items.map((s, i) => (i === forSegmentAt ? { ...s, image: image ?? undefined } : s)); }
+  /** setEnabled(_:forSegmentAt:) */
+  setEnabled(enabled: boolean, forSegmentAt: number) { this.items = this.items.map((s, i) => (i === forSegmentAt ? { ...s, enabled } : s)); }
+  /** isEnabledForSegment(at:) */
+  isEnabledForSegment(at: number) { return this.items[at]?.enabled !== false; }
+  /** setAction(_:forSegmentAt:) */
+  setAction(action: UIMenuAction, forSegmentAt: number) { this.items = this.items.map((s, i) => (i === forSegmentAt ? { ...s, action, title: action.title } : s)); }
+  /** actionForSegment(at:) */
+  actionForSegment(at: number) { return this.items[at]?.action ?? null; }
   /** probe: UISegmentedControl.layer.cornerRadius (continuous) */
   get cornerRadiusMetric() { return metric('segmentedControlCornerRadius', this.traitCollection.metricIdiom); }
   protected override get handlesOwnTracking() { return true; }
@@ -65,8 +103,9 @@ export class UISegmentedControl extends UIControl {
 
   private select(i: number) {
     if (!this.effectivelyEnabled || this.items[i]?.enabled === false) return;
-    if (this.isMomentary) { this.sendActions('valueChanged', { selectedSegmentIndex: i }); return; }
-    if (i !== this.selectedSegmentIndex) { this.selectedSegmentIndex = i; this.sendActions('valueChanged', { selectedSegmentIndex: i }); }
+    const action = this.items[i]?.action;
+    if (this.isMomentary) { action?.handler?.(action); this.sendActions('valueChanged', { selectedSegmentIndex: i }); return; }
+    if (i !== this.selectedSegmentIndex) { this.selectedSegmentIndex = i; action?.handler?.(action); this.sendActions('valueChanged', { selectedSegmentIndex: i }); }
   }
 
   private down(i: number, e: PointerEvent) {

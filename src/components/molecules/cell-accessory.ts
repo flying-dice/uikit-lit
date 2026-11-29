@@ -28,8 +28,10 @@ export interface UICellAccessory {
   backgroundColor?: string | null;
   /** outlineDisclosure */
   style?: 'automatic' | 'header' | 'cell';
-  /** popUpMenu */
+  /** popUpMenu: tapping the cell shows the menu; a single-selection menu shows its selected element. */
   menu?: UIMenu;
+  /** popUpMenu(_:selectedElementDidChangeHandler:) */
+  selectedElementDidChangeHandler?: (menu: UIMenu) => void;
   /** customView */
   view?: HTMLElement;
   placement?: UICellAccessoryPlacement;
@@ -90,7 +92,7 @@ export function renderAccessory(a: UICellAccessory, state: { selected: boolean; 
   // control; accessory spacing is measured between those boxes.
   const box = a.type === 'disclosureIndicator' || a.type === 'outlineDisclosure' ? 'var(--ui-m-disclosure-accessory-width)'
     : a.type === 'detail' ? 'var(--ui-m-detail-accessory-size)' : null;
-  const wrap = (content: unknown, cls = '') => html`<span class="accessory ${cls}" part="accessory" style=${a.reservedLayoutWidth ? `min-width:${a.reservedLayoutWidth}px` : box ? `min-width:${box};justify-content:center` : ''}
+  const wrap = (content: unknown, cls = '') => html`<span class="accessory ${cls}" part="accessory" data-accessory=${a.type} style=${a.reservedLayoutWidth ? `min-width:${a.reservedLayoutWidth}px` : box ? `min-width:${box};justify-content:center` : ''}
       @click=${(e: Event) => { if (a.actionHandler) { e.stopPropagation(); a.actionHandler(); } }}>${content}</span>`;
   switch (a.type) {
     case 'disclosureIndicator': return wrap(sym('chevron.forward', 14, 'semibold', tint('tertiaryLabel')));

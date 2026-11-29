@@ -163,6 +163,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 169 | sheet.animateChanges { sheet.selectedDetentIdentifier = .large } on a presented sheet (the launch route's detent step) | The configuration was copied when the sheet appeared, so later changes did nothing, and there was no animateChanges | selectedDetentIdentifier moves the presented sheet; animateChanges(_:) runs the changes |
 | 170 | The status bar clock in the parity set (en_GB at 09:41: "09:41", iPad "09:41  Sun 29 Nov") | The status bar always read "9:41" (iPad "9:41  Mon Jun 10") | The status bar shows the device time in the locale's hour cycle without AM/PM, and the iPad adds the short weekday, day and month; it refreshes as the clock moves |
 | 171 | UserDefaults read from model code under node:test (AppClock in the store) | Node 25's method-less localStorage global made every UserDefaults read throw | UserDefaults treats a localStorage without methods as no storage (values last for the session) |
+| 172 | textView.becomeFirstResponder() and selectedTextRange right after the editor is created (the page editor's beginEditing) | Before the first render there was no textarea, so focus and the caret were silently dropped and typing went nowhere | becomeFirstResponder() and selectedTextRange wait for the first render and apply then |
 
 ## Open gaps
 

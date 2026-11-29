@@ -399,10 +399,11 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
       const after = previousSection ? previousSection.nextElementSibling : cv.firstElementChild;
       if (section !== after) cv.insertBefore(section, after);
       previousSection = section;
-      // Section header / footer from the supplementary view provider, for the modes the list configuration asks for.
-      if (this.supplementaryViewProvider && section.localName === 'ui-list-section') {
-        if ((listConfig?.headerMode ?? 'supplementary') === 'supplementary') (section as UIListSection).header = this.supplementaryText(elementKindSectionHeader, sIndex);
-        if (listConfig?.footerMode === 'supplementary') (section as UIListSection).footer = this.supplementaryText(elementKindSectionFooter, sIndex);
+      // Section header / footer views from the supplementary view provider, for the modes the list configuration asks for.
+      if (section.localName === 'ui-list-section') {
+        const reload = snapshot.reloadedSections.has(sid);
+        this.placeSupplementary(section, elementKindSectionHeader, sIndex, (listConfig?.headerMode ?? 'supplementary') === 'supplementary', reload);
+        this.placeSupplementary(section, elementKindSectionFooter, sIndex, listConfig?.footerMode === 'supplementary', reload);
       }
       let previousCell: Element | null = null;
       const placed = new Set<Element>();
@@ -461,10 +462,20 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     });
   }
 
-  /** Lists render headers and footers as text: run the provider and read the configured content's text. */
-  private supplementaryText(kind: string, section: number): string | null {
-    const view = this.supplementaryViewProvider?.(this.collectionView, kind, new IndexPath(section, 0));
-    const cfg = (view as (HTMLElement & { contentConfiguration?: UIListContentConfiguration | null }) | null)?.contentConfiguration;
-    return cfg?.text ?? null;
+  /**
+   * A section's header or footer view: dequeued from the supplementary view provider when the section first shows
+   * (or is reloaded) and kept across applies, as UIKit keeps a visible supplementary view. Update it in place
+   * through collectionView.supplementaryView(forElementKind:at:) / visibleSupplementaryViews(ofKind:).
+   */
+  private placeSupplementary(section: Element, kind: string, index: number, wanted: boolean, reload: boolean) {
+    const slot = kind === elementKindSectionHeader ? 'header' : 'footer';
+    const existing = section.querySelector(`:scope > [slot=${slot}]`);
+    if (!wanted || !this.supplementaryViewProvider) { existing?.remove(); return; }
+    if (existing && !reload) return;
+    const view = this.supplementaryViewProvider(this.collectionView, kind, new IndexPath(index, 0));
+    existing?.remove();
+    if (!view) return;
+    view.slot = slot;
+    section.append(view);
   }
 }

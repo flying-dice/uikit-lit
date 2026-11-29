@@ -154,6 +154,19 @@ export class UICollectionView extends UIView {
     registration.handler(view, registration.elementKind, indexPath);
     return view;
   }
+  /** The section elements, in section order. */
+  private get sectionViews(): Element[] {
+    return [...this.children].filter((c) => c.localName === 'ui-list-section' || c.localName === 'ui-collection-layout-section');
+  }
+  /** -[UICollectionView supplementaryViewForElementKind:atIndexPath:]: a section's header or footer view. */
+  supplementaryView(forElementKind: string, at: IndexPath): HTMLElement | null {
+    const slot = forElementKind === elementKindSectionHeader ? 'header' : forElementKind === elementKindSectionFooter ? 'footer' : null;
+    return slot ? this.sectionViews[at.section]?.querySelector<HTMLElement>(`:scope > [slot=${slot}]`) ?? null : null;
+  }
+  /** -[UICollectionView visibleSupplementaryViewsOfKind:] */
+  visibleSupplementaryViews(ofKind: string): HTMLElement[] {
+    return this.sectionViews.map((_, section) => this.supplementaryView(ofKind, new IndexPath(section, 0))).filter((v): v is HTMLElement => !!v);
+  }
   /** -[UICollectionView indexPathForCell:] */
   indexPathForCell(cell: HTMLElement): IndexPath | null {
     const id = this.dataSource?.itemForCell(cell);
@@ -420,6 +433,10 @@ export class UIListSection extends UIView {
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
+    /* Header and footer views from a supplementary registration sit where the header and footer text would. */
+    ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--ui-m-list-inset-grouped-inset); }
+    :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) * 2); }
+    :host([appearance=plain]) ::slotted([slot=header]) { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
     :host(:not([expanded])) .cells { display: none; }
   `];
 

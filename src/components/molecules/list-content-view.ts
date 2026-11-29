@@ -18,6 +18,8 @@ import type { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
 import type { UIListContentConfiguration } from './list-content-configuration.js';
+import { ContextConsumer } from '@lit/context';
+import { listContext, type ListEnvironment } from './list-context.js';
 
 export type UIListContentConfigurationName =
   | 'cell' | 'subtitleCell' | 'valueCell' | 'sidebarCell' | 'sidebarSubtitleCell'
@@ -90,9 +92,13 @@ export class UIListContentView extends UIView {
   configuration: UIListContentConfigurationName | UIListContentConfiguration = 'cell';
   private get styleName(): UIListContentConfigurationName { return typeof this.configuration === 'string' ? this.configuration : this.configuration.style; }
 
+  /** The enclosing list's environment, which .header() / .footer() adapt to. */
+  private listEnvironment: ListEnvironment | null = null;
+
   /** UIListContentView(configuration:) */
   constructor(configuration?: UIListContentConfiguration) {
     super();
+    new ContextConsumer(this, { context: listContext, subscribe: true, callback: (e) => { this.listEnvironment = e; this.requestUpdate(); } });
     if (configuration) this.contentConfiguration = configuration;
   }
 
@@ -161,8 +167,12 @@ export class UIListContentView extends UIView {
   `];
 
   get defaults(): ConfigDefaults {
+    // iOS 18 .header() / .footer() adapt to the list they're in (grouped, plain or sidebar).
     const style = this.styleName;
-    const name = style === 'header' ? 'plainHeader' : style === 'footer' ? 'plainFooter' : style;
+    const a = this.listEnvironment?.appearance;
+    const grouped = a === 'grouped' || a === 'insetGrouped';
+    const name = style === 'header' ? (grouped ? 'groupedHeader' : a === 'sidebar' || a === 'sidebarPlain' ? 'sidebarHeader' : 'plainHeader')
+      : style === 'footer' ? (grouped ? 'groupedFooter' : 'plainFooter') : style;
     return listContentDefaults[name] ?? listContentDefaults.cell;
   }
 

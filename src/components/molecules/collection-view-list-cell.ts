@@ -156,8 +156,11 @@ export class UICollectionViewListCell extends UIView {
   private get isSidebar() { return this.env.appearance === 'sidebar' || this.env.appearance === 'sidebarPlain'; }
   private get editing() { return this.isEditing || this.env.isEditing; }
 
+  /** A header or footer view from a supplementary registration (slotted into its section's header / footer). */
+  get isSupplementary() { return this.slot === 'header' || this.slot === 'footer'; }
+
   private onDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || this.isSupplementary) return;
     const path = e.composedPath() as HTMLElement[];
     if (path.some((el) => el instanceof HTMLElement && el.classList?.contains('swipe-action'))) return;
     // Accessories with their own action (an outline chevron, a detail button) don't select the row.
@@ -339,6 +342,11 @@ export class UICollectionViewListCell extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.toggleAttribute('sidebar', this.isSidebar);
+    if (this.isSupplementary) {
+      if (!this.accessibilityTraits.includes('header')) this.removeAttribute('role');
+      this.tabIndex = -1;
+      return;
+    }
     this.setAttribute('role', 'listitem');
     if (!this.hasAttribute('tabindex')) this.tabIndex = this.isSelectable ? 0 : -1;
     requestAnimationFrame(() => this.measureSeparator());
@@ -360,6 +368,10 @@ export class UICollectionViewListCell extends UIView {
   }
 
   protected override render() {
+    // As a section header or footer: just the content (UIBackgroundConfiguration.listHeader() is clear).
+    if (this.isSupplementary) {
+      return this.#contentConfiguration ? html`<ui-list-content-view part="content" .contentConfiguration=${this.#contentConfiguration}></ui-list-content-view>` : html`<slot></slot>`;
+    }
     const sidebar = this.isSidebar;
     const editing = this.editing;
     const visible = this.accessories.filter((a) => isAccessoryVisible(a, editing));

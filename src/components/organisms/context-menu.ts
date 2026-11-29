@@ -30,8 +30,11 @@ export class UIContextMenuView extends UIPresentedView {
   private committing: UIContextMenuInteractionCommitAnimator | null = null;
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
-    .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    /* simulator shots: under the blur, light content dims to about 0.81 with a faint blue (242 → 195, 195, 203); dark
+       content gains a faint violet (black → 5, 4, 9; 41 → 37). */
+    .backdrop { position: absolute; inset: 0; background: rgba(0, 0, 16, 0.19); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
       opacity: 0; transition: opacity 0.25s ease; }
+    :host([dark]) .backdrop { background: rgba(23, 18, 41, 0.22); }
     :host([phase=shown]) .backdrop { opacity: 1; }
     .preview { position: absolute; border-radius: 13px; overflow: hidden; background: var(--ui-color-system-background);
       box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: scale(0.9); opacity: 0; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
@@ -112,6 +115,7 @@ export class UIContextMenuView extends UIPresentedView {
   }
 
   protected override render() {
+    this.toggleAttribute('dark', this.traitCollection.isDark);
     const f = this.previewFrame;
     const h = this.sourceHole;
     const hole = h ? `clip-path:path(evenodd, 'M0 0H${h.W}V${h.H}H0Z M${h.x} ${h.y}h${h.w}v${h.h}h${-h.w}Z')` : '';

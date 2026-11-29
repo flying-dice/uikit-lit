@@ -17,8 +17,8 @@ export type UIControlEvent =
 export type UIControlContentHorizontalAlignment = 'center' | 'left' | 'right' | 'fill' | 'leading' | 'trailing';
 export type UIControlContentVerticalAlignment = 'center' | 'top' | 'bottom' | 'fill';
 
-/** UIControl.primaryAction: a UIAction, or any object with a handler. */
-export type UIControlPrimaryAction = UIAction | { title?: string; image?: string | null; handler?: ((action: never) => void) | null };
+/** UIControl.primaryAction (and UIBarButtonItem.primaryAction): a UIAction, as in UIKit, so `performWithSender` is there. */
+export type UIControlPrimaryAction = UIAction;
 
 export class UIControl extends UIView {
   static override properties = {

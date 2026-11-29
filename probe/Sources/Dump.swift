@@ -136,7 +136,7 @@ enum Dump {
         if let iv = v as? UIImageView, let img = iv.image {
             var info: [String: Any] = ["size": [r(img.size.width), r(img.size.height)], "description": img.description,
                                        "isSymbol": img.isSymbolImage, "renderingMode": img.renderingMode.rawValue]
-            if img.hasBaseline { info["baselineOffsetFromBottom"] = r(img.baselineOffsetFromBottom) }
+            if let b = img.baselineOffsetFromBottom { info["baselineOffsetFromBottom"] = r(b) }
             if let sc = iv.preferredSymbolConfiguration { info["preferredSymbolConfiguration"] = sc.description }
             if let sc = img.symbolConfiguration { info["symbolConfiguration"] = sc.description }
             d["image"] = info

@@ -1,0 +1,188 @@
+/**
+ * <ui-alert-controller> — UIAlertController (UIAlertController.h)
+ * <ui-alert-action>     — UIAlertAction: title, action-style (default | cancel | destructive),
+ *                         is-enabled, preferred. (`style` is the CSS attribute, hence action-style.)
+ *
+ * preferred-style="alert": 270 pt centered card, continuous 14 pt corners, headline title,
+ *   footnote message; 2 actions side by side, ≥3 stacked; cancel/preferred action semibold.
+ * preferred-style="actionSheet": phone → bottom sheet with separate cancel group;
+ *   pad → popover anchored to `source` (cancel action omitted, as UIKit does).
+ * Slot <ui-text-field>s for addTextField(configurationHandler:).
+ * Events: actionTriggered { title, style, index }.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { materialCSS } from '../../tokens/materials.js';
+import { transitionCSS } from '../../foundation/timing.js';
+import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { styleFont, sysFont } from '../shared.js';
+import { UIPresentedView } from './presentation.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+
+export type UIAlertActionStyle = 'default' | 'cancel' | 'destructive';
+export type UIAlertControllerStyle = 'alert' | 'actionSheet';
+
+export class UIAlertAction extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    title: {},
+    actionStyle: { attribute: 'action-style' },
+    isEnabled: { type: Boolean, attribute: 'is-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    preferred: { type: Boolean },
+  };
+  override title = '';
+  /** UIAlertAction.style */
+  actionStyle: UIAlertActionStyle = 'default';
+  isEnabled = true;
+  /** UIAlertController.preferredAction === this */
+  preferred = false;
+  handler: ((action: UIAlertAction) => void) | null = null;
+  static override styles = [UIView.baseStyles, css`:host { display: none; }`];
+  protected override updated(c: PropertyValues) { super.updated(c); (this.closest('ui-alert-controller') as UIView | null)?.requestUpdate(); }
+  protected override render() { return nothing; }
+}
+define('ui-alert-action', UIAlertAction);
+
+export class UIAlertController extends UIPresentedView {
+  static override properties = {
+    ...UIPresentedView.properties,
+    title: {},
+    message: {},
+    preferredStyle: { attribute: 'preferred-style' },
+    severity: {},
+    source: { attribute: false },
+  };
+  override title = '';
+  message: string | null = null;
+  preferredStyle: UIAlertControllerStyle = 'alert';
+  severity: 'default' | 'critical' = 'default';
+  /** popoverPresentationController.sourceView (pad action sheets) */
+  source: HTMLElement | null = null;
+  private corners: ContinuousCorners[] = [];
+
+  get actions(): UIAlertAction[] { return Array.from(this.querySelectorAll(':scope > ui-alert-action')); }
+  get textFields(): HTMLElement[] { return Array.from(this.querySelectorAll(':scope > ui-text-field')); }
+
+  protected override get dimsPresentingTint() { return true; }
+
+  static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
+    .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ui-safe-area-top, 0) 0 var(--ui-safe-area-bottom, 0); }
+    .card { width: var(--ui-m-alert-width); position: relative; overflow: hidden; opacity: 0; transform: scale(1.2); }
+    :host([phase=shown]) .card { opacity: 1; transform: scale(1); }
+    :host([phase=leaving]) .card { opacity: 0; transform: scale(1); }
+    .material { position: absolute; inset: 0; z-index: -1; }
+    .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; }
+    .title { ${styleFont('headline')}; color: var(--ui-color-label); }
+    .message { ${styleFont('footnote')}; color: var(--ui-color-label); margin-top: var(--ui-m-alert-title-message-spacing); }
+    .fields { padding: 0 var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); display: flex; flex-direction: column; gap: 0; }
+    ::slotted(ui-text-field) { background: var(--ui-color-system-background); }
+    .actions { display: flex; flex-direction: column; }
+    .actions.row { flex-direction: row; }
+    .action { all: unset; flex: 1; min-height: var(--ui-m-alert-button-height); display: flex; align-items: center; justify-content: center; position: relative;
+      ${styleFont('body')}; color: var(--ui-tint); padding: 0 8px; text-align: center; cursor: default; }
+    .action.bold { ${styleFont('body', true)}; }
+    .action.destructive { color: var(--ui-color-system-red); }
+    .action[disabled] { color: var(--ui-color-tertiary-label); }
+    .action:active:not([disabled]) { background: var(--ui-color-quaternary-system-fill); }
+    .action::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
+    .actions.row .action + .action::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--ui-hairline); background: var(--ui-color-separator); }
+
+    /* Action sheet (phone) */
+    .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--ui-m-action-sheet-edge-inset) calc(var(--ui-safe-area-bottom, 0px) + var(--ui-m-action-sheet-edge-inset));
+      display: flex; flex-direction: column; gap: var(--ui-m-action-sheet-cancel-spacing); transform: translateY(100%); }
+    :host([phase=shown]) .sheet { transform: translateY(0); }
+    .group { position: relative; overflow: hidden; }
+    .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: 0.38px; }
+    .group .header { padding: var(--ui-m-action-sheet-header-inset-v) 16px; }
+    .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
+    .group .message { ${sysFont(13)}; color: var(--ui-color-secondary-label); }
+    .cancel-group .action { font-weight: 600; }
+    .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); filter: drop-shadow(0 4px 24px rgba(0,0,0,0.18)); opacity: 0; transition: opacity 0.2s; }
+    :host([phase=shown]) .popover { opacity: 1; }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  private trigger(a: UIAlertAction, index: number) {
+    if (!a.isEnabled) return;
+    a.handler?.(a);
+    this.dispatchEvent(new CustomEvent('actionTriggered', { bubbles: true, composed: true, detail: { title: a.title, style: a.actionStyle, index } }));
+    this.dismiss();
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.setAttribute('role', 'alertdialog');
+    this.corners.forEach((c) => c.detach());
+    this.corners = [];
+    const radius = this.preferredStyle === 'alert' ? 14 : 13;
+    this.renderRoot.querySelectorAll<HTMLElement>('.card, .group').forEach((el) => {
+      const cc = new ContinuousCorners(el, radius, 'continuous');
+      cc.attach();
+      this.corners.push(cc);
+    });
+  }
+
+  private materialBg(style = 'systemMaterial') {
+    const m = materialCSS(style as never, this.traitCollection.isDark);
+    return `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
+  }
+
+  private renderButton(a: UIAlertAction, i: number, opts: { bold: boolean }) {
+    return html`<button class="action ${opts.bold ? 'bold' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled}
+      @click=${() => this.trigger(a, i)}>${a.title}</button>`;
+  }
+
+  protected override render() {
+    if (!this.isPresented && this.phase === 'hidden') return nothing;
+    const actions = this.actions;
+    const hasPreferred = actions.some((a) => a.preferred);
+    const bold = (a: UIAlertAction) => a.preferred || (!hasPreferred && a.actionStyle === 'cancel');
+    const t = transitionCSS('alert', 'opacity, transform');
+    const header = (this.title || this.message) ? html`<div class="header" part="header">
+        ${this.title ? html`<div class="title" part="title">${this.title}</div>` : nothing}
+        ${this.message ? html`<div class="message" part="message">${this.message}</div>` : nothing}</div>` : nothing;
+
+    if (this.preferredStyle === 'alert') {
+      // UIKit order: in a 2-button row the cancel action goes on the leading side; stacked → cancel last.
+      const row = actions.length === 2;
+      const ordered = row
+        ? [...actions].sort((a, b) => Number(b.actionStyle === 'cancel') - Number(a.actionStyle === 'cancel'))
+        : [...actions.filter((a) => a.actionStyle !== 'cancel'), ...actions.filter((a) => a.actionStyle === 'cancel')];
+      return html`<div class="dim instant" part="dimming-view"></div>
+        <div class="center"><div class="card" part="alert" style="transition:${t}">
+          <div class="material" style=${this.materialBg('systemThickMaterial')}></div>
+          ${header}
+          ${this.textFields.length ? html`<div class="fields"><slot></slot></div>` : html`<slot hidden></slot>`}
+          <div class="actions ${row ? 'row' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div>
+        </div></div>`;
+    }
+
+    const pad = this.traitCollection.userInterfaceIdiom === 'pad' && this.traitCollection.horizontalSizeClass === 'regular';
+    const main = actions.filter((a) => a.actionStyle !== 'cancel');
+    const cancel = actions.find((a) => a.actionStyle === 'cancel');
+    const group = html`<div class="group" part="group">
+        <div class="material" style=${this.materialBg('systemThickMaterial')}></div>
+        ${header}
+        <div class="actions">${main.map((a, i) => html`${i === 0 && !header ? html`<style>.group .action:first-child::before{display:none}</style>` : nothing}${this.renderButton(a, actions.indexOf(a), { bold: a.preferred })}`)}</div>
+      </div>`;
+    if (pad) {
+      const r = this.source?.getBoundingClientRect();
+      const win = (this.closest('ui-window') as HTMLElement | null)?.getBoundingClientRect();
+      const left = r && win ? Math.max(8, r.left - win.left + r.width / 2 - 152) : 40;
+      const top = r && win ? r.bottom - win.top + 13 : 80;
+      return html`<div class="popover" style="left:${left}px;top:${top}px">${group}</div>`;
+    }
+    return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
+      <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
+        ${group}
+        ${cancel ? html`<div class="group cancel-group"><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
+          <div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div>` : nothing}
+      </div>`;
+  }
+}
+define('ui-alert-controller', UIAlertController);
+
+declare global {
+  interface HTMLElementTagNameMap { 'ui-alert-controller': UIAlertController; 'ui-alert-action': UIAlertAction }
+}

@@ -5,3 +5,5 @@ export * from './foundation/index.js';
 export * from './foundation/menu.js';
 export * from './tokens/index.js';
 export * from './components/atoms/index.js';
+export * from './components/molecules/index.js';
+export * from './components/organisms/index.js';

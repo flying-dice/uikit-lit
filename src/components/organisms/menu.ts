@@ -1,0 +1,147 @@
+/**
+ * <ui-menu> — presents a UIMenu (UIMenu.h) the way UIContextMenuInteraction does for
+ * pull-down buttons / bar button items: anchored to the source, 250 pt wide, material
+ * background, continuous corners, 44 pt rows (body text, trailing 18 pt icons),
+ * hairline separators within groups, 8 pt gaps between inline groups, leading checkmarks
+ * for `.on` state, destructive items in systemRed, submenus expanding in place.
+ *
+ * Usually created for you by `presentMenu(menu, sourceElement)` (UIButton/UIBarButtonItem
+ * with `menu` + showsMenuAsPrimaryAction). Events: menuActionTriggered { identifier, title }.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { define } from '../../foundation/view.js';
+import { materialCSS } from '../../tokens/materials.js';
+import { transitionCSS } from '../../foundation/timing.js';
+import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { setMenuPresenter, type UIMenu, type UIMenuAction, type UIMenuElement } from '../../foundation/menu.js';
+import { styleFont } from '../shared.js';
+import { UIPresentedView } from './presentation.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import '../atoms/image-view.js';
+
+export class UIMenuView extends UIPresentedView {
+  static override properties = {
+    ...UIPresentedView.properties,
+    menu: { attribute: false },
+    source: { attribute: false },
+    preferredEdge: { attribute: 'preferred-edge' },
+    expanded: { state: true },
+  };
+  menu: UIMenu | null = null;
+  source: HTMLElement | null = null;
+  preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
+  expanded = new Set<string>();
+  private corners?: ContinuousCorners;
+
+  constructor() { super(); this.dimsBackground = false; }
+
+  static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
+    .catcher { position: absolute; inset: 0; }
+    .panel { position: absolute; width: var(--ui-m-menu-width); filter: drop-shadow(0 8px 30px rgba(0,0,0,0.18)) drop-shadow(0 0 1px rgba(0,0,0,0.1));
+      opacity: 0; transform: scale(0.5); }
+    :host([phase=shown]) .panel { opacity: 1; transform: scale(1); }
+    .clip { position: relative; overflow: hidden; max-height: calc(100vh - 80px); overflow-y: auto; }
+    .material { position: absolute; inset: 0; z-index: -1; }
+    .title { padding: 10px var(--ui-m-menu-row-inset-h) 8px; ${styleFont('footnote')}; color: var(--ui-color-secondary-label); text-align: center; }
+    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--ui-m-menu-row-min-height);
+      padding: 11px var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: var(--ui-color-label); position: relative; cursor: default; }
+    .row:hover, .row:active { background: var(--ui-color-quaternary-system-fill); }
+    .row.destructive { color: var(--ui-color-system-red); }
+    .row[disabled] { color: var(--ui-color-tertiary-label); }
+    .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .row .subtitle { ${styleFont('footnote')}; color: var(--ui-color-secondary-label); }
+    .row .check { width: 16px; flex: none; margin-inline-start: -4px; }
+    .row + .row::before, .row.after-title::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
+    .gap { height: var(--ui-m-menu-group-separator-height); background: var(--ui-color-quaternary-system-fill); }
+    .sub { padding-inline-start: 12px; background: var(--ui-color-quaternary-system-fill); }
+  `];
+
+  protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  private choose(a: UIMenuAction, parent: UIMenu) {
+    if (a.isDisabled) return;
+    if (parent.isSingleSelection) parent.children.forEach((c) => { if (c.kind === 'action') c.state = c === a ? 'on' : 'off'; });
+    a.handler?.(a);
+    this.dispatchEvent(new CustomEvent('menuActionTriggered', { bubbles: true, composed: true, detail: { identifier: a.identifier, title: a.title } }));
+    (this.source as (HTMLElement & { requestUpdate?: () => void }) | null)?.requestUpdate?.();
+    if (!a.attributes.includes('keepsMenuPresented')) this.dismiss();
+  }
+
+  private renderElements(elements: UIMenuElement[], parent: UIMenu, depth = 0): unknown[] {
+    const out: unknown[] = [];
+    const anyChecked = elements.some((e) => e.kind === 'action' && e.state !== 'off');
+    elements.forEach((e, i) => {
+      if (e.kind === 'menu' && e.displaysInline) {
+        if (i > 0) out.push(html`<div class="gap"></div>`);
+        out.push(...this.renderElements(e.children, e, depth));
+        if (i < elements.length - 1) out.push(html`<div class="gap"></div>`);
+        return;
+      }
+      if (e.kind === 'menu') {
+        const open = this.expanded.has(e.identifier);
+        out.push(html`<button class="row" @click=${() => { const s = new Set(this.expanded); open ? s.delete(e.identifier) : s.add(e.identifier); this.expanded = s; }}>
+          <span class="text">${e.title}</span>
+          <ui-image-view image="chevron.forward" point-size="13" symbol-weight="semibold" tint-color="secondaryLabel"
+            style="transition:transform .2s;transform:rotate(${open ? 90 : 0}deg)"></ui-image-view></button>`);
+        if (open) out.push(html`<div class="sub">${this.renderElements(e.children, e, depth + 1)}</div>`);
+        return;
+      }
+      if (e.isHidden) return;
+      out.push(html`<button class="row ${e.isDestructive ? 'destructive' : ''}" ?disabled=${e.isDisabled} @click=${() => this.choose(e, parent)}>
+        ${anyChecked ? html`<span class="check">${e.state === 'on' ? html`<ui-image-view image="checkmark" point-size="15" symbol-weight="semibold" tint-color=${e.isDestructive ? 'systemRed' : 'label'}></ui-image-view>` : nothing}</span>` : nothing}
+        <span class="text"><span>${e.title}</span>${e.subtitle ? html`<span class="subtitle">${e.subtitle}</span>` : nothing}</span>
+        ${e.image ? html`<ui-image-view .image=${e.image} point-size="17" tint-color=${e.isDestructive ? 'systemRed' : e.isDisabled ? 'tertiaryLabel' : 'label'}></ui-image-view>` : nothing}
+      </button>`);
+    });
+    return out;
+  }
+
+  private position(): { left: number; top: number; origin: string } {
+    const host = this.getBoundingClientRect();
+    const src = this.source?.getBoundingClientRect();
+    const w = 250;
+    if (!src) return { left: (host.width - w) / 2, top: host.height / 3, origin: 'center' };
+    let left = src.left - host.left;
+    if (left + w > host.width - 8) left = src.right - host.left - w;
+    left = Math.max(8, left);
+    const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
+    const top = below ? src.bottom - host.top + 8 : src.top - host.top - 8;
+    return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
+    if (clip && !this.corners) { this.corners = new ContinuousCorners(clip, 13, 'continuous'); this.corners.attach(); }
+    if (!clip && this.corners) { this.corners.detach(); this.corners = undefined; }
+    if (changed.has('isPresented') && !this.isPresented) setTimeout(() => { if (!this.isPresented && this.dataset.transient) this.remove(); }, 350);
+  }
+
+  protected override render() {
+    if (!this.menu || (!this.isPresented && this.phase === 'hidden')) return nothing;
+    const { left, top, origin } = this.position();
+    const m = materialCSS('systemThickMaterial', this.traitCollection.isDark);
+    const t = transitionCSS('menu', 'opacity, transform');
+    const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
+    return html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
+      <div class="panel" part="menu" role="menu" style="left:${left}px;${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
+        <div class="clip"><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
+          ${this.menu.title ? html`<div class="title">${this.menu.title}</div>` : nothing}
+          ${this.renderElements(this.menu.children, this.menu)}
+        </div></div>`;
+  }
+}
+define('ui-menu', UIMenuView);
+
+setMenuPresenter((menu, source, options) => {
+  const win = source.closest('ui-window') ?? (source.getRootNode() as ShadowRoot).host?.closest?.('ui-window') ?? document.body;
+  const el = document.createElement('ui-menu') as UIMenuView;
+  el.dataset.transient = 'true';
+  el.menu = menu;
+  el.source = source;
+  if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
+  win.appendChild(el);
+  requestAnimationFrame(() => el.present());
+});
+
+declare global { interface HTMLElementTagNameMap { 'ui-menu': UIMenuView } }

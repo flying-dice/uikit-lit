@@ -1,0 +1,88 @@
+/**
+ * <ui-popover> — a view controller presented with UIModalPresentationStyle.popover
+ * (UIPopoverPresentationController.h). Anchors to `source` (sourceView) with an arrow;
+ * permittedArrowDirections: any | up | down | left | right. Background follows
+ * UIPopoverPresentationController's default (systemBackground at elevated level).
+ * In compact width UIKit adapts popovers to sheets — so does this (adaptive=false disables).
+ */
+import { html, css, nothing, svg, type PropertyValues } from 'lit';
+import { define } from '../../foundation/view.js';
+import { continuousRoundedRectPath } from '../../foundation/continuous-corners.js';
+import { cssColor } from '../../foundation/color.js';
+import { UIPresentedView } from './presentation.js';
+
+export type UIPopoverArrowDirection = 'any' | 'up' | 'down' | 'left' | 'right';
+
+export class UIPopover extends UIPresentedView {
+  static override properties = {
+    ...UIPresentedView.properties,
+    source: { attribute: false },
+    sourceSelector: { attribute: 'source-selector' },
+    permittedArrowDirections: { attribute: 'permitted-arrow-directions' },
+    preferredContentWidth: { type: Number, attribute: 'preferred-content-width' },
+    preferredContentHeight: { type: Number, attribute: 'preferred-content-height' },
+    popoverBackgroundColor: { attribute: 'popover-background-color' },
+    layoutTick: { state: true },
+  };
+  source: HTMLElement | null = null;
+  sourceSelector: string | null = null;
+  permittedArrowDirections: UIPopoverArrowDirection = 'any';
+  preferredContentWidth = 320;
+  preferredContentHeight = 0;
+  popoverBackgroundColor: string | null = null;
+  layoutTick = 0;
+
+  constructor() { super(); this.dimsBackground = false; }
+
+  static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
+    .catcher { position: absolute; inset: 0; }
+    .pop { position: absolute; filter: drop-shadow(0 4px 30px rgba(0,0,0,0.16)) drop-shadow(0 0 0.5px rgba(0,0,0,0.12)); opacity: 0; transition: opacity 0.2s ease; }
+    :host([phase=shown]) .pop { opacity: 1; }
+    .shape { position: absolute; overflow: visible; z-index: -1; }
+    .content { position: relative; overflow: auto; }
+  `];
+
+  private resolveSource(): HTMLElement | null {
+    if (this.source) return this.source;
+    if (this.sourceSelector) return (this.closest('ui-window') ?? document).querySelector(this.sourceSelector) as HTMLElement | null;
+    return null;
+  }
+
+  protected override updated(c: PropertyValues) {
+    super.updated(c);
+    if (c.has('isPresented') && this.isPresented) requestAnimationFrame(() => { this.layoutTick++; });
+  }
+
+  protected override render() {
+    if (!this.isPresented && this.phase === 'hidden') return nothing;
+    const host = this.getBoundingClientRect();
+    const src = this.resolveSource()?.getBoundingClientRect();
+    const w = this.preferredContentWidth;
+    const content = this.querySelector(':scope > *') as HTMLElement | null;
+    const h = this.preferredContentHeight || Math.min(content?.scrollHeight || 300, host.height - 80);
+    const arrowH = 13; const arrowW = 36; const r = 13;
+    let dir: 'up' | 'down' = 'up';
+    let ax = host.width / 2; let top = 80;
+    if (src) {
+      ax = src.left - host.left + src.width / 2;
+      const spaceBelow = host.bottom - src.bottom;
+      dir = this.permittedArrowDirections === 'down' || (this.permittedArrowDirections !== 'up' && spaceBelow < h + 40) ? 'down' : 'up';
+      top = dir === 'up' ? src.bottom - host.top + arrowH + 4 : src.top - host.top - arrowH - 4 - h;
+    }
+    const left = Math.min(Math.max(8, ax - w / 2), host.width - w - 8);
+    const localAx = Math.min(Math.max(r + arrowW / 2, ax - left), w - r - arrowW / 2);
+    const body = continuousRoundedRectPath(0, 0, w, h, r);
+    // Arrow: a smooth triangle merged with the body (EST shape; probe snapshot calibrates).
+    const arrow = dir === 'up'
+      ? `M${localAx - arrowW / 2} 0.5 C${localAx - 8} 0.5 ${localAx - 4} ${-arrowH} ${localAx} ${-arrowH} C${localAx + 4} ${-arrowH} ${localAx + 8} 0.5 ${localAx + arrowW / 2} 0.5 Z`
+      : `M${localAx - arrowW / 2} ${h - 0.5} C${localAx - 8} ${h - 0.5} ${localAx - 4} ${h + arrowH} ${localAx} ${h + arrowH} C${localAx + 4} ${h + arrowH} ${localAx + 8} ${h - 0.5} ${localAx + arrowW / 2} ${h - 0.5} Z`;
+    const fill = cssColor(this.popoverBackgroundColor, 'var(--ui-color-system-background)');
+    return html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
+      <div class="pop" part="popover" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px">
+        <svg class="shape" width=${w} height=${h} viewBox="0 0 ${w} ${h}">${svg`<path d=${body + arrow} style="fill:${fill}"/>`}</svg>
+        <div class="content" style="width:${w}px;height:${h}px;clip-path:path('${body}')"><slot></slot></div>
+      </div>`;
+  }
+}
+define('ui-popover', UIPopover);
+declare global { interface HTMLElementTagNameMap { 'ui-popover': UIPopover } }

@@ -12,7 +12,6 @@ on:
     paths:
       - 'probe/**'
       - 'harness/**'
-      - 'src/**'
       - '.github/workflows/probe.yml'
 
 permissions:
@@ -34,7 +33,7 @@ jobs:
       - name: Select Xcode with the iOS 18 SDK
         run: |
           ls -d /Applications/Xcode*.app
-          XC=$(ls -d /Applications/Xcode_16.4*.app /Applications/Xcode_16.3*.app /Applications/Xcode_16*.app 2>/dev/null | head -1)
+          XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
           mkdir -p "$OUT"

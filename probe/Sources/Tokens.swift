@@ -161,7 +161,7 @@ enum Tokens {
             var entry: [String: Any] = [:]
             for (k, cfg) in configs {
                 if let img = UIImage(systemName: name, withConfiguration: cfg) {
-                    entry[k] = [Dump.r(img.size.width), Dump.r(img.size.height), Dump.r(img.baselineOffsetFromBottom)]
+                    entry[k] = [Dump.r(img.size.width), Dump.r(img.size.height), Dump.r(img.baselineOffsetFromBottom ?? 0)]
                 }
             }
             out[name] = entry

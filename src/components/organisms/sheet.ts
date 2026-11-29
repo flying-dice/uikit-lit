@@ -1,0 +1,152 @@
+/**
+ * <ui-sheet> — a view controller presented with UISheetPresentationController
+ * (UISheetPresentationController.h).
+ *
+ * detents: "medium,large" (UISheetPresentationController.Detent identifiers);
+ * selected-detent-identifier; prefers-grabber-visible; preferred-corner-radius;
+ * largest-undimmed-detent-identifier; modal-presentation-style: pageSheet | formSheet | automatic.
+ *
+ * Phone (compact width): bottom-attached sheet; at the large detent the presenting view
+ * recedes (scaled, corner-rounded) as in UIKit. Pad (regular width): formSheet / pageSheet
+ * centered card. Grabber drag changes detent; dragging down past the smallest detent dismisses.
+ * Events: didChangeSelectedDetentIdentifier, didDismiss.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { define } from '../../foundation/view.js';
+import { springEasing, systemTransitions } from '../../foundation/timing.js';
+import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { UIPresentedView } from './presentation.js';
+
+export type UIModalPresentationStyle = 'automatic' | 'pageSheet' | 'formSheet' | 'fullScreen' | 'overFullScreen';
+
+export class UISheet extends UIPresentedView {
+  static override properties = {
+    ...UIPresentedView.properties,
+    detents: { converter: { fromAttribute: (v: string | null) => (v ? v.split(',').map((s) => s.trim()) : ['large']) } },
+    selectedDetentIdentifier: { attribute: 'selected-detent-identifier' },
+    prefersGrabberVisible: { type: Boolean, attribute: 'prefers-grabber-visible' },
+    preferredCornerRadius: { type: Number, attribute: 'preferred-corner-radius' },
+    largestUndimmedDetentIdentifier: { attribute: 'largest-undimmed-detent-identifier' },
+    modalPresentationStyle: { attribute: 'modal-presentation-style' },
+    isModalInPresentation: { type: Boolean, attribute: 'is-modal-in-presentation' },
+    dragOffset: { state: true },
+  };
+  detents: string[] = ['large'];
+  selectedDetentIdentifier: string | null = null;
+  prefersGrabberVisible = false;
+  preferredCornerRadius: number | null = null;
+  largestUndimmedDetentIdentifier: string | null = null;
+  modalPresentationStyle: UIModalPresentationStyle = 'automatic';
+  isModalInPresentation = false;
+  dragOffset = 0;
+  private corners?: ContinuousCorners;
+
+  static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
+    .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column; }
+    .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); }
+    :host([phase=shown]) .card.bottom { transform: translateY(var(--_drag, 0px)); }
+    .card.center { left: 50%; top: 50%; transform: translate(-50%, 100vh); }
+    :host([phase=shown]) .card.center { transform: translate(-50%, -50%); }
+    .grabber { position: absolute; top: var(--ui-m-sheet-grabber-top); left: 50%; transform: translateX(-50%); width: var(--ui-m-sheet-grabber-width);
+      height: var(--ui-m-sheet-grabber-height); border-radius: 999px; background: var(--ui-color-tertiary-label); z-index: 5; touch-action: none; }
+    .drag-zone { position: absolute; top: 0; left: 0; right: 0; height: 24px; z-index: 4; touch-action: none; }
+    .content { flex: 1; min-height: 0; overflow: auto; position: relative; }
+    .dim.undimmed { opacity: 0 !important; pointer-events: none; }
+  `];
+
+  get selectedDetent(): string {
+    const s = this.selectedDetentIdentifier;
+    return s && this.detents.includes(s) ? s : this.detents[0] ?? 'large';
+  }
+
+  private get isCompact() {
+    return this.traitCollection.horizontalSizeClass === 'compact' || this.traitCollection.userInterfaceIdiom === 'phone';
+  }
+
+  /** Detent resolution (UISheetPresentationControllerDetentResolutionContext.maximumDetentValue). */
+  private detentHeight(id: string, maximum: number): number {
+    if (id === 'medium') return maximum / 2; // UISheetPresentationController.Detent.medium() ≈ half the maximum
+    if (id === 'large') return maximum;
+    const n = Number(id);
+    return Number.isFinite(n) ? Math.min(n, maximum) : maximum;
+  }
+
+  private onDragStart(e: PointerEvent) {
+    const startY = e.clientY;
+    const host = this.getBoundingClientRect();
+    const maximum = this.maximumDetentValue(host.height);
+    const current = this.detentHeight(this.selectedDetent, maximum);
+    const move = (ev: PointerEvent) => { this.dragOffset = Math.max(-maximum + current, ev.clientY - startY); };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      const target = current - this.dragOffset;
+      this.dragOffset = 0;
+      const heights = this.detents.map((d) => ({ d, h: this.detentHeight(d, maximum) })).sort((a, b) => a.h - b.h);
+      if (!this.isModalInPresentation && target < heights[0].h * 0.6) { this.dismiss(); return; }
+      const nearest = heights.reduce((a, b) => (Math.abs(b.h - target) < Math.abs(a.h - target) ? b : a));
+      if (nearest.d !== this.selectedDetent) {
+        this.selectedDetentIdentifier = nearest.d;
+        this.dispatchEvent(new CustomEvent('didChangeSelectedDetentIdentifier', { bubbles: true, composed: true, detail: { identifier: nearest.d } }));
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  private maximumDetentValue(hostHeight: number) {
+    const top = parseFloat(getComputedStyle(this).getPropertyValue('--ui-safe-area-top')) || 0;
+    return hostHeight - top - 10;
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    const card = this.renderRoot.querySelector('.card') as HTMLElement | null;
+    if (card) {
+      const r = this.preferredCornerRadius ?? 10;
+      const corners = this.isCompact ? 0b0011 : 0b1111;
+      if (!this.corners) { this.corners = new ContinuousCorners(card, r, 'continuous', corners); this.corners.attach(); }
+      else this.corners.update(r, 'continuous', corners);
+    } else if (this.corners) { this.corners.detach(); this.corners = undefined; }
+    this.updatePresentingRecession();
+  }
+
+  /** At the large detent on phones the presenting content scales back (UIKit's "card stack"). */
+  private updatePresentingRecession() {
+    const win = this.closest('ui-window');
+    const presenting = win?.querySelector(':scope > :not(ui-sheet):not(ui-alert-controller):not(ui-menu):not(ui-popover)') as HTMLElement | null;
+    if (!presenting) return;
+    const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
+    const { easing, duration } = springEasing(systemTransitions.sheet);
+    presenting.style.transition = `transform ${duration}ms ${easing}, border-radius ${duration}ms ${easing}`;
+    presenting.style.transformOrigin = 'center top';
+    presenting.style.transform = recede ? 'translateY(calc(var(--ui-safe-area-top, 0px) - 10px)) scale(0.92)' : '';
+    presenting.style.borderRadius = recede ? '10px' : '';
+    presenting.style.overflow = recede ? 'hidden' : '';
+  }
+
+  protected override render() {
+    if (!this.isPresented && this.phase === 'hidden') return nothing;
+    const host = this.getBoundingClientRect();
+    const { easing, duration } = springEasing(systemTransitions.sheet);
+    const undimmed = this.largestUndimmedDetentIdentifier && this.detents.indexOf(this.selectedDetent) <= this.detents.indexOf(this.largestUndimmedDetentIdentifier);
+    const grabber = this.prefersGrabberVisible
+      ? html`<div class="grabber" part="grabber" @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>` : nothing;
+    if (this.isCompact) {
+      const maximum = this.maximumDetentValue(host.height || 800);
+      const height = this.detentHeight(this.selectedDetent, maximum);
+      return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" @click=${() => !this.isModalInPresentation && this.dismiss()}></div>
+        <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}">
+          <div class="drag-zone" @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>${grabber}
+          <div class="content" part="content"><slot></slot></div></div>`;
+    }
+    const form = this.modalPresentationStyle === 'formSheet';
+    const w = form ? 'var(--ui-m-form-sheet-width)' : 'var(--ui-m-page-sheet-width)';
+    const h = form ? 'min(var(--ui-m-form-sheet-height), calc(100% - 80px))' : 'calc(100% - var(--ui-safe-area-top, 24px) - 40px)';
+    return html`<div class="dim" part="dimming-view" @click=${() => !this.isModalInPresentation && this.dismiss()}></div>
+      <div class="card center" part="sheet" style="width:${w};height:${h};transition:transform ${duration}ms ${easing}">${grabber}
+        <div class="content" part="content"><slot></slot></div></div>`;
+  }
+}
+define('ui-sheet', UISheet);
+declare global { interface HTMLElementTagNameMap { 'ui-sheet': UISheet } }

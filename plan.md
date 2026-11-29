@@ -61,9 +61,10 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
 - [x] XcodeGen project in `examples/projects/uikit` (same toolchain as `probe/`), JSON store, seed data (M0)
 - [x] iPhone: tab bar → navigation stacks. iPad: sidebar with a managing navigation controller, with size-class
       transitions (M1)
-- [ ] Projects, issues (create / edit / status / delete), board (drag between columns, plus a non-drag alternative),
-      backlog (reorder) — done (M2, M3); pages (tree, markdown reader / editor), search — in progress (M4, M5)
-- [ ] Context menus, swipe actions, sheets with detents, keyboard shortcuts, undo
+- [x] Projects, issues (create / edit / status / delete), board (drag between columns, plus a non-drag alternative),
+      backlog (reorder) (M2, M3); pages (tree, markdown reader / editor) (M4); search (M5)
+- [x] Context menus, swipe actions, sheets with detents, keyboard shortcuts, undo; M6 core (key commands, Dynamic Type
+      layouts, Increase Contrast, VoiceOver actions, accessibility audit UI tests)
 - [ ] Parity screenshot set captured from the iOS simulator
 
 **Exit:** all MVP features work; screenshots captured for every documented state.
@@ -90,7 +91,7 @@ Expected work, confirmed against the catalog in phase 0:
 
 ### 3. Web mirror
 - [ ] `examples/projects/web`, mirroring the Swift app file by file; localStorage store with the same model and seed data
-      (M0–M1 done; M2–M3 in progress)
+      (M0–M2 on main; M3 accepted; M4–M6 in progress)
 - [x] Registered as an app in the simulator
 - [x] No-app-CSS check in CI, with its allowlist (`.github/workflows/projects.yml`; 0 entries so far)
 - [ ] `MAPPING.md` complete
@@ -132,10 +133,15 @@ Expected work, confirmed against the catalog in phase 0:
 ## Status
 
 - Phase 0 done: spec frozen (DESIGN.md §0), catalog written (CATALOG.md).
-- Phase 1: Swift M0–M3 (store and seed, shell and navigation, issues, board) are on main; M4 (pages) and M5 (search)
-  are in progress. The Swift build's SDK findings are in `examples/projects/uikit/NOTES.md`.
+- Phase 1: Swift M0–M6 are on main (store and seed, shell and navigation, issues, board, pages, search, and the M6
+  core). The parity screenshot set is in progress. The Swift build's SDK findings are in
+  `examples/projects/uikit/NOTES.md`.
 - Phase 2: the catalog has no missing or partial rows (68 present, 9 deferred). The Swift M2 / M3 build surfaced
   more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring is
   logged in `examples/DOGFOODING.md`.
-- Phase 3: the web mirror's M0–M1 is on main (69/69 acceptance checks, no app CSS); M2–M3 in progress.
+- Phase 3: the web mirror's M0–M2 is on main and M3 is accepted (acceptance 69/69, 48/48, 17/17 in light and dark;
+  no app CSS); M4–M6 in progress.
+- Fidelity: SF Symbols draw at UIKit's exact geometry (UIImage.size and baseline match the probe 714/714). Locally
+  they use Apple's outlines from the iOS 18 runtime (apple-assets/, git-ignored); on GitHub, open glyphs fitted to the same
+  geometry. The SF fonts are getting the same split: the real fonts locally, the closest open fonts committed.
 - Phase 5: Settings meets the no-app-CSS bar.

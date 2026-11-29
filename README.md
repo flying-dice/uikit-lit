@@ -112,6 +112,8 @@ npx tsx harness/generate-tokens.ts --probe /tmp/probe
 npx tsx test/bezier.test.ts        # continuous-corner port vs UIBezierPath control points
 ```
 
+To iterate on fixtures or generator rules without a 20-minute CI round, `harness/probe-local.sh <out-dir>` runs the same steps on a Mac with Xcode, xcodegen and an iOS 18.x simulator runtime. A local iOS 18.2 run reproduced CI's dumps and snapshots exactly, but tokens should still be regenerated from `probe-results`, so their provenance names the CI run.
+
 ### What's been verified against UIKit so far
 
 Latest probe run (iOS 18.6 simulators, scored as described below; per-fixture table in the gallery):

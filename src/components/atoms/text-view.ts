@@ -19,7 +19,7 @@ import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -42,6 +42,18 @@ export interface UITextViewDelegate {
   primaryActionFor?(textView: UITextView, textItem: UITextItem, defaultAction: UIAction): UIAction | null;
   /** textView(_:menuConfigurationFor:defaultMenu:) — the menu (and preview) for a long-pressed or right-clicked link; null: none. */
   menuConfigurationFor?(textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null;
+}
+
+/** UITextPosition: a place in a text input's text (here, a UTF-16 offset). */
+export class UITextPosition {
+  constructor(readonly offset: number) {}
+}
+
+/** UITextRange: a range of a text input's text, from start to end. */
+export class UITextRange {
+  constructor(readonly start: UITextPosition, readonly end: UITextPosition) {}
+  /** UITextRange.isEmpty: an insertion point. */
+  get isEmpty(): boolean { return this.start.offset === this.end.offset; }
 }
 
 /**
@@ -74,6 +86,60 @@ export class UITextView extends UIView {
   text = '';
   attributedText: NSAttributedString | null = null;
   font: string | UIFont | null = null;
+  /**
+   * UIScrollView.alwaysBounceVertical / alwaysBounceHorizontal. A browser never rubber-bands content that fits, which
+   * is UIKit's false; true has no visible effect here.
+   */
+  alwaysBounceVertical = false;
+  alwaysBounceHorizontal = false;
+
+  /**
+   * UIScrollView.contentInsetAdjustmentBehavior: with .automatic (the default), a scrolling text view that Auto Layout
+   * places under its controller's bars pads its text by the overlap, so the first line starts below the navigation bar
+   * and the last clears the toolbar, as in UIKit. .never keeps the text at the edges.
+   */
+  contentInsetAdjustmentBehavior: 'automatic' | 'scrollableAxes' | 'never' | 'always' = 'automatic';
+  /**
+   * UITextView.linkTextAttributes: the attributes link runs draw with, over their own. null (the default) is UIKit's:
+   * the tint colour, whatever foreground colour the run has.
+   */
+  linkTextAttributes: NSAttributes | null = null;
+  #safeAreaOverlap = { top: 0, bottom: 0 };
+  /** UIScrollView.adjustedContentInset: the safe-area adjustment (contentInset is zero here). */
+  get adjustedContentInset(): { top: number; left: number; bottom: number; right: number } {
+    const o = this.contentInsetAdjustmentBehavior === 'never' || !this.isScrollEnabled ? { top: 0, bottom: 0 } : this.#safeAreaOverlap;
+    return { top: o.top, left: 0, bottom: o.bottom, right: 0 };
+  }
+  /** @internal Auto Layout reports how much of the safe area (bars, window insets) the text view's frame covers. */
+  adjustContentInsetForSafeArea(overlap: { top: number; bottom: number }) {
+    if (overlap.top === this.#safeAreaOverlap.top && overlap.bottom === this.#safeAreaOverlap.bottom) return;
+    this.#safeAreaOverlap = overlap;
+    this.requestUpdate();
+  }
+
+  // ── UITextInput (positions and the selection, for an editable text view) ──
+  /** UITextInput.beginningOfDocument */
+  get beginningOfDocument(): UITextPosition { return new UITextPosition(0); }
+  /** UITextInput.endOfDocument */
+  get endOfDocument(): UITextPosition { return new UITextPosition(this.text.length); }
+  /** textRange(from:to:) — `textView.textRange(start, { to: end })`. */
+  textRange(from: UITextPosition, options: { to: UITextPosition }): UITextRange | null {
+    const length = this.text.length;
+    if (from.offset < 0 || from.offset > length || options.to.offset < 0 || options.to.offset > length) return null;
+    return from.offset <= options.to.offset ? new UITextRange(from, options.to) : new UITextRange(options.to, from);
+  }
+  /** UITextInput.selectedTextRange: the selection or insertion point; setting it moves the caret (`textRange(end, { to: end })`). */
+  get selectedTextRange(): UITextRange | null {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (!ta) return null;
+    return new UITextRange(new UITextPosition(ta.selectionStart), new UITextPosition(ta.selectionEnd));
+  }
+  set selectedTextRange(range: UITextRange | null) {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (!ta || !range) return;
+    ta.setSelectionRange(range.start.offset, range.end.offset);
+  }
+
   /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the text view's content size category. */
   adjustsFontForContentSizeCategory = false;
   textColor: string | UIColor | null = null;
@@ -184,27 +250,19 @@ export class UITextView extends UIView {
   private renderAttributed(s: NSAttributedString) {
     let offset = 0;
     return s.paragraphs().map((p) => {
-      const ps = p.paragraphStyle;
-      // A tab stop at the head indent: tab-size wider than any marker sends the tab to the next stop at the content
-      // edge (the head indent), giving the hanging indent of a list item.
-      const hanging = ps?.tabStops.some((t) => Math.abs(t.location - ps.headIndent) < 0.5) ? 'tab-size:100000px' : '';
-      const style = ps ? [
-        hanging,
-        `text-indent:${ps.firstLineHeadIndent - ps.headIndent}px`, `padding-inline-start:${ps.headIndent}px`,
-        `margin-top:${ps.paragraphSpacingBefore}px`, `margin-bottom:${ps.paragraphSpacing}px`,
-        ps.lineSpacing ? `line-height:calc(1lh + ${ps.lineSpacing}px)` : '',
-        ps.alignment !== 'natural' ? `text-align:${ps.alignment === 'justified' ? 'justify' : ps.alignment}` : '',
-      ].filter(Boolean).join(';') : '';
+      const style = [paragraphStrutCSS(p.runs), paragraphStyleCSS(p.paragraphStyle)].filter(Boolean).join(';');
       const runs = p.runs.map((r) => {
         const range = { location: offset, length: r.text.length };
         offset += r.text.length;
         const a = r.attributes;
         if (a.attachment) return this.renderAttachment(a);
-        if (!a.link) return html`<span style=${this.runStyle(a)}>${r.text}</span>`;
+        if (!a.link) return html`<span style=${this.runStyle(a)}>${lineSeparated(r.text)}</span>`;
         const item: UITextItem = { content: { kind: 'link', url: a.link }, range, text: r.text, link: a.link };
-        return html`<a href=${a.link} style=${this.runStyle(a)} @click=${(e: Event) => this.onLink(e, item)}
+        // linkTextAttributes win over the run's own (UIKit draws links in the tint colour by default).
+        const linkStyle = this.runStyle({ ...a, foregroundColor: undefined, ...(this.linkTextAttributes ?? {}) });
+        return html`<a href=${a.link} style=${linkStyle} @click=${(e: Event) => this.onLink(e, item)}
           @pointerdown=${(e: PointerEvent) => this.linkPressStart(e, item)}
-          @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${r.text}</a>`;
+          @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${lineSeparated(r.text)}</a>`;
       });
       offset += 1; // the newline
       return p.headingLevel
@@ -225,7 +283,10 @@ export class UITextView extends UIView {
     const inset = this.textContainerInset;
     // textContainer.lineFragmentPadding (5 pt by default) on both sides, as UITextView lays out text.
     const fragment = this.textContainer.lineFragmentPadding;
-    const padding = `padding:${inset.top}px ${inset.right + fragment}px ${inset.bottom}px ${inset.left + fragment}px`;
+    // The adjusted content inset (bars over a scrolling text view) comes before the text container inset.
+    const adjusted = this.adjustedContentInset;
+    const padding = `padding:${inset.top + adjusted.top}px ${inset.right + fragment}px ${inset.bottom + adjusted.bottom}px ${inset.left + fragment}px;`
+      + `scroll-padding-top:${adjusted.top}px;scroll-padding-bottom:${adjusted.bottom}px`;
     const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
     const base = `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {

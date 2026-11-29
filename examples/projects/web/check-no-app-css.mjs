@@ -20,7 +20,8 @@ const patterns = [
   ['<style', /<style\b/],
   ['css`', /\bcss\s*`/],
   ['unsafeCSS', /\bunsafeCSS\b/],
-  ['style=', /\bstyle\s*=(?!=)/],
+  // An HTML style attribute, not a variable named style (`const style = new NSMutableParagraphStyle()`).
+  ['style=', /(?<!\b(?:const|let|var)\s+)\bstyle\s*=(?!=)/],
   ['.style', /\.style\s*(\.|\[|=(?!=))/],
   ['setAttribute(style)', /setAttribute\(\s*['"`]style['"`]/],
   ['styleMap', /\bstyleMap\b/],

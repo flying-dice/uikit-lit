@@ -16,6 +16,8 @@ import { IssuePreviewViewController } from '../IssuePreview/IssuePreviewViewCont
 import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
 import { PeopleViewController } from '../People/PeopleViewController.js';
 import { IssueMenu } from '../../Shared/IssueMenu.js';
+import { PageMenu } from '../../Shared/PageMenu.js';
+import { PagePreviewViewController } from '../PagePreview/PagePreviewViewController.js';
 import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 
 type Section = 'today' | 'yesterday' | 'previousSevenDays' | 'earlier';
@@ -207,11 +209,8 @@ export class RecentViewController extends UIViewController implements UICollecti
     return false;
   }
 
-  /**
-   * The issue menu plus **Remove from Recent** (§4.6). Pages get Open and Remove until the
-   * page menu arrives in M4.
-   */
-  contextMenuConfigurationForItemsAt(_collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
+  /** The issue or page menu plus **Remove from Recent** (§4.6), with previews. */
+  contextMenuConfigurationForItemsAt(collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
     const id = indexPaths.length === 1 ? this.dataSource.itemIdentifier(indexPaths[0]) : null;
     const item = id === null ? undefined : this.items.get(id);
     if (id === null || !item) return null;
@@ -232,11 +231,21 @@ export class RecentViewController extends UIViewController implements UICollecti
           } });
           return menu.replacingChildren([...menu.children, new UIMenu({ options: ['displayInline'], children: [remove] })]);
         } });
-      case 'page':
-        return new UIContextMenuConfiguration({ actionProvider: () => new UIMenu({ children: [
-          new UIAction({ title: 'Open', image: 'arrow.right.circle', handler: () => { this.open(item); } }),
-          new UIMenu({ options: ['displayInline'], children: [remove] }),
-        ] }) });
+      case 'page': {
+        const cell = collectionView.cellForItem(indexPaths[0]);
+        return new UIContextMenuConfiguration({ identifier: id, previewProvider: () => new PagePreviewViewController(id), actionProvider: () => {
+          const page = this.store.page(id);
+          if (!page) return null;
+          const menu = PageMenu.make(page, { store: this.store, undoManager: this.undoManager, handlers: {
+            open: () => { this.open(item); },
+            rename: null,
+            newChild: () => { PageMenu.presentNewPageAlert({ in: page.projectId, parentID: id, from: this, store: this.store }); },
+            move: () => { PageMenu.presentMoveSheet(id, { from: this }); },
+            delete: () => { PageMenu.confirmDelete(id, { from: this, sourceView: cell, store: this.store }); },
+          } });
+          return menu.replacingChildren([...menu.children, new UIMenu({ options: ['displayInline'], children: [remove] })]);
+        } });
+      }
     }
   }
 
@@ -251,7 +260,7 @@ export class RecentViewController extends UIViewController implements UICollecti
     let destination: UIViewController;
     switch (item.kind) {
       case 'issue': destination = new IssueDetailViewController(item.id); break;
-      case 'page': destination = new PageViewController(item.id); break;
+      case 'page': destination = new PageViewController({ pageID: item.id }); break;
     }
     void this.navigationController?.pushViewController(destination, true);
   }

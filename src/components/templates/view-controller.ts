@@ -45,6 +45,7 @@ export class UIViewController extends UIView {
     backButtonTitle: { attribute: 'back-button-title' },
     backButtonDisplayMode: { attribute: 'back-button-display-mode' },
     hidesBackButton: { type: Boolean, attribute: 'hides-back-button' },
+    leftItemsSupplementBackButton: { type: Boolean, attribute: 'left-items-supplement-back-button' },
     hidesSearchBarWhenScrolling: { type: Boolean, attribute: 'hides-search-bar-when-scrolling', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     preferredSearchBarPlacement: { attribute: 'preferred-search-bar-placement' },
     itemStyle: { attribute: 'item-style' },
@@ -67,6 +68,8 @@ export class UIViewController extends UIView {
   backButtonTitle: string | null = null;
   backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
   hidesBackButton = false;
+  /** UINavigationItem.leftItemsSupplementBackButton: false (default) lets left bar items replace the back button. */
+  leftItemsSupplementBackButton = false;
   /** UINavigationItem.hidesSearchBarWhenScrolling (false pins the search bar under the navigation bar). */
   hidesSearchBarWhenScrolling = true;
   /** UINavigationItem.preferredSearchBarPlacement (stacked under the bar; the integrated placements fall back to stacked). */
@@ -146,12 +149,35 @@ export class UIViewController extends UIView {
     return { top: parseFloat(style.paddingTop) || 0, leading: 0, bottom: parseFloat(style.paddingBottom) || 0, trailing: 0 };
   }
 
+  /**
+   * @internal The layout margins Auto Layout uses for this controller's view: UIKit's systemMinimumLayoutMargins (16 pt
+   * on iPhone, 20 pt on iPad, leading and trailing) inset from the safe area (insetsLayoutMarginsFromSafeArea), so
+   * layoutMarginsGuide and readableContentGuide line up with the system's content edges.
+   */
+  override autoLayoutMargins(): NSDirectionalEdgeInsets {
+    const own = (this as { directionalLayoutMargins?: NSDirectionalEdgeInsets | null }).directionalLayoutMargins;
+    if (own) return own;
+    const side = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-layout-margin-horizontal')) || 16;
+    const safe = this.autoLayoutSafeArea();
+    return { top: safe.top, leading: side, bottom: safe.bottom, trailing: side };
+  }
+
   override connectedCallback() {
     // The role attribute the containers' slot rules match (a subclass has its own tag name).
     this.toggleAttribute('view-controller', true);
     super.connectedCallback();
-    if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); this.setNeedsUpdateContentUnavailableConfiguration(); }
+    this.loadViewIfNeeded();
   }
+
+  /** loadViewIfNeeded(): runs viewDidLoad now if it hasn't run (it runs on first connect otherwise). */
+  loadViewIfNeeded() {
+    if (this.didLoadView) return;
+    this.didLoadView = true;
+    this.viewDidLoad();
+    this.setNeedsUpdateContentUnavailableConfiguration();
+  }
+  /** UIViewController.isViewLoaded */
+  get isViewLoaded(): boolean { return this.didLoadView; }
 
   /** -[UIViewController viewWillAppear:]: called by containers before the controller becomes visible. */
   viewWillAppear(_animated: boolean): void {}
@@ -366,7 +392,7 @@ export class UIViewController extends UIView {
         </div>
       </div>
       ${showBar ? html`<ui-navigation-bar class="bar-layer" part="navigation-bar" .title=${this.title} .prompt=${this.prompt}
-          .backButtonTitle=${this.hidesBackButton ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
+          .backButtonTitle=${this.hidesBackButton || (!this.leftItemsSupplementBackButton && !!this.querySelector(':scope > [slot=leading-items]')) ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
           .largeTitleDisplayMode=${this.largeTitleDisplayMode} .prefersLargeTitles=${this.prefersLargeTitles} item-style=${this.itemStyle}
           .collapseProgress=${progress} ?at-scroll-edge=${this.contentOffsetY <= 0} extends-into-safe-area>
           ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading"

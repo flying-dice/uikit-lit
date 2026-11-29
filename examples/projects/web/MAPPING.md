@@ -2,7 +2,7 @@
 
 The TypeScript mirror of `examples/projects/uikit`, built on uikit-lit, file for file against the Swift sources.
 It covers M0 (store and seed) and M1 (shell and navigation) at **b17778d**, M2 (issues) at **9a4d918** and M3 (board) at
-**57ba335**, including each milestone's edits to earlier files (launch-route steps, issue rows, swipe actions, rank
+**57ba335**, M4 (pages) at **60a78da** and M5 (search) at **2b14c0a**, including each milestone's edits to earlier files (launch-route steps, issue rows, swipe actions, rank
 helpers, screens taking first responder, the issue menu's status hook).
 
 ```
@@ -44,7 +44,6 @@ Every Swift file has a TypeScript file of the same name and folder. The notes li
 | `Sources/Screens/ProjectHome/ProjectHomeViewController.swift` | `…/ProjectHomeViewController.ts` | `Item` (an enum with associated values) is a `case:value` string with `Item.match()` (diffable identifiers must be primitives) |
 | `Sources/Screens/ProjectHome/ProjectSummaryCell.swift` | `…/ProjectSummaryCell.ts` | Auto Layout constraints written exactly as in Swift |
 | `Sources/Screens/Recent/RecentViewController.swift` | `…/RecentViewController.ts` | |
-| `Sources/Screens/Search/SearchViewController.swift` | `…/SearchViewController.ts` | M1 placeholder with `UISearchController`, as in Swift |
 | `Sources/Screens/Settings/SettingsViewController.swift` | `…/SettingsViewController.ts` | `init(showsDoneButton:)` is `new SettingsViewController({ showsDoneButton })` |
 | `Sources/Screens/People/PeopleViewController.swift` | `…/PeopleViewController.ts` | |
 | `Sources/Screens/Labels/LabelsViewController.swift` | `…/LabelsViewController.ts` | |
@@ -63,10 +62,16 @@ Every Swift file has a TypeScript file of the same name and folder. The notes li
 | `Sources/Screens/IssuePreview/IssuePreviewViewController.swift` | same name | The screen width comes from `view.window.bounds` (`<ui-window>` is the window, its scene and its screen; there's no `UIScreen.main`) |
 | `Sources/Screens/LabelsPicker/LabelsPickerViewController.swift` | same name | `localizedStandardContains` is a local case- and diacritic-folding helper |
 | `Sources/Screens/Board/*.swift` (5 files) | same names | `BoardViewController`, `BoardColumnCell` (a column per cell, each with its own collection view), `IssueCardCell` with the custom `IssueCardContentConfiguration` / `IssueCardContentView`. The board's diffable items are `IssueStatus` raw values (identifiers must be primitives). `didMove(_:)` is `#didMove`: it would clash with `UIViewController.didMove(toParent:)`. `focusedIssueID` stays null (focus system deferred), so the ⌥⌘ arrow moves don't appear; the menu, VoiceOver actions and drag and drop are the move routes |
-| `Sources/Screens/Pages/…`, `Page/…` | same names | M1 placeholders, as in Swift |
+| `Sources/Shared/MarkdownRenderer.swift`, `LinkRouter.swift` | same names | The renderer builds the same `NSAttributedString` (fonts, paragraph styles, attachments, `projects://` links) |
+| `Sources/Shared/PageMenu.swift`, `PageTreeExpansion.swift` | same names | |
+| `Sources/Screens/Pages/PagesViewController.swift` | same name | The tree is an `NSDiffableDataSourceSectionSnapshot` with expansion, as in Swift |
+| `Sources/Screens/Page/*.swift` (3 files), `PagePreview/…`, `MovePage/…` | same names | |
+| `Sources/Store/SearchEngine.swift` | `Sources/Store/SearchEngine.ts` | `Scope` / `Tier` are string unions (`SearchScope` holds the scope's titles and raw values; `SearchEngine.tierOrder` the tier order). `localizedStandardRange(of:)` is a local case- and diacritic-folding match that maps offsets back to the text |
+| `Sources/Shared/RecentSearches.swift` | same name | `UserDefaults.stringArray(forKey:)` as in Swift |
+| `Sources/Screens/Search/SearchViewController.swift` | same name | |
 | `Tests/RankTests.swift` | `Tests/RankTests.test.ts` | XCTest → `node:test` + `node:assert/strict`, one `test()` per `func test…` |
 | `Tests/StoreTests.swift` | `Tests/StoreTests.test.ts` | The temporary-directory store is an in-memory `localStorage` (`MemoryStorage`) for the disk round trip. Model and store import no DOM |
-| `Tests/IssueCommandTests.swift`, `BoardMoveTests.swift` | same names (`.test.ts`) | `setUp()` returns the store, undo manager and helpers each test destructures |
+| `Tests/IssueCommandTests.swift`, `BoardMoveTests.swift`, `PageCommandTests.swift`, `MarkdownRendererTests.swift`, `SearchEngineTests.swift` | same names (`.test.ts`) | `setUp()` returns the store, undo manager and helpers each test destructures |
 
 Every `UIView` subclass also calls `define('projects-…', Class)`: custom elements need a tag name, and Swift has no
 equivalent line.

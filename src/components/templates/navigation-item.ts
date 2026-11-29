@@ -31,6 +31,9 @@ export class UINavigationItem {
   set backButtonDisplayMode(v: UINavigationItemBackButtonDisplayMode) { this.vc.backButtonDisplayMode = v; }
   get hidesBackButton() { return this.vc.hidesBackButton; }
   set hidesBackButton(v: boolean) { this.vc.hidesBackButton = v; }
+  /** leftItemsSupplementBackButton: show left bar items beside the back button instead of in its place. */
+  get leftItemsSupplementBackButton() { return this.vc.leftItemsSupplementBackButton; }
+  set leftItemsSupplementBackButton(v: boolean) { this.vc.leftItemsSupplementBackButton = v; }
   /** UINavigationItem.style (navigator | browser | editor) */
   get style() { return this.vc.itemStyle; }
   set style(v: UINavigationItemStyle) { this.vc.itemStyle = v; }

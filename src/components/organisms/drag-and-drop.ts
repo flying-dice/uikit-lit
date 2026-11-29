@@ -19,7 +19,7 @@
 import { closestComposed, closestKind } from '../../foundation/view.js';
 import type { UICollectionView } from './collection-view.js';
 import { cssColor } from '../../foundation/color.js';
-import { IndexPath, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
+import { IndexPath, NSDiffableDataSourceSectionSnapshot, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
 
 /** NSItemProvider (string payloads, for in-app drags). */
 export class NSItemProvider {
@@ -40,8 +40,15 @@ export class UIDragSession {
   localContext: unknown = null;
   /** @internal */ point = { x: 0, y: 0 };
   constructor(readonly sourceCollectionView: UICollectionView, readonly sourceIndexPath: IndexPath) {}
-  /** location(in:) — the pointer in the view's coordinate space. */
-  location(view: HTMLElement) { const r = view.getBoundingClientRect(); return { x: this.point.x - r.left, y: this.point.y - r.top }; }
+  /**
+   * location(in:) — the pointer in the view's coordinate space: points from its top-left, plus its scroll offset (a
+   * scroll view's bounds origin is its content offset), so it matches layoutAttributesForItem(at:) frames.
+   */
+  location(view: HTMLElement) {
+    const r = view.getBoundingClientRect();
+    const k = r.width && view.offsetWidth ? r.width / view.offsetWidth : 1;
+    return { x: (this.point.x - r.left) / k + view.scrollLeft, y: (this.point.y - r.top) / k + view.scrollTop };
+  }
   /** UIDropSession.localDragSession */
   get localDragSession() { return this; }
 }
@@ -119,6 +126,15 @@ export interface NSDiffableDataSourceTransaction<S extends ItemIdentifier, I ext
   initialSnapshot: NSDiffableDataSourceSnapshot<S, I>;
   finalSnapshot: NSDiffableDataSourceSnapshot<S, I>;
   difference: CollectionDifference<I>;
+  /** sectionTransactions: one per section the reorder changed. */
+  sectionTransactions: NSDiffableDataSourceSectionTransaction<S, I>[];
+}
+/** NSDiffableDataSourceSectionTransaction: one section's section snapshots around a reorder (`difference` is over their items). */
+export interface NSDiffableDataSourceSectionTransaction<S extends ItemIdentifier, I extends ItemIdentifier> {
+  sectionIdentifier: S;
+  initialSnapshot: NSDiffableDataSourceSectionSnapshot<I>;
+  finalSnapshot: NSDiffableDataSourceSectionSnapshot<I>;
+  difference: CollectionDifference<I>;
 }
 
 /** Array.difference(from:) with moves inferred (each element appears once, as identifiers do). */
@@ -172,6 +188,12 @@ class DragController {
   private over: DragHost | null = null;
   /** Cells added with itemsForAddingTo, collapsed until the drag ends, with their source index paths. */
   private added: { cell: HTMLElement; items: UIDragItem[]; indexPath: IndexPath | null }[] = [];
+
+  /** The gap the lifted item will land in, while it's open in `cv`, with the item's index path (its layout slot). */
+  liftedItemSlot(cv: HTMLElement): { element: HTMLElement; indexPath: IndexPath } | null {
+    return this.source === cv && this.placeholder.isConnected && cv.contains(this.placeholder)
+      ? { element: this.placeholder, indexPath: this.session.sourceIndexPath } : null;
+  }
 
   constructor(private source: DragHost, private cell: HTMLElement, start: PointerEvent, private items: UIDragItem[], session: UIDragSession) {
     this.pointerId = start.pointerId;
@@ -350,29 +372,71 @@ class DragController {
     active = null;
   }
 
-  /** reorderingHandlers: move the item in the data source's snapshot and report the transaction. */
+  /**
+   * reorderingHandlers: move the item in the data source's snapshot and report the transaction. Within one section the
+   * move goes through its section snapshot, so an outline keeps its tree: the item (with its children) becomes a sibling
+   * of the row it lands before, as in UIKit.
+   */
   private reorder(to: IndexPath) {
+    type Snapshot = NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>;
+    type SectionSnapshot = NSDiffableDataSourceSectionSnapshot<ItemIdentifier>;
     const ds = this.source.dataSource as unknown as {
       reorderingHandlers?: UICollectionViewDiffableDataSourceReorderingHandlers;
-      snapshot(): NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>;
-      apply(s: NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>): void;
+      snapshot(): Snapshot;
+      snapshot(o: { for: ItemIdentifier }): SectionSnapshot;
+      apply(s: Snapshot | SectionSnapshot, o?: { to: ItemIdentifier }): void;
       itemIdentifier(ip: IndexPath): ItemIdentifier | null;
     };
     const item = ds.itemIdentifier(this.session.sourceIndexPath);
     if (item === null) return;
     const initial = ds.snapshot();
+    const section = initial.sectionIdentifiers[to.section];
+    const trees = (snapshot: Snapshot) => new Map(snapshot.sectionIdentifiers.map((sid) => [sid, ds.snapshot({ for: sid })] as const));
+    const initialTrees = trees(initial);
+    if (initial.sectionIdentifierContainingItem(item) === section) {
+      const tree = initialTrees.get(section)!.copy();
+      const moved = tree.snapshot(item, true);
+      tree.delete([item]);
+      const before = tree.visibleItems[to.item];
+      if (before !== undefined) tree.insert([item], { before }); else tree.append([item]);
+      const graft = (parent: ItemIdentifier) => { const kids = moved.children(parent); tree.append(kids, parent); kids.forEach(graft); };
+      graft(item);
+      tree.expand(moved.items.filter((i) => moved.isExpanded(i)));
+      ds.apply(tree, { to: section });
+    } else {
+      const final = ds.snapshot();
+      const others = final.itemIdentifiersInSection(section).filter((i) => i !== item);
+      if (others[to.item] !== undefined) final.moveItem(item, { beforeItem: others[to.item] });
+      else if (others.length) final.moveItem(item, { afterItem: others[others.length - 1] });
+      else { final.deleteItems([item]); final.appendItems([item], section); }
+      ds.apply(final);
+    }
     const final = ds.snapshot();
-    const section = final.sectionIdentifiers[to.section];
-    const others = final.itemIdentifiersInSection(section).filter((i) => i !== item);
-    if (others[to.item] !== undefined) final.moveItem(item, { beforeItem: others[to.item] });
-    else if (others.length) final.moveItem(item, { afterItem: others[others.length - 1] });
-    else { final.deleteItems([item]); final.appendItems([item], section); }
-    ds.apply(final);
-    ds.reorderingHandlers?.didReorder?.({ initialSnapshot: initial, finalSnapshot: final, difference: collectionDifference(initial.itemIdentifiers, final.itemIdentifiers) });
+    const finalTrees = trees(final);
+    const sectionTransactions = [...new Set([...initial.sectionIdentifiers, ...final.sectionIdentifiers])].flatMap((sid) => {
+      const a = initialTrees.get(sid) ?? new NSDiffableDataSourceSectionSnapshot<ItemIdentifier>();
+      const b = finalTrees.get(sid) ?? new NSDiffableDataSourceSectionSnapshot<ItemIdentifier>();
+      const difference = collectionDifference(a.items, b.items);
+      const changed = difference.insertions.length || difference.removals.length
+        || a.items.some((i) => a.parent(i) !== b.parent(i));
+      return changed ? [{ sectionIdentifier: sid, initialSnapshot: a, finalSnapshot: b, difference }] : [];
+    });
+    ds.reorderingHandlers?.didReorder?.({
+      initialSnapshot: initial, finalSnapshot: final, sectionTransactions,
+      difference: collectionDifference(initial.itemIdentifiers, final.itemIdentifiers),
+    });
   }
 }
 
 let active: DragController | null = null;
+
+/**
+ * @internal While a cell of `cv` is lifted, its layout slot is the gap where it will land, as in UIKit, where the dragged
+ * item's layout attributes follow the drop position (layoutAttributesForItem(at:) and indexPathForItem(at:) use it).
+ */
+export function liftedItemSlot(cv: HTMLElement): { element: HTMLElement; indexPath: IndexPath } | null {
+  return active?.liftedItemSlot(cv) ?? null;
+}
 
 /**
  * Start a drag from `cell` (called by cells once their drag gesture is recognised). Returns false when the

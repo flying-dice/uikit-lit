@@ -15,16 +15,17 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer, ContextProvider } from '@lit/context';
-import { UIView, define, closestComposed } from '../../foundation/view.js';
+import { UIView, define, closestComposed, closestKind } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+import { CGRectMake, CGRectContainsPoint, CGRectGetMidX, CGRectGetMidY, type CGPoint, type CGRect, type CGSize } from '../../foundation/geometry.js';
 import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
-import { beginDrag, dragHostFor, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
+import { beginDrag, dragHostFor, liftedItemSlot, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
 import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutEnvironment, type UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
@@ -106,6 +107,14 @@ export interface UICollectionViewDelegate {
 /** UICollectionView.ScrollPosition */
 export type UICollectionViewScrollPosition = 'top' | 'centeredVertically' | 'bottom' | 'left' | 'centeredHorizontally' | 'right';
 
+/** UICollectionViewLayoutAttributes: an item's place in the layout (`attributes.frame`). */
+export class UICollectionViewLayoutAttributes {
+  readonly representedElementCategory = 'cell' as const;
+  constructor(readonly indexPath: IndexPath, readonly frame: CGRect) {}
+  get size(): CGSize { return { ...this.frame.size }; }
+  get center(): CGPoint { return { x: CGRectGetMidX(this.frame), y: CGRectGetMidY(this.frame) }; }
+}
+
 export class UICollectionView extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -174,12 +183,20 @@ export class UICollectionView extends UIView {
   }
   /** @internal Set by the data source while reconfiguring, so dequeue hands back the item's existing cell. */
   reusableCellForNextDequeue: HTMLElement | null = null;
+  /**
+   * @internal Set by the data source for an item in a hierarchical section: dequeue gives the cell its outline level
+   * before the registration handler runs, so the handler can still change it (`cell.indentationLevel = min(level, 6)`).
+   */
+  indentationLevelForNextDequeue: number | null = null;
 
   /** -[UICollectionView dequeueConfiguredReusableCellWithRegistration:forIndexPath:item:] */
   dequeueConfiguredReusableCell<C extends HTMLElement, I>(registration: UICollectionViewCellRegistration<C, I>, indexPath: IndexPath, item: I): C {
     const reuse = this.reusableCellForNextDequeue;
     this.reusableCellForNextDequeue = null;
     const cell = (reuse && registration.accepts(reuse) ? reuse : registration.makeCell()) as C;
+    const level = this.indentationLevelForNextDequeue;
+    this.indentationLevelForNextDequeue = null;
+    if (level !== null && 'indentationLevel' in cell) (cell as C & { indentationLevel: number }).indentationLevel = level;
     registration.handler(cell, indexPath, item);
     return cell;
   }
@@ -210,6 +227,31 @@ export class UICollectionView extends UIView {
     const section = this.sectionViews.indexOf(view.parentElement as HTMLElement);
     const slot = view.getAttribute('slot');
     return section >= 0 && (slot === 'header' || slot === 'footer') ? new IndexPath(section, 0) : null;
+  }
+  /**
+   * layoutAttributesForItem(at:) — the item's frame in the collection view's coordinate space (points, with the
+   * scrolled content's origin, as UIKit's bounds origin is the content offset), or null when it has no cell.
+   */
+  layoutAttributesForItem(indexPath: IndexPath): UICollectionViewLayoutAttributes | null {
+    // A lifted item's slot is the gap where it will land.
+    const lifted = liftedItemSlot(this);
+    if (lifted && lifted.indexPath.section === indexPath.section && lifted.indexPath.item === indexPath.item) {
+      return new UICollectionViewLayoutAttributes(indexPath, this.#frameInContent(lifted.element));
+    }
+    const cell = this.cellForItemAt(indexPath);
+    return cell ? new UICollectionViewLayoutAttributes(indexPath, this.#frameInContent(cell)) : null;
+  }
+  /** indexPathForItem(at:) — the item whose cell contains a point in the collection view's coordinate space. */
+  indexPathForItem(point: CGPoint): IndexPath | null {
+    const cell = this.cells.find((c) => c.offsetWidth > 0 && CGRectContainsPoint(this.#frameInContent(c), point));
+    if (cell) return this.indexPathForCell(cell);
+    const lifted = liftedItemSlot(this);
+    return lifted && CGRectContainsPoint(this.#frameInContent(lifted.element), point) ? lifted.indexPath : null;
+  }
+  #frameInContent(el: HTMLElement): CGRect {
+    const r = this.getBoundingClientRect(), e = el.getBoundingClientRect();
+    const k = r.width && this.offsetWidth ? r.width / this.offsetWidth : 1;
+    return CGRectMake((e.left - r.left) / k + this.scrollLeft, (e.top - r.top) / k + this.scrollTop, e.width / k, e.height / k);
   }
   /** -[UICollectionView indexPathForCell:] */
   indexPathForCell(cell: HTMLElement): IndexPath | null {
@@ -535,9 +577,9 @@ export class UIListSection extends UIView {
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
-    /* A compositional (in)set-grouped list has no gap above its first section when it has no header: the Swift build's
-       first card sits at the content top (152.3 pt under a large title on iPhone 16 Pro), with 35 pt between sections. */
-    :host(:first-child) .spacer { display: none; }
+    /* A header-less first (in)set-grouped section sits flush with the content top under a large title (the Swift build's
+       Projects list and Project Home: 152.3 pt on iPhone 16 Pro) and 35 pt below a standard bar (Issue Detail: 136 pt). */
+    :host(:first-child[under-large-title]) .spacer { display: none; }
     /* Header and footer views from a supplementary registration sit where the header and footer text would. */
     ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
@@ -554,6 +596,8 @@ export class UIListSection extends UIView {
     super.updated(changed);
     this.setAttribute('appearance', this.sectionEnvironment.appearance);
     this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
+    const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean }) | null;
+    this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle);
     // contentInsetsReference: the section's own inset is the list inset measured from that reference.
     const reference = this.layoutSection?.contentInsetsReference ?? 'automatic';
     if (reference === 'automatic' || reference === 'none' || reference === 'safeArea') this.style.removeProperty('--_section-inset');

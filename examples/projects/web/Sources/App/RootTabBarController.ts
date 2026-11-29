@@ -99,7 +99,17 @@ export class RootTabBarController extends UITabBarController implements UITabBar
       input: 'z', modifierFlags: ['command'] });
     const redo = new UIKeyCommand({ title: this.undoManager?.redoMenuItemTitle ?? 'Redo', action: () => this.redo(null),
       input: 'z', modifierFlags: ['shift', 'command'] });
-    return [undo, redo];
+    const search = new UIKeyCommand({ title: 'Search', action: () => this.searchCommand(), input: 'f', modifierFlags: ['command'] });
+    return [undo, redo, search];
+  }
+
+  private searchCommand() {
+    this.showSearch();
+    const selected = this.selectedViewController;
+    const navigationController = selected instanceof UINavigationController ? selected : null;
+    void navigationController?.popToRootViewController(false);
+    const root = navigationController?.viewControllers[0];
+    (root instanceof SearchViewController ? root : null)?.focusSearchField();
   }
 
   override canPerformAction(action: string, sender: unknown): boolean {

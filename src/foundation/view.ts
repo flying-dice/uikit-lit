@@ -58,6 +58,9 @@ function systemPrefersDark() {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** UIView.AutoresizingMask */
+export type UIViewAutoresizing = 'flexibleLeftMargin' | 'flexibleWidth' | 'flexibleRightMargin' | 'flexibleTopMargin' | 'flexibleHeight' | 'flexibleBottomMargin';
+
 export class UIView extends LitElement {
   static override properties = {
     backgroundColor: { attribute: 'background-color' },
@@ -139,6 +142,7 @@ export class UIView extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    if (this.#frameRect) this.#applyFrame();
     if (!this.parentEnvironment) this.recomputeTraits();
   }
 
@@ -351,6 +355,37 @@ export class UIView extends LitElement {
   get bounds(): CGRect { return { origin: { x: 0, y: 0 }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
   /** UIView.frame: the view's rectangle in its offset parent's coordinates, in points. */
   get frame(): CGRect { return { origin: { x: this.offsetLeft, y: this.offsetTop }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
+  /**
+   * Setting frame places the view absolutely in its superview at that rectangle (`child.view.frame = view.bounds`).
+   * With autoresizingMask's flexibleWidth / flexibleHeight it keeps its margins instead of its size, so it follows
+   * the superview as UIKit's autoresizing does.
+   */
+  set frame(rect: CGRect) { this.#frameRect = rect; this.#applyFrame(); }
+  #frameRect: CGRect | null = null;
+  #autoresizingMask: UIViewAutoresizing[] = [];
+  /** UIView.autoresizingMask: with a frame set, flexibleWidth / flexibleHeight keep the margins (the size follows). */
+  get autoresizingMask(): UIViewAutoresizing[] { return [...this.#autoresizingMask]; }
+  set autoresizingMask(mask: UIViewAutoresizing[]) { this.#autoresizingMask = [...mask]; this.#applyFrame(); }
+  #applyFrame() {
+    const r = this.#frameRect;
+    if (!r) return;
+    const parent = this.parentElement;
+    const W = parent?.clientWidth ?? 0, H = parent?.clientHeight ?? 0;
+    // Before the view is in a superview (frame, then addSubview, as UIKit code goes) the flexible margins can't be known
+    // yet: it keeps its size until connectedCallback applies the frame again against the superview.
+    const mask = parent ? this.#autoresizingMask : [];
+    const st = this.style;
+    st.position = 'absolute';
+    st.left = `${r.origin.x}px`;
+    st.top = `${r.origin.y}px`;
+    if (mask.includes('flexibleWidth')) { st.width = 'auto'; st.right = `${W - r.origin.x - r.size.width}px`; } else { st.width = `${r.size.width}px`; st.right = 'auto'; }
+    if (mask.includes('flexibleHeight')) { st.height = 'auto'; st.bottom = `${H - r.origin.y - r.size.height}px`; } else { st.height = `${r.size.height}px`; st.bottom = 'auto'; }
+  }
+
+  /** sizeThatFits(_:): the size the view needs within `size` (the width is kept, the height fits the content). */
+  sizeThatFits(size: CGSize): CGSize {
+    return this.systemLayoutSizeFitting({ width: size.width, height: 0 }, { withHorizontalFittingPriority: 1000, verticalFittingPriority: 50 });
+  }
 
   /** UIView.layoutFittingCompressedSize: the smallest size; pass its height to fit to the content's height. */
   static readonly layoutFittingCompressedSize: CGSize = { width: 0, height: 0 };
@@ -361,13 +396,26 @@ export class UIView extends LitElement {
    * systemLayoutSizeFitting(_:withHorizontalFittingPriority:verticalFittingPriority:) — the size the view's content
    * needs. A side whose fitting priority is required (1000) takes the target's value; a lower priority sizes that
    * side to the content. Pending renders in the view's subtree are flushed first, so it can run in viewDidLoad as in
-   * UIKit. A view that isn't in the document measures as zero.
+   * UIKit. A view that isn't in a window yet is measured offscreen in the window, as UIKit measures without one.
    *
    *   stack.systemLayoutSizeFitting({ width: 308, height: UIView.layoutFittingCompressedSize.height },
    *     { withHorizontalFittingPriority: UILayoutPriority.required, verticalFittingPriority: UILayoutPriority.fittingSizeLevel })
    */
   systemLayoutSizeFitting(targetSize: CGSize, o: { withHorizontalFittingPriority?: number; verticalFittingPriority?: number } = {}): CGSize {
-    if (!this.isConnected) return { width: 0, height: 0 };
+    // Like UIKit, it works before the view is in a window: measure it offscreen in the window (for its trait styles).
+    if (!this.isConnected) {
+      const host = typeof document !== 'undefined' ? document.querySelector('ui-window') ?? document.body : null;
+      if (!host) return { width: 0, height: 0 };
+      const parent = this.parentNode, next = this.nextSibling;
+      const box = document.createElement('div');
+      box.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden;contain:layout';
+      host.append(box);
+      box.append(this);
+      try { return this.systemLayoutSizeFitting(targetSize, o); } finally {
+        if (parent) parent.insertBefore(this, next); else this.remove();
+        box.remove();
+      }
+    }
     flushPendingRenders(this);
     const fixedWidth = (o.withHorizontalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.width);
     const fixedHeight = (o.verticalFittingPriority ?? 50) >= 1000 && Number.isFinite(targetSize.height);

@@ -13,6 +13,18 @@ export const UIEdgeInsetsZero: UIEdgeInsets = { top: 0, left: 0, bottom: 0, righ
 export const NSDirectionalEdgeInsetsZero: NSDirectionalEdgeInsets = { top: 0, leading: 0, bottom: 0, trailing: 0 };
 
 export const CGRectMake = (x: number, y: number, width: number, height: number): CGRect => ({ origin: { x, y }, size: { width, height } });
+/** CGRectGetMinX … CGRectGetHeight: Swift's `rect.minX`, `rect.maxY`, `rect.midX`, `rect.height` (CGRect is a plain value here). */
+export const CGRectGetMinX = (r: CGRect) => Math.min(r.origin.x, r.origin.x + r.size.width);
+export const CGRectGetMinY = (r: CGRect) => Math.min(r.origin.y, r.origin.y + r.size.height);
+export const CGRectGetMaxX = (r: CGRect) => Math.max(r.origin.x, r.origin.x + r.size.width);
+export const CGRectGetMaxY = (r: CGRect) => Math.max(r.origin.y, r.origin.y + r.size.height);
+export const CGRectGetMidX = (r: CGRect) => r.origin.x + r.size.width / 2;
+export const CGRectGetMidY = (r: CGRect) => r.origin.y + r.size.height / 2;
+export const CGRectGetWidth = (r: CGRect) => Math.abs(r.size.width);
+export const CGRectGetHeight = (r: CGRect) => Math.abs(r.size.height);
+/** CGRectContainsPoint: `rect.contains(point)` (the max edges are outside, as in Core Graphics). */
+export const CGRectContainsPoint = (r: CGRect, p: CGPoint) =>
+  p.x >= CGRectGetMinX(r) && p.x < CGRectGetMaxX(r) && p.y >= CGRectGetMinY(r) && p.y < CGRectGetMaxY(r);
 export const NSDirectionalEdgeInsetsMake = (top: number, leading: number, bottom: number, trailing: number): NSDirectionalEdgeInsets => ({ top, leading, bottom, trailing });
 
 /** Parse "t l b r" / "v h" / "all" (CSS order: top trailing… no — UIKit order: top leading bottom trailing). */

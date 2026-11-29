@@ -4,6 +4,10 @@ import {
 } from 'uikit-lit';
 import type { UUID } from '../Model/StoreDocument.js';
 import { SheetPresentation } from '../Shared/SheetPresentation.js';
+import { PageMenu } from '../Shared/PageMenu.js';
+import { RecentSearches } from '../Shared/RecentSearches.js';
+import { SearchScope } from '../Store/SearchEngine.js';
+import { SearchViewController } from '../Screens/Search/SearchViewController.js';
 import { IssueEditorViewController } from '../Screens/IssueEditor/IssueEditorViewController.js';
 import { Store } from '../Store/Store.js';
 import type { RootTabBarController } from './RootTabBarController.js';
@@ -29,7 +33,9 @@ import { ArchivedProjectsViewController } from '../Screens/ArchivedProjects/Arch
  * `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
  * `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
  * `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
- * `segment=<index>` (a segment of the compact board title).
+ * `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
+ * `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode),
+ * `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches).
  * (`orientation=` is the simulator's Rotate button on the web: apps can't rotate the page.)
  *
  * `?resetStore=YES` replaces the store with fresh sample data before the UI loads (UI tests).
@@ -39,6 +45,7 @@ export abstract class LaunchRoute {
     if (!UserDefaults.standard.bool('resetStore')) return;
     Store.shared.eraseAllData({ undoManager: null });
     Store.shared.restoreSampleData({ undoManager: null });
+    RecentSearches.clear();
   }
 
   static apply(root: RootTabBarController) {
@@ -95,7 +102,7 @@ export abstract class LaunchRoute {
       }
       case 'page': {
         const page = store.document.pages.find((p) => p.title === value);
-        if (page) void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController(page.id), true);
+        if (page) void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController({ pageID: page.id }), true);
         break;
       }
       case 'edit-list':
@@ -136,6 +143,39 @@ export abstract class LaunchRoute {
         item?.primaryAction?.performWithSender(null, { target: null });
         break;
       }
+      case 'new-page': {
+        const projectID = LaunchRoute.currentProjectID(root) ?? store.activeProjects[0]?.id ?? null;
+        if (projectID) {
+          const id = store.createPage({ in: projectID, parentID: null, title: value, undoManager: null });
+          void LaunchRoute.topNavigationController(root)?.pushViewController(new PageViewController({ pageID: id }), true);
+        }
+        break;
+      }
+      case 'edit-page':
+        LaunchRoute.topViewController(root).setEditing(true, false);
+        break;
+      case 'move-page': {
+        const page = store.document.pages.find((p) => p.title === value);
+        if (page) PageMenu.presentMoveSheet(page.id, { from: LaunchRoute.topViewController(root) });
+        break;
+      }
+      case 'query': {
+        // Types into the Search field (`query=offline`, optionally `|issues` / `|pages` for the scope).
+        const parts = value.split('|');
+        const navigationController = root.selectedViewController;
+        const search = navigationController instanceof UINavigationController ? navigationController.viewControllers[0] : null;
+        const controller = search instanceof SearchViewController ? search.navigationItem.searchController : null;
+        if (!controller) break;
+        controller.isActive = true;
+        controller.searchBar.text = parts[0] ?? '';
+        const scope = parts.length > 1 ? SearchScope.allCases.find((s) => SearchScope.title(s).toLowerCase() === parts[1]) : undefined;
+        if (scope !== undefined) controller.searchBar.selectedScopeButtonIndex = SearchScope.rawValue(scope);
+        controller.searchResultsUpdater?.updateSearchResults(controller);
+        break;
+      }
+      case 'recent-searches':
+        for (const query of value.split('|')) RecentSearches.add(query);
+        break;
       case 'segment': {
         // A tap on a segment of the top screen's segmented title (the compact board).
         const titleView = LaunchRoute.topViewController(root).navigationItem.titleView;

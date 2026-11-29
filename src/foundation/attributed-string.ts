@@ -78,9 +78,14 @@ export interface NSAttributedRun { text: string; attributes: NSAttributes }
 
 export class NSAttributedString {
   protected _runs: NSAttributedRun[] = [];
-  /** NSAttributedString(string:attributes:), or NSAttributedString(attachment:) as `new NSAttributedString({ attachment })`. */
-  constructor(string: string | { attachment: NSTextAttachment } = '', attributes: NSAttributes = {}) {
-    if (typeof string === 'object') this._runs.push({ text: NSAttachmentCharacter, attributes: { ...attributes, attachment: string.attachment } });
+  /**
+   * NSAttributedString(string:attributes:), NSAttributedString(attachment:) as `new NSAttributedString({ attachment })`,
+   * or NSAttributedString(attributedString:) as `new NSAttributedString(other)` (a copy; also for
+   * NSMutableAttributedString).
+   */
+  constructor(string: string | { attachment: NSTextAttachment } | NSAttributedString = '', attributes: NSAttributes = {}) {
+    if (string instanceof NSAttributedString) this._runs = string._runs.map((r) => ({ text: r.text, attributes: { ...r.attributes } }));
+    else if (typeof string === 'object') this._runs.push({ text: NSAttachmentCharacter, attributes: { ...attributes, attachment: string.attachment } });
     else if (string) this._runs.push({ text: string, attributes: { ...attributes } });
   }
   /** attribute(_:at:effectiveRange:) */

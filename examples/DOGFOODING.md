@@ -148,6 +148,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 154 | columnView.scrollsToTop = status == centeredStatus (only the centred board column scrolls to top) | No scrollsToTop | UICollectionView.scrollsToTop exists for parity; the web has no status-bar tap, so it does nothing (documented) |
 | 155 | textView(_:editMenuForTextIn:suggestedActions:) adds Insert Issue Link ▸ to the editors' edit menus; position(from:offset:) and replace(_:withText:) insert the key | No edit menu, no UIEditMenuInteraction, and no position / replace on UITextView | UIEditMenuInteraction (UIEditMenuConfiguration, menuFor:suggestedActions:) and UIView.addInteraction; UITextView presents its delegate's menu on secondary click or long press, with Cut / Copy / Paste / Select All suggested and the selection read as the menu opens; replace keeps the textarea's undo |
 | 156 | font.capHeight centring an inline avatar attachment (IssueRow at accessibility sizes) | UIFont had no capHeight | UIFont.capHeight from the system fonts' OS/2 cap heights (SF Pro 1443/2048 em, SF Mono, New York) |
+| 157 | NSMutableAttributedString(attributedString: prefix) (IssueRow builds the AX metadata line on its accessory prefix) | No copy initializer: an attributed string passed in was read as an attachment, leaving an empty U+FFFC | new NSAttributedString(other) / new NSMutableAttributedString(other) copy the runs, as NSAttributedString(attributedString:) does |
 
 ## Open gaps
 

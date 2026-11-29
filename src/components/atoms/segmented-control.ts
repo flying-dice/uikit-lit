@@ -7,6 +7,7 @@
  * iOS 13+ look: tertiarySystemFill track, raised selected segment, 13 pt titles
  * (semibold when selected), dividers hidden next to the selection.
  */
+import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
@@ -18,7 +19,7 @@ import '../../foundation/shape.js';
 import './image-view.js';
 import type { UIMenuAction } from '../../foundation/menu.js';
 
-export interface UISegment { title?: string; image?: string; enabled?: boolean; /** insertSegment(action:at:animated:) */ action?: UIMenuAction }
+export interface UISegment { title?: string; image?: string | UIImage; enabled?: boolean; /** insertSegment(action:at:animated:) */ action?: UIMenuAction }
 
 export class UISegmentedControl extends UIControl {
   static override properties = {

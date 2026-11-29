@@ -9,6 +9,7 @@
  *
  * Events: `didHighlightItem`, `didSelectItem`, `didDeselectItem` (bubbling).
  */
+import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { ContextConsumer } from '@lit/context';
 import { UIView, define } from '../../foundation/view.js';
@@ -65,7 +66,7 @@ export class UICollectionViewListCell extends UIView {
   configuration: UIListContentConfigurationName | null = null;
   text: string | null = null;
   secondaryText: string | null = null;
-  image: string | null = null;
+  image: string | UIImage | null = null;
   imageTintColor: string | UIColor | null = null;
   /** contentConfiguration.textProperties.color */
   textColor: string | UIColor | null = null;

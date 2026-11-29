@@ -8,6 +8,7 @@
  * Bar items use fixed 17 pt text (bars don't scale with Dynamic Type) and symbols at
  * SymbolConfiguration(textStyle: .body, scale: .large).
  */
+import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
@@ -48,7 +49,7 @@ export class UIBarButtonItem extends UIControl {
     isHidden: { type: Boolean, attribute: 'is-hidden' },
   };
   override title = '';
-  image: string | null = null;
+  image: string | UIImage | null = null;
   systemItem: UIBarButtonSystemItem | null = null;
   itemStyle: UIBarButtonItemStyle = 'plain';
   width = 0;
@@ -56,7 +57,7 @@ export class UIBarButtonItem extends UIControl {
   changesSelectionAsPrimaryAction = false;
 
   /** Swift's initializers as one options object: UIBarButtonItem(systemItem:primaryAction:menu:), (title:image:…). */
-  constructor(init: { title?: string; image?: string; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number } = {}) {
+  constructor(init: { title?: string; image?: string | UIImage; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number } = {}) {
     super();
     if (init.title !== undefined) this.title = init.title;
     if (init.image !== undefined) this.image = init.image;

@@ -7,6 +7,7 @@
  * (image over 10 pt title, 49 pt bar); compact height or pad idiom → inline items.
  * Events: didSelectItem (UITabBarDelegate tabBar:didSelectItem:).
  */
+import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
@@ -30,8 +31,8 @@ export class UITabBarItem extends UIView {
     identifier: {},
   };
   override title = '';
-  image: string | null = null;
-  selectedImage: string | null = null;
+  image: string | UIImage | null = null;
+  selectedImage: string | UIImage | null = null;
   badgeValue: string | null = null;
   badgeColor: string | null = null;
   isEnabled = true;
@@ -125,7 +126,8 @@ export class UITabBar extends UIView {
         // preferredSymbolConfiguration is pointSize 18, medium, large in both layouts, and that exact box is probed
         // (symbolBoxes[name].exact['18-medium-large'], house.fill 33.33 × 28).
         const raw = selected && it.selectedImage ? it.selectedImage : it.image;
-        const image = raw && !/^(https?:|data:|\/|\.)/.test(raw) ? fillVariant(raw) : raw;
+        // Symbol names take their .fill variant; UIImage objects are used as given.
+        const image = typeof raw === 'string' && !/^(https?:|data:|\/|\.)/.test(raw) ? fillVariant(raw) : raw;
         return html`<button class="item" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>
           ${image ? html`<span class="img"><span class="imgbox"><ui-image-view .image=${image} point-size="18" symbol-weight="medium" symbol-scale="large" tint-color=${color}></ui-image-view>
             ${it.badgeValue != null ? badge(it.badgeValue, it.badgeColor) : nothing}</span></span>` : nothing}
@@ -135,7 +137,7 @@ export class UITabBar extends UIView {
 }
 define('ui-tab-bar', UITabBar);
 
-export interface FloatingTab { identifier: string; title: string; image?: string | null; badgeValue?: string | null }
+export interface FloatingTab { identifier: string; title: string; image?: string | UIImage | null; badgeValue?: string | null; /** Show the image alone (a search tab). */ iconOnly?: boolean }
 
 export class UIFloatingTabBar extends UIView {
   static override properties = {
@@ -182,7 +184,7 @@ export class UIFloatingTabBar extends UIView {
           return html`<button class="tab ${selected ? 'selected' : ''}" role="tab" aria-selected=${selected}
               @click=${() => { this.selectedIdentifier = t.identifier; this.dispatchEvent(new CustomEvent('didSelectTab', { bubbles: true, composed: true, detail: { identifier: t.identifier } })); }}>
             ${selected ? html`<ui-shape class="sel" radius="capsule" fill=${selFill}></ui-shape>` : nothing}
-            ${t.title ? t.title : html`<ui-image-view .image=${t.image} point-size="17" symbol-weight="medium" tint-color=${selected ? 'tint' : 'label'}></ui-image-view>`}
+            ${t.title && !t.iconOnly ? t.title : html`<ui-image-view aria-label=${t.title} .image=${t.image} point-size="17" symbol-weight="medium" tint-color=${selected ? 'tint' : 'label'}></ui-image-view>`}
             ${t.badgeValue ? html`<span class="badge">${t.badgeValue}</span>` : nothing}</button>`;
         })}
       </div>`;

@@ -26,6 +26,7 @@
  * the navigation bar row and, with .tabSidebar / .automatic, a sidebar (tabBarController.sidebar).
  * Events: didSelectTab { identifier, tab }.
  */
+import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define, closestKind, closestComposed, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
@@ -52,7 +53,7 @@ export type UITabBarControllerMode = 'automatic' | 'tabBar' | 'tabSidebar';
 /** UITab(title:image:identifier:viewControllerProvider:) */
 export interface UITabInit {
   title?: string;
-  image?: string | null;
+  image?: string | UIImage | null;
   identifier?: string;
   viewControllerProvider?: ((tab: UITab) => HTMLElement) | null;
 }
@@ -72,7 +73,7 @@ export class UITab extends UIView {
   identifier = '';
   override title = '';
   subtitle: string | null = null;
-  image: string | null = null;
+  image: string | UIImage | null = null;
   badgeValue: string | null = null;
   isEnabled = true;
   /** UITab.isHidden */
@@ -580,6 +581,8 @@ export class UITabBarController extends UIView {
       : compactIds ? compactIds.map((id) => this.tabs.find((t) => t.identifier === id)).filter((t): t is UITab => !!t) : this.tabs;
     const barTabs: FloatingTab[] = barSource.filter((t) => !t.isTabHidden).map((t) => ({
       identifier: barId(t), title: t.title, image: t.image, badgeValue: t.badgeValue,
+      // The floating bar shows a search tab as its magnifier alone (iPadOS 18).
+      iconOnly: floating && t instanceof UISearchTab,
     }));
     const selectedBarId = sel ? (sel.parentGroup ? barId(sel.parentGroup) : sel.identifier) : null;
     const contentInset = showSidebar && tile ? `${sidebarW}px` : '0px';

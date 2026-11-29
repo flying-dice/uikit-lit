@@ -2,6 +2,7 @@
  * UIMenu / UIAction / UIMenuElement (UIMenu.h, UIAction.h, UIMenuElement.h).
  * Plain data — presented by <ui-menu> (see components/organisms/menu.ts).
  */
+import type { UIImage } from './image.js';
 export type UIMenuElementState = 'off' | 'on' | 'mixed';
 export type UIMenuElementAttribute = 'disabled' | 'destructive' | 'hidden' | 'keepsMenuPresented';
 export type UIMenuElementSize = 'small' | 'medium' | 'large' | 'automatic';
@@ -11,7 +12,8 @@ export interface UIActionInit {
   /** Defaults to "", as UIAction(handler:) does. */
   title?: string;
   subtitle?: string;
-  image?: string | null;
+  /** An SF Symbol name or a UIImage. */
+  image?: string | UIImage | null;
   identifier?: string;
   discoverabilityTitle?: string;
   attributes?: UIMenuElementAttribute[];
@@ -23,7 +25,7 @@ export class UIMenuAction {
   readonly kind = 'action' as const;
   title: string;
   subtitle: string | null;
-  image: string | null;
+  image: string | UIImage | null;
   identifier: string;
   attributes: UIMenuElementAttribute[];
   state: UIMenuElementState;
@@ -45,7 +47,8 @@ export class UIMenuAction {
 export interface UIMenuInit {
   title?: string;
   subtitle?: string;
-  image?: string | null;
+  /** An SF Symbol name or a UIImage. */
+  image?: string | UIImage | null;
   identifier?: string;
   options?: UIMenuOption[];
   preferredElementSize?: UIMenuElementSize;
@@ -56,7 +59,7 @@ export class UIMenu {
   readonly kind = 'menu' as const;
   title: string;
   subtitle: string | null;
-  image: string | null;
+  image: string | UIImage | null;
   identifier: string;
   options: UIMenuOption[];
   preferredElementSize: UIMenuElementSize;

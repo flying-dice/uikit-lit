@@ -87,6 +87,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 77 | A ⌘Z key command on the root (Swift RootTabBarController) while a text field is editing | Every ⌘ key command fired while typing, so ⌘Z undid store changes instead of the typing | The text input keeps ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A unless a command wantsPriorityOverSystemBehavior, as in UIKit |
 | 78 | UIApplication.shared.sendAction(#selector(undo(_:)), to: nil, …) (the launch route's undo step) | No sendAction: actions reached the responder chain only from ⌘Z | sendAction(action, { to, from, for }) to a target or up the key window's responder chain |
 | 79 | Swift M4 (page reader, markdown renderer): `NSTextAttachment`, ranged `addAttribute(_:value:range:)`, `NSMutableParagraphStyle.tabStops`, `UIFontDescriptor` traits, `UIImage.SymbolConfiguration(font:)`, `UITextItem` content and link menus, `updateContentUnavailableConfiguration(using:)`, `UIPasteboard` | Attributes applied to whole strings only; no attachments, tab stops, italic fonts or link menus; image views ignored `withTintColor`; menus ignored Esc | All added with UIKit names; Esc dismisses menus and context menus |
+| 80 | Open gaps from the M1 web build: `UISearchTab` in the floating bar; image types | The search tab showed its title; images on actions, menus, swipe actions, bar button items, tabs and segments were symbol-name strings only | The floating bar shows the search tab as its icon; every image property takes a symbol name or a `UIImage` |
 
 ## Open gaps
 
@@ -99,7 +100,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   higher than UIKit's on a root screen, and about 50 pt higher on a pushed screen. With the floating tab bar
   showing, UIKit puts the back button and the bar on one row and the large title below them. Needs probe geometry
   for the floating-bar navigation bar.
-- **`UISearchTab` in the floating tab bar** shows its title "Search"; UIKit shows only the magnifying glass there.
 - **Compact sheet navigation bar** sits about 10 pt higher than UIKit's (Settings and editor sheets on iPhone).
 - **Sheet dimming in dark appearance**: behind a form sheet UIKit dims about 0.48 black in dark (a white title drops to
   133) and about 0.24 in light (13-inch iPad). The kit has one estimated value per idiom for both appearances
@@ -107,9 +107,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   the token generator weren't touched here).
 - **Empty state under a navigation search field** (Search tab on iPhone): the content-unavailable view sits about
   27 pt higher than UIKit's, and the search field about 7 pt lower.
-- **Images on actions, menus, swipe actions, bar button items and tabs** are SF Symbol name strings
-  (`image: 'pencil'`), while content configurations and image views take `UIImage`. Swift writes
-  `UIImage(systemName:)` in both places. These should accept a `UIImage` too.
 
 ## Developer-experience notes
 

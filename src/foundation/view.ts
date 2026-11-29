@@ -29,6 +29,8 @@ import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
 export type CALayerCornerCurve = 'circular' | 'continuous';
+/** CALayer: the backing-layer properties a view exposes through `layer`. */
+export interface CALayer { cornerRadius: number; cornerCurve: CALayerCornerCurve; masksToBounds: boolean }
 
 let rootInstalled = false;
 /**
@@ -296,6 +298,25 @@ export class UIView extends LitElement {
   removeFromSuperview() { this.remove(); }
   /** UIView.superview */
   get superview(): HTMLElement | null { return this.parentElement; }
+  /** UIView.isHidden (the `hidden` attribute): a hidden view takes no space and gets no events. */
+  get isHidden(): boolean { return this.hidden === true; }
+  set isHidden(v: boolean) { this.hidden = v; }
+  #layer: CALayer | null = null;
+  /**
+   * UIView.layer: the view's backing layer properties — cornerRadius, cornerCurve and masksToBounds map onto the
+   * view's cornerRadius, cornerCurve and clipsToBounds.
+   */
+  get layer(): CALayer {
+    if (!this.#layer) {
+      const view = this;
+      this.#layer = {
+        get cornerRadius() { return view.cornerRadius; }, set cornerRadius(v: number) { view.cornerRadius = v; },
+        get cornerCurve() { return view.cornerCurve; }, set cornerCurve(v: CALayerCornerCurve) { view.cornerCurve = v; },
+        get masksToBounds() { return view.clipsToBounds; }, set masksToBounds(v: boolean) { view.clipsToBounds = v; },
+      };
+    }
+    return this.#layer;
+  }
   /** UIView.window: the window the view is in (across shadow roots), or null while it isn't in one. */
   get window(): UIView | null { return closestComposed<UIView>(this, 'ui-window'); }
   get leadingAnchor() { return anchorFor(this, 'leading'); }

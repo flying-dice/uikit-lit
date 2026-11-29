@@ -54,7 +54,6 @@ export class UIBarButtonItem extends UIControl {
   width = 0;
   menu: UIMenu | null = null;
   changesSelectionAsPrimaryAction = false;
-  isHidden = false;
 
   /** Swift's initializers as one options object: UIBarButtonItem(systemItem:primaryAction:menu:), (title:image:…). */
   constructor(init: { title?: string; image?: string; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number } = {}) {

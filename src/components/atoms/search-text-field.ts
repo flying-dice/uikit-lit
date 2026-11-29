@@ -14,7 +14,6 @@ export class UISearchTextField extends UITextField {
     this.clearButtonMode = 'whileEditing';
     this.returnKeyType = 'search';
     this.keyboardType = 'webSearch';
-    this.autocapitalizationType = 'none';
   }
 
   static override styles = [UITextField.styles, css`

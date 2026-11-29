@@ -55,8 +55,11 @@ export class UISearchBar extends UIView {
   isEnabled = true;
   /** UISearchBar.delegate */
   delegate: UISearchBarDelegate | null = null;
-  /** UITextInputTraits.autocapitalizationType of the search field (none by default, as UISearchBar's). */
-  autocapitalizationType: UITextAutocapitalizationType = 'none';
+  /**
+   * UITextInputTraits.autocapitalizationType of the search field: .sentences, as UIKit's (the simulator's search
+   * keyboard starts shifted; apps that search lowercase names set .none, as the Projects labels picker does).
+   */
+  autocapitalizationType: UITextAutocapitalizationType = 'sentences';
 
   get searchTextField(): UISearchTextField | null { return this.renderRoot.querySelector('ui-search-text-field'); }
   override get canBecomeFirstResponder() { return true; }

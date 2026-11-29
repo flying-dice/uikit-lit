@@ -29,6 +29,8 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 19 | `UIDatePicker` (`.compact`, `.inline`) | Missing | `<ui-date-picker>` compact capsule with popover calendar, inline calendar, min / max dates |
 | 20 | `undoManager.registerUndo(withTarget:handler:)`, ⌘Z | Missing | `UndoManager` per window, reached from every view and controller; grouping by event; named undo / redo; ⌘Z / ⇧⌘Z |
 | 21 | `override var keyCommands`, the ⌘ HUD | Missing | `UIKeyCommand`, routed through the key window's responder chain (focus first, then visible controllers); holding ⌘ shows the HUD |
+| 22 | `performPrimaryActionForItemAt`, `allowsSelection`, `UIDeferredMenuElement.uncached` | Missing | Primary action on tap; selection flags with UIKit's defaults (editing included); deferred menu elements resolved when a menu opens |
+| 23 | `accessibilityLabel` / `Traits` / `CustomActions`, `UIAccessibility.post(.announcement)` | Components used ARIA internally; apps had no UIKit-named API | UIKit accessibility properties on every view, mapped to ARIA; custom actions as a keyboard-opened menu; announcements through a live region |
 
 ## Open gaps
 

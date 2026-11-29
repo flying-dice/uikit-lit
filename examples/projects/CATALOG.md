@@ -17,10 +17,10 @@ SR Search · SB sidebar · ALL app-wide.
 |---|---|---|---|---|
 | App, scenes, state | 2 | 1 | 0 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
-| Bars and menus | 9 | 2 | 1 | 3 |
-| Collection views and cells | 8 | 7 | 5 | 1 |
-| Controls, text and services | 11 | 2 | 1 | 1 |
-| **Total** | **42** | **14** | **8** | **9** |
+| Bars and menus | 10 | 2 | 0 | 3 |
+| Collection views and cells | 10 | 6 | 4 | 1 |
+| Controls, text and services | 12 | 2 | 0 | 1 |
+| **Total** | **46** | **13** | **5** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -77,7 +77,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | Title-only items, `flexibleSpace` | BL, PG | ✅ | |
 | `UIToolbar` (navigation toolbar) | BL edit | ✅ | |
 | `UIMenu` / `UIAction`: inline, single selection, destructive, disabled, `keepsMenuPresented`, `state` | ALL | ✅ | |
-| `UIDeferredMenuElement.uncached` | assignee menus | ❌ | Small: resolve the menu when it opens |
+| `UIDeferredMenuElement.uncached` | assignee menus | ✅ | `new UIDeferredMenuElement(provider)` (cached) and `UIDeferredMenuElement.uncached(provider)`, resolved when the menu opens ("Loading…" while an asynchronous provider is pending) |
 | `UIContextMenuConfiguration` (`previewProvider`, `actionProvider`, commit) | PL, PH, RC, BL, BD, PT, SR, SB | ✅ | `delegate.contextMenuConfigurationForItemsAt` on long-press (0.5 s) or right-click; `UIContextMenuConfiguration` with `previewProvider` and `actionProvider`; blurred backdrop with the preview card, or the source kept sharp; tapping the preview calls `willPerformPreviewActionForMenuWith` and the animator's completions run after dismissal. Multi-item menus are deferred (§0) |
 | `UISegmentedControl` with actions | IE, BD compact title | ✅ | |
 | `titleMenuProvider`, `renameDelegate`, `.editor` centre items | PG | ⏸ | §0 |
@@ -100,13 +100,13 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
 | `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing) |
 | `.reorder` accessory + reordering interaction | PL, BL, PT | 🟡 | Accessory renders; no reordering |
-| `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | 🟡 | Editing toggles selection; check the toolbar flow end to end |
+| `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | ✅ | `allowsSelection`, `allowsSelectionDuringEditing`, `allowsMultipleSelectionDuringEditing` with UIKit's defaults; multiselect accessories; the batch-action toolbar is `setToolbarItems` + `setEditing` |
 | `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | 🟡 | Custom content goes in through slots; no `UIContentConfiguration` / `UIContentView` API |
 | `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | ✅ | `cell.defaultContentConfiguration()` / `cell.contentConfiguration`: text, secondary text and image properties (font, colour, lines, transform; tint, corner radius, maximum and reserved size), paddings, side by side |
 | `UIListContentView` standalone | PH | ✅ | |
 | `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | 🟡 | `cell-background-color` only |
 | `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ❌ | In-app drag and drop between and within collection views, with insertion indicators and lift previews |
-| `collectionView(_:performPrimaryActionForItemAt:)` | lists, BD | ❌ | Small: an activation event without persistent selection |
+| `collectionView(_:performPrimaryActionForItemAt:)` | lists, BD | ✅ | Fires on tap outside editing, also with `allowsSelection = false` |
 | Single selection by default | lists | ✅ | Added during dogfooding |
 | Spring loading, multiple-selection pan | PT, BL | ⏸ | §0 |
 
@@ -126,7 +126,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out |
 | Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
 | `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | 🟡 | Text styles scale; no font API on arbitrary content (e.g. monospaced digits) |
-| Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ❌ | Components use ARIA internally; no UIKit-named API on `UIView`, and no custom actions |
+| Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ✅ | `accessibilityLabel` / `Value` / `Hint` / `Traits`, `isAccessibilityElement`, `accessibilityCustomActions` (menu from the ContextMenu key or ⇧F10), `UIAccessibility.post('announcement', …)`, reduce-motion / transparency / contrast queries |
 | `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | ✅ | `NSAttributedString` / `NSMutableAttributedString` / `NSParagraphStyle` with font, colours, link, underline / strikethrough, paragraph indents and spacing, heading level. Both apps build it from markdown; `UITextView` renders it |
 | `UIGraphicsImageRenderer` (project tiles, avatars) | PL, PE, PH, SB | ➖ | Web: SVG data URLs, as the Settings icons do |
 | `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | Web: `navigator.clipboard`, `window.open`, `Intl` |

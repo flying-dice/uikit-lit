@@ -13,3 +13,4 @@ export * from './shape.js';
 export * from './attributed-string.js';
 export * from './undo-manager.js';
 export * from './key-command.js';
+export * from './accessibility.js';

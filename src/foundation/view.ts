@@ -18,6 +18,8 @@ import { cssColor } from './color.js';
 import { ContinuousCorners } from './continuous-corners.js';
 import type { UndoManager } from './undo-manager.js';
 import type { UIKeyCommand } from './key-command.js';
+import { applyAccessibility, type UIAccessibilityTrait, type UIAccessibilityCustomAction } from './accessibility.js';
+import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
 export type CALayerCornerCurve = 'circular' | 'continuous';
@@ -60,6 +62,12 @@ export class UIView extends LitElement {
     overrideUserInterfaceStyle: { attribute: 'override-user-interface-style' },
     traitOverrides: { attribute: false },
     traitCollection: { state: true },
+    isAccessibilityElement: { attribute: false },
+    accessibilityLabel: { attribute: 'accessibility-label' },
+    accessibilityValue: { attribute: 'accessibility-value' },
+    accessibilityHint: { attribute: 'accessibility-hint' },
+    accessibilityTraits: { attribute: false },
+    accessibilityCustomActions: { attribute: false },
   };
 
   backgroundColor: string | null = null;
@@ -73,6 +81,25 @@ export class UIView extends LitElement {
   /** UIView.traitOverrides (iOS 17) */
   traitOverrides: Partial<UITraitValues> = {};
   traitCollection: UITraitCollection = rootTraitEnvironment.traitCollection;
+
+  // ── UIAccessibility ──
+  /** isAccessibilityElement: true makes the view one element for assistive technology (null = the component's default). */
+  isAccessibilityElement: boolean | null = null;
+  accessibilityLabel: string | null = null;
+  accessibilityValue: string | null = null;
+  accessibilityHint: string | null = null;
+  accessibilityTraits: UIAccessibilityTrait[] = [];
+  /** VoiceOver's Actions rotor; on the web they open as a menu from the ContextMenu key or ⇧F10. */
+  accessibilityCustomActions: UIAccessibilityCustomAction[] = [];
+
+  private onAccessibilityKey = (e: KeyboardEvent) => {
+    if (!this.accessibilityCustomActions.length || e.target !== this) return;
+    if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    presentMenu(new UIMenu({ title: this.accessibilityLabel ?? '', children: this.accessibilityCustomActions.map((a) =>
+      new UIMenuAction({ title: a.name, image: a.image, handler: () => { a.actionHandler(a); } })) }), this);
+  };
 
   /** UIResponder.keyCommands: shortcuts this view offers while it is in the key window's responder chain. */
   get keyCommands(): UIKeyCommand[] { return []; }
@@ -168,6 +195,12 @@ export class UIView extends LitElement {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    const a11y = ['isAccessibilityElement', 'accessibilityLabel', 'accessibilityValue', 'accessibilityHint', 'accessibilityTraits', 'accessibilityCustomActions'];
+    if (a11y.some((k) => changed.has(k)) && (this.isAccessibilityElement !== null || this.accessibilityLabel || this.accessibilityTraits.length || this.accessibilityCustomActions.length)) {
+      applyAccessibility(this, this);
+      if (this.accessibilityCustomActions.length) this.addEventListener('keydown', this.onAccessibilityKey);
+      else this.removeEventListener('keydown', this.onAccessibilityKey);
+    }
     // Only touch inline styles this view owns: components may paint their own host background.
     if (changed.has('backgroundColor') && (this.backgroundColor || changed.get('backgroundColor'))) {
       if (this.backgroundColor) this.style.backgroundColor = cssColor(this.backgroundColor);

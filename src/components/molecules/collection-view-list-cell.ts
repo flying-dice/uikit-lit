@@ -18,6 +18,7 @@ import { parseAccessories, renderAccessory, isAccessoryVisible, accessoryDefault
 import { behaviors } from '../shared.js';
 import type { UIListContentConfigurationName } from './list-content-view.js';
 import './list-content-view.js';
+import { UIListContentConfiguration } from './list-content-configuration.js';
 
 export class UICollectionViewListCell extends UIView {
   static override properties = {
@@ -27,6 +28,9 @@ export class UICollectionViewListCell extends UIView {
     secondaryText: { attribute: 'secondary-text' },
     image: {},
     imageTintColor: { attribute: 'image-tint-color' },
+    // contentConfiguration.textProperties / secondaryTextProperties
+    textColor: { attribute: 'text-color' },
+    secondaryTextColor: { attribute: 'secondary-text-color' },
     // contentConfiguration.imageProperties
     imageCornerRadius: { type: Number, attribute: 'image-corner-radius' },
     imageMaximumSize: { type: Number, attribute: 'image-maximum-size' },
@@ -50,6 +54,10 @@ export class UICollectionViewListCell extends UIView {
   secondaryText: string | null = null;
   image: string | null = null;
   imageTintColor: string | null = null;
+  /** contentConfiguration.textProperties.color */
+  textColor: string | null = null;
+  /** contentConfiguration.secondaryTextProperties.color */
+  secondaryTextColor: string | null = null;
   /** contentConfiguration.imageProperties.cornerRadius */
   imageCornerRadius = 0;
   /** contentConfiguration.imageProperties.maximumSize (square) */
@@ -98,6 +106,15 @@ export class UICollectionViewListCell extends UIView {
     :host([sidebar]) .separator { display: none; }
     :host(:focus-visible) .bg { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: -3px; }
   `];
+
+  #contentConfiguration: UIListContentConfiguration | null = null;
+  /** -[UICollectionViewListCell defaultContentConfiguration]: the list's default cell style, ready to fill in. */
+  defaultContentConfiguration(): UIListContentConfiguration {
+    return this.isSidebar ? UIListContentConfiguration.sidebarCell() : UIListContentConfiguration.cell();
+  }
+  /** UICollectionViewCell.contentConfiguration (stored as a copy, like UIKit's value types). */
+  get contentConfiguration(): UIListContentConfiguration | null { return this.#contentConfiguration; }
+  set contentConfiguration(c: UIListContentConfiguration | null) { this.#contentConfiguration = c ? c.copy() : null; this.requestUpdate(); }
 
   private get isSidebar() { return this.env.appearance === 'sidebar' || this.env.appearance === 'sidebarPlain'; }
   private get editing() { return this.isEditing || this.env.isEditing; }
@@ -167,13 +184,17 @@ export class UICollectionViewListCell extends UIView {
     const indent = this.indentationLevel * this.indentationWidth;
     // probe: list cells inset their content by the list's layout margin (same value as the inset-grouped inset)
     const margin = `calc(var(--ui-m-list-inset-grouped-inset) + ${indent}px)`;
-    const hasContent = this.text != null || this.image != null || this.secondaryText != null;
+    const cfg = this.#contentConfiguration;
+    const hasContent = cfg != null || this.text != null || this.image != null || this.secondaryText != null;
     return html`<div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
       <div class="row" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
-        <span class="content" part="content">${hasContent
+        <span class="content" part="content">${cfg
+          ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
+          : hasContent
           ? html`<ui-list-content-view .configuration=${this.configuration ?? (sidebar ? 'sidebarCell' : 'cell')} .text=${this.text}
               .secondaryText=${this.secondaryText} .image=${this.image} .imageTintColor=${this.imageTintColor} .imageCornerRadius=${this.imageCornerRadius}
+              .textColor=${this.textColor} .secondaryTextColor=${this.secondaryTextColor}
               .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
           : nothing}<slot></slot></span>
         ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(a, state))}</span>` : nothing}

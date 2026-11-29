@@ -36,7 +36,8 @@ export class UIPopover extends UIPresentedView {
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     .catcher { position: absolute; inset: 0; }
-    .pop { position: absolute; filter: drop-shadow(0 4px 30px rgba(0,0,0,0.16)) drop-shadow(0 0 0.5px rgba(0,0,0,0.12)); opacity: 0; transition: opacity 0.2s ease; }
+    /* Popover content is clear of every screen edge: no safe areas. */
+    .pop { --ui-safe-area-top: 0px; --ui-safe-area-bottom: 0px; --ui-m-navigation-bar-top: 0px; position: absolute; filter: drop-shadow(0 4px 30px rgba(0,0,0,0.16)) drop-shadow(0 0 0.5px rgba(0,0,0,0.12)); opacity: 0; transition: opacity 0.2s ease; }
     :host([phase=shown]) .pop { opacity: 1; }
     .shape { position: absolute; overflow: visible; z-index: -1; }
     .content { position: relative; overflow: auto; }

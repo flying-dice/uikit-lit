@@ -23,6 +23,40 @@ import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroun
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
+import {
+  IndexPath, UICollectionViewCellRegistration, UICollectionViewSupplementaryRegistration, elementKindSectionHeader, elementKindSectionFooter,
+  type UICollectionViewDataSource,
+} from './diffable-data-source.js';
+
+/** UICollectionLayoutListConfiguration (UICollectionLayoutList.h) */
+export class UICollectionLayoutListConfiguration {
+  headerMode: 'none' | 'supplementary' | 'firstItemInSection' = 'none';
+  footerMode: 'none' | 'supplementary' = 'none';
+  showsSeparators = true;
+  backgroundColor: string | null = null;
+  constructor(public appearance: UICollectionLayoutListAppearance) {}
+}
+
+/** UICollectionViewCompositionalLayout (list layouts; section providers come with the board's custom layout). */
+export class UICollectionViewCompositionalLayout {
+  listConfiguration: UICollectionLayoutListConfiguration | null = null;
+  /** +[UICollectionViewCompositionalLayout layoutWithListConfiguration:] */
+  static list(configuration: UICollectionLayoutListConfiguration): UICollectionViewCompositionalLayout {
+    const layout = new UICollectionViewCompositionalLayout();
+    layout.listConfiguration = configuration;
+    return layout;
+  }
+}
+
+/** UICollectionViewDelegate: method names follow the Swift selector after the collection view argument. */
+export interface UICollectionViewDelegate {
+  /** collectionView(_:shouldSelectItemAt:) */
+  shouldSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
+  /** collectionView(_:didSelectItemAt:) */
+  didSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+  /** collectionView(_:didDeselectItemAt:) */
+  didDeselectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+}
 
 export class UICollectionView extends UIView {
   static override properties = {
@@ -42,19 +76,87 @@ export class UICollectionView extends UIView {
   /** UICollectionView.allowsMultipleSelection: when false (the default), selecting a cell deselects the others. */
   allowsMultipleSelection = false;
 
+  static CellRegistration = UICollectionViewCellRegistration;
+  static SupplementaryRegistration = UICollectionViewSupplementaryRegistration;
+  static elementKindSectionHeader = elementKindSectionHeader;
+  static elementKindSectionFooter = elementKindSectionFooter;
+
+  /** UICollectionView.dataSource (set by UICollectionViewDiffableDataSource). */
+  dataSource: UICollectionViewDataSource | null = null;
+  /** UICollectionView.delegate */
+  delegate: UICollectionViewDelegate | null = null;
+  #layout: UICollectionViewCompositionalLayout | null = null;
+  /** UICollectionView.collectionViewLayout: a list layout sets the appearance, separators and background. */
+  get collectionViewLayout(): UICollectionViewCompositionalLayout | null { return this.#layout; }
+  set collectionViewLayout(layout: UICollectionViewCompositionalLayout | null) {
+    this.#layout = layout;
+    const c = layout?.listConfiguration;
+    if (c) { this.listAppearance = c.appearance; this.showsSeparators = c.showsSeparators; this.listBackgroundColor = c.backgroundColor; }
+  }
+  /** @internal Set by the data source while reconfiguring, so dequeue hands back the item's existing cell. */
+  reusableCellForNextDequeue: HTMLElement | null = null;
+
+  /** -[UICollectionView dequeueConfiguredReusableCellWithRegistration:forIndexPath:item:] */
+  dequeueConfiguredReusableCell<C extends HTMLElement, I>(registration: UICollectionViewCellRegistration<C, I>, indexPath: IndexPath, item: I): C {
+    const reuse = this.reusableCellForNextDequeue;
+    this.reusableCellForNextDequeue = null;
+    const cell = (reuse && reuse.localName === registration.cellTag ? reuse : document.createElement(registration.cellTag)) as C;
+    registration.handler(cell, indexPath, item);
+    return cell;
+  }
+  /** -[UICollectionView dequeueConfiguredReusableSupplementaryViewWithRegistration:forIndexPath:] */
+  dequeueConfiguredReusableSupplementary<V extends HTMLElement>(registration: UICollectionViewSupplementaryRegistration<V>, indexPath: IndexPath): V {
+    const view = document.createElement(registration.viewTag) as V;
+    registration.handler(view, registration.elementKind, indexPath);
+    return view;
+  }
+  /** -[UICollectionView indexPathForCell:] */
+  indexPathForCell(cell: HTMLElement): IndexPath | null {
+    const id = this.dataSource?.itemForCell(cell);
+    return id === undefined || id === null ? null : this.dataSource!.indexPath(id);
+  }
+  /** -[UICollectionView cellForItemAtIndexPath:] */
+  cellForItemAt(indexPath: IndexPath): HTMLElement | null {
+    const id = this.dataSource?.itemIdentifier(indexPath);
+    return id === undefined || id === null ? null : this.dataSource!.cellForItem(id);
+  }
+  /** UICollectionView.indexPathsForSelectedItems */
+  get indexPathsForSelectedItems(): IndexPath[] {
+    return this.selectedCells.map((c) => this.indexPathForCell(c)).filter((p): p is IndexPath => !!p);
+  }
+  /** -[UICollectionView selectItemAtIndexPath:animated:scrollPosition:] (no delegate callback, as in UIKit) */
+  selectItemAt(indexPath: IndexPath | null) {
+    if (!this.allowsMultipleSelection) for (const c of this.selectedCells) c.isSelected = false;
+    const cell = indexPath ? (this.cellForItemAt(indexPath) as UICollectionViewListCell | null) : null;
+    if (cell) cell.isSelected = true;
+  }
+
   /** Cells that belong to this collection view (not to one nested inside it). */
   get cells(): UICollectionViewListCell[] {
     return [...this.querySelectorAll<UICollectionViewListCell>('ui-collection-view-list-cell')].filter((c) => c.closest('ui-collection-view') === this);
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
-  /** -[UICollectionView deselectItemAtIndexPath:animated:] */
-  deselectItem(cell: UICollectionViewListCell) { cell.isSelected = false; }
+  /** -[UICollectionView deselectItemAtIndexPath:animated:] (also accepts the cell) */
+  deselectItem(at: UICollectionViewListCell | IndexPath) {
+    const cell = at instanceof IndexPath ? (this.cellForItemAt(at) as UICollectionViewListCell | null) : at;
+    if (cell) cell.isSelected = false;
+  }
 
   private onSelect = (e: Event) => {
     const cell = (e as CustomEvent<{ cell?: UICollectionViewListCell }>).detail?.cell;
-    if (!cell || cell.closest('ui-collection-view') !== this || this.allowsMultipleSelection || this.isEditing) return;
-    for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
+    if (!cell || cell.closest('ui-collection-view') !== this) return;
+    const indexPath = this.indexPathForCell(cell);
+    if (indexPath && this.delegate?.shouldSelectItemAt && !this.delegate.shouldSelectItemAt(this, indexPath)) { cell.isSelected = false; return; }
+    if (!this.allowsMultipleSelection && !this.isEditing) for (const c of this.cells) if (c !== cell && c.isSelected) c.isSelected = false;
+    if (indexPath) this.delegate?.didSelectItemAt?.(this, indexPath);
+  };
+
+  private onDeselect = (e: Event) => {
+    const cell = (e as CustomEvent<{ cell?: UICollectionViewListCell }>).detail?.cell;
+    if (!cell || cell.closest('ui-collection-view') !== this) return;
+    const indexPath = this.indexPathForCell(cell);
+    if (indexPath) this.delegate?.didDeselectItemAt?.(this, indexPath);
   };
 
   private listProvider = new ContextProvider(this, { context: listContext, initialValue: defaultListEnvironment });
@@ -71,6 +173,7 @@ export class UICollectionView extends UIView {
   override connectedCallback() {
     super.connectedCallback();
     this.addEventListener('didSelectItem', this.onSelect);
+    this.addEventListener('didDeselectItem', this.onDeselect);
     this.widthObserver ??= new ResizeObserver(([entry]) => {
       this.observedWidth = entry.contentRect.width;
       this.applyWidthInset();
@@ -81,6 +184,7 @@ export class UICollectionView extends UIView {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('didSelectItem', this.onSelect);
+    this.removeEventListener('didDeselectItem', this.onDeselect);
     this.widthObserver?.disconnect();
   }
 

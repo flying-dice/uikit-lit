@@ -1,0 +1,130 @@
+/**
+ * View-controller presentation: -[UIViewController presentViewController:animated:completion:] and
+ * -[UIViewController dismissViewControllerAnimated:completion:].
+ *
+ * As in UIKit, the presented controller carries its presentation configuration: modalPresentationStyle,
+ * sheetPresentationController (detents, grabber), popoverPresentationController (sourceView) and
+ * isModalInPresentation. present() wraps it in the matching presented view (<ui-sheet> or <ui-popover>) inside the
+ * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
+ */
+import type { UIModalPresentationStyle } from '../organisms/sheet.js';
+import type { UISheet } from '../organisms/sheet.js';
+import type { UIPopover, UIPopoverArrowDirection } from '../organisms/popover.js';
+import type { UIPresentedView } from '../organisms/presentation.js';
+import '../organisms/sheet.js';
+import '../organisms/popover.js';
+
+/** UIModalPresentationStyle, including .popover. */
+export type UIViewControllerPresentationStyle = UIModalPresentationStyle | 'popover';
+
+/** UISheetPresentationController's configuration. Detents are identifiers: 'medium', 'large'. */
+export class UISheetPresentationController {
+  detents: string[] = ['large'];
+  selectedDetentIdentifier: string | null = null;
+  prefersGrabberVisible = false;
+  largestUndimmedDetentIdentifier: string | null = null;
+  preferredCornerRadius: number | null = null;
+}
+
+/** UIPopoverPresentationController's configuration. */
+export class UIPopoverPresentationController {
+  /** sourceView, or a bar button item element (sourceItem). */
+  sourceView: HTMLElement | null = null;
+  permittedArrowDirections: UIPopoverArrowDirection = 'any';
+  /** preferredContentSize.width of the presented controller. */
+  preferredContentWidth = 320;
+  /** adaptiveSheetPresentationController: the sheet a popover becomes in compact width. */
+  readonly adaptiveSheetPresentationController = new UISheetPresentationController();
+}
+
+/** What a presentable controller (UIViewController, UINavigationController) exposes. */
+export interface UIPresentable extends HTMLElement {
+  modalPresentationStyle: UIViewControllerPresentationStyle;
+  readonly sheetPresentationController: UISheetPresentationController;
+  readonly popoverPresentationController: UIPopoverPresentationController;
+  isModalInPresentation: boolean;
+}
+
+interface Presentation { container: UIPresentedView; presenter: HTMLElement; presented: UIPresentable }
+const byPresented = new WeakMap<HTMLElement, Presentation>();
+const byPresenter = new WeakMap<HTMLElement, Presentation>();
+
+/** The controller presented by `presenter` (UIViewController.presentedViewController). */
+export function presentedController(presenter: HTMLElement): UIPresentable | null {
+  return byPresenter.get(presenter)?.presented ?? null;
+}
+
+/** The controller that presented `presented`, or the one whose presentation contains it (presentingViewController). */
+export function presentingController(presented: HTMLElement): HTMLElement | null {
+  const p = byPresented.get(presented) ?? containingPresentation(presented);
+  return p?.presenter ?? null;
+}
+
+function containingPresentation(el: HTMLElement): Presentation | undefined {
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    const p = byPresented.get(n);
+    if (p) return p;
+  }
+  return undefined;
+}
+
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+
+export async function presentController(presenter: HTMLElement, vc: UIPresentable, _animated = true): Promise<void> {
+  const win = presenter.closest('ui-window');
+  if (!win) throw new Error('present(): the presenting controller is not in a <ui-window>');
+  if (byPresenter.has(presenter)) throw new Error('present(): this controller is already presenting a view controller');
+  let container: UIPresentedView;
+  if (vc.modalPresentationStyle === 'popover') {
+    const pop = document.createElement('ui-popover') as UIPopover;
+    const cfg = vc.popoverPresentationController;
+    pop.source = cfg.sourceView ?? presenter;
+    pop.permittedArrowDirections = cfg.permittedArrowDirections;
+    pop.preferredContentWidth = cfg.preferredContentWidth;
+    container = pop;
+  } else {
+    const sheet = document.createElement('ui-sheet') as UISheet;
+    const cfg = vc.sheetPresentationController;
+    sheet.modalPresentationStyle = vc.modalPresentationStyle;
+    sheet.detents = [...cfg.detents];
+    sheet.selectedDetentIdentifier = cfg.selectedDetentIdentifier;
+    sheet.prefersGrabberVisible = cfg.prefersGrabberVisible;
+    sheet.largestUndimmedDetentIdentifier = cfg.largestUndimmedDetentIdentifier;
+    sheet.preferredCornerRadius = cfg.preferredCornerRadius;
+    sheet.isModalInPresentation = vc.isModalInPresentation;
+    container = sheet;
+  }
+  const p: Presentation = { container, presenter, presented: vc };
+  byPresented.set(vc, p);
+  byPresenter.set(presenter, p);
+  container.append(vc);
+  // A dismissal from the sheet itself (swipe down, tap outside) tears the presentation down too.
+  container.addEventListener('didDismiss', () => finish(p), { once: true });
+  win.append(container);
+  await container.updateComplete;
+  await nextFrame();
+  container.present();
+}
+
+function finish(p: Presentation) {
+  byPresented.delete(p.presented);
+  if (byPresenter.get(p.presenter) === p) byPresenter.delete(p.presenter);
+  setTimeout(() => p.container.remove(), 350);
+}
+
+/**
+ * Called on the presented controller (or anything inside it), dismisses that presentation. Called on a presenter,
+ * dismisses what it presented, as UIKit does.
+ */
+export async function dismissController(vc: HTMLElement, _animated = true): Promise<void> {
+  const p = byPresenter.get(vc) ?? byPresented.get(vc) ?? containingPresentation(vc);
+  if (!p) return;
+  p.container.dismiss();
+  await new Promise((r) => setTimeout(r, 350));
+}
+
+/** Keep a presented sheet's modality in step with the controller (isModalInPresentation changes while dirty). */
+export function syncModality(vc: UIPresentable) {
+  const p = byPresented.get(vc);
+  if (p && 'isModalInPresentation' in p.container) (p.container as UISheet).isModalInPresentation = vc.isModalInPresentation;
+}

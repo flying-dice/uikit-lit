@@ -9,7 +9,7 @@
  * Phone (compact width): bottom-attached sheet; at the large detent the presenting view
  * recedes (scaled, corner-rounded) as in UIKit. Pad (regular width): formSheet / pageSheet
  * centered card. Grabber drag changes detent; dragging down past the smallest detent dismisses.
- * Events: didChangeSelectedDetentIdentifier, didDismiss.
+ * Events: didChangeSelectedDetentIdentifier, didDismiss, didAttemptToDismiss (blocked by isModalInPresentation).
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { define } from '../../foundation/view.js';
@@ -43,10 +43,12 @@ export class UISheet extends UIPresentedView {
   private corners?: ContinuousCorners;
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
-    .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column; }
+    /* A sheet isn't under the status bar: its content has no top safe area, so bars start at the sheet's top edge. */
+    .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column;
+      --ui-safe-area-top: 0px; --ui-m-navigation-bar-top: 0px; }
     .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); }
     :host([phase=shown]) .card.bottom { transform: translateY(var(--_drag, 0px)); }
-    .card.center { left: 50%; transform: translate(-50%, 100vh); }
+    .card.center { left: 50%; transform: translate(-50%, 100vh); --ui-safe-area-bottom: 0px; }
     :host([phase=shown]) .card.center { transform: translate(-50%, 0); }
     .grabber { position: absolute; top: var(--ui-m-sheet-grabber-top); left: 50%; transform: translateX(-50%); width: var(--ui-m-sheet-grabber-width);
       height: var(--ui-m-sheet-grabber-height); border-radius: 999px; background: var(--ui-color-tertiary-label); z-index: 5; touch-action: none; }
@@ -54,6 +56,11 @@ export class UISheet extends UIPresentedView {
     .content { flex: 1; min-height: 0; overflow: auto; position: relative; }
     .dim.undimmed { opacity: 0 !important; pointer-events: none; }
   `];
+
+  /** presentationControllerDidAttemptToDismiss(_:): an interactive dismissal was blocked by isModalInPresentation. */
+  private attemptToDismiss() {
+    this.dispatchEvent(new CustomEvent('didAttemptToDismiss', { bubbles: true, composed: true }));
+  }
 
   get selectedDetent(): string {
     const s = this.selectedDetentIdentifier;
@@ -85,7 +92,7 @@ export class UISheet extends UIPresentedView {
       const target = current - this.dragOffset;
       this.dragOffset = 0;
       const heights = this.detents.map((d) => ({ d, h: this.detentHeight(d, maximum) })).sort((a, b) => a.h - b.h);
-      if (!this.isModalInPresentation && target < heights[0].h * 0.6) { this.dismiss(); return; }
+      if (target < heights[0].h * 0.6) { if (this.isModalInPresentation) this.attemptToDismiss(); else { this.dismiss(); return; } }
       const nearest = heights.reduce((a, b) => (Math.abs(b.h - target) < Math.abs(a.h - target) ? b : a));
       if (nearest.d !== this.selectedDetent) {
         this.selectedDetentIdentifier = nearest.d;
@@ -144,7 +151,7 @@ export class UISheet extends UIPresentedView {
     if (this.isCompact) {
       const maximum = this.maximumDetentValue(host.height || 800);
       const height = this.detentHeight(this.selectedDetent, maximum);
-      return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', 'phone')})" @click=${() => !this.isModalInPresentation && this.dismiss()}></div>
+      return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', 'phone')})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
         <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}">
           <div class="drag-zone" @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>${grabber}
           <div class="content" part="content"><slot></slot></div></div>`;
@@ -152,7 +159,7 @@ export class UISheet extends UIPresentedView {
     const idiom = this.traitCollection.metricIdiom;
     const height = this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000));
     const bottom = metric('sheetBottomInset', idiom) + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
-    return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', idiom)})" @click=${() => !this.isModalInPresentation && this.dismiss()}></div>
+    return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
       <div class="card center" part="sheet" style="width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:${bottom}px;transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}">${grabber}
         <div class="content" part="content"><slot></slot></div></div>`;
   }

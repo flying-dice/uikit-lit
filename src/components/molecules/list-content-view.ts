@@ -15,6 +15,7 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { fontDeclarations } from '../shared.js';
 import '../atoms/image-view.js';
+import type { UIListContentConfiguration } from './list-content-configuration.js';
 
 export type UIListContentConfigurationName =
   | 'cell' | 'subtitleCell' | 'valueCell' | 'sidebarCell' | 'sidebarSubtitleCell'
@@ -102,6 +103,30 @@ export class UIListContentView extends UIView {
   textToSecondaryTextHorizontalPadding: number | null = null;
   textToSecondaryTextVerticalPadding: number | null = null;
   directionalLayoutMargins: { top: number; bottom: number } | null = null;
+
+  /** UIListContentView.configuration: copies every field of a UIListContentConfiguration onto this view. */
+  set contentConfiguration(c: UIListContentConfiguration | null) {
+    if (!c) return;
+    this.configuration = c.style;
+    this.text = c.text;
+    this.secondaryText = c.secondaryText;
+    this.image = c.image;
+    this.textFont = c.textProperties.font;
+    this.textColor = c.textProperties.color;
+    this.numberOfLines = c.textProperties.numberOfLines;
+    this.textTransform = c.textProperties.transform;
+    this.secondaryTextFont = c.secondaryTextProperties.font;
+    this.secondaryTextColor = c.secondaryTextProperties.color;
+    this.imageTintColor = c.imageProperties.tintColor;
+    this.imageCornerRadius = c.imageProperties.cornerRadius;
+    this.imageMaximumSize = c.imageProperties.maximumSize;
+    this.imageReservedWidth = c.imageProperties.reservedLayoutWidth;
+    this.imageToTextPadding = c.imageToTextPadding;
+    this.textToSecondaryTextHorizontalPadding = c.textToSecondaryTextHorizontalPadding;
+    this.textToSecondaryTextVerticalPadding = c.textToSecondaryTextVerticalPadding;
+    this.prefersSideBySideTextAndSecondaryText = c.prefersSideBySideTextAndSecondaryText;
+    this.directionalLayoutMargins = c.directionalLayoutMargins;
+  }
   /** Set by sidebar cells when selected: foreground becomes white (UIConfigurationColorTransformer). */
   selectedForeground = false;
 

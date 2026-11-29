@@ -36,6 +36,22 @@ export interface UICellAccessory {
   actionHandler?: () => void;
 }
 
+type Options = Omit<Partial<UICellAccessory>, 'type'>;
+/** UICellAccessory's factory methods: `UICellAccessory.disclosureIndicator()`, `.label('3')`, `.popUpMenu(menu)`, … */
+export const UICellAccessory = {
+  disclosureIndicator: (o: Options = {}): UICellAccessory => ({ ...o, type: 'disclosureIndicator' }),
+  outlineDisclosure: (o: Options = {}): UICellAccessory => ({ ...o, type: 'outlineDisclosure' }),
+  checkmark: (o: Options = {}): UICellAccessory => ({ ...o, type: 'checkmark' }),
+  detail: (o: Options = {}): UICellAccessory => ({ ...o, type: 'detail' }),
+  delete: (o: Options = {}): UICellAccessory => ({ ...o, type: 'delete' }),
+  insert: (o: Options = {}): UICellAccessory => ({ ...o, type: 'insert' }),
+  reorder: (o: Options = {}): UICellAccessory => ({ ...o, type: 'reorder' }),
+  multiselect: (o: Options = {}): UICellAccessory => ({ ...o, type: 'multiselect' }),
+  label: (text: string, o: Options = {}): UICellAccessory => ({ ...o, type: 'label', text }),
+  popUpMenu: (menu: UIMenu, o: Options = {}): UICellAccessory => ({ ...o, type: 'popUpMenu', menu }),
+  customView: (view: HTMLElement, o: Options = {}): UICellAccessory => ({ ...o, type: 'customView', view }),
+};
+
 /** Where UIKit places each accessory and when it shows it by default. */
 export const accessoryDefaults: Record<UICellAccessoryType, { placement: UICellAccessoryPlacement; displayed: UICellAccessoryDisplayedState }> = {
   disclosureIndicator: { placement: 'trailing', displayed: 'always' },

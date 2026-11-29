@@ -19,6 +19,7 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 import type { UINavigationController } from './navigation-controller.js';
+import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, syncModality, type UIPresentable, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 import type { UISplitViewController } from './split-view-controller.js';
 import type { UITabBarController } from './tab-bar-controller.js';
 import '../organisms/navigation-bar.js';
@@ -97,6 +98,26 @@ export class UIViewController extends UIView {
   viewWillDisappear(_animated: boolean): void {}
   /** -[UIViewController viewDidDisappear:] */
   viewDidDisappear(_animated: boolean): void {}
+
+  // ── Presentation (UIViewController.h) ──
+  /** UIViewController.modalPresentationStyle */
+  modalPresentationStyle: UIViewControllerPresentationStyle = 'automatic';
+  /** UIViewController.sheetPresentationController: configure detents before presenting. */
+  readonly sheetPresentationController = new UISheetPresentationController();
+  /** UIViewController.popoverPresentationController: set sourceView before presenting with .popover. */
+  readonly popoverPresentationController = new UIPopoverPresentationController();
+  #modalInPresentation = false;
+  /** UIViewController.isModalInPresentation: blocks interactive dismissal (the sheet reports didAttemptToDismiss). */
+  get isModalInPresentation() { return this.#modalInPresentation; }
+  set isModalInPresentation(v: boolean) { this.#modalInPresentation = v; syncModality(this); }
+  /** -[UIViewController presentViewController:animated:completion:] */
+  present(vc: UIPresentable, animated = true): Promise<void> { return presentController(this, vc, animated); }
+  /** -[UIViewController dismissViewControllerAnimated:completion:] */
+  dismiss(animated = true): Promise<void> { return dismissController(this, animated); }
+  /** UIViewController.presentedViewController */
+  get presentedViewController(): UIPresentable | null { return presentedController(this); }
+  /** UIViewController.presentingViewController */
+  get presentingViewController(): HTMLElement | null { return presentingController(this); }
 
   /** The nearest ancestor navigation controller (UIViewController.navigationController). */
   get navigationController(): UINavigationController | null { return this.closest('ui-navigation-controller'); }

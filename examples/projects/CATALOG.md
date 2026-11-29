@@ -16,11 +16,11 @@ SR Search · SB sidebar · ALL app-wide.
 | Area | ✅ | 🟡 | ❌ | ⏸ |
 |---|---|---|---|---|
 | App, scenes, state | 0 | 1 | 2 | 3 |
-| Containers and presentation | 9 | 4 | 2 | 1 |
+| Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 7 | 3 | 2 | 3 |
-| Collection views and cells | 5 | 7 | 8 | 1 |
+| Collection views and cells | 7 | 7 | 6 | 1 |
 | Controls, text and services | 6 | 4 | 4 | 1 |
-| **Total** | **27** | **19** | **18** | **9** |
+| **Total** | **32** | **17** | **15** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -48,17 +48,17 @@ The ❌ rows cluster in four areas, roughly in build order:
 |---|---|---|---|
 | `UITabBarController` `mode = .tabSidebar`, `tabs`, `selectedTab`, `isTabBarHidden` | root | ✅ | `<ui-tab-bar-controller mode selected-tab tab-bar-hidden>` |
 | `UITab` identifier, title, image, subtitle, badgeValue, `preferredPlacement` | Recent, Settings, projects | ✅ | `.sidebarOnly` behaviour to verify |
-| `UITabGroup` | Projects | 🟡 | Has children and `allows-reordering`. Missing `managingNavigationController` (project screens push onto one stack), `sidebarActions` (New Project), and rebuilding children with stable identifiers |
+| `UITabGroup` | Projects | ✅ | `managingNavigationController` (a `<ui-navigation-controller>` child: its root is the group's screen; selecting a child tab shows `[root, child]`; popping to the root reselects the group), `sidebarActions`, `allows-reordering`. Rebuilding children with stable identifiers works by replacing `<ui-tab>` elements |
 | `UISearchTab` | Search | ✅ | |
 | Sidebar delegate hooks (item tint, context menu), footer | SB | ❌ | Needed for project icon tints and Edit / Archive from the sidebar |
 | `UINavigationController` push / pop / large titles / toolbar / appearance callbacks | each tab, sheets | ✅ | Appearance callbacks added during dogfooding |
 | `interactivePopGestureRecognizer.isEnabled` | PG edit | 🟡 | Edge swipe always on; add a switch |
-| `UIViewController.present(_:animated:)` / `dismiss(animated:)` | IE, PE, LP, MP, alerts | ❌ | Presented views exist (`<ui-sheet>`, `<ui-popover>`, `<ui-alert-controller>` with `present()`). Missing the controller-level API that wraps a view controller in the right presentation |
+| `UIViewController.present(_:animated:)` / `dismiss(animated:)` | IE, PE, LP, MP, alerts | ✅ | `present(vc)` / `dismiss()` on view and navigation controllers, configured by `modalPresentationStyle`, `sheetPresentationController`, `popoverPresentationController`, `isModalInPresentation`. `presentedViewController` / `presentingViewController`. Sheets and popovers reset safe areas for their content |
 | `UISheetPresentationController` detents, grabber, selected detent | IE, PE, LP, MP | ✅ | `prefersScrollingExpandsWhenScrolledToEdge` to verify |
 | `modalPresentationStyle` `.pageSheet` / `.formSheet` | IE, PE, MP | ✅ | |
 | `UIPopoverPresentationController` (source view / item, adaptive sheet in compact) | LP, action sheets | ✅ | `adaptiveSheetPresentationController.detents` to verify |
 | `isModalInPresentation` | IE, PE | ✅ | |
-| `presentationControllerDidAttemptToDismiss(_:)` | IE, PE | 🟡 | Swipe-down is blocked when modal, but no attempt event to hook the discard action sheet |
+| `presentationControllerDidAttemptToDismiss(_:)` | IE, PE | ✅ | Sheets dispatch `didAttemptToDismiss` when a swipe or tap outside is blocked by `isModalInPresentation` |
 | `UIAlertController` `.alert` with text field, `preferredAction`; `.actionSheet` as a popover on iPad | ST, PT, ID, IE | ✅ | |
 | Child view-controller containment (reader ⇄ editor cross-dissolve) | PG | 🟡 | DOM append works; no `addChild` / `transition(from:to:)` API |
 | `UIActivityViewController` | share, export | ⏸ | §0 |
@@ -88,21 +88,21 @@ The ❌ rows cluster in four areas, roughly in build order:
 
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
-| `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | ❌ | Today the app renders cells as templates. Add an ID-keyed data source that renders through cell registrations and diffs snapshots, so the web code has the same shape as Swift |
-| `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ❌ | Pairs with the data source |
+| `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | 🟡 | Data source, snapshots (append / insert / move / delete, `reconfigureItems`, `reloadItems`) and an ID-keyed apply that keeps the cells of unchanged items. `reorderingHandlers` come with drag and drop; differences don't animate yet |
+| `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ✅ | `new UICollectionView.CellRegistration(handler)`, `dequeueConfiguredReusableCell`, header and footer registrations (rendered as section header / footer text) |
 | `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ❌ | Lists exist as a fixed list layout. The board needs sections of column cells with orthogonal scrolling (`.groupPagingCentered` on iPhone, side by side on iPad) and inner collection views |
-| `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | |
+| `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItemAt` |
 | `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ❌ | Swipe to reveal, full swipe performs the first action, destructive style |
 | `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | Inset tracks list width; `.readableContent` and orthogonal scrolling missing |
 | `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ❌ | With the compositional layout |
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ❌ | |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
-| `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | Accessories render. Their interactions are separate rows: reorder, delete-when-editing |
+| `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing) |
 | `.reorder` accessory + reordering interaction | PL, BL, PT | 🟡 | Accessory renders; no reordering |
 | `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | 🟡 | Editing toggles selection; check the toolbar flow end to end |
 | `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | 🟡 | Custom content goes in through slots; no `UIContentConfiguration` / `UIContentView` API |
-| `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | 🟡 | Styles and image properties ✅ (image properties added during dogfooding). `textProperties` overrides missing (ID title `.title2`) |
+| `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | ✅ | `cell.defaultContentConfiguration()` / `cell.contentConfiguration`: text, secondary text and image properties (font, colour, lines, transform; tint, corner radius, maximum and reserved size), paddings, side by side |
 | `UIListContentView` standalone | PH | ✅ | |
 | `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | 🟡 | `cell-background-color` only |
 | `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ❌ | In-app drag and drop between and within collection views, with insertion indicators and lift previews |

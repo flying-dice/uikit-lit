@@ -15,6 +15,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 5 | Single selection by default (`allowsMultipleSelection = false`) | Every tapped cell stayed selected | Collection view deselects the others; `selectedCells`, `deselectItem()` |
 | 6 | Navigation push animates | `springEasing()` produced `-Infinity` for overdamped springs, so `animate()` threw and pushes didn't animate. The push spring (3/1000/500) would also have taken 3.4 s to settle | Overdamped springs solved as two exponentials; push spring is critically damped with a 0.35 s response (EST until probed) |
 | 7 | `viewWillAppear` / `viewDidAppear` (refresh data, clear selection on return) | No appearance callbacks | All four, called by `UINavigationController` around push, pop and `setViewControllers` (tab bar and split view controllers don't call them yet) |
+| 8 | `present(nav, animated:)` with `sheetPresentationController.detents`, `isModalInPresentation` | Presented views existed, but nothing connected them to view controllers | `present()` / `dismiss()`, `modalPresentationStyle`, `sheetPresentationController`, `popoverPresentationController`, `presentedViewController` / `presentingViewController`; sheets report `didAttemptToDismiss` |
+| 9 | A sheet's navigation bar starts at the sheet's top | Content inherited the window's safe area and status-bar offset (bar 56 pt too low) | Sheets and popovers reset safe areas for their content |
+| 10 | `UITabGroup.managingNavigationController`, `sidebarActions`, `UITab(viewControllerProvider:)` | Groups only selected their first child | Managed groups show one stack (`[root, child]`); popping to the root reselects the group; provider-built tab content; sidebar action rows |
+| 11 | `UICollectionViewDiffableDataSource`, `CellRegistration`, `defaultContentConfiguration()`, `UICellAccessory.disclosureIndicator()` | Cells were templates with attributes, a different shape from Swift | Snapshots, ID-keyed apply that keeps unchanged cells, `reconfigureItems` / `reloadItems`, registrations, `UIListContentConfiguration`, accessory factories, list layout configuration, `delegate.didSelectItemAt` |
 
 ## Open gaps
 
@@ -33,5 +37,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   UIKit. Each subclass also needs a custom-element name: `define('settings-general-view-controller', …)`.
 - Content is a lit template rendered into the controller's light DOM. Re-rendering after a state change plays the role
   of applying a new diffable snapshot.
-- Events replace delegates: `@didSelectItem` on a cell where UIKit has `collectionView(_:didSelectItemAt:)`, and
+- Delegates are plain objects: `collectionView.delegate = { didSelectItemAt: (cv, indexPath) => … }`. Method names
+  follow the Swift selector after the collection-view argument. Swift argument labels become option objects:
+  `snapshot.insertItems(ids, { beforeItem })`.
+- Value-type configurations (`UIListContentConfiguration`) are copied on assignment, so the Swift pattern of mutating
+  then reassigning carries over unchanged.
+- Events replace delegates for controls: `@didSelectItem` on a cell where UIKit has `collectionView(_:didSelectItemAt:)`, and
   `@valueChanged` on controls where UIKit uses target–action.

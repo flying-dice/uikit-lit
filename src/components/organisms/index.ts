@@ -1,5 +1,6 @@
 export * from './presentation.js';
 export * from './collection-view.js';
+export * from './diffable-data-source.js';
 export * from './navigation-bar.js';
 export * from './toolbar.js';
 export * from './tab-bar.js';

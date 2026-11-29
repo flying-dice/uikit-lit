@@ -1,5 +1,5 @@
 import {
-  UIAccessibilityCustomAction, UIAction, UIAlertAction, UIAlertController, UIMenu, UIPasteboard,
+  UIAccessibility, UIAccessibilityCustomAction, UIAction, UIAlertAction, UIAlertController, UIMenu, UIPasteboard,
   type UIBarButtonItem, type UIMenuElement, type UIViewController, type UndoManager,
 } from 'uikit-lit';
 import type { Page } from '../Model/Page.js';
@@ -140,6 +140,17 @@ export abstract class PageMenu {
     void presenter.present(alert, true);
   }
 
+  /** "Personas moved to position 1 of 2" after a move (§6 row 30). */
+  static announcePosition(pageID: UUID, options: { store: Store }) {
+    const { store } = options;
+    const page = store.page(pageID);
+    if (!page) return;
+    const siblings = store.childPages(page.parentId, { inProject: page.projectId });
+    const index = siblings.findIndex((sibling) => sibling.id === pageID);
+    if (index === -1) return;
+    UIAccessibility.post('announcement', `${page.title} moved to position ${index + 1} of ${siblings.length}`);
+  }
+
   /** VoiceOver twins of the tree's drags (§4.13): Move Up, Move Down, Move…, New Child Page. */
   static accessibilityActions(page: Page, options: {
     store: Store; undoManager: UndoManager | null; move: () => void; newChild: () => void;
@@ -148,10 +159,12 @@ export abstract class PageMenu {
     return [
       new UIAccessibilityCustomAction('Move Up', () => {
         store.movePage(page.id, { bySiblings: -1, undoManager });
+        PageMenu.announcePosition(page.id, { store });
         return true;
       }),
       new UIAccessibilityCustomAction('Move Down', () => {
         store.movePage(page.id, { bySiblings: 1, undoManager });
+        PageMenu.announcePosition(page.id, { store });
         return true;
       }),
       new UIAccessibilityCustomAction('Move…', () => {

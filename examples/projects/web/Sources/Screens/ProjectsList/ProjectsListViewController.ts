@@ -1,5 +1,6 @@
 import {
-  NSCollectionLayoutSection, NSItemProvider, NotificationCenter, UIAction, UIBarButtonItem, UIButton, UICellAccessory,
+  NSCollectionLayoutSection, NSItemProvider, NotificationCenter, UIAccessibility, UIAccessibilityCustomAction, UIAction,
+  UIBarButtonItem, UIButton, UICellAccessory,
   UICollectionLayoutListConfiguration, UICollectionView, UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource,
   UICollectionViewDropProposal, UIColor, UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIContextualAction,
   UIDevice, UIDragItem, UIFont, UIFontMetrics, UIListContentConfiguration, UIMenu, UISwipeActionsConfiguration, UIViewController,
@@ -119,6 +120,17 @@ export class ProjectsListViewController extends UIViewController implements UICo
         UICellAccessory.disclosureIndicator({ displayed: 'whenNotEditing' }),
         UICellAccessory.reorder({ displayed: 'whenEditing' }),
       ];
+      // The twin of the reorder drag (§6 row 30).
+      cell.accessibilityCustomActions = [
+        new UIAccessibilityCustomAction('Move Up', () => {
+          this.moveProject(projectID, { by: -1 });
+          return true;
+        }),
+        new UIAccessibilityCustomAction('Move Down', () => {
+          this.moveProject(projectID, { by: 1 });
+          return true;
+        }),
+      ];
     });
 
     this.dataSource = new UICollectionViewDiffableDataSource<Section, UUID>(this.collectionView, (collectionView, indexPath, projectID) =>
@@ -141,6 +153,19 @@ export class ProjectsListViewController extends UIViewController implements UICo
         }
       }
     };
+  }
+
+  /** One place up or down, announced as "Mobile App moved to position 2 of 3". */
+  private moveProject(projectID: UUID, options: { by: number }) {
+    const offset = options.by;
+    const ids = this.store.activeProjects.map((p) => p.id);
+    const index = ids.indexOf(projectID);
+    const project = this.store.project(projectID);
+    if (index === -1 || index + offset < 0 || index + offset >= ids.length || !project) return;
+    ids.splice(index, 1);
+    ids.splice(index + offset, 0, projectID);
+    this.store.setProjectOrder(ids, { undoManager: this.undoManager });
+    UIAccessibility.post('announcement', `${project.name} moved to position ${index + offset + 1} of ${ids.length}`);
   }
 
   /** "3 projects · On this iPhone". */

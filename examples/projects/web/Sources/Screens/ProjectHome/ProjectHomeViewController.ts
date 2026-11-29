@@ -397,19 +397,15 @@ export class ProjectHomeViewController extends UIViewController implements UICol
 
   // MARK: - Keyboard (iPad)
 
+  // ⌘0–⌘3, New Page and the other app-wide commands come from the root (§4.2).
+
   override get keyCommands(): UIKeyCommand[] {
     return [
-      new UIKeyCommand({ title: 'Board', action: () => this.showBoardCommand(), input: '1', modifierFlags: ['command'] }),
-      new UIKeyCommand({ title: 'Backlog', action: () => this.showBacklogCommand(), input: '2', modifierFlags: ['command'] }),
-      new UIKeyCommand({ title: 'Pages', action: () => this.showPagesCommand(), input: '3', modifierFlags: ['command'] }),
       new UIKeyCommand({ title: 'New Issue', action: () => this.newIssueCommand(), input: 'n', modifierFlags: ['command'] }),
       new UIKeyCommand({ title: 'Edit Project…', action: () => this.editProjectCommand(), input: 'e', modifierFlags: ['command'] }),
     ];
   }
 
-  private showBoardCommand() { void this.navigationController?.pushViewController(new BoardViewController(this.projectID), true); }
-  private showBacklogCommand() { void this.navigationController?.pushViewController(new BacklogViewController(this.projectID), true); }
-  private showPagesCommand() { void this.navigationController?.pushViewController(new PagesViewController(this.projectID), true); }
   private newIssueCommand() { this.presentIssueEditor(null); }
   private editProjectCommand() { this.editProject(); }
 }

@@ -1,8 +1,8 @@
 import {
-  NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NSItemProvider, NSLayoutConstraint, NotificationCenter, UIAccessibility, UIAction,
-  UIBarButtonItem, UIButton, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView, UICollectionViewCompositionalLayout,
-  UICollectionViewDiffableDataSource, UICollectionViewDropProposal, UIColor, UIContentUnavailableConfiguration, UIContextMenuConfiguration,
-  UIDragItem, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
+  NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NSItemProvider, NSLayoutConstraint, NotificationCenter, UIAccessibility,
+  UIAccessibilityCustomAction, UIAction, UIBarButtonItem, UIButton, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView,
+  UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UICollectionViewDropProposal, UIColor,
+  UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIDragItem, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
   type IndexPath, type NSNotification, type NSRange, type UICollectionViewDelegate, type UICollectionViewDragDelegate,
   type UICollectionViewDropCoordinator, type UICollectionViewDropDelegate, type UICollectionViewListCell,
   type UIContentUnavailableConfigurationState, type UIContextMenuInteractionCommitAnimator, type UIDragSession,
@@ -187,7 +187,17 @@ export class BacklogViewController extends UIViewController
       cell.accessibilityCustomActions = IssueMenu.accessibilityActions(issue, { store: this.store, undoManager: this.undoManager,
         includesMove: true, edit: () => {
           this.presentEditor({ issueID });
-        } });
+        } }).concat([
+        // The twin of a reorder drag (§6 row 30).
+        new UIAccessibilityCustomAction('Move Up', () => {
+          this.move(issueID, { by: -1 });
+          return true;
+        }),
+        new UIAccessibilityCustomAction('Move Down', () => {
+          this.move(issueID, { by: 1 });
+          return true;
+        }),
+      ]);
     });
     const quickAddRegistration = new UICollectionView.CellRegistration<QuickAddCell, Item>((cell) => {
       cell.textField.delegate = this;
@@ -596,19 +606,26 @@ export class BacklogViewController extends UIViewController
         new UIKeyCommand({ title: 'To Do', action: (command) => this.statusCommand(command), input: '1', modifierFlags: ['alternate', 'command'] }),
         new UIKeyCommand({ title: 'In Progress', action: (command) => this.statusCommand(command), input: '2', modifierFlags: ['alternate', 'command'] }),
         new UIKeyCommand({ title: 'Done', action: (command) => this.statusCommand(command), input: '3', modifierFlags: ['alternate', 'command'] }),
+        new UIKeyCommand({ title: 'Edit…', action: () => this.editCommand(), input: 'e', modifierFlags: ['command'] }),
         new UIKeyCommand({ title: 'Delete', action: () => this.deleteCommand(), input: '\u{8}', modifierFlags: ['command'] }),
       );
     }
     return commands;
   }
 
+  private editCommand() { if (this.focusedIssueID !== null) this.presentEditor({ issueID: this.focusedIssueID }); }
+
   private newIssueCommand() { this.presentEditor({ draft: new IssueDraft() }); }
   private selectAllCommand() { this.toggleSelectAll(); }
 
   /** Moves the focused issue one visible row up or down (§4.8 ⌥⌘↑ / ⌥⌘↓). */
   private moveFocused(offset: number) {
-    const id = this.focusedIssueID;
-    if (id === null) return;
+    if (this.focusedIssueID !== null) this.move(this.focusedIssueID, { by: offset });
+  }
+
+  /** One visible row up or down, announced as "MOB-4 moved to position 2 of 9". */
+  private move(id: UUID, options: { by: number }) {
+    const offset = options.by;
     const ids = this.visibleIssues.map((issue) => issue.id);
     const index = ids.indexOf(id);
     if (index < 0 || index + offset < 0 || index + offset >= ids.length) return;
@@ -617,12 +634,17 @@ export class BacklogViewController extends UIViewController
     const newIndex = index + offset;
     this.store.moveIssues([id], { after: newIndex > 0 ? ids[newIndex - 1] : null, before: newIndex + 1 < ids.length ? ids[newIndex + 1] : null,
       actionName: 'Reorder', undoManager: this.undoManager });
+    const issue = this.store.issue(id);
+    if (issue) {
+      UIAccessibility.post('announcement',
+        `${this.store.key(issue)} moved to position ${newIndex + 1} of ${ids.length}`);
+    }
   }
 
   private moveUpCommand() { this.moveFocused(-1); }
   private moveDownCommand() { this.moveFocused(1); }
-  private moveToTopCommand() { if (this.focusedIssueID !== null) this.store.moveIssueToTop(this.focusedIssueID, { undoManager: this.undoManager }); }
-  private moveToBottomCommand() { if (this.focusedIssueID !== null) this.store.moveIssueToBottom(this.focusedIssueID, { undoManager: this.undoManager }); }
+  private moveToTopCommand() { if (this.focusedIssueID !== null) IssueMenu.moveToTop(this.focusedIssueID, { store: this.store, undoManager: this.undoManager }); }
+  private moveToBottomCommand() { if (this.focusedIssueID !== null) IssueMenu.moveToBottom(this.focusedIssueID, { store: this.store, undoManager: this.undoManager }); }
 
   private statusCommand(command: UIKeyCommand) {
     const id = this.focusedIssueID;

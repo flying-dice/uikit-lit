@@ -9,6 +9,7 @@ import type { UUID } from '../../Model/StoreDocument.js';
 import { IssueDraft } from '../../Model/IssueDraft.js';
 import { Label } from '../../Model/Label.js';
 import { Store } from '../../Store/Store.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
 
 type Section = 'create' | 'labels';
 
@@ -243,7 +244,7 @@ export class LabelsPickerViewController extends UIViewController implements UICo
 
   override get keyCommands(): UIKeyCommand[] {
     if (!this.showsDoneButton) return [];
-    return [new UIKeyCommand({ title: 'Done', action: () => this.doneCommand(), input: UIKeyCommand.inputEscape })];
+    return [KeyCommands.escape({ title: 'Done', action: () => this.doneCommand() })];
   }
 
   private doneCommand() {

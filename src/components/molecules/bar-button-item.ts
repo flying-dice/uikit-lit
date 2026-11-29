@@ -6,7 +6,7 @@
  * trash, play, pause, rewind, fastForward, undo, redo, close).
  * item-style: plain | done (UIBarButtonItem.style — renamed, `style` is the CSS attribute).
  * Bar items use fixed 17 pt text (bars don't scale with Dynamic Type) and symbols at
- * SymbolConfiguration(textStyle: .body, scale: .large).
+ * SymbolConfiguration(pointSize: 17, scale: .large): body at the default text size, fixed like the bar.
  */
 import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
@@ -157,7 +157,7 @@ export class UIBarButtonItem extends UIControl {
     const showImage = image && !title;
     return html`<span class="item ${showImage ? 'image' : ''}" part="item" style="--_fg:${fg};${this.width && !this.isSpace ? `width:${this.width}px` : ''}">
       ${this.isSelected ? html`<ui-shape class="sel" radius="8" fill=${fg}></ui-shape>` : nothing}
-      ${showImage ? html`<ui-image-view .image=${image} text-style="body" symbol-scale="large" tint-color=${this.isSelected ? '#fff' : fg}></ui-image-view>` : nothing}
+      ${showImage ? html`<ui-image-view .image=${image} point-size="17" symbol-scale="large" tint-color=${this.isSelected ? '#fff' : fg}></ui-image-view>` : nothing}
       ${title ? html`<span class="title ${done ? 'done' : ''}" part="title" data-title=${title}>${title}</span>` : nothing}<slot></slot></span>`;
   }
 }

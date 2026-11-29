@@ -12,6 +12,7 @@ import { ProjectColor } from '../../Model/ProjectColor.js';
 import { ProjectSymbol } from '../../Model/ProjectSymbol.js';
 import { Store } from '../../Store/Store.js';
 import { ProjectTile } from '../../Shared/ProjectTile.js';
+import { KeyCommands } from '../../Shared/KeyCommands.js';
 import { GroupedBackgroundView } from './GroupedBackgroundView.js';
 import { ProjectPreviewCell } from './ProjectPreviewCell.js';
 import { SymbolGridCell } from './SymbolGridCell.js';
@@ -495,7 +496,7 @@ export class ProjectEditorViewController extends UIViewController
   override get keyCommands(): UIKeyCommand[] {
     return [
       new UIKeyCommand({ title: this.isCreating ? 'Add' : 'Done', action: () => this.saveCommand(), input: '\r', modifierFlags: ['command'] }),
-      new UIKeyCommand({ title: 'Cancel', action: () => this.cancelCommand(), input: UIKeyCommand.inputEscape }),
+      KeyCommands.escape({ title: 'Cancel', action: () => this.cancelCommand() }),
     ];
   }
 

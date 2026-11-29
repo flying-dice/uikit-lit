@@ -7,10 +7,15 @@ import {
 import type { UUID } from '../Model/StoreDocument.js';
 import type { Project } from '../Model/Project.js';
 import { Store } from '../Store/Store.js';
+import { PageMenu } from '../Shared/PageMenu.js';
 import { SheetPresentation } from '../Shared/SheetPresentation.js';
 import { ProjectsNavigationController } from './ProjectsNavigationController.js';
 import { ProjectsListViewController } from '../Screens/ProjectsList/ProjectsListViewController.js';
 import { ProjectHomeViewController } from '../Screens/ProjectHome/ProjectHomeViewController.js';
+import { BoardViewController } from '../Screens/Board/BoardViewController.js';
+import { BacklogViewController } from '../Screens/Backlog/BacklogViewController.js';
+import { PagesViewController } from '../Screens/Pages/PagesViewController.js';
+import { IssueEditorViewController } from '../Screens/IssueEditor/IssueEditorViewController.js';
 import { RecentViewController } from '../Screens/Recent/RecentViewController.js';
 import { SearchViewController } from '../Screens/Search/SearchViewController.js';
 import { SettingsViewController } from '../Screens/Settings/SettingsViewController.js';
@@ -93,14 +98,67 @@ export class RootTabBarController extends UITabBarController implements UITabBar
    * ⌘Z / ⇧⌘Z use the standard `undo:` / `redo:` actions: on iPad the system main menu's
    * Edit ▸ Undo owns ⌘Z and sends `undo:` up the responder chain, so a key command with a
    * private selector never fires there. On iPhone, these key commands provide the shortcut.
+   *
+   * §0 defers the main menu, so the app-wide commands of the §4.2 table live here and feed
+   * the ⌘ HUD directly. They're validated per screen: project commands need a project on
+   * show, Back needs a stack to pop, and nothing app-wide is offered while a sheet is up or
+   * a page is being edited. A command the screen on show already provides (⌘N on the Board,
+   * ⇧⌘N in Pages) is left out, so the HUD lists each shortcut once.
    */
   override get keyCommands(): UIKeyCommand[] {
     const undo = new UIKeyCommand({ title: this.undoManager?.undoMenuItemTitle ?? 'Undo', action: () => this.undo(null),
       input: 'z', modifierFlags: ['command'] });
     const redo = new UIKeyCommand({ title: this.undoManager?.redoMenuItemTitle ?? 'Redo', action: () => this.redo(null),
       input: 'z', modifierFlags: ['shift', 'command'] });
-    const search = new UIKeyCommand({ title: 'Search', action: () => this.searchCommand(), input: 'f', modifierFlags: ['command'] });
-    return [undo, redo, search];
+    if (this.presentedViewController !== null) return [undo, redo];
+    const commands = [undo, redo];
+    commands.push(new UIKeyCommand({ title: 'Settings…', action: () => this.settingsCommand(), input: ',', modifierFlags: ['command'] }));
+    if (this.store.activeProjects.length > 0) {
+      commands.push(new UIKeyCommand({ title: 'New Issue', action: () => this.newIssueCommand(), input: 'n', modifierFlags: ['command'] }));
+    }
+    if (this.currentProjectID !== null) {
+      commands.push(new UIKeyCommand({ title: 'New Page', action: () => this.newPageCommand(), input: 'n', modifierFlags: ['shift', 'command'] }));
+    }
+    commands.push(new UIKeyCommand({ title: 'New Project', action: () => this.newProjectCommand(), input: 'n', modifierFlags: ['control', 'command'] }));
+    if (this.currentProjectID !== null && !this.isStackLocked) {
+      commands.push(...RootTabBarController.ProjectSection.allCases.map((section) =>
+        new UIKeyCommand({ title: section.title, action: (command) => this.projectSectionCommand(command), input: String(section.rawValue),
+          modifierFlags: ['command'] })));
+    }
+    const navigationController = this.selectedNavigationController;
+    if (navigationController && navigationController.viewControllers.length > 1 && !this.isStackLocked) {
+      commands.push(new UIKeyCommand({ title: 'Back', action: () => this.backCommand(), input: '[', modifierFlags: ['command'] }));
+    }
+    commands.push(new UIKeyCommand({ title: 'Search', action: () => this.searchCommand(), input: 'f', modifierFlags: ['command'] }));
+    commands.push(new UIKeyCommand({ title: 'Recent', action: () => this.recentCommand(), input: 'r', modifierFlags: ['shift', 'command'] }));
+    const local = new Set((this.selectedNavigationController?.topViewController?.keyCommands ?? []).map(RootTabBarController.shortcut));
+    return commands.filter((command) => !local.has(RootTabBarController.shortcut(command)));
+  }
+
+  /**
+   * Swift's `"\(command.modifierFlags.rawValue)-\(command.input)"`. The kit's flags are an array, so
+   * they're sorted to give one key per combination, as the option set's raw value does.
+   */
+  private static shortcut(command: UIKeyCommand): string {
+    return `${[...command.modifierFlags].sort().join('+')}-${command.input}`;
+  }
+
+  private get selectedNavigationController(): UINavigationController | null {
+    const selected = this.selectedViewController;
+    return selected instanceof UINavigationController ? selected : null;
+  }
+
+  /** The project on show: its tab is selected (the sidebar row, or a row of the Projects list). */
+  get currentProjectID(): UUID | null {
+    const tab = this.selectedTab;
+    const id = tab ? RootTabBarController.projectID(tab.identifier) : null;
+    if (id === null || !this.store.project(id)) return null;
+    return id;
+  }
+
+  /** A page in edit mode hides the back button: leaving it has to go through Cancel or Done. */
+  private get isStackLocked(): boolean {
+    return this.selectedNavigationController?.topViewController?.navigationItem.hidesBackButton ?? false;
   }
 
   private searchCommand() {
@@ -110,6 +168,50 @@ export class RootTabBarController extends UITabBarController implements UITabBar
     void navigationController?.popToRootViewController(false);
     const root = navigationController?.viewControllers[0];
     (root instanceof SearchViewController ? root : null)?.focusSearchField();
+  }
+
+  private settingsCommand() { this.showSettings(); }
+  private recentCommand() { this.showRecent(); }
+  private newProjectCommand() { this.presentProjectEditor(null); }
+
+  /** In a project the editor creates there; anywhere else it asks for a project (§4.11). */
+  private newIssueCommand() {
+    SheetPresentation.present(new IssueEditorViewController({ projectID: this.currentProjectID }), { from: this });
+  }
+
+  private newPageCommand() {
+    const projectID = this.currentProjectID;
+    const top = this.selectedNavigationController?.topViewController ?? null;
+    if (projectID === null || !top) return;
+    PageMenu.presentNewPageAlert({ in: projectID, parentID: null, from: top, store: this.store });
+  }
+
+  private backCommand() {
+    void this.selectedNavigationController?.popViewController(true);
+  }
+
+  /** Pops to the project's Home, then pushes the section (§4.2). */
+  private projectSectionCommand(command: UIKeyCommand) {
+    const projectID = this.currentProjectID;
+    const raw = /^\d+$/.test(command.input) ? Number(command.input) : null;
+    const section = raw !== null ? RootTabBarController.ProjectSection.fromRawValue(raw) : null;
+    const navigationController = this.selectedNavigationController;
+    if (projectID === null || section === null || !navigationController) return;
+    const home = navigationController.viewControllers.filter((viewController) =>
+      viewController instanceof ProjectHomeViewController && viewController.projectID === projectID).at(-1);
+    if (home) {
+      void navigationController.popToViewController(home, section === RootTabBarController.ProjectSection.home);
+    }
+    let destination: UIViewController | null;
+    switch (section) {
+      case RootTabBarController.ProjectSection.home: destination = null; break;
+      case RootTabBarController.ProjectSection.board: destination = new BoardViewController(projectID); break;
+      case RootTabBarController.ProjectSection.backlog: destination = new BacklogViewController(projectID); break;
+      default: destination = new PagesViewController(projectID); break;
+    }
+    if (destination) {
+      void navigationController.pushViewController(destination, true);
+    }
   }
 
   override canPerformAction(action: string, sender: unknown): boolean {
@@ -366,6 +468,32 @@ export class RootTabBarController extends UITabBarController implements UITabBar
         this.store.archiveProject(projectID, { undoManager: this.undoManager });
       } }),
     ] }) });
+  }
+}
+
+// `RootTabBarController.ProjectSection` lives on the class so it reads as in Swift.
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export namespace RootTabBarController {
+  /** Project Home / Board / Backlog / Pages on ⌘0 / ⌘1 / ⌘2 / ⌘3 (§4.2 View). */
+  export class ProjectSection {
+    static readonly home = new ProjectSection(0);
+    static readonly board = new ProjectSection(1);
+    static readonly backlog = new ProjectSection(2);
+    static readonly pages = new ProjectSection(3);
+    static readonly allCases: readonly ProjectSection[] = [ProjectSection.home, ProjectSection.board, ProjectSection.backlog, ProjectSection.pages];
+
+    private constructor(readonly rawValue: number) {}
+    /** ProjectSection(rawValue:) */
+    static fromRawValue(rawValue: number): ProjectSection | null { return ProjectSection.allCases.find((c) => c.rawValue === rawValue) ?? null; }
+
+    get title(): string {
+      switch (this) {
+        case ProjectSection.home: return 'Project Home';
+        case ProjectSection.board: return 'Board';
+        case ProjectSection.backlog: return 'Backlog';
+        default: return 'Pages';
+      }
+    }
   }
 }
 define('projects-root-tab-bar-controller', RootTabBarController);

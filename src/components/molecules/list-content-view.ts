@@ -13,10 +13,10 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
-import { fontDeclarations, attributedRunStyle, wrappingLineCSS } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, wrappingLineCSS, attachmentBoundsCSS } from '../shared.js';
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
-import type { UIFont } from '../../foundation/font.js';
+import { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
 import type { UIListContentConfiguration, UIListContentTextAlignment } from './list-content-configuration.js';
@@ -186,10 +186,12 @@ export class UIListContentView extends UIView {
     .image.symbol { margin-block: calc(8.5px - var(--ui-m-list-cell-vertical-margin)); }
     .image img { display: block; object-fit: cover; }
     .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .texts.side { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    /* prefersSideBySideTextAndSecondaryText: side by side when both fit unbroken, else the secondary text wraps under the
+       text, leading-aligned (UIKit stacks them, as at accessibility sizes). */
+    .texts.side { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
     .text, .secondary { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
-    .texts.side .text { flex: 1 1 auto; }
+    .texts.side .text { flex: 1 0 auto; max-width: 100%; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     .attachment { display: inline-flex; vertical-align: -0.12em; }
   `];
@@ -200,6 +202,7 @@ export class UIListContentView extends UIView {
       const attachment = r.attributes.attachment;
       if (attachment) {
         return html`<ui-image-view class="attachment" .image=${attachment.image} role="img" aria-label=${attachment.accessibilityLabel ?? nothing}
+          style=${attachmentBoundsCSS(attachment.bounds) || nothing}
           tint-color=${r.attributes.foregroundColor ? cssColor(r.attributes.foregroundColor) : 'currentColor'}></ui-image-view>`;
       }
       return html`<span style=${attributedRunStyle(r.attributes)}>${r.text}</span>`;
@@ -235,7 +238,14 @@ export class UIListContentView extends UIView {
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
     this.style.paddingBlock = `${mt}px ${mb}px`;
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
-    const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
+    // TextProperties.adjustsFontForContentSizeCategory is true by default in a list: a UIFontMetrics-scaled font is
+    // scaled again for this view's content size category (the size it was scaled for at configuration may be stale).
+    const adjust = (f: string | UIFont | null) => (f instanceof UIFont ? f.adjusted(this.traitCollection) : f);
+    const textFont = sel ? 'system:17:medium' : adjust(this.textFont ?? d.text.font);
+    const secondaryFont = adjust(this.secondaryTextFont ?? d.secondary.font);
+    // At accessibility sizes list text hyphenates long words ("down-loads", "Voice-Over" in the Swift AX5 shots) rather
+    // than breaking them anywhere.
+    const hyphens = this.traitCollection.isAccessibilityCategory ? 'hyphens:auto;' : '';
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
     // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
     const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
@@ -256,9 +266,9 @@ export class UIListContentView extends UIView {
     const hasSecondary = !!this.secondaryText || !!this.secondaryAttributedText?.length;
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
-    return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};${secondaryLines === 1 ? '' : wrappingLineCSS(this.secondaryTextFont ?? d.secondary.font, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+    return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${hyphens}${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${hyphens}${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }

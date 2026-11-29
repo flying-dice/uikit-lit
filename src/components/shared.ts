@@ -1,6 +1,7 @@
 /** Helpers shared by component implementations. */
 import { html, unsafeCSS, type TemplateResult } from 'lit';
 import { cssColor } from '../foundation/color.js';
+import type { CGRect } from '../foundation/geometry.js';
 import type { NSAttributes, NSParagraphStyle } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
 import { pixelCeil, preferredFontMetrics, systemFontMetrics, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
@@ -44,6 +45,12 @@ export function lineSeparated(text: string): string | (string | TemplateResult)[
   return text.split('\u2028').flatMap((part, n) => (n === 0 ? [part] : [html`<br>`, part]));
 }
 
+/** Inline CSS for an attachment's box from NSTextAttachment.bounds: its size, and its bottom raised by bounds.origin.y. */
+export function attachmentBoundsCSS(bounds: CGRect): string {
+  const { width, height } = bounds.size;
+  return width && height ? `width:${width}px;height:${height}px;vertical-align:${bounds.origin.y}px;` : '';
+}
+
 /** Inline CSS for a paragraph of an attributed string: indents, spacing, alignment, line breaking. */
 export function paragraphStyleCSS(ps: NSParagraphStyle | null): string {
   if (!ps) return '';
@@ -74,7 +81,13 @@ export function attributedRunStyle(a: NSAttributes): string {
 
 /** The line height and leading of a font value (a UIFont, a text style name, or 'system:<size>:<weight>'). */
 export function lineMetrics(value: string | UIFont | null | undefined, traits: UITraitCollection, fallback: UIFontTextStyle = 'body'): { lineHeight: number; leading: number } {
-  if (value instanceof UIFont) return { lineHeight: value.lineHeight, leading: value.leading };
+  if (value instanceof UIFont) {
+    // A text-style font draws through its Dynamic Type variable (UIFont.cssDeclarations), so its metrics follow the
+    // view's content size category too, not the size it was created at.
+    if (!value.textStyle || value.design !== 'default') return { lineHeight: value.lineHeight, leading: value.leading };
+    const m = preferredFontMetrics(value.textStyle, traits.preferredContentSizeCategory, value.emphasized || traits.legibilityWeight === 'bold');
+    return { lineHeight: m.lineHeight, leading: m.leading };
+  }
   const [head, a, b] = (value ?? fallback).split(/[:.]/);
   if (head === 'system' || head === 'boldSystem' || head === 'monospaced') {
     return { lineHeight: systemFontMetrics(Number(a) || 17, (b as UIFontWeightName) || 'regular').lineHeight, leading: 0 };

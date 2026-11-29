@@ -1,10 +1,15 @@
-import { NSLayoutConstraint, UIColor, UIFont, UITextView, UIViewController, define } from 'uikit-lit';
+import {
+  NSLayoutConstraint, UIColor, UIFont, UIMenu, UITextView, UIViewController, define,
+  type NSRange, type UIMenuElement, type UITextViewDelegate,
+} from 'uikit-lit';
+import { Store } from '../../Store/Store.js';
+import { InsertIssueLinkMenu } from '../../Shared/InsertIssueLinkMenu.js';
 
 /**
  * Edit mode (§4.14.3): one scrolling, editable `UITextView` of raw markdown in `.body`, its
  * bottom pinned to the keyboard. §0 defers the formatting bar and find and replace.
  */
-export class PageEditorViewController extends UIViewController {
+export class PageEditorViewController extends UIViewController implements UITextViewDelegate {
   readonly textView = new UITextView();
   private readonly initialText: string;
 
@@ -27,6 +32,7 @@ export class PageEditorViewController extends UIViewController {
     this.textView.textContainerInset = { top: 16, left: 0, bottom: 16, right: 0 };
     this.textView.textContainer.lineFragmentPadding = 0;
     this.textView.accessibilityLabel = 'Page Text';
+    this.textView.delegate = this;
     this.textView.translatesAutoresizingMaskIntoConstraints = false;
     this.view.addSubview(this.textView);
     const readable = this.view.readableContentGuide;
@@ -36,6 +42,11 @@ export class PageEditorViewController extends UIViewController {
       this.textView.leadingAnchor.constraint({ equalTo: readable.leadingAnchor }),
       this.textView.trailingAnchor.constraint({ equalTo: readable.trailingAnchor }),
     ]);
+  }
+
+  /** The edit menu gains Insert Issue Link ▸ (§4.14.3). */
+  editMenuForTextIn(textView: UITextView, range: NSRange, suggestedActions: UIMenuElement[]): UIMenu | null {
+    return new UIMenu({ children: [...suggestedActions, InsertIssueLinkMenu.menu(textView, { range, store: Store.shared })] });
   }
 
   /** The cursor goes to the end of the text and the keyboard shows. */

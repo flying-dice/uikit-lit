@@ -4,6 +4,7 @@ export * from './color.js';
 export * from './font.js';
 export * from './system-fonts.js';
 export * from './geometry.js';
+export * from './edit-menu-interaction.js';
 export * from './image.js';
 export * from './graphics.js';
 export * from './pasteboard.js';

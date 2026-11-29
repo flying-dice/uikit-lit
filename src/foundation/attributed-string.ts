@@ -9,7 +9,7 @@
  *   s.append(new NSAttributedString('link', { font: 'body', link: 'https://example.com' }));
  *   textView.attributedText = s;
  */
-import type { NSLineBreakMode } from './geometry.js';
+import type { CGRect, NSLineBreakMode } from './geometry.js';
 import type { UIFont } from './font.js';
 import type { UIImage } from './image.js';
 import type { UIColor } from './color.js';
@@ -26,8 +26,11 @@ export class NSTextTab {
 
 /** NSTextAttachment: an inline image (a symbol tinted with withTintColor, a checkbox glyph) in attributed text. */
 export class NSTextAttachment {
-  /** bounds; zero size sizes the image to the line's font. */
-  bounds = { x: 0, y: 0, width: 0, height: 0 };
+  /**
+   * NSTextAttachment.bounds: the image's size, and its origin's y as the offset of its bottom from the baseline
+   * (`CGRectMake(0, (font.capHeight - h) / 2, w, h)` centres it on the capitals). A zero size fits the line's font.
+   */
+  bounds: CGRect = { origin: { x: 0, y: 0 }, size: { width: 0, height: 0 } };
   /** The text a screen reader reads for the attachment (UIAccessibility on NSTextAttachment). */
   accessibilityLabel: string | null = null;
   /** NSTextAttachment() / NSTextAttachment(image:) */
@@ -78,9 +81,14 @@ export interface NSAttributedRun { text: string; attributes: NSAttributes }
 
 export class NSAttributedString {
   protected _runs: NSAttributedRun[] = [];
-  /** NSAttributedString(string:attributes:), or NSAttributedString(attachment:) as `new NSAttributedString({ attachment })`. */
-  constructor(string: string | { attachment: NSTextAttachment } = '', attributes: NSAttributes = {}) {
-    if (typeof string === 'object') this._runs.push({ text: NSAttachmentCharacter, attributes: { ...attributes, attachment: string.attachment } });
+  /**
+   * NSAttributedString(string:attributes:), NSAttributedString(attachment:) as `new NSAttributedString({ attachment })`,
+   * or NSAttributedString(attributedString:) as `new NSAttributedString(other)` (a copy; also for
+   * NSMutableAttributedString).
+   */
+  constructor(string: string | { attachment: NSTextAttachment } | NSAttributedString = '', attributes: NSAttributes = {}) {
+    if (string instanceof NSAttributedString) this._runs = string._runs.map((r) => ({ text: r.text, attributes: { ...r.attributes } }));
+    else if (typeof string === 'object') this._runs.push({ text: NSAttachmentCharacter, attributes: { ...attributes, attachment: string.attachment } });
     else if (string) this._runs.push({ text: string, attributes: { ...attributes } });
   }
   /** attribute(_:at:effectiveRange:) */

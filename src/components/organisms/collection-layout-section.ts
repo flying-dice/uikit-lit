@@ -67,6 +67,17 @@ export class UICollectionLayoutSectionView extends UIView {
     requestAnimationFrame(() => this.notifyVisibleItems());
   }
 
+  #decorationViews = new Map<string, HTMLElement>();
+  /** The registered decoration view for a kind (one instance per section), or null when the kind isn't registered. */
+  private decorationView(kind: string): HTMLElement | null {
+    const layout = (this.closest('ui-collection-view') as (HTMLElement & { collectionViewLayout?: { decorationViewClasses?: Map<string, new () => HTMLElement> } | null }) | null)?.collectionViewLayout;
+    const cls = layout?.decorationViewClasses?.get(kind);
+    if (!cls) return null;
+    let view = this.#decorationViews.get(kind);
+    if (!view) { view = new cls(); this.#decorationViews.set(kind, view); }
+    return view;
+  }
+
   // MARK: visibleItemsInvalidationHandler
 
   #items: NSCollectionLayoutVisibleItem[] = [];
@@ -128,8 +139,18 @@ export class UICollectionLayoutSectionView extends UIView {
     const item = g.subitems[0];
     const insets = this.itemInsets(item);
     const deco = s.decorationItems[0];
-    const decoration = deco ? html`<ui-shape class="decoration" radius="10" fill="var(--ui-color-secondary-system-grouped-background)"
-        style="inset:${px(deco.contentInsets.top)} ${px(deco.contentInsets.trailing)} ${px(deco.contentInsets.bottom)} ${px(deco.contentInsets.leading)}"></ui-shape>` : nothing;
+    // The decoration's insets are measured from the section's contentInsetsReference, like its content insets.
+    const ref = this.edge;
+    const decoInset = deco ? `${px(deco.contentInsets.top)} calc(${px(deco.contentInsets.trailing)} + ${ref}) ${px(deco.contentInsets.bottom)} calc(${px(deco.contentInsets.leading)} + ${ref})` : '';
+    const decoView = deco ? this.decorationView(deco.elementKind) : null;
+    if (decoView) {
+      decoView.classList.add('decoration');
+      decoView.style.position = 'absolute';
+      decoView.style.zIndex = '0';
+      decoView.style.inset = decoInset;
+    }
+    const decoration = !deco ? nothing : decoView ?? html`<ui-shape class="decoration" radius="10" fill="var(--ui-color-secondary-system-grouped-background)"
+        style="inset:${decoInset}"></ui-shape>`;
     const ci = s.contentInsets;
     if (this.orthogonal) {
       // Fractions are of the section's width minus its insets; the insets themselves scroll with the content.

@@ -67,7 +67,17 @@ export class UIBackgroundConfiguration {
   }
 }
 
-export class UICollectionViewCell extends UIView {
+/**
+ * <ui-collection-reusable-view> — UICollectionReusableView: the base of cells, supplementary and decoration views.
+ * Subclass it for a decoration view registered with layout.register(_:forDecorationViewOfKind:).
+ */
+export class UICollectionReusableView extends UIView {
+  /** prepareForReuse() override point. */
+  prepareForReuse() {}
+}
+define('ui-collection-reusable-view', UICollectionReusableView);
+
+export class UICollectionViewCell extends UICollectionReusableView {
   static override properties = {
     ...UIView.properties,
     isSelected: { type: Boolean, attribute: 'selected', reflect: true },

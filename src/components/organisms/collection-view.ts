@@ -54,6 +54,14 @@ export class UICollectionViewCompositionalLayout {
   constructor(public sectionProvider: UICollectionViewCompositionalLayoutSectionProvider | null = null) {}
   /** init(section:): one section layout for every section. */
   static withSection(section: NSCollectionLayoutSection) { return new UICollectionViewCompositionalLayout(() => section); }
+  /** Decoration view classes by element kind (register(_:forDecorationViewOfKind:)). */
+  readonly decorationViewClasses = new Map<string, new () => HTMLElement>();
+  /**
+   * register(_:forDecorationViewOfKind:) — the view class drawn for an NSCollectionLayoutDecorationItem of that kind
+   * (e.g. a UICollectionReusableView subclass with a background colour and corner radius). Unregistered kinds
+   * draw the grouped-style rounded background.
+   */
+  register(viewClass: new () => HTMLElement, forDecorationViewOfKind: string) { this.decorationViewClasses.set(forDecorationViewOfKind, viewClass); }
   /** +[UICollectionViewCompositionalLayout layoutWithListConfiguration:] */
   static list(configuration: UICollectionLayoutListConfiguration): UICollectionViewCompositionalLayout {
     const layout = new UICollectionViewCompositionalLayout();

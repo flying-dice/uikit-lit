@@ -8,6 +8,7 @@
  * Push/pop use UIKit's parallax: incoming content slides from the trailing edge, outgoing
  * moves 30% and dims, bars cross-fade (timing: systemTransitions.navigationPush).
  */
+import type { CGSize } from '../../foundation/geometry.js';
 import { html, css, type PropertyValues } from 'lit';
 import { UIView, define, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
@@ -65,6 +66,8 @@ export class UINavigationController extends UIView {
   readonly sheetPresentationController = new UISheetPresentationController();
   /** UIViewController.popoverPresentationController: set sourceView before presenting with .popover. */
   readonly popoverPresentationController = new UIPopoverPresentationController();
+  /** UIViewController.preferredContentSize: the size a popover shows this stack at (0 = the default for that side). */
+  preferredContentSize: CGSize = { width: 0, height: 0 };
   #modalInPresentation = false;
   /** UIViewController.isModalInPresentation: blocks interactive dismissal (the sheet reports didAttemptToDismiss). */
   get isModalInPresentation() { return this.#modalInPresentation; }

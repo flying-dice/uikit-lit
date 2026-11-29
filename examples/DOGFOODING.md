@@ -90,6 +90,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 80 | Open gaps from the M1 web build: `UISearchTab` in the floating bar; image types | The search tab showed its title; images on actions, menus, swipe actions, bar button items, tabs and segments were symbol-name strings only | The floating bar shows the search tab as its icon; every image property takes a symbol name or a `UIImage` |
 | 81 | collectionView.selectItem(at:animated:scrollPosition:) and indexPathsForVisibleItems (Swift M2 launch route and Backlog) | Only selectItemAt(indexPath), no scroll position; no visible-items query | selectItem(indexPath, { animated, scrollPosition }) with UIKit's multiple-selection rules, alias kept; indexPathsForVisibleItems in display order |
 | 82 | textView.textContainer.lineFragmentPadding = 0 (Issue Detail description, Issue Editor text view) | lineFragmentPadding was a hard-coded 5 pt in render; no textContainer | NSTextContainer with a settable lineFragmentPadding (5 pt default) on UITextView.textContainer |
+| 83 | A picker presented as a popover (SheetPresentation.presentPicker: preferredContentSize 340 × 480, sourceRect, adaptive sheet with medium / large detents) | No preferredContentSize or sourceRect; popovers stayed popovers in compact width, and adaptiveSheetPresentationController was unused | The popover sizes to preferredContentSize and points at sourceRect; in compact width it presents as a sheet from the adaptive configuration; sheets expand on scroll (prefersScrollingExpandsWhenScrolledToEdge) |
 
 ## Open gaps
 

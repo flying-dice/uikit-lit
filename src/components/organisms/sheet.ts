@@ -30,6 +30,7 @@ export class UISheet extends UIPresentedView {
     largestUndimmedDetentIdentifier: { attribute: 'largest-undimmed-detent-identifier' },
     modalPresentationStyle: { attribute: 'modal-presentation-style' },
     isModalInPresentation: { type: Boolean, attribute: 'is-modal-in-presentation' },
+    prefersScrollingExpandsWhenScrolledToEdge: { type: Boolean, attribute: 'prefers-scrolling-expands-when-scrolled-to-edge' },
     dragOffset: { state: true },
   };
   detents: string[] = ['large'];
@@ -60,6 +61,26 @@ export class UISheet extends UIPresentedView {
   private attemptToDismiss() {
     this.dispatchEvent(new CustomEvent('didAttemptToDismiss', { bubbles: true, composed: true }));
   }
+
+  /** Scrolling the content at a smaller detent expands the sheet to the next detent first (UISheetPresentationController). */
+  prefersScrollingExpandsWhenScrolledToEdge = true;
+
+  /** Expands to the next larger detent instead of scrolling, while not at the largest detent. */
+  private onContentScrollIntent = (e: WheelEvent | TouchEvent) => {
+    if (!this.prefersScrollingExpandsWhenScrolledToEdge || !this.isCompact) return;
+    const index = this.detents.indexOf(this.selectedDetent);
+    if (index < 0 || index >= this.detents.length - 1) return;
+    if (e instanceof WheelEvent && e.deltaY <= 0) return;
+    if (e instanceof TouchEvent) {
+      const y = e.touches[0]?.clientY ?? 0;
+      if (this.touchStartY === null || this.touchStartY - y < 10) return;
+    }
+    e.preventDefault();
+    const next = this.detents[index + 1];
+    this.selectedDetentIdentifier = next;
+    this.dispatchEvent(new CustomEvent('didChangeSelectedDetentIdentifier', { bubbles: true, composed: true, detail: { identifier: next } }));
+  };
+  private touchStartY: number | null = null;
 
   get selectedDetent(): string {
     const s = this.selectedDetentIdentifier;
@@ -166,7 +187,8 @@ export class UISheet extends UIPresentedView {
       return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', 'phone')})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
         <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}"
             @pointerdown=${(e: PointerEvent) => this.onCardPointerDown(e)}>${grabber}
-          <div class="content" part="content"><slot></slot></div></div>`;
+          <div class="content" part="content" @wheel=${this.onContentScrollIntent} @touchmove=${this.onContentScrollIntent}
+            @touchstart=${(e: TouchEvent) => { this.touchStartY = e.touches[0]?.clientY ?? null; }}><slot></slot></div></div>`;
     }
     const idiom = this.traitCollection.metricIdiom;
     const height = this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000));

@@ -10,6 +10,7 @@ import { define, closestComposed } from '../../foundation/view.js';
 import { continuousRoundedRectPath } from '../../foundation/continuous-corners.js';
 import { cssColor } from '../../foundation/color.js';
 import { UIPresentedView } from './presentation.js';
+import type { CGRect } from '../../foundation/geometry.js';
 
 export type UIPopoverArrowDirection = 'any' | 'up' | 'down' | 'left' | 'right';
 
@@ -43,6 +44,19 @@ export class UIPopover extends UIPresentedView {
     .content { position: relative; overflow: auto; }
   `];
 
+  /** UIPopoverPresentationController.sourceRect: the rectangle in the source view's coordinates to point at. */
+  sourceRect: CGRect | null = null;
+
+  /** The anchor in viewport coordinates: sourceRect within the source view, else the whole source view. */
+  private anchorRect(): { left: number; top: number; right: number; bottom: number; width: number; height: number } | null {
+    const src = this.resolveSource()?.getBoundingClientRect();
+    if (!src) return null;
+    const r = this.sourceRect;
+    if (!r) return src;
+    const left = src.left + r.origin.x, top = src.top + r.origin.y;
+    return { left, top, right: left + r.size.width, bottom: top + r.size.height, width: r.size.width, height: r.size.height };
+  }
+
   private resolveSource(): HTMLElement | null {
     if (this.source) return this.source;
     if (this.sourceSelector) return (closestComposed(this, 'ui-window') ?? document).querySelector(this.sourceSelector) as HTMLElement | null;
@@ -57,7 +71,7 @@ export class UIPopover extends UIPresentedView {
   protected override render() {
     if (!this.isPresented && this.phase === 'hidden') return nothing;
     const host = this.getBoundingClientRect();
-    const src = this.resolveSource()?.getBoundingClientRect();
+    const src = this.anchorRect();
     const w = this.preferredContentWidth;
     const content = this.querySelector(':scope > *') as HTMLElement | null;
     const h = this.preferredContentHeight || Math.min(content?.scrollHeight || 300, host.height - 80);

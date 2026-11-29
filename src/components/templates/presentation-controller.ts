@@ -8,6 +8,7 @@
  * presenter's window. Popovers adapt to sheets in compact width, as UIKit's do.
  */
 import { closestComposed, isKind, type UIView } from '../../foundation/view.js';
+import type { CGRect, CGSize } from '../../foundation/geometry.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import type { UIModalPresentationStyle } from '../organisms/sheet.js';
 import type { UISheet } from '../organisms/sheet.js';
@@ -26,6 +27,11 @@ export class UISheetPresentationController {
   prefersGrabberVisible = false;
   largestUndimmedDetentIdentifier: string | null = null;
   preferredCornerRadius: number | null = null;
+  /**
+   * prefersScrollingExpandsWhenScrolledToEdge: scrolling the sheet's content while it rests at a smaller detent expands
+   * it to the next larger one first (true by default, as in UIKit).
+   */
+  prefersScrollingExpandsWhenScrolledToEdge = true;
 }
 
 /** UIPopoverPresentationController's configuration. */
@@ -35,10 +41,15 @@ export class UIPopoverPresentationController {
   /** sourceItem (iOS 16): a bar button item (or any element) to point at; the same anchor as sourceView here. */
   get sourceItem(): HTMLElement | null { return this.sourceView; }
   set sourceItem(item: HTMLElement | null) { this.sourceView = item; }
+  /** sourceRect: the rectangle in sourceView's coordinates the arrow points at (default: the whole source view). */
+  sourceRect: CGRect | null = null;
   permittedArrowDirections: UIPopoverArrowDirection = 'any';
-  /** preferredContentSize.width of the presented controller. */
+  /** The popover width when the presented controller has no preferredContentSize.width. */
   preferredContentWidth = 320;
-  /** adaptiveSheetPresentationController: the sheet a popover becomes in compact width. */
+  /**
+   * adaptiveSheetPresentationController: in compact width a popover presents as a sheet, configured here (detents,
+   * prefersGrabberVisible, prefersScrollingExpandsWhenScrolledToEdge), as UIKit adapts it.
+   */
   readonly adaptiveSheetPresentationController = new UISheetPresentationController();
 }
 
@@ -48,6 +59,8 @@ export interface UIPresentable extends HTMLElement {
   readonly sheetPresentationController: UISheetPresentationController;
   readonly popoverPresentationController: UIPopoverPresentationController;
   isModalInPresentation: boolean;
+  /** UIViewController.preferredContentSize: a popover's content size (0 = the system's default for that side). */
+  preferredContentSize: CGSize;
 }
 
 interface Presentation { container: UIPresentedView; presenter: HTMLElement; presented: UIPresentable }
@@ -137,17 +150,23 @@ export async function presentController(asker: HTMLElement, vc: UIPresentableCon
     return;
   }
   let container: UIPresentedView;
-  if (vc.modalPresentationStyle === 'popover') {
+  // A popover adapts to a sheet in compact width, configured by its adaptiveSheetPresentationController.
+  const compact = (presenter as HTMLElement & { traitCollection?: { horizontalSizeClass: string } }).traitCollection?.horizontalSizeClass === 'compact';
+  const adaptsToSheet = vc.modalPresentationStyle === 'popover' && compact;
+  if (vc.modalPresentationStyle === 'popover' && !adaptsToSheet) {
     const pop = document.createElement('ui-popover') as UIPopover;
     const cfg = vc.popoverPresentationController;
     pop.source = cfg.sourceView ?? asker;
+    pop.sourceRect = cfg.sourceRect;
     pop.permittedArrowDirections = cfg.permittedArrowDirections;
-    pop.preferredContentWidth = cfg.preferredContentWidth;
+    pop.preferredContentWidth = vc.preferredContentSize.width || cfg.preferredContentWidth;
+    pop.preferredContentHeight = vc.preferredContentSize.height;
     container = pop;
   } else {
     const sheet = document.createElement('ui-sheet') as UISheet;
-    const cfg = vc.sheetPresentationController;
-    sheet.modalPresentationStyle = vc.modalPresentationStyle;
+    const cfg = adaptsToSheet ? vc.popoverPresentationController.adaptiveSheetPresentationController : vc.sheetPresentationController;
+    sheet.modalPresentationStyle = adaptsToSheet ? 'pageSheet' : vc.modalPresentationStyle as UIModalPresentationStyle;
+    sheet.prefersScrollingExpandsWhenScrolledToEdge = cfg.prefersScrollingExpandsWhenScrolledToEdge;
     sheet.detents = [...cfg.detents];
     sheet.selectedDetentIdentifier = cfg.selectedDetentIdentifier;
     sheet.prefersGrabberVisible = cfg.prefersGrabberVisible;

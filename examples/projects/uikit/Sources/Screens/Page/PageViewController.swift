@@ -205,13 +205,18 @@ final class PageViewController: UIViewController {
         if isEditing {
             return [
                 UIKeyCommand(title: "Done", action: #selector(doneCommand), input: "\r", modifierFlags: .command),
-                UIKeyCommand(title: "Cancel", action: #selector(cancelCommand), input: UIKeyCommand.inputEscape),
+                KeyCommands.escape(title: "Cancel", action: #selector(cancelCommand)),
             ]
         }
         return [
             UIKeyCommand(title: "Edit", action: #selector(editCommand), input: "e", modifierFlags: .command),
             UIKeyCommand(title: "New Child Page", action: #selector(newChildCommand), input: "n", modifierFlags: [.shift, .command]),
+            UIKeyCommand(title: "Delete Page", action: #selector(deleteCommand), input: "\u{8}", modifierFlags: .command),
         ]
+    }
+
+    @objc private func deleteCommand() {
+        PageMenu.confirmDelete(pageID, from: self, sourceItem: moreButton, store: store)
     }
 
     @objc private func doneCommand() { setEditing(false, animated: true) }

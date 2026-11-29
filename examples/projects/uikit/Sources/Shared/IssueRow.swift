@@ -33,7 +33,17 @@ enum IssueRow {
         }
         content.textProperties.color = issue.status == .done ? .secondaryLabel : .label
         content.textProperties.numberOfLines = isAccessibilitySize ? 0 : 2
-        content.secondaryAttributedText = secondaryText(for: issue, key: key, context: context, store: store, traits: traits)
+        // At accessibility sizes in compact width the trailing priority and avatar would leave
+        // the title a word per line, so they lead the metadata line instead (§6 row 26).
+        let inlinesAccessories = isAccessibilitySize && traits.horizontalSizeClass == .compact
+        let secondary = secondaryText(for: issue, key: key, context: context, store: store, traits: traits)
+        if inlinesAccessories {
+            let combined = NSMutableAttributedString(attributedString: inlineAccessoryPrefix(for: issue, store: store, traits: traits))
+            combined.append(secondary)
+            content.secondaryAttributedText = combined
+        } else {
+            content.secondaryAttributedText = secondary
+        }
         content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
         content.secondaryTextProperties.color = .secondaryLabel
         content.secondaryTextProperties.numberOfLines = isAccessibilitySize ? 2 : 1
@@ -43,12 +53,12 @@ enum IssueRow {
         if case .recent(let viewedAt) = context {
             accessories.append(.label(text: DateText.viewed(viewedAt)))
         }
-        if let symbol = issue.priority.symbolName {
+        if !inlinesAccessories, let symbol = issue.priority.symbolName {
             let imageView = UIImageView(image: UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(textStyle: .body)))
             imageView.tintColor = issue.priority.color
             accessories.append(.customView(configuration: .init(customView: imageView, placement: .trailing(), reservedLayoutWidth: .actual)))
         }
-        if let person = issue.assigneeId.flatMap(store.person) {
+        if !inlinesAccessories, let person = issue.assigneeId.flatMap(store.person) {
             let imageView = UIImageView(image: InitialsAvatar.image(initials: person.initials, size: InitialsAvatar.scaledSize(for: traits)))
             imageView.accessibilityLabel = person.name
             accessories.append(.customView(configuration: .init(customView: imageView, placement: .trailing(), reservedLayoutWidth: .actual)))
@@ -62,6 +72,25 @@ enum IssueRow {
 
         cell.accessibilityLabel = "\(key), \(issue.type.title), \(issue.title)"
         cell.accessibilityValue = accessibilityValue(for: issue, store: store)
+    }
+
+    /// The priority symbol and initials avatar as text attachments: "!!! (AS) ".
+    private static func inlineAccessoryPrefix(for issue: Issue, store: Store, traits: UITraitCollection) -> NSAttributedString {
+        let prefix = NSMutableAttributedString()
+        if let symbol = issue.priority.symbolName,
+           let image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(textStyle: .subheadline)) {
+            prefix.append(NSAttributedString(attachment: NSTextAttachment(image: image.withTintColor(issue.priority.color, renderingMode: .alwaysOriginal))))
+            prefix.append(NSAttributedString(string: " "))
+        }
+        if let person = issue.assigneeId.flatMap(store.person) {
+            let attachment = NSTextAttachment(image: InitialsAvatar.image(initials: person.initials, size: InitialsAvatar.scaledSize(for: traits)))
+            let font = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
+            let size = attachment.image?.size ?? .zero
+            attachment.bounds = CGRect(x: 0, y: (font.capHeight - size.height) / 2, width: size.width, height: size.height)
+            prefix.append(NSAttributedString(attachment: attachment))
+            prefix.append(NSAttributedString(string: " "))
+        }
+        return prefix
     }
 
     private static func secondaryText(for issue: Issue, key: String, context: Context, store: Store, traits: UITraitCollection) -> NSAttributedString {

@@ -104,6 +104,17 @@ final class ProjectsListViewController: UIViewController, UICollectionViewDelega
                 .disclosureIndicator(displayed: .whenNotEditing),
                 .reorder(displayed: .whenEditing),
             ]
+            // The twin of the reorder drag (§6 row 30).
+            cell.accessibilityCustomActions = [
+                UIAccessibilityCustomAction(name: "Move Up") { [weak self] _ in
+                    self?.moveProject(projectID, by: -1)
+                    return true
+                },
+                UIAccessibilityCustomAction(name: "Move Down") { [weak self] _ in
+                    self?.moveProject(projectID, by: 1)
+                    return true
+                },
+            ]
         }
 
         dataSource = UICollectionViewDiffableDataSource<Section, UUID>(collectionView: collectionView) { collectionView, indexPath, projectID in
@@ -129,6 +140,17 @@ final class ProjectsListViewController: UIViewController, UICollectionViewDelega
                 }
             }
         }
+    }
+
+    /// One place up or down, announced as "Mobile App moved to position 2 of 3".
+    private func moveProject(_ projectID: UUID, by offset: Int) {
+        var ids = store.activeProjects.map(\.id)
+        guard let index = ids.firstIndex(of: projectID), ids.indices.contains(index + offset),
+              let project = store.project(projectID) else { return }
+        ids.remove(at: index)
+        ids.insert(projectID, at: index + offset)
+        store.setProjectOrder(ids, undoManager: undoManager)
+        UIAccessibility.post(notification: .announcement, argument: "\(project.name) moved to position \(index + offset + 1) of \(ids.count)")
     }
 
     /// "3 projects · On this iPhone".

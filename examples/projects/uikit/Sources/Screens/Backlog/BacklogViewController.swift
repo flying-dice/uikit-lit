@@ -152,7 +152,17 @@ final class BacklogViewController: UIViewController, UICollectionViewDelegate, U
             cell.accessibilityCustomActions = IssueMenu.accessibilityActions(for: issue, store: store, undoManager: undoManager,
                                                                              includesMove: true) { [weak self] in
                 self?.presentEditor(issueID: issueID)
-            }
+            } + [
+                // The twin of a reorder drag (§6 row 30).
+                UIAccessibilityCustomAction(name: "Move Up") { [weak self] _ in
+                    self?.move(issueID, by: -1)
+                    return true
+                },
+                UIAccessibilityCustomAction(name: "Move Down") { [weak self] _ in
+                    self?.move(issueID, by: 1)
+                    return true
+                },
+            ]
         }
         let quickAddRegistration = UICollectionView.CellRegistration<QuickAddCell, Item> { [weak self] cell, _, _ in
             guard let self else { return }
@@ -550,18 +560,25 @@ final class BacklogViewController: UIViewController, UICollectionViewDelegate, U
                 UIKeyCommand(title: "To Do", action: #selector(statusCommand(_:)), input: "1", modifierFlags: [.alternate, .command]),
                 UIKeyCommand(title: "In Progress", action: #selector(statusCommand(_:)), input: "2", modifierFlags: [.alternate, .command]),
                 UIKeyCommand(title: "Done", action: #selector(statusCommand(_:)), input: "3", modifierFlags: [.alternate, .command]),
+                UIKeyCommand(title: "Edit…", action: #selector(editCommand), input: "e", modifierFlags: .command),
                 UIKeyCommand(title: "Delete", action: #selector(deleteCommand), input: "\u{8}", modifierFlags: .command),
             ]
         }
         return commands
     }
 
+    @objc private func editCommand() { focusedIssueID.map { presentEditor(issueID: $0) } }
+
     @objc private func newIssueCommand() { presentEditor(draft: IssueDraft()) }
     @objc private func selectAllCommand() { toggleSelectAll() }
 
     /// Moves the focused issue one visible row up or down (§4.8 ⌥⌘↑ / ⌥⌘↓).
     private func moveFocused(by offset: Int) {
-        guard let id = focusedIssueID else { return }
+        focusedIssueID.map { move($0, by: offset) }
+    }
+
+    /// One visible row up or down, announced as "MOB-4 moved to position 2 of 9".
+    private func move(_ id: UUID, by offset: Int) {
         var ids = visibleIssues.map(\.id)
         guard let index = ids.firstIndex(of: id), ids.indices.contains(index + offset) else { return }
         ids.remove(at: index)
@@ -569,12 +586,16 @@ final class BacklogViewController: UIViewController, UICollectionViewDelegate, U
         let newIndex = index + offset
         store.moveIssues([id], after: newIndex > 0 ? ids[newIndex - 1] : nil, before: newIndex + 1 < ids.count ? ids[newIndex + 1] : nil,
                          actionName: "Reorder", undoManager: undoManager)
+        if let issue = store.issue(id) {
+            UIAccessibility.post(notification: .announcement,
+                                 argument: "\(store.key(for: issue)) moved to position \(newIndex + 1) of \(ids.count)")
+        }
     }
 
     @objc private func moveUpCommand() { moveFocused(by: -1) }
     @objc private func moveDownCommand() { moveFocused(by: 1) }
-    @objc private func moveToTopCommand() { focusedIssueID.map { store.moveIssueToTop($0, undoManager: undoManager) } }
-    @objc private func moveToBottomCommand() { focusedIssueID.map { store.moveIssueToBottom($0, undoManager: undoManager) } }
+    @objc private func moveToTopCommand() { focusedIssueID.map { IssueMenu.moveToTop($0, store: store, undoManager: undoManager) } }
+    @objc private func moveToBottomCommand() { focusedIssueID.map { IssueMenu.moveToBottom($0, store: store, undoManager: undoManager) } }
 
     @objc private func statusCommand(_ command: UIKeyCommand) {
         guard let id = focusedIssueID, let issue = store.issue(id), let input = command.input, let index = Int(input) else { return }

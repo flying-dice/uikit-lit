@@ -118,16 +118,26 @@ enum PageMenu {
         presenter.present(alert, animated: true)
     }
 
+    /// "Personas moved to position 1 of 2" after a move (§6 row 30).
+    static func announcePosition(of pageID: UUID, store: Store) {
+        guard let page = store.page(pageID) else { return }
+        let siblings = store.childPages(of: page.parentId, inProject: page.projectId)
+        guard let index = siblings.firstIndex(where: { $0.id == pageID }) else { return }
+        UIAccessibility.post(notification: .announcement, argument: "\(page.title) moved to position \(index + 1) of \(siblings.count)")
+    }
+
     /// VoiceOver twins of the tree's drags (§4.13): Move Up, Move Down, Move…, New Child Page.
     static func accessibilityActions(for page: Page, store: Store, undoManager: UndoManager?,
                                      move: @escaping () -> Void, newChild: @escaping () -> Void) -> [UIAccessibilityCustomAction] {
         [
             UIAccessibilityCustomAction(name: "Move Up") { _ in
                 store.movePage(page.id, bySiblings: -1, undoManager: undoManager)
+                announcePosition(of: page.id, store: store)
                 return true
             },
             UIAccessibilityCustomAction(name: "Move Down") { _ in
                 store.movePage(page.id, bySiblings: 1, undoManager: undoManager)
+                announcePosition(of: page.id, store: store)
                 return true
             },
             UIAccessibilityCustomAction(name: "Move…") { _ in

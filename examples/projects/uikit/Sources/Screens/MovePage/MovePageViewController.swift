@@ -174,7 +174,7 @@ final class MovePageViewController: UIViewController, UICollectionViewDelegate {
     override var keyCommands: [UIKeyCommand]? {
         [
             UIKeyCommand(title: "Move", action: #selector(moveCommand), input: "\r", modifierFlags: .command),
-            UIKeyCommand(title: "Cancel", action: #selector(cancelCommand), input: UIKeyCommand.inputEscape),
+            KeyCommands.escape(title: "Cancel", action: #selector(cancelCommand)),
         ]
     }
 

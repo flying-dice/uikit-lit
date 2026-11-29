@@ -222,7 +222,7 @@ final class LabelsPickerViewController: UIViewController, UICollectionViewDelega
 
     override var keyCommands: [UIKeyCommand]? {
         guard showsDoneButton else { return nil }
-        return [UIKeyCommand(title: "Done", action: #selector(doneCommand), input: UIKeyCommand.inputEscape)]
+        return [KeyCommands.escape(title: "Done", action: #selector(doneCommand))]
     }
 
     @objc private func doneCommand() {

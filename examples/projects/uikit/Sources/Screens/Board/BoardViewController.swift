@@ -17,7 +17,9 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
     private var filter: IssueFilter
     private var columnCells: [IssueStatus: BoardColumnCell] = [:]
     /// The anchor column: the one centred in compact, kept across width changes (§3.4).
-    private var centeredStatus: IssueStatus = .todo
+    private var centeredStatus: IssueStatus = .todo {
+        didSet { updateScrollsToTop() }
+    }
     private var focusedIssueID: UUID?
     private var filterButton: UIBarButtonItem!
     private var addButton: UIBarButtonItem!
@@ -170,6 +172,7 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
         cell.addIssue = { [weak self] status in self?.presentEditor(status: status) }
         cell.columnView.delegate = self
         cell.columnView.dragDelegate = self
+        updateScrollsToTop()
         cell.columnView.dropDelegate = self
         cell.applySnapshot(issueIDs: issueIDs(in: status), isFiltered: filter.isActive, animatingDifferences: false)
     }
@@ -246,6 +249,15 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
         centeredStatus = status
         DispatchQueue.main.async { [weak self] in
             self?.segmentedControl.selectedSegmentIndex = nearest.indexPath.item
+        }
+    }
+
+    /// A status-bar tap scrolls one scroll view only when exactly one has `scrollsToTop` (§6 row 38):
+    /// the centred column's.
+    private func updateScrollsToTop() {
+        boardView?.scrollsToTop = false
+        for (status, cell) in columnCells {
+            cell.columnView.scrollsToTop = status == centeredStatus
         }
     }
 
@@ -471,12 +483,33 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
                 UIKeyCommand(title: "Move Down", action: #selector(moveDownCommand), input: UIKeyCommand.inputDownArrow, modifierFlags: [.alternate, .command]),
                 UIKeyCommand(title: "Move to Top", action: #selector(moveToTopCommand), input: UIKeyCommand.inputUpArrow, modifierFlags: [.shift, .alternate, .command]),
                 UIKeyCommand(title: "Move to Bottom", action: #selector(moveToBottomCommand), input: UIKeyCommand.inputDownArrow, modifierFlags: [.shift, .alternate, .command]),
+                UIKeyCommand(title: "To Do", action: #selector(statusCommand(_:)), input: "1", modifierFlags: [.alternate, .command]),
+                UIKeyCommand(title: "In Progress", action: #selector(statusCommand(_:)), input: "2", modifierFlags: [.alternate, .command]),
+                UIKeyCommand(title: "Done", action: #selector(statusCommand(_:)), input: "3", modifierFlags: [.alternate, .command]),
+                UIKeyCommand(title: "Edit…", action: #selector(editCommand), input: "e", modifierFlags: .command),
+                UIKeyCommand(title: "Delete", action: #selector(deleteCommand), input: "\u{8}", modifierFlags: .command),
             ]
         }
         return commands
     }
 
     @objc private func newIssueCommand() { presentEditor(status: .todo) }
+
+    @objc private func statusCommand(_ command: UIKeyCommand) {
+        guard let id = focusedIssueID, let input = command.input, let index = Int(input) else { return }
+        move(id, to: IssueStatus.allCases[index - 1])
+    }
+
+    @objc private func editCommand() {
+        guard let id = focusedIssueID else { return }
+        SheetPresentation.present(IssueEditorViewController(projectID: projectID, issueID: id), from: self)
+    }
+
+    @objc private func deleteCommand() {
+        guard let id = focusedIssueID else { return }
+        store.deleteIssue(id, undoManager: undoManager)
+        UIAccessibility.post(notification: .announcement, argument: "Issue deleted. Shake or press Command-Z to undo.")
+    }
 
     private func moveFocusedStatus(by offset: Int) {
         guard let id = focusedIssueID, let issue = store.issue(id),
@@ -489,6 +522,15 @@ final class BoardViewController: UIViewController, UICollectionViewDelegate, UIC
     @objc private func nextStatusCommand() { moveFocusedStatus(by: 1) }
     @objc private func moveUpCommand() { focusedIssueID.map { moveWithinColumn($0, by: -1) } }
     @objc private func moveDownCommand() { focusedIssueID.map { moveWithinColumn($0, by: 1) } }
-    @objc private func moveToTopCommand() { focusedIssueID.map { store.moveIssueToTop($0, undoManager: undoManager) } }
-    @objc private func moveToBottomCommand() { focusedIssueID.map { store.moveIssueToBottom($0, undoManager: undoManager) } }
+    @objc private func moveToTopCommand() {
+        guard let id = focusedIssueID else { return }
+        store.moveIssueToTop(id, undoManager: undoManager)
+        didMove(id)
+    }
+
+    @objc private func moveToBottomCommand() {
+        guard let id = focusedIssueID else { return }
+        store.moveIssueToBottom(id, undoManager: undoManager)
+        didMove(id)
+    }
 }

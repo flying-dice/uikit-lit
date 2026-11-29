@@ -7,10 +7,11 @@ import UIKit
 final class IssueEditorViewController: UIViewController, UICollectionViewDelegate, UITextFieldDelegate, UITextViewDelegate,
     UIAdaptivePresentationControllerDelegate {
     enum Section: Hashable {
-        case main, description, details
+        case project, main, description, details
     }
 
     enum Item: Hashable {
+        case project
         case title
         case typeSegments, typePopUp
         case description
@@ -24,8 +25,11 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
     }
 
     private let store = Store.shared
-    let projectID: UUID
+    private(set) var projectID: UUID
     let issueID: UUID?
+    /// Opened outside a project (the global ⌘N): a Project row picks where the issue goes.
+    private let choosesProject: Bool
+    private static let lastProjectKey = "issueEditor.lastProject"
     private let focus: Focus?
     private let initialDraft: IssueDraft
     private var draft: IssueDraft
@@ -35,10 +39,15 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
     private var saveButton: UIBarButtonItem!
 
     /// - Parameters:
+    ///   - projectID: where a new issue goes. `nil` (create only) shows the Project row, which
+    ///     defaults to the last project used (§4.11).
     ///   - issueID: the issue to edit, or `nil` to create one in `projectID`.
     ///   - draft: initial fields for a new issue (title from quick add, status from a board column).
-    init(projectID: UUID, issueID: UUID? = nil, draft: IssueDraft? = nil, focus: Focus? = nil) {
-        self.projectID = projectID
+    init(projectID: UUID?, issueID: UUID? = nil, draft: IssueDraft? = nil, focus: Focus? = nil) {
+        let active = Store.shared.activeProjects
+        let lastUsed = UserDefaults.standard.string(forKey: Self.lastProjectKey).flatMap(UUID.init(uuidString:))
+        self.choosesProject = projectID == nil && issueID == nil
+        self.projectID = projectID ?? active.first(where: { $0.id == lastUsed })?.id ?? active.first?.id ?? UUID()
         self.issueID = issueID
         let initial = issueID.flatMap { Store.shared.issue($0) }.map(IssueDraft.init(issue:)) ?? draft ?? IssueDraft()
         self.initialDraft = initial
@@ -124,7 +133,7 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
         UICollectionViewCompositionalLayout { [weak self] sectionIndex, environment in
             let section = self?.dataSource?.sectionIdentifier(for: sectionIndex)
             var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
-            configuration.headerMode = section == .main ? .none : .supplementary
+            configuration.headerMode = section == .main || section == .project ? .none : .supplementary
             configuration.footerMode = section == .description || (section == .details && self?.isCreating == false) ? .supplementary : .none
             let layoutSection = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
             layoutSection.contentInsetsReference = .readableContent
@@ -230,6 +239,16 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
         var content = UIListContentConfiguration.valueCell()
         var accessories: [UICellAccessory] = []
         switch item {
+        case .project:
+            content.text = "Project"
+            content.secondaryText = store.project(projectID)?.name
+            accessories = [.popUpMenu(UIMenu(options: .singleSelection, children: store.activeProjects.map { project in
+                UIAction(title: project.name, image: ProjectTile.image(symbolName: project.symbolName, color: project.color, size: 22),
+                         state: project.id == projectID ? .on : .off) { [weak self] _ in
+                    self?.projectID = project.id
+                    self?.reconfigure([.project])
+                }
+            }))]
         case .typePopUp:
             content.text = "Type"
             content.secondaryText = draft.type.title
@@ -287,6 +306,10 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
     func applySnapshot(animatingDifferences: Bool) {
         let isAccessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
+        if choosesProject {
+            snapshot.appendSections([.project])
+            snapshot.appendItems([.project], toSection: .project)
+        }
         snapshot.appendSections([.main, .description, .details])
         // Segmented controls can't wrap, so accessibility sizes use pop-up rows instead.
         snapshot.appendItems([.title, isAccessibilitySize ? .typePopUp : .typeSegments], toSection: .main)
@@ -389,6 +412,11 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
         draftDidChange()
     }
 
+    /// The edit menu gains Insert Issue Link ▸ (§4.11).
+    func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        UIMenu(children: suggestedActions + [InsertIssueLinkMenu.menu(for: textView, range: range, store: store)])
+    }
+
     // MARK: - UICollectionViewDelegate
 
     func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
@@ -417,6 +445,9 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
         if let issueID {
             store.updateIssue(issueID, with: draft, undoManager: undoManager)
         } else if let id = store.createIssue(in: projectID, draft: draft, undoManager: undoManager), let issue = store.issue(id) {
+            if choosesProject {
+                UserDefaults.standard.set(projectID.uuidString, forKey: Self.lastProjectKey)
+            }
             UIAccessibility.post(notification: .announcement, argument: "\(store.key(for: issue)) created")
         }
         dismiss(animated: true)
@@ -451,7 +482,7 @@ final class IssueEditorViewController: UIViewController, UICollectionViewDelegat
     override var keyCommands: [UIKeyCommand]? {
         [
             UIKeyCommand(title: isCreating ? "Add" : "Done", action: #selector(saveCommand), input: "\r", modifierFlags: .command),
-            UIKeyCommand(title: "Cancel", action: #selector(cancelCommand), input: UIKeyCommand.inputEscape),
+            KeyCommands.escape(title: "Cancel", action: #selector(cancelCommand)),
         ]
     }
 

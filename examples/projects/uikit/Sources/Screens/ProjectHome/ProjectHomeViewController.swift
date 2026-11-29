@@ -367,19 +367,15 @@ final class ProjectHomeViewController: UIViewController, UICollectionViewDelegat
 
     // MARK: - Keyboard (iPad)
 
+    // ⌘0–⌘3, New Page and the other app-wide commands come from the root (§4.2).
+
     override var keyCommands: [UIKeyCommand]? {
         [
-            UIKeyCommand(title: "Board", action: #selector(showBoardCommand), input: "1", modifierFlags: .command),
-            UIKeyCommand(title: "Backlog", action: #selector(showBacklogCommand), input: "2", modifierFlags: .command),
-            UIKeyCommand(title: "Pages", action: #selector(showPagesCommand), input: "3", modifierFlags: .command),
             UIKeyCommand(title: "New Issue", action: #selector(newIssueCommand), input: "n", modifierFlags: .command),
             UIKeyCommand(title: "Edit Project…", action: #selector(editProjectCommand), input: "e", modifierFlags: .command),
         ]
     }
 
-    @objc private func showBoardCommand() { navigationController?.pushViewController(BoardViewController(projectID: projectID), animated: true) }
-    @objc private func showBacklogCommand() { navigationController?.pushViewController(BacklogViewController(projectID: projectID), animated: true) }
-    @objc private func showPagesCommand() { navigationController?.pushViewController(PagesViewController(projectID: projectID), animated: true) }
     @objc private func newIssueCommand() { presentIssueEditor(issueID: nil) }
     @objc private func editProjectCommand() { editProject() }
 }

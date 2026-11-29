@@ -2,7 +2,7 @@ import UIKit
 
 /// Edit mode (§4.14.3): one scrolling, editable `UITextView` of raw markdown in `.body`, its
 /// bottom pinned to the keyboard. §0 defers the formatting bar and find and replace.
-final class PageEditorViewController: UIViewController {
+final class PageEditorViewController: UIViewController, UITextViewDelegate {
     let textView = UITextView()
     private let initialText: String
 
@@ -30,6 +30,7 @@ final class PageEditorViewController: UIViewController {
         textView.textContainerInset = UIEdgeInsets(top: 16, left: 0, bottom: 16, right: 0)
         textView.textContainer.lineFragmentPadding = 0
         textView.accessibilityLabel = "Page Text"
+        textView.delegate = self
         textView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(textView)
         let readable = view.readableContentGuide
@@ -39,6 +40,11 @@ final class PageEditorViewController: UIViewController {
             textView.leadingAnchor.constraint(equalTo: readable.leadingAnchor),
             textView.trailingAnchor.constraint(equalTo: readable.trailingAnchor),
         ])
+    }
+
+    /// The edit menu gains Insert Issue Link ▸ (§4.14.3).
+    func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        UIMenu(children: suggestedActions + [InsertIssueLinkMenu.menu(for: textView, range: range, store: Store.shared)])
     }
 
     /// The cursor goes to the end of the text and the keyboard shows.

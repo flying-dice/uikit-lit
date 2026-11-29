@@ -22,6 +22,7 @@ app into documented states for screenshots and UI tests through the same calls a
 | M3 board | Done: `BoardViewController` with the §4.9 compositional layout (compact paging `.groupPagingCentered` with a segmented title that tracks the centred column; three columns side by side in regular; 260 pt columns scrolling when three don't fit; 340 pt at accessibility sizes). `BoardColumnCell` hosts its own vertical collection view, and `IssueCardCell` carries the custom `IssueCardContentConfiguration` / `IssueCardContentView`. Cross-column drag and drop, plus the Status menu, VoiceOver custom actions and ⌥⌘← / ⌥⌘→. `BoardMoveTests` shows every route gives the same data. `BoardUITests` drags a card between columns on iPad and uses the menu route on iPhone. Edge auto-paging (cut line) is not built. |
 | M4 pages | Done: `MarkdownRenderer` (the §4.14.4 subset, `MarkdownRendererTests` row by row), also used for issue descriptions and previews. `PagesViewController` is an outline (`NSDiffableDataSourceSectionSnapshot`) with Recent, expansion kept per project, swipes (New Child, Delete), the page menu with previews, and reorder and nest by drag. `PageViewController` swaps `PageReaderViewController` ⇄ `PageEditorViewController` (`transition(from:to:)`): breadcrumb, child pages, internal links through `LinkRouter`, edit in place with discard protection, and the iPad Pages popover. Also `MovePageViewController` and the New Page alert. `PageCommandTests` and `PageUITests` cover reorganising by drag and by menu, edits persisting across launches, and links navigating. |
 | M5 search | Done: `SearchEngine` (AND over words, case- and diacritic-insensitive `localizedStandardRange(of:)`; tiers exact key › title prefix › title contains › label › description or body, then `updatedAt`; snippets; Go To for a typed key; active projects only). `SearchViewController` has a stacked search bar with All / Issues / Pages scopes, typing debounced by 150 ms, Recent Searches (8, deduplicated, `UserDefaults`), Go To, Issues (n) / Pages (n) capped at 20 with a Show All row, and "No Results" through `UIContentUnavailableConfiguration.search()`. Title matches are bold, and description and body matches show a snippet. ⌘F focuses the field from anywhere. Tokens and suggestions (cut line) are not built. `SearchEngineTests` and `SearchUITests` reach every §4.16 state. |
+| M6 core | Done, the §0 core only. **Keys:** the §4.2 commands as `UIKeyCommand`s on the root (⌘, ⌘N anywhere, ⇧⌘N, ⌃⌘N, ⌘0–⌘3, ⌘[, ⌘F, ⇧⌘R). They're validated per screen, left out while a sheet is up or a page is being edited, and deduplicated against the commands of the screen on show. The Board gains ⌥⌘1–⌥⌘3, ⌘E and ⌘⌫ for the focused card, the Backlog gains ⌘E, and a page gains ⌘⌫. The global ⌘N opens the Issue Editor with its Project row, which defaults to the last project used. Esc commands ask for priority over system behaviour. **VoiceOver:** Move Up / Move Down twin the Backlog and Projects list reorder drags (the Board and Pages tree had theirs), and every keyboard or VoiceOver move is announced with its new position. **Text:** Insert Issue Link ▸ in both editors' edit menus. **Scroll to top:** only the centred board column has `scrollsToTop`. **AX5 fixes from the audit and screenshots:** board column headers wrap the count under the title instead of truncating; card avatars scale with `.footnote` metrics; on iPhone, issue rows move the priority symbol and avatar to the start of the metadata line, so the title keeps the row's width. **Tests:** `AccessibilityAuditUITests` runs Xcode's accessibility audit on 13 screens at the default size and at AX5 on both devices, and again with Increase Contrast and dark. `KeyCommandUITests` drives the shortcuts on iPhone. `InsertIssueLinkMenuTests` covers the menu. Per-row results are in the §6 table below. |
 
 How undo works: `perform` diffs the document before and after a change. It registers an inverse that restores only the
 entities the step touched, so a non-undoable change made in between (such as `lastViewedAt`) survives an undo. The
@@ -90,12 +91,92 @@ Also found:
   between-rows drag test runs on both.
 - **Search "No Results".** `UIContentUnavailableConfiguration.search()` gives the magnifying glass and "Check the
   spelling or try a new search."; the title is set to "No Results for “…”".
+- **Esc and ⌘↩ through XCUITest.** `typeKey` with Escape, or Return with ⌘ (as a string or an `XCUIKeyboardKey`),
+  never reaches the app on the iOS 18.2 simulator. The responder chain's `keyCommands` are queried for the press, but
+  neither the matching command nor the first responder's `pressesBegan` runs. ⌘ with printable keys works on iPhone.
+  The tests tap Cancel, Done and Add instead.
+- **The ⌘ HUD can't be shown here.** It needs ⌘ held on a hardware keyboard. This Xcode has no Simulator.app to send
+  one, and XCUITest drops ⌘ on iPad (below). `KeyCommandUITests` sends each command on iPhone instead.
+- **A sheet's responder chain reaches the presenting controller.** Commands on the root (⌘N, ⌘0…) stay live inside a
+  presented sheet unless the root checks `presentedViewController`. It does, and keeps only Undo and Redo there.
+- **Esc needs priority.** Esc commands set `wantsPriorityOverSystemBehavior`, as the tree's arrow keys do, so a text
+  view or the system doesn't take Esc first. That can't be confirmed here (above).
+- **Accessibility audit** (`XCUIApplication.performAccessibilityAudit`, Xcode 27.2). Over 13 screens, both devices,
+  default size and AX5, it finds no Dynamic Type, contrast, description or trait problems in app code. The test
+  ignores these findings, each named in `AccessibilityAuditUITests.isKnownSystemIssue`:
+  - Clipped text in single-line text and search fields: they scroll horizontally.
+  - Clipped row text at the default size, where §4.1.2 limits titles to 2 lines and metadata to 1. At AX5 titles
+    are unlimited, so that run still fails on clipped text other than metadata and snippets.
+  - A trait warning on an issue whose title contains the word "button".
+  - Contrast of a navigation bar title against content scrolled under the system's translucent bar. This happens in
+    the iPad page editor at AX5 with Increase Contrast and dark, and the title stays readable.
+  - On iPad, two element-less Dynamic Type warnings per screen from the floating tab bar.
+  - On iPad, element-less "potentially inaccessible text" behind form sheets: the dimmed screen VoiceOver skips.
+  - On iPad, the clipped-text check flags rows that render in full and changes between runs, so the iPad run leaves
+    it out.
 - **XCUITest drops ⌘ on the iPad simulator.** `typeKey("z", modifierFlags: .command)` arrives with empty modifier
   flags on the iPad (iOS 18.2 runtime, Xcode 27.2), but with ⌘ on the iPhone. The UI tests check ⌘Z / ⇧⌘Z on iPhone.
   On iPad, `-route "…,undo"` sends `undo:` to the first responder exactly as Edit ▸ Undo does. The chain handles it
   and the data comes back (checked with archive then undo).
 - Only programmatic orientation is unavailable: iPad apps that support multitasking can't force orientation
   (`UISceneErrorDomain` 101), and this Xcode has no Simulator.app. The iPad screenshots are therefore portrait.
+
+## §6 checklist (M6)
+
+Checked on the two simulators this build has: **Projects iPhone** (iPhone 16 Pro) and **Projects iPad** (iPad Pro
+13-inch, M4), iOS 18.2 runtime, full screen. §10's iPhone SE, iPhone 16 Pro Max, iPad mini in ⅓ Split View and
+iPad Pro in Stage Manager aren't available, so rows that need them are marked **not verifiable**. Screenshots for
+AX5, Increase Contrast and dark are in `scratchpad/swift-shots/m6/`.
+
+| # | Behaviour | Result |
+|---|---|---|
+| 1 | Large-title collapse | Pass (M1). Board, Issue Detail and Page are inline |
+| 2 | Interactive swipe back | Pass. Off in Page edit mode (M4) |
+| 3 | Tab bar adapts | Pass. ⌃⌘S is the system's, and XCUITest can't send ⌘ on iPad |
+| 4 | Tab customization | Deferred (§0). It works anyway through sidebar Edit |
+| 5 | Badges, sidebar actions | Pass |
+| 6 | Bar button menus | Pass |
+| 7 | Title menu, inline rename | Deferred (§0): Rename is an alert |
+| 8 | iPad editor style | Deferred (§0) |
+| 9 | Sheets and detents | Pass |
+| 10 | Dismiss protection | Pass (M2 UI tests) |
+| 11 | Popover → sheet | Pass for the Labels Picker and the Pages popover. Changing size mid-presentation needs Split View: not verifiable. Share sheet deferred |
+| 12 | Context menus with previews | Pass |
+| 13 | Multi-item context menu | Deferred (§0) |
+| 14 | Swipe actions | Pass |
+| 15 | In-app drag and drop | Pass on Board and Pages tree (UI tests). The Projects list and Backlog reorder drags work by hand but XCUITest can't drive them; the edit-mode path is tested |
+| 16 | Multi-item drag | Board only (`itemsForAddingTo`). The Backlog drags one row |
+| 17 | Drag between apps | Deferred (§0) |
+| 18 | Spring-loaded expand | Deferred (§0) |
+| 19 | Edit mode | Pass |
+| 20 | Two-finger pan multi-select | Built (M2). XCUITest can't perform it |
+| 21 | Toolbar replaces tab bar | Pass (M2) |
+| 22 | Undo and redo | Pass: ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures are system gestures XCUITest can't send |
+| 23 | Shortcuts and HUD | Every shortcut passes on iPhone (`KeyCommandUITests`), enabled and disabled per screen. The HUD is one flat list, because §0 defers the main menu that would group it. Showing the HUD is not verifiable here (no hardware ⌘) |
+| 24 | Focus navigation | Deferred (§0). The lists keep the default focus behaviour |
+| 25 | Esc and ⌘↩ | Built on every sheet and editor. Not verifiable: XCUITest's Esc and ⌘↩ presses never reach the app (below) |
+| 26 | Dynamic Type xS–AX5 | Pass at AX5 on both devices: audit plus screenshots. Editor segments become pop-up rows, card footers stack, grids drop to 4 columns, board columns widen and the board scrolls sideways, headers wrap. Single-line text fields (the editors' titles, as specified) scroll their text |
+| 27 | Large content viewer | System-provided for bar items. Not checked separately |
+| 28 | Dark mode, Increase Contrast | Pass: the audit's contrast check runs in light, and in dark with Increase Contrast; screenshots. Only semantic and system colours; the tile glyph is white on the project colour, as specified |
+| 29 | Reduce Motion, Reduce Transparency | Built: board paging and the page mode swap go instant. Not verifiable (simctl has no Reduce Motion switch). Materials are system ones |
+| 30 | VoiceOver | Pass: labels and values (audit); custom-action twins for every drag (Board, Backlog, Pages tree, Projects list); headers and markdown heading levels; announcements after moves; columns as semantic groups. Spoken output is not verifiable without VoiceOver on the simulator |
+| 31 | VoiceOver drag and drop | Deferred (§0) |
+| 32 | Voice Control | Pass on the audit's element-description check. Visible titles are the accessibility labels |
+| 33 | Full Keyboard Access | Deferred (§0) |
+| 34 | Multitasking sizes | Not verifiable: no Split View, Slide Over or Stage Manager here. Sidebar ⇄ floating bar keeps the stack (M1) |
+| 35 | Multiple windows | Deferred (§0) |
+| 36 | State restoration | Deferred (§0). Drafts live in memory and survive size-class changes because the sheet stays presented |
+| 37 | Haptics | Deferred (§0). Only system-provided feedback |
+| 38 | Scroll to top | Built: only the centred board column has `scrollsToTop`. XCUITest can't tap the status bar |
+| 39 | Search | Pass (M5). Tokens and suggestions: cut line |
+| 40 | Content-unavailable states | Pass |
+| 41 | Text | Links route internally (M4 tests). Insert Issue Link ▸ in the edit menu (unit test). The keyboard layout guide keeps the caret visible. Find and replace deferred (§0) |
+| 42 | Input accessory, shortcuts bar | Deferred (§0) |
+| 43 | Pointer | Deferred (§0). Only the system button highlight |
+| 44 | Date pickers | Pass (M2) |
+| 45 | Share sheet | Deferred (§0): Copy as Markdown; Export Data copies the JSON |
+| 46 | Copy and paste | Pass (M2) |
+| 47, 48 | Pull to refresh, split view controller | Not used |
 
 ## Deviations from the spec
 
@@ -107,6 +188,20 @@ Also found:
   until the page menu (M4). Long-press drag reordering in the Projects list and the Backlog is wired through drag and
   drop delegates and `reorderingHandlers`, but XCUITest can't drive a reorder drag. Edit-mode reordering is the path
   available. Export Data copies the JSON to the pasteboard (§0 defers the share sheet).
+- **Deferred by §0 in M6:**
+  - The main menu (`UIMenuBuilder`): the HUD lists the commands of the screen on show as one group, not as File,
+    Edit, View, Go and Issue. Filter ▸ has no shortcut, so it isn't a command.
+  - Focus groups, the Full Keyboard Access audit and `UIFocusHaloEffect`: lists keep `allowsFocus` and the default
+    behaviour.
+  - `NSUserActivity` state restoration, multiple windows and window titles.
+  - The haptics map (`UIFeedbackGenerator`).
+  - Pointer effects (`UIPointerInteraction`).
+  - Export Data's share sheet: it copies the JSON, as in M1.
+- At accessibility sizes in compact width, IssueRow moves the priority symbol and avatar from trailing accessories into
+  attachments at the start of the metadata line. With three trailing accessories the AX5 title wrapped a word per line.
+  VoiceOver is unchanged: the value still reads priority and assignee.
+- ⌘0–⌘3 moved from Project Home to the root, so they work from any screen in a project: they pop to Project Home,
+  then push the section.
 - **M5 cut line:** search tokens and suggestions (`UISearchTextField.tokens`, `searchSuggestions`) aren't built.
   A typed issue key still offers Go To.
 - **Cut by §0 in M4:** `titleMenuProvider` and `renameDelegate` (Rename… is an alert in the page's ⋯ menu), the iPad
@@ -122,8 +217,8 @@ Also found:
   drops ⌘ on the iPad simulator. They call the same move functions as the VoiceOver custom actions.
 - Backlog edit mode puts "3 Selected" in the navigation title (the Mail pattern), not in a toolbar label. The toolbar
   has no title area, and on iPhone four items plus a label don't fit.
-- The Issue Editor's Project row (create outside a project) waits for the global ⌘N in M6. Every M2 entry point is
-  inside a project.
+- The Issue Editor's Project row (create outside a project) arrived with the global ⌘N in M6. Every other entry
+  point is inside a project.
 
 ## Awkward to mirror on the web
 
@@ -185,3 +280,18 @@ Also found:
   navigation toolbar.
 - `UIPopoverPresentationController.adaptiveSheetPresentationController` detents (Labels Picker: popover on iPad, sheet
   on iPhone).
+- Key commands are collected along the responder chain at press time. `keyCommands` is re-read for every press, the
+  first responder wins, and a sheet's chain includes the presenting controller. `wantsPriorityOverSystemBehavior`
+  decides who gets Esc and arrows, and the ⌘ HUD is built from the same lists.
+- Content size categories up to AX5 with `isAccessibilityCategory` layout switches: editor segments become pop-up
+  rows, card footers stack, grids go from 6 to 4 columns, board columns from 260 to 340 pt, tree indentation from 20
+  to 10 pt. `UIFontMetrics` scales custom sizes.
+- `UIAccessibility.post(notification: .announcement, …)` is an aria-live region. `accessibilityCustomActions` has no
+  ARIA equivalent: VoiceOver offers them in the Actions rotor. Also `.semanticGroup` containers, `.header` traits,
+  and `.accessibilityTextHeadingLevel` runs inside one text view, which feed the headings rotor.
+- `textView(_:editMenuForTextIn:suggestedActions:)` adds a submenu to the system edit menu. The web has no API for
+  the native edit menu.
+- `scrollsToTop` exclusivity: a status-bar tap scrolls only the single scroll view that has it. The web has no
+  equivalent.
+- Xcode's `performAccessibilityAudit` has no kit counterpart. The web build needs its own audit (axe-core or
+  similar) to compare row by row.

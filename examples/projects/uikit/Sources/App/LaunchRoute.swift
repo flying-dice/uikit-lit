@@ -13,7 +13,8 @@ import UIKit
 /// `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows),
 /// `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
 /// `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode),
-/// `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches).
+/// `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches),
+/// `new-issue-anywhere` (the New Issue sheet with its Project row).
 ///
 /// `-resetStore YES` replaces the store with fresh sample data before the UI loads (UI tests).
 @MainActor
@@ -86,6 +87,9 @@ enum LaunchRoute {
             if let projectID {
                 SheetPresentation.present(IssueEditorViewController(projectID: projectID), from: topViewController(root))
             }
+        case "new-issue-anywhere":
+            // The global ⌘N outside a project: the editor asks for a project.
+            SheetPresentation.present(IssueEditorViewController(projectID: nil), from: topViewController(root))
         case "edit-issue":
             if let issue = store.document.issues.first(where: { store.key(for: $0) == value }) {
                 SheetPresentation.present(IssueEditorViewController(projectID: issue.projectId, issueID: issue.id), from: topViewController(root))

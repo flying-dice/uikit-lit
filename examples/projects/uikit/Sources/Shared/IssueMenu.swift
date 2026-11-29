@@ -151,11 +151,11 @@ enum IssueMenu {
         ]
         if includesMove {
             actions.append(UIAccessibilityCustomAction(name: "Move to Top") { _ in
-                store.moveIssueToTop(issue.id, undoManager: undoManager)
+                moveToTop(issue.id, store: store, undoManager: undoManager)
                 return true
             })
             actions.append(UIAccessibilityCustomAction(name: "Move to Bottom") { _ in
-                store.moveIssueToBottom(issue.id, undoManager: undoManager)
+                moveToBottom(issue.id, store: store, undoManager: undoManager)
                 return true
             })
         }
@@ -168,6 +168,17 @@ enum IssueMenu {
             return true
         })
         return actions
+    }
+
+    /// Move to Top / Bottom with the announcement "MOB-4 moved to top" (§6 row 30).
+    static func moveToTop(_ issueID: UUID, store: Store, undoManager: UndoManager?) {
+        store.moveIssueToTop(issueID, undoManager: undoManager)
+        store.issue(issueID).map { UIAccessibility.post(notification: .announcement, argument: "\(store.key(for: $0)) moved to top") }
+    }
+
+    static func moveToBottom(_ issueID: UUID, store: Store, undoManager: UndoManager?) {
+        store.moveIssueToBottom(issueID, undoManager: undoManager)
+        store.issue(issueID).map { UIAccessibility.post(notification: .announcement, argument: "\(store.key(for: $0)) moved to bottom") }
     }
 
     /// "MOB-4 moved to Done" (§4.1.3).

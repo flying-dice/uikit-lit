@@ -74,13 +74,74 @@ final class RootTabBarController: UITabBarController, UITabBarControllerDelegate
     /// ⌘Z / ⇧⌘Z use the standard `undo:` / `redo:` actions: on iPad the system main menu's
     /// Edit ▸ Undo owns ⌘Z and sends `undo:` up the responder chain, so a key command with a
     /// private selector never fires there. On iPhone, these key commands provide the shortcut.
+    ///
+    /// §0 defers the main menu, so the app-wide commands of the §4.2 table live here and feed
+    /// the ⌘ HUD directly. They're validated per screen: project commands need a project on
+    /// show, Back needs a stack to pop, and nothing app-wide is offered while a sheet is up or
+    /// a page is being edited. A command the screen on show already provides (⌘N on the Board,
+    /// ⇧⌘N in Pages) is left out, so the HUD lists each shortcut once.
     override var keyCommands: [UIKeyCommand]? {
         let undo = UIKeyCommand(title: undoManager?.undoMenuItemTitle ?? "Undo", action: #selector(undo(_:)),
                                 input: "z", modifierFlags: .command)
         let redo = UIKeyCommand(title: undoManager?.redoMenuItemTitle ?? "Redo", action: #selector(redo(_:)),
                                 input: "z", modifierFlags: [.shift, .command])
-        let search = UIKeyCommand(title: "Search", action: #selector(searchCommand), input: "f", modifierFlags: .command)
-        return [undo, redo, search]
+        guard presentedViewController == nil else { return [undo, redo] }
+        var commands = [undo, redo]
+        commands.append(UIKeyCommand(title: "Settings…", action: #selector(settingsCommand), input: ",", modifierFlags: .command))
+        if !store.activeProjects.isEmpty {
+            commands.append(UIKeyCommand(title: "New Issue", action: #selector(newIssueCommand), input: "n", modifierFlags: .command))
+        }
+        if currentProjectID != nil {
+            commands.append(UIKeyCommand(title: "New Page", action: #selector(newPageCommand), input: "n", modifierFlags: [.shift, .command]))
+        }
+        commands.append(UIKeyCommand(title: "New Project", action: #selector(newProjectCommand), input: "n", modifierFlags: [.control, .command]))
+        if currentProjectID != nil, !isStackLocked {
+            commands += ProjectSection.allCases.map { section in
+                UIKeyCommand(title: section.title, action: #selector(projectSectionCommand(_:)), input: String(section.rawValue),
+                             modifierFlags: .command)
+            }
+        }
+        if let navigationController = selectedNavigationController, navigationController.viewControllers.count > 1, !isStackLocked {
+            commands.append(UIKeyCommand(title: "Back", action: #selector(backCommand), input: "[", modifierFlags: .command))
+        }
+        commands.append(UIKeyCommand(title: "Search", action: #selector(searchCommand), input: "f", modifierFlags: .command))
+        commands.append(UIKeyCommand(title: "Recent", action: #selector(recentCommand), input: "r", modifierFlags: [.shift, .command]))
+        let local = Set((selectedNavigationController?.topViewController?.keyCommands ?? []).map(Self.shortcut))
+        return commands.filter { !local.contains(Self.shortcut($0)) }
+    }
+
+    private static func shortcut(_ command: UIKeyCommand) -> String {
+        "\(command.modifierFlags.rawValue)-\(command.input ?? "")"
+    }
+
+    /// Project Home / Board / Backlog / Pages on ⌘0 / ⌘1 / ⌘2 / ⌘3 (§4.2 View).
+    enum ProjectSection: Int, CaseIterable {
+        case home, board, backlog, pages
+
+        var title: String {
+            switch self {
+            case .home: "Project Home"
+            case .board: "Board"
+            case .backlog: "Backlog"
+            case .pages: "Pages"
+            }
+        }
+    }
+
+    private var selectedNavigationController: UINavigationController? {
+        selectedViewController as? UINavigationController
+    }
+
+    /// The project on show: its tab is selected (the sidebar row, or a row of the Projects list).
+    var currentProjectID: UUID? {
+        guard let tab = selectedTab, let id = Self.projectID(forTabIdentifier: tab.identifier),
+              store.project(id) != nil else { return nil }
+        return id
+    }
+
+    /// A page in edit mode hides the back button: leaving it has to go through Cancel or Done.
+    private var isStackLocked: Bool {
+        selectedNavigationController?.topViewController?.navigationItem.hidesBackButton ?? false
     }
 
     @objc private func searchCommand() {
@@ -88,6 +149,42 @@ final class RootTabBarController: UITabBarController, UITabBarControllerDelegate
         let navigationController = selectedViewController as? UINavigationController
         navigationController?.popToRootViewController(animated: false)
         (navigationController?.viewControllers.first as? SearchViewController)?.focusSearchField()
+    }
+
+    @objc private func settingsCommand() { showSettings() }
+    @objc private func recentCommand() { showRecent() }
+    @objc private func newProjectCommand() { presentProjectEditor(projectID: nil) }
+
+    /// In a project the editor creates there; anywhere else it asks for a project (§4.11).
+    @objc private func newIssueCommand() {
+        SheetPresentation.present(IssueEditorViewController(projectID: currentProjectID), from: self)
+    }
+
+    @objc private func newPageCommand() {
+        guard let projectID = currentProjectID, let top = selectedNavigationController?.topViewController else { return }
+        PageMenu.presentNewPageAlert(in: projectID, parentID: nil, from: top, store: store)
+    }
+
+    @objc private func backCommand() {
+        selectedNavigationController?.popViewController(animated: true)
+    }
+
+    /// Pops to the project's Home, then pushes the section (§4.2).
+    @objc private func projectSectionCommand(_ command: UIKeyCommand) {
+        guard let projectID = currentProjectID, let input = command.input, let raw = Int(input),
+              let section = ProjectSection(rawValue: raw), let navigationController = selectedNavigationController else { return }
+        if let home = navigationController.viewControllers.last(where: { ($0 as? ProjectHomeViewController)?.projectID == projectID }) {
+            navigationController.popToViewController(home, animated: section == .home)
+        }
+        let destination: UIViewController? = switch section {
+        case .home: nil
+        case .board: BoardViewController(projectID: projectID)
+        case .backlog: BacklogViewController(projectID: projectID)
+        case .pages: PagesViewController(projectID: projectID)
+        }
+        if let destination {
+            navigationController.pushViewController(destination, animated: true)
+        }
     }
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {

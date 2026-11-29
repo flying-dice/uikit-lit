@@ -12,6 +12,8 @@ final class BoardColumnCell: UICollectionViewCell {
     private let countLabel = UILabel()
     private let addButton = UIButton(configuration: .plain())
     private let header = UIStackView()
+    /// Title and count: side by side, or the count wrapped under the title at accessibility sizes.
+    private let titleStack = UIStackView()
 
     /// Configures each card: content, accessibility label, value and custom actions.
     var configureCard: ((IssueCardCell, UUID) -> Void)?
@@ -35,7 +37,13 @@ final class BoardColumnCell: UICollectionViewCell {
         }, for: .primaryActionTriggered)
         addButton.setContentHuggingPriority(.required, for: .horizontal)
 
-        for view in [symbolView, titleLabel, countLabel, UIView(), addButton] { header.addArrangedSubview(view) }
+        titleStack.addArrangedSubview(titleLabel)
+        titleStack.addArrangedSubview(countLabel)
+        for view in [symbolView, titleStack, UIView(), addButton] { header.addArrangedSubview(view) }
+        updateHeaderForContentSize()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _: UITraitCollection) in
+            self.updateHeaderForContentSize()
+        }
         header.spacing = 6
         header.alignment = .center
         header.isLayoutMarginsRelativeArrangement = true
@@ -62,6 +70,16 @@ final class BoardColumnCell: UICollectionViewCell {
         contentView.layer.cornerCurve = .continuous
         accessibilityContainerType = .semanticGroup
         configureDataSource()
+    }
+
+    /// §4.9: at accessibility sizes the header wraps. The title takes as many lines as it needs
+    /// and the count goes under it, so "In Progress" never truncates in a 340 pt column.
+    private func updateHeaderForContentSize() {
+        let isAccessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        titleStack.axis = isAccessibilitySize ? .vertical : .horizontal
+        titleStack.alignment = isAccessibilitySize ? .leading : .firstBaseline
+        titleStack.spacing = isAccessibilitySize ? 0 : 6
+        titleLabel.numberOfLines = isAccessibilitySize ? 0 : 1
     }
 
     required init?(coder: NSCoder) {

@@ -447,7 +447,7 @@ final class ProjectEditorViewController: UIViewController, UICollectionViewDeleg
     override var keyCommands: [UIKeyCommand]? {
         [
             UIKeyCommand(title: isCreating ? "Add" : "Done", action: #selector(saveCommand), input: "\r", modifierFlags: .command),
-            UIKeyCommand(title: "Cancel", action: #selector(cancelCommand), input: UIKeyCommand.inputEscape),
+            KeyCommands.escape(title: "Cancel", action: #selector(cancelCommand)),
         ]
     }
 

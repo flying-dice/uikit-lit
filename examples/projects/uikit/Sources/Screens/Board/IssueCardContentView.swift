@@ -11,6 +11,8 @@ final class IssueCardContentView: UIView, UIContentView {
     private let dueImageView = UIImageView()
     private let dueLabel = UILabel()
     private let avatarImageView = UIImageView()
+    private var avatarWidth: NSLayoutConstraint!
+    private var avatarHeight: NSLayoutConstraint!
     private let footerStack = UIStackView()
     private let footerSpacer = UIView()
     private let dueStack = UIStackView()
@@ -46,13 +48,13 @@ final class IssueCardContentView: UIView, UIContentView {
             imageView.setContentHuggingPriority(.required, for: .horizontal)
         }
         dueImageView.image = UIImage(systemName: "calendar")
-        // A fixed 20 pt avatar, so the stacked footer at accessibility sizes can't stretch or clip it.
+        // A square frame sized to the avatar (§4.1.2: scaled by `.footnote` metrics), so the stacked
+        // footer at accessibility sizes can't stretch or clip it.
         avatarImageView.contentMode = .center
         avatarImageView.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            avatarImageView.widthAnchor.constraint(equalToConstant: 20),
-            avatarImageView.heightAnchor.constraint(equalToConstant: 20),
-        ])
+        avatarWidth = avatarImageView.widthAnchor.constraint(equalToConstant: 20)
+        avatarHeight = avatarImageView.heightAnchor.constraint(equalToConstant: 20)
+        NSLayoutConstraint.activate([avatarWidth, avatarHeight])
 
         let headerStack = UIStackView(arrangedSubviews: [typeImageView, keyLabel, UIView(), priorityImageView])
         headerStack.spacing = 6
@@ -101,7 +103,10 @@ final class IssueCardContentView: UIView, UIContentView {
         dueImageView.tintColor = configuration.dueColor
         dueStack.isHidden = configuration.dueText == nil
         if let initials = configuration.initials {
-            avatarImageView.image = InitialsAvatar.image(initials: initials, size: 20)
+            let size = InitialsAvatar.scaledSize(for: traitCollection)
+            avatarImageView.image = InitialsAvatar.image(initials: initials, size: size)
+            avatarWidth.constant = size
+            avatarHeight.constant = size
             avatarImageView.isHidden = false
         } else {
             avatarImageView.isHidden = true

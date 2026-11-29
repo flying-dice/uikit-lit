@@ -58,6 +58,9 @@ function systemPrefersDark() {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** UIView.AutoresizingMask */
+export type UIViewAutoresizing = 'flexibleLeftMargin' | 'flexibleWidth' | 'flexibleRightMargin' | 'flexibleTopMargin' | 'flexibleHeight' | 'flexibleBottomMargin';
+
 export class UIView extends LitElement {
   static override properties = {
     backgroundColor: { attribute: 'background-color' },
@@ -139,6 +142,7 @@ export class UIView extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    if (this.#frameRect) this.#applyFrame();
     if (!this.parentEnvironment) this.recomputeTraits();
   }
 
@@ -351,6 +355,32 @@ export class UIView extends LitElement {
   get bounds(): CGRect { return { origin: { x: 0, y: 0 }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
   /** UIView.frame: the view's rectangle in its offset parent's coordinates, in points. */
   get frame(): CGRect { return { origin: { x: this.offsetLeft, y: this.offsetTop }, size: { width: this.offsetWidth, height: this.offsetHeight } }; }
+  /**
+   * Setting frame places the view absolutely in its superview at that rectangle (`child.view.frame = view.bounds`).
+   * With autoresizingMask's flexibleWidth / flexibleHeight it keeps its margins instead of its size, so it follows
+   * the superview as UIKit's autoresizing does.
+   */
+  set frame(rect: CGRect) { this.#frameRect = rect; this.#applyFrame(); }
+  #frameRect: CGRect | null = null;
+  #autoresizingMask: UIViewAutoresizing[] = [];
+  /** UIView.autoresizingMask: with a frame set, flexibleWidth / flexibleHeight keep the margins (the size follows). */
+  get autoresizingMask(): UIViewAutoresizing[] { return [...this.#autoresizingMask]; }
+  set autoresizingMask(mask: UIViewAutoresizing[]) { this.#autoresizingMask = [...mask]; this.#applyFrame(); }
+  #applyFrame() {
+    const r = this.#frameRect;
+    if (!r) return;
+    const parent = this.parentElement;
+    const W = parent?.clientWidth ?? 0, H = parent?.clientHeight ?? 0;
+    // Before the view is in a superview (frame, then addSubview, as UIKit code goes) the flexible margins can't be known
+    // yet: it keeps its size until connectedCallback applies the frame again against the superview.
+    const mask = parent ? this.#autoresizingMask : [];
+    const st = this.style;
+    st.position = 'absolute';
+    st.left = `${r.origin.x}px`;
+    st.top = `${r.origin.y}px`;
+    if (mask.includes('flexibleWidth')) { st.width = 'auto'; st.right = `${W - r.origin.x - r.size.width}px`; } else { st.width = `${r.size.width}px`; st.right = 'auto'; }
+    if (mask.includes('flexibleHeight')) { st.height = 'auto'; st.bottom = `${H - r.origin.y - r.size.height}px`; } else { st.height = `${r.size.height}px`; st.bottom = 'auto'; }
+  }
 
   /** UIView.layoutFittingCompressedSize: the smallest size; pass its height to fit to the content's height. */
   static readonly layoutFittingCompressedSize: CGSize = { width: 0, height: 0 };

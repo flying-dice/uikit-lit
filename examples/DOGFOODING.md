@@ -144,6 +144,8 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   leaves the background unblurred; the kit centres the preview, puts the menu below and blurs the screen as on iPhone.
 - **Pull-down menu material** (the Backlog's filter menu): more see-through than UIKit's; rows behind show through
   clearly.
+- **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
+  button keeps "Back" where UIKit shows only the chevron.
 
 ## Developer-experience notes
 

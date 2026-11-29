@@ -424,5 +424,8 @@ function layoutHost(host: LayoutHost) {
     const x = rtl ? W - f.x - f.w : f.x;
     st.left = `${round(x - dx)}px`; st.top = `${round(f.y - dy)}px`;
     st.width = `${round(f.w)}px`; st.height = `${round(f.h)}px`;
+    // A scroll view under the host's safe area (its controller's bars) adjusts its content inset, as UIKit's do.
+    const adjusting = p as HTMLElement & { adjustContentInsetForSafeArea?: (o: { top: number; bottom: number }) => void };
+    adjusting.adjustContentInsetForSafeArea?.({ top: Math.max(0, safe.top - f.y), bottom: Math.max(0, f.y + f.h - (H - safe.bottom)) });
   }
 }

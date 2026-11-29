@@ -14,7 +14,7 @@
  * (UIScrollView.contentInsetAdjustmentBehavior = .automatic) and drives the large-title
  * collapse and scroll-edge appearance, like UIKit.
  */
-import type { CGSize } from '../../foundation/geometry.js';
+import type { CGSize, NSDirectionalEdgeInsets } from '../../foundation/geometry.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define, closestKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
@@ -133,6 +133,18 @@ export class UIViewController extends UIView {
    * content here, e.g. with lit's `render(html`…`, this)` into the light DOM.
    */
   viewDidLoad(): void {}
+
+  /**
+   * @internal The safe area Auto Layout uses for this controller's view: its navigation bar (and large title), toolbar
+   * and the window's insets, as UIKit's safeAreaInsets include the bars. A scroll view constrained under them gets
+   * them as its adjusted content inset.
+   */
+  override autoLayoutSafeArea(): NSDirectionalEdgeInsets {
+    const inset = this.renderRoot?.querySelector('.inset') as HTMLElement | null;
+    if (!inset) return super.autoLayoutSafeArea();
+    const style = getComputedStyle(inset);
+    return { top: parseFloat(style.paddingTop) || 0, leading: 0, bottom: parseFloat(style.paddingBottom) || 0, trailing: 0 };
+  }
 
   override connectedCallback() {
     // The role attribute the containers' slot rules match (a subclass has its own tag name).

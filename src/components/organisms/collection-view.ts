@@ -288,6 +288,25 @@ export class UICollectionView extends UIView {
     }
   }
 
+  /**
+   * UIScrollView.contentInsetAdjustmentBehavior: with .automatic (the default), a collection view that Auto Layout
+   * places under its controller's bars or the window's insets pads its content by the overlap, so the first row starts
+   * below the navigation bar and the last clears the toolbar, as in UIKit. .never keeps the content at the edges.
+   */
+  contentInsetAdjustmentBehavior: 'automatic' | 'scrollableAxes' | 'never' | 'always' = 'automatic';
+  #safeAreaOverlap = { top: 0, bottom: 0 };
+  /** UIScrollView.adjustedContentInset: the content inset including the safe-area adjustment. */
+  get adjustedContentInset(): { top: number; left: number; bottom: number; right: number } {
+    const o = this.contentInsetAdjustmentBehavior === 'never' ? { top: 0, bottom: 0 } : this.#safeAreaOverlap;
+    return { top: o.top, left: 0, bottom: o.bottom, right: 0 };
+  }
+  /** @internal Auto Layout reports how much of the safe area (bars, window insets) the collection view's frame covers. */
+  adjustContentInsetForSafeArea(overlap: { top: number; bottom: number }) {
+    if (overlap.top === this.#safeAreaOverlap.top && overlap.bottom === this.#safeAreaOverlap.bottom) return;
+    this.#safeAreaOverlap = overlap;
+    this.requestUpdate();
+  }
+
   /** UICollectionView.selfSizingInvalidation (cells always size to their content here; kept for parity). */
   selfSizingInvalidation: 'disabled' | 'enabled' | 'enabledIncludingConstraints' = 'enabled';
 
@@ -420,7 +439,7 @@ export class UICollectionView extends UIView {
     if (parent && !this.slot && 'viewDidLoad' in parent) parent.style.setProperty('--ui-content-scroll-view-background', background);
     this.setAttribute('role', 'list');
     const grouped = this.listAppearance === 'grouped' || this.listAppearance === 'insetGrouped';
-    return html`${this.#backgroundView ? html`<div class="background" part="background"><slot name="background"></slot></div>` : nothing}<div class="content" part="content" style="--_top:${grouped ? '0px' : '0px'};--_bottom:${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'}"><slot></slot></div>`;
+    return html`${this.#backgroundView ? html`<div class="background" part="background"><slot name="background"></slot></div>` : nothing}<div class="content" part="content" style="--_top:${this.adjustedContentInset.top}px;--_bottom:calc(${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'} + ${this.adjustedContentInset.bottom}px)"><slot></slot></div>`;
   }
 
   #backgroundView: HTMLElement | null = null;

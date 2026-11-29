@@ -1,0 +1,179 @@
+/**
+ * <ui-navigation-controller> — UINavigationController (UINavigationController.h)
+ *
+ * Child <ui-view-controller>s form the stack (last = topViewController).
+ * prefers-large-titles (navigationBar.prefersLargeTitles), navigation-bar-hidden, toolbar-hidden.
+ * pushViewController(vc, animated) / popViewController(animated) / popToRootViewController(animated)
+ * / setViewControllers(vcs, animated). Back button and left-edge swipe pop.
+ * Push/pop use UIKit's parallax: incoming content slides from the trailing edge, outgoing
+ * moves 30% and dims, bars cross-fade (timing: systemTransitions.navigationPush).
+ */
+import { html, css, type PropertyValues } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { springEasing, systemTransitions } from '../../foundation/timing.js';
+import { UIViewController } from './view-controller.js';
+
+export class UINavigationController extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    prefersLargeTitles: { type: Boolean, attribute: 'prefers-large-titles' },
+    isNavigationBarHidden: { type: Boolean, attribute: 'navigation-bar-hidden' },
+    isToolbarHidden: { type: Boolean, attribute: 'toolbar-hidden', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    showsDisplayModeButton: { attribute: false },
+  };
+  prefersLargeTitles = false;
+  isNavigationBarHidden = false;
+  isToolbarHidden = true;
+  showsDisplayModeButton = false;
+  private transitioning = false;
+  private mo?: MutationObserver;
+
+  get viewControllers(): UIViewController[] {
+    return Array.from(this.children).filter((c): c is UIViewController => c instanceof UIViewController);
+  }
+  get topViewController(): UIViewController | null { return this.viewControllers.at(-1) ?? null; }
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; overflow: hidden; height: 100%; }
+    ::slotted(ui-view-controller) { display: none; }
+    ::slotted(ui-view-controller[data-visible]) { display: block; }
+  `];
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.mo = new MutationObserver(() => { if (!this.transitioning) this.configureChildren(); });
+    this.mo.observe(this, { childList: true });
+    this.addEventListener('backButtonTapped', this.onBack);
+    this.addEventListener('pointerdown', this.onEdgeSwipe);
+  }
+  override disconnectedCallback() { super.disconnectedCallback(); this.mo?.disconnect(); }
+
+  private onBack = (e: Event) => { e.stopPropagation(); this.popViewController(true); };
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.configureChildren();
+  }
+
+  private configureChildren() {
+    const vcs = this.viewControllers;
+    vcs.forEach((vc, i) => {
+      vc.inNavigationController = true;
+      vc.prefersLargeTitles = this.prefersLargeTitles;
+      vc.isNavigationBarHidden = this.isNavigationBarHidden;
+      vc.isToolbarHidden = this.isToolbarHidden;
+      const prev = vcs[i - 1];
+      vc.resolvedBackTitle = prev ? (prev.backButtonTitle ?? (prev.title || 'Back')) : null;
+      vc.showsDisplayModeButton = i === 0 && this.showsDisplayModeButton;
+      if (!this.transitioning) vc.toggleAttribute('data-visible', i === vcs.length - 1);
+    });
+  }
+
+  private animateTransition(el: HTMLElement, from: string, to: string, opts: { content?: boolean; dim?: [number, number] } = {}) {
+    const { easing, duration } = springEasing(systemTransitions.navigationPush);
+    const target = (opts.content ? el.shadowRoot?.querySelector('.scroller') : el) as HTMLElement | null;
+    if (!target) return Promise.resolve();
+    const a = target.animate([{ transform: from }, { transform: to }], { duration, easing, fill: 'none' });
+    const bar = el.shadowRoot?.querySelectorAll('.bar-layer');
+    bar?.forEach((b) => (b as HTMLElement).animate(opts.dim ? [{ opacity: opts.dim[0] }, { opacity: opts.dim[1] }] : [{ opacity: 1 }, { opacity: 1 }], { duration: duration * 0.6, easing: 'ease-out' }));
+    return a.finished.catch(() => undefined);
+  }
+
+  /** -[UINavigationController pushViewController:animated:] */
+  async pushViewController(vc: UIViewController, animated = true) {
+    const from = this.topViewController;
+    this.transitioning = true;
+    this.appendChild(vc);
+    vc.toggleAttribute('data-visible', true);
+    this.transitioning = false;
+    this.configureChildren();
+    if (!animated || !from) { from?.toggleAttribute('data-visible', false); return; }
+    this.transitioning = true;
+    from.toggleAttribute('data-visible', true);
+    vc.style.zIndex = '2';
+    const rtl = this.traitCollection.isRTL ? -1 : 1;
+    await Promise.all([
+      this.animateTransition(vc, `translateX(${100 * rtl}%)`, 'translateX(0)', { content: true, dim: [0, 1] }),
+      this.animateTransition(from, 'translateX(0)', `translateX(${-30 * rtl}%)`, { content: true, dim: [1, 0] }),
+    ]);
+    vc.style.zIndex = '';
+    from.toggleAttribute('data-visible', false);
+    this.transitioning = false;
+  }
+
+  /** -[UINavigationController popViewControllerAnimated:] */
+  async popViewController(animated = true): Promise<UIViewController | null> {
+    const vcs = this.viewControllers;
+    if (vcs.length < 2) return null;
+    const top = vcs[vcs.length - 1];
+    const below = vcs[vcs.length - 2];
+    this.transitioning = true;
+    below.toggleAttribute('data-visible', true);
+    if (animated) {
+      top.style.zIndex = '2';
+      const rtl = this.traitCollection.isRTL ? -1 : 1;
+      await Promise.all([
+        this.animateTransition(top, 'translateX(0)', `translateX(${100 * rtl}%)`, { content: true, dim: [1, 0] }),
+        this.animateTransition(below, `translateX(${-30 * rtl}%)`, 'translateX(0)', { content: true, dim: [0, 1] }),
+      ]);
+    }
+    top.remove();
+    this.transitioning = false;
+    this.configureChildren();
+    this.dispatchEvent(new CustomEvent('didShow', { bubbles: true, composed: true, detail: { viewController: below } }));
+    return top;
+  }
+
+  /** -[UINavigationController popToRootViewControllerAnimated:] */
+  async popToRootViewController(animated = true) {
+    const vcs = this.viewControllers;
+    for (const vc of vcs.slice(1, -1)) vc.remove();
+    if (this.viewControllers.length > 1) await this.popViewController(animated);
+  }
+
+  /** -[UINavigationController setViewControllers:animated:] */
+  setViewControllers(vcs: UIViewController[], _animated = false) {
+    this.transitioning = true;
+    this.viewControllers.forEach((v) => v.remove());
+    vcs.forEach((v) => this.appendChild(v));
+    this.transitioning = false;
+    this.configureChildren();
+  }
+
+  /** interactivePopGestureRecognizer: left-edge swipe. */
+  private onEdgeSwipe = (e: PointerEvent) => {
+    const r = this.getBoundingClientRect();
+    const rtl = this.traitCollection.isRTL;
+    const edge = rtl ? r.right - e.clientX : e.clientX - r.left;
+    if (edge > 20 || this.viewControllers.length < 2 || this.transitioning) return;
+    const top = this.viewControllers.at(-1)!;
+    const below = this.viewControllers.at(-2)!;
+    const topContent = top.shadowRoot?.querySelector('.scroller') as HTMLElement | null;
+    const belowContent = below.shadowRoot?.querySelector('.scroller') as HTMLElement | null;
+    if (!topContent || !belowContent) return;
+    below.toggleAttribute('data-visible', true);
+    top.style.zIndex = '2';
+    const sign = rtl ? -1 : 1;
+    const move = (ev: PointerEvent) => {
+      const dx = Math.max(0, (ev.clientX - e.clientX) * sign);
+      const p = Math.min(1, dx / r.width);
+      topContent.style.transform = `translateX(${p * 100 * sign}%)`;
+      belowContent.style.transform = `translateX(${(-30 + 30 * p) * sign}%)`;
+    };
+    const up = async (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      const p = Math.max(0, (ev.clientX - e.clientX) * sign) / r.width;
+      topContent.style.transform = ''; belowContent.style.transform = '';
+      top.style.zIndex = '';
+      if (p > 0.5) await this.popViewController(false);
+      else below.toggleAttribute('data-visible', false);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  protected override render() { return html`<slot></slot>`; }
+}
+define('ui-navigation-controller', UINavigationController);
+declare global { interface HTMLElementTagNameMap { 'ui-navigation-controller': UINavigationController } }

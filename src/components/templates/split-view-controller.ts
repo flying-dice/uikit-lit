@@ -1,0 +1,153 @@
+/**
+ * <ui-split-view-controller> — UISplitViewController (UISplitViewController.h), column-style API.
+ *
+ * split-style: doubleColumn | tripleColumn   (UISplitViewController.style — `style` is the CSS attribute)
+ * preferred-display-mode: automatic | secondaryOnly | oneBesideSecondary | oneOverSecondary |
+ *   twoBesideSecondary | twoOverSecondary | twoDisplaceSecondary
+ * preferred-split-behavior: automatic | tile | overlay | displace
+ * primary-background-style: none | sidebar
+ * preferred-primary-column-width, preferred-supplementary-column-width,
+ * display-mode-button-visibility: automatic | never | always, primary-edge: leading | trailing
+ *
+ * Columns are children with slot="primary" | "supplementary" | "secondary" | "compact".
+ * In compact width the split collapses: the `compact` column (or primary) is shown alone.
+ * Events: willChangeToDisplayMode { displayMode }, didCollapse, didExpand.
+ */
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIView, define } from '../../foundation/view.js';
+import { springEasing, systemTransitions } from '../../foundation/timing.js';
+import { metric } from '../../tokens/metrics.js';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+
+export type UISplitViewControllerStyle = 'unspecified' | 'doubleColumn' | 'tripleColumn';
+export type UISplitViewControllerDisplayMode =
+  | 'automatic' | 'secondaryOnly' | 'oneBesideSecondary' | 'oneOverSecondary'
+  | 'twoBesideSecondary' | 'twoOverSecondary' | 'twoDisplaceSecondary';
+export type UISplitViewControllerSplitBehavior = 'automatic' | 'tile' | 'overlay' | 'displace';
+
+export class UISplitViewController extends UIView {
+  static override properties = {
+    ...UIView.properties,
+    splitStyle: { attribute: 'split-style' },
+    preferredDisplayMode: { attribute: 'preferred-display-mode' },
+    preferredSplitBehavior: { attribute: 'preferred-split-behavior' },
+    primaryBackgroundStyle: { attribute: 'primary-background-style' },
+    preferredPrimaryColumnWidth: { type: Number, attribute: 'preferred-primary-column-width' },
+    preferredSupplementaryColumnWidth: { type: Number, attribute: 'preferred-supplementary-column-width' },
+    displayModeButtonVisibility: { attribute: 'display-mode-button-visibility' },
+    primaryEdge: { attribute: 'primary-edge' },
+    presentsWithGesture: { type: Boolean, attribute: 'presents-with-gesture', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    displayMode: { state: true },
+  };
+  splitStyle: UISplitViewControllerStyle = 'doubleColumn';
+  preferredDisplayMode: UISplitViewControllerDisplayMode = 'automatic';
+  preferredSplitBehavior: UISplitViewControllerSplitBehavior = 'automatic';
+  primaryBackgroundStyle: 'none' | 'sidebar' = 'sidebar';
+  preferredPrimaryColumnWidth: number | null = null;
+  preferredSupplementaryColumnWidth: number | null = null;
+  displayModeButtonVisibility: 'automatic' | 'never' | 'always' = 'automatic';
+  primaryEdge: 'leading' | 'trailing' = 'leading';
+  presentsWithGesture = true;
+  /** Current UISplitViewController.displayMode */
+  displayMode: UISplitViewControllerDisplayMode = 'automatic';
+
+  get isCollapsed() { return this.traitCollection.horizontalSizeClass === 'compact'; }
+
+  /** UISplitViewController.splitBehavior resolved for .automatic (tile in landscape on large iPads). */
+  get splitBehavior(): Exclude<UISplitViewControllerSplitBehavior, 'automatic'> {
+    if (this.preferredSplitBehavior !== 'automatic') return this.preferredSplitBehavior;
+    const w = this.getBoundingClientRect().width || 1024;
+    return w >= 1000 ? 'tile' : this.splitStyle === 'tripleColumn' ? 'displace' : 'overlay';
+  }
+
+  private resolvedDisplayMode(): UISplitViewControllerDisplayMode {
+    if (this.displayMode !== 'automatic') return this.displayMode;
+    if (this.preferredDisplayMode !== 'automatic') return this.preferredDisplayMode;
+    const behavior = this.splitBehavior;
+    if (this.splitStyle === 'tripleColumn') return behavior === 'tile' ? 'twoBesideSecondary' : behavior === 'displace' ? 'twoDisplaceSecondary' : 'oneBesideSecondary';
+    return behavior === 'tile' ? 'oneBesideSecondary' : 'secondaryOnly';
+  }
+
+  /** -[UISplitViewController showColumn:] */
+  showColumn(column: 'primary' | 'supplementary' | 'secondary') {
+    this.displayMode = column === 'secondary' ? 'secondaryOnly'
+      : column === 'primary' ? (this.splitStyle === 'tripleColumn' ? 'twoBesideSecondary' : 'oneBesideSecondary') : 'oneBesideSecondary';
+    this.dispatchEvent(new CustomEvent('willChangeToDisplayMode', { bubbles: true, composed: true, detail: { displayMode: this.displayMode } }));
+  }
+  /** -[UISplitViewController hideColumn:] */
+  hideColumn(column: 'primary' | 'supplementary') {
+    this.displayMode = column === 'primary' && this.splitStyle === 'tripleColumn' ? 'oneBesideSecondary' : 'secondaryOnly';
+    this.dispatchEvent(new CustomEvent('willChangeToDisplayMode', { bubbles: true, composed: true, detail: { displayMode: this.displayMode } }));
+  }
+
+  private toggle = () => {
+    const mode = this.resolvedDisplayMode();
+    if (mode === 'secondaryOnly') this.showColumn('primary');
+    else this.hideColumn('primary');
+  };
+
+  static override styles = [UIView.baseStyles, css`
+    :host { display: block; position: relative; height: 100%; overflow: hidden; }
+    .col { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+    .sep { position: absolute; top: 0; bottom: 0; width: var(--ui-hairline); background: var(--ui-color-opaque-separator); z-index: 3; }
+    .dim { position: absolute; inset: 0; background: rgba(0,0,0,0.1); z-index: 4; }
+    .overlay { z-index: 5; box-shadow: 0 0 40px rgba(0,0,0,0.15); }
+    ::slotted(*) { position: absolute !important; inset: 0; }
+  `];
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('displayModeButtonTapped', (e) => { e.stopPropagation(); this.toggle(); });
+  }
+
+  protected override traitCollectionDidChange(previous: UITraitCollection) {
+    if (previous.horizontalSizeClass !== this.traitCollection.horizontalSizeClass) {
+      this.dispatchEvent(new CustomEvent(this.isCollapsed ? 'didCollapse' : 'didExpand', { bubbles: true, composed: true }));
+    }
+    this.requestUpdate();
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    // Place the displayModeButtonItem (sidebar.left) in the leading bar of the first visible non-primary column.
+    const mode = this.resolvedDisplayMode();
+    const want = this.displayModeButtonVisibility !== 'never' && !this.isCollapsed;
+    const target = this.splitStyle === 'tripleColumn' && mode !== 'secondaryOnly' ? 'supplementary' : 'secondary';
+    for (const slot of ['primary', 'supplementary', 'secondary']) {
+      const el = this.querySelector(`:scope > [slot=${slot}]`) as (HTMLElement & { showsDisplayModeButton?: boolean }) | null;
+      if (el && 'showsDisplayModeButton' in el) el.showsDisplayModeButton = want && slot === target;
+    }
+  }
+
+  protected override render() {
+    if (this.isCollapsed) {
+      const hasCompact = !!this.querySelector(':scope > [slot=compact]');
+      return html`<div class="col" style="left:0;right:0"><slot name=${hasCompact ? 'compact' : 'primary'}></slot></div>`;
+    }
+    const idiom = this.traitCollection.metricIdiom;
+    const pw = this.preferredPrimaryColumnWidth ?? metric('sidebarWidth', idiom);
+    const sw = this.preferredSupplementaryColumnWidth ?? 320;
+    const mode = this.resolvedDisplayMode();
+    const triple = this.splitStyle === 'tripleColumn';
+    const showPrimary = mode !== 'secondaryOnly' && !(triple && mode === 'oneBesideSecondary') && !(triple && mode === 'oneOverSecondary');
+    const showSupp = triple && mode !== 'secondaryOnly';
+    const overlay = mode === 'oneOverSecondary' || mode === 'twoOverSecondary';
+    const displace = mode === 'twoDisplaceSecondary';
+    const { easing, duration } = springEasing(systemTransitions.navigationPush);
+    const t = `transform ${duration}ms ${easing}, left ${duration}ms ${easing}, right ${duration}ms ${easing}`;
+    const sidebarBg = this.primaryBackgroundStyle === 'sidebar' ? 'var(--ui-color-secondary-system-background)' : 'var(--ui-color-system-background)';
+    const primaryLeft = showPrimary ? 0 : -pw;
+    const suppLeft = showSupp ? (showPrimary && !overlay ? pw : 0) : -sw;
+    // tile: secondary starts after visible columns; overlay: columns float above; displace: secondary keeps its width and is pushed aside.
+    const secondaryLeft = overlay ? 0 : (showPrimary ? pw : 0) + (showSupp ? sw : 0);
+    return html`
+      <div class="col ${overlay ? 'overlay' : ''}" part="primary" style="left:${primaryLeft}px;width:${pw}px;background:${sidebarBg};transition:${t};z-index:${overlay ? 6 : 1}"><slot name="primary"></slot></div>
+      ${triple ? html`<div class="col ${overlay && mode === 'twoOverSecondary' ? 'overlay' : ''}" part="supplementary" style="left:${suppLeft}px;width:${sw}px;transition:${t};z-index:${overlay ? 5 : 1}"><slot name="supplementary"></slot></div>` : nothing}
+      <div class="col" part="secondary" style="left:${secondaryLeft}px;right:${displace ? -pw : 0}px;transition:${t}"><slot name="secondary"></slot></div>
+      ${!overlay && showPrimary ? html`<div class="sep" style="left:${pw}px"></div>` : nothing}
+      ${!overlay && showSupp ? html`<div class="sep" style="left:${suppLeft + sw}px"></div>` : nothing}
+      ${overlay ? html`<div class="dim" @click=${() => this.hideColumn('primary')}></div>` : nothing}`;
+  }
+}
+define('ui-split-view-controller', UISplitViewController);
+declare global { interface HTMLElementTagNameMap { 'ui-split-view-controller': UISplitViewController } }

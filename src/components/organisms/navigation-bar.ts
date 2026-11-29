@@ -77,7 +77,7 @@ export class UINavigationBar extends UIView {
     .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }
     .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: 100%; position: relative; z-index: 1; min-width: 0; }
     .trailing { margin-inline-start: auto; }
-    .title { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; justify-content: center;
+    .title { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
     .title > * { pointer-events: auto; }
     .title span { overflow: hidden; text-overflow: ellipsis; }
@@ -112,7 +112,8 @@ export class UINavigationBar extends UIView {
   protected override render() {
     const large = this.showsLargeTitle;
     const p = Math.min(1, Math.max(0, this.collapseProgress));
-    const edge = this.atScrollEdge && (large || this.scrollEdgeAppearance !== null);
+    // iOS 15+: every navigation bar uses scrollEdgeAppearance (transparent by default) at the scroll edge.
+    const edge = this.atScrollEdge;
     const appearance = edge ? (this.scrollEdgeAppearance ?? 'transparent') : this.appearance;
     const { bg, shadow } = this.backgroundFor(appearance);
     const backTitle = this.backButtonDisplayMode === 'minimal' ? '' : this.backButtonDisplayMode === 'generic' ? 'Back' : this.backButtonTitle;

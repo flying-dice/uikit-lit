@@ -8,7 +8,7 @@
  *  - traitCollectionDidChange(previous) / layoutSubviews() hooks
  */
 import { LitElement, css, type PropertyValues, type CSSResultGroup } from 'lit';
-import { ContextConsumer, ContextProvider } from '@lit/context';
+import { ContextConsumer, ContextProvider, ContextRoot } from '@lit/context';
 import {
   UITraitCollection, traitEnvironmentContext, rootTraitEnvironment,
   type TraitEnvironment, type UITraitValues, type UIUserInterfaceStyle,
@@ -28,6 +28,9 @@ let rootInstalled = false;
 export function installRootTraitStylesheet(defaults: Partial<UITraitValues> = {}) {
   if (typeof document === 'undefined' || rootInstalled) return;
   rootInstalled = true;
+  // Replays context requests made before their provider upgraded (custom elements upgrade in
+  // definition order, so a cell can connect before its collection view / window is defined).
+  new ContextRoot().attach(document.documentElement);
   const light = new UITraitCollection({ ...defaults, userInterfaceStyle: 'light' });
   const dark = new UITraitCollection({ ...defaults, userInterfaceStyle: 'dark' });
   const decl = (tc: UITraitCollection) =>
@@ -92,6 +95,22 @@ export class UIView extends LitElement {
     if (!this.parentEnvironment) this.recomputeTraits();
   }
 
+  private _strippingTitle = false;
+  /**
+   * UIKit's `title` (UIViewController, UIButton.Configuration, UINavigationItem…) collides
+   * with HTMLElement.title, which browsers show as a hover tooltip. When a component declares
+   * a reactive `title`, the attribute is read once and then removed so no tooltip appears.
+   */
+  override attributeChangedCallback(name: string, old: string | null, value: string | null) {
+    if (name === 'title' && this._strippingTitle) return;
+    super.attributeChangedCallback(name, old, value);
+    if (name === 'title' && value !== null && (this.constructor as typeof UIView).elementProperties.has('title')) {
+      this._strippingTitle = true;
+      this.removeAttribute('title');
+      this._strippingTitle = false;
+    }
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
     this._corners?.detach();
@@ -110,12 +129,14 @@ export class UIView extends LitElement {
       traitCollection: rootTraitEnvironment.traitCollection.modifyingTraits({ userInterfaceStyle: systemPrefersDark() ? 'dark' : 'light' }),
     };
     const tc = parent.traitCollection.modifyingTraits(this.ownTraitOverrides());
-    const tint = this.tintColor ? cssColor(this.tintColor) : parent.tintColor;
+    // A tint of "tint" / var(--ui-tint) means "inherit" — declaring it would create a cyclic custom property.
+    const own = this.tintColor ? cssColor(this.tintColor) : null;
+    const tint = own && own !== 'var(--ui-tint)' ? own : parent.tintColor;
     const mode = this.tintAdjustmentMode === 'automatic' ? parent.tintAdjustmentMode : this.tintAdjustmentMode;
     const previous = this.traitCollection;
     const appearanceChanged = this.isTraitRoot || tc.hasDifferentResolvedAppearance(parent.traitCollection);
     if (appearanceChanged) applyTraitVariables(this, tc);
-    if (appearanceChanged || this.tintColor || this.tintAdjustmentMode !== 'automatic') {
+    if (appearanceChanged || (own && own !== 'var(--ui-tint)') || this.tintAdjustmentMode !== 'automatic') {
       this.style.setProperty('--ui-tint', mode === 'dimmed' ? 'var(--ui-color-system-gray)' : (tint ?? 'var(--ui-color-system-blue)'));
     }
     this._env = { traitCollection: tc, tintColor: tint, tintAdjustmentMode: mode };

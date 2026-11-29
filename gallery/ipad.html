@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="module" src="/src/index.ts"></script>
+<style>body{margin:0;padding:40px;background:#888}</style></head>
+<body>
+<ui-window device="iPad Pro 11-inch (M4)" orientation="landscape" id="w">
+  <ui-split-view-controller split-style="doubleColumn">
+    <ui-navigation-controller slot="primary" prefers-large-titles>
+      <ui-view-controller title="Settings" view-background-color="secondarySystemBackground">
+        <ui-search-bar slot="search"></ui-search-bar>
+        <ui-collection-view list-appearance="sidebar" scrolls="false">
+          <ui-list-section>
+            <ui-collection-view-list-cell text="Wi-Fi" image="wifi" accessories="label:Home"></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Bluetooth" image="bell.fill" accessories="label:On"></ui-collection-view-list-cell>
+          </ui-list-section>
+          <ui-list-section header="General" collapsible>
+            <ui-collection-view-list-cell text="General" image="gear" selected></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Accessibility" image="person.crop.circle"></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Photos" image="photo"></ui-collection-view-list-cell>
+          </ui-list-section>
+        </ui-collection-view>
+      </ui-view-controller>
+    </ui-navigation-controller>
+    <ui-navigation-controller slot="secondary">
+      <ui-view-controller title="General" view-background-color="systemGroupedBackground">
+        <ui-bar-button-item slot="trailing-items" system-item="add"></ui-bar-button-item>
+        <ui-collection-view list-appearance="insetGrouped" scrolls="false">
+          <ui-list-section>
+            <ui-collection-view-list-cell text="About" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Software Update" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+          </ui-list-section>
+          <ui-list-section header="Storage" footer="Manage storage used by apps and system data on this iPad.">
+            <ui-collection-view-list-cell configuration="valueCell" text="iPad Storage" secondary-text="128 GB" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Background App Refresh" image="arrow.clockwise" accessories="disclosureIndicator"></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Date &amp; Time" image="clock" accessories="checkmark"></ui-collection-view-list-cell>
+          </ui-list-section>
+          <ui-list-section header="Controls">
+            <ui-collection-view-list-cell text="Airplane Mode"><ui-switch slot="accessory" on></ui-switch></ui-collection-view-list-cell>
+            <ui-collection-view-list-cell text="Volume"><ui-slider slot="accessory" value="0.6" style="width:220px"></ui-slider></ui-collection-view-list-cell>
+          </ui-list-section>
+          <div style="padding:20px 40px;display:flex;gap:12px;flex-wrap:wrap">
+            <ui-button configuration="filled" title="Filled" button-size="large"></ui-button>
+            <ui-button configuration="tinted" title="Tinted" button-size="large"></ui-button>
+            <ui-segmented-control items="Day,Week,Month" selected-segment-index="0" style="width:300px"></ui-segmented-control>
+          </div>
+        </ui-collection-view>
+      </ui-view-controller>
+    </ui-navigation-controller>
+  </ui-split-view-controller>
+</ui-window>
+</body></html>

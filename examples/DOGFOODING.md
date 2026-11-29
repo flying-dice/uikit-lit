@@ -152,6 +152,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 158 | attachment.bounds = CGRect(x: 0, y: (font.capHeight - size.height) / 2, width:, height:) (IssueRow's inline avatar at accessibility sizes) | bounds was a flat { x, y, width, height }; only the text view used its size, and nothing used its y | NSTextAttachment.bounds is a CGRect; text views, labels and list content size the image from it and raise it by origin.y, as UIKit does |
 | 159 | navigationController.popToViewController(home, animated:) (⌘0–⌘3 pop to Project Home, then push) | Only popViewController and popToRootViewController | popToViewController(_:animated:) pops the controllers above it (the top one animates) and returns them |
 | 160 | cell.traitCollection read in a cell registration (IssueRow switches its layout at accessibility sizes) | A dequeued cell wasn't in the hierarchy yet, so its handler saw default traits and the AX5 layout never switched | Dequeued cells and supplementary views take the collection view's traits before their handler runs, as in UIKit |
+| 161 | content.textProperties.font = UIFont.preferredFont(forTextStyle: .body) in a wrapping row at AX5 (the Backlog's issue titles) | The wrapped-line pitch came from the font object's metrics at the size it was created (22 pt), while the text drew at AX5's 53 pt through the Dynamic Type variable, so lines overlapped | A text-style font's line pitch follows the view's content size category, as its drawn size does |
 
 ## Open gaps
 

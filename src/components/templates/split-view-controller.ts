@@ -14,7 +14,7 @@
  * Events: willChangeToDisplayMode { displayMode }, didCollapse, didExpand.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
@@ -28,6 +28,7 @@ export type UISplitViewControllerDisplayMode =
 export type UISplitViewControllerSplitBehavior = 'automatic' | 'tile' | 'overlay' | 'displace';
 
 export class UISplitViewController extends UIView {
+  static [uikitKind]: UIKitKind = 'splitViewController';
   static override properties = {
     ...UIView.properties,
     splitStyle: { attribute: 'split-style' },
@@ -82,7 +83,7 @@ export class UISplitViewController extends UIView {
    * root of its navigation controller, if it has one).
    */
   showDetailViewController(vc: UIViewController, animated = true) {
-    const nav = (slot: string) => this.querySelector<UINavigationController>(`:scope > ui-navigation-controller[slot=${slot}]`);
+    const nav = (slot: string) => ([...this.children].find((c) => isKind(c, 'navigationController') && c.slot === slot) as UINavigationController | undefined) ?? null;
     if (this.isCollapsed) {
       const stack = nav('compact') ?? nav('primary');
       if (stack) { void stack.pushViewController(vc, animated); return; }

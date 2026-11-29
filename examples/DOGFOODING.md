@@ -73,6 +73,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 63 | `layout.register(GroupedBackgroundView.self, forDecorationViewOfKind:)` with a `UICollectionReusableView` subclass | No reusable view class; every decoration drew a built-in shape, inset from the collection view edge | `UICollectionReusableView`; registered decoration views drawn per section, inset from the content-insets reference |
 | 64 | `label.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: …)` with `adjustsFontForContentSizeCategory = true` | No such property; a scaled font kept the size of the traits it was made with | The property on labels and text fields; scaled fonts re-scale for the view's content size category |
 | 65 | `private let searchController = UISearchController(…)` on a view controller subclass | `UIViewController.searchController` was public storage for the navigation item, so a subclass couldn't declare its own | Stored internally; `navigationItem.searchController` is the API, as in UIKit |
+| 66 | Every screen a `UIViewController` subclass; `ProjectsNavigationController: UINavigationController` as a group's managing navigation controller | Containers were found by tag name, so subclasses (own tags) weren't: no managing stack, `navigationController` null, every stacked controller painted | An inherited static kind marker for lookups (`isKind`, `closestKind`) and role attributes for slot rules; list cell subclasses found by `instanceof` |
 
 ## Open gaps
 

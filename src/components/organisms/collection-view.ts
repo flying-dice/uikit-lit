@@ -22,7 +22,7 @@ import { listInsetForWidth } from '../../tokens/metrics.js';
 import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
-import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
+import { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
 import { beginDrag, dragHostFor, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
 import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutEnvironment, type UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
@@ -214,7 +214,8 @@ export class UICollectionView extends UIView {
 
   /** Cells that belong to this collection view (not to one nested inside it). */
   get cells(): UICollectionViewListCell[] {
-    return [...this.querySelectorAll<UICollectionViewListCell>('ui-collection-view-list-cell')].filter((c) => c.closest('ui-collection-view') === this);
+    // instanceof, not the tag: a UICollectionViewListCell subclass has its own tag name.
+    return [...this.querySelectorAll('*')].filter((c): c is UICollectionViewListCell => c instanceof UICollectionViewListCell && c.closest('ui-collection-view') === this);
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }

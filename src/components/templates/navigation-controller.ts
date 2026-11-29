@@ -9,12 +9,13 @@
  * moves 30% and dims, bars cross-fade (timing: systemTransitions.navigationPush).
  */
 import { html, css, type PropertyValues } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { UIViewController } from './view-controller.js';
 import { UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController, presentingController, presentationControllerFor, syncModality, type UIPresentationController, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle } from './presentation-controller.js';
 
 export class UINavigationController extends UIView {
+  static [uikitKind]: UIKitKind = 'navigationController';
   static override properties = {
     ...UIView.properties,
     prefersLargeTitles: { type: Boolean, attribute: 'prefers-large-titles' },
@@ -80,11 +81,12 @@ export class UINavigationController extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; overflow: hidden; height: 100%; }
-    ::slotted(ui-view-controller) { display: none; }
-    ::slotted(ui-view-controller[data-visible]) { display: block; }
+    ::slotted([view-controller]) { display: none; }
+    ::slotted([view-controller][data-visible]) { display: block; }
   `];
 
   override connectedCallback() {
+    this.toggleAttribute('navigation-controller', true);
     super.connectedCallback();
     if (!this.#didLoadView) { this.#didLoadView = true; this.viewDidLoad(); }
     this.mo = new MutationObserver(() => { if (!this.transitioning) this.configureChildren(); });

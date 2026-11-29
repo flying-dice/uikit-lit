@@ -407,6 +407,26 @@ export function closestComposed<E extends Element = HTMLElement>(from: Element, 
   return null;
 }
 
+/**
+ * The kind of container a UIView class is, as a static symbol so subclasses inherit it (a subclass defined as
+ * `define('projects-root-tab-bar-controller', …)` has its own tag name, so tag selectors can't find it), and so it
+ * is known before the element connects.
+ */
+export const uikitKind = Symbol.for('uikit-lit.kind');
+export type UIKitKind = 'viewController' | 'navigationController' | 'tabBarController' | 'splitViewController';
+/** Whether an element is a view controller, navigation controller, … (or a subclass of one). */
+export function isKind(el: Element | null | undefined, kind: UIKitKind): boolean {
+  return !!el && (el.constructor as { [uikitKind]?: UIKitKind })[uikitKind] === kind;
+}
+/** The nearest ancestor of a kind (across shadow roots), e.g. a view controller's navigation controller. */
+export function closestKind<E extends Element>(from: Element, kind: UIKitKind): E | null {
+  for (let el: Element | null = from.parentElement ?? ((from.getRootNode() as ShadowRoot).host ?? null); el;
+    el = el.parentElement ?? (el.getRootNode() instanceof ShadowRoot ? (el.getRootNode() as ShadowRoot).host : null)) {
+    if (isKind(el, kind)) return el as E;
+  }
+  return null;
+}
+
 export function define(name: string, ctor: CustomElementConstructor) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }

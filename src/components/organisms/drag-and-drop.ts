@@ -16,7 +16,7 @@
  * the source cell collapses and a gap opens where the item will land. A diffable data source's reorderingHandlers
  * reorder within one collection view without a drop delegate.
  */
-import { closestComposed } from '../../foundation/view.js';
+import { closestComposed, closestKind } from '../../foundation/view.js';
 import type { UICollectionView } from './collection-view.js';
 import { cssColor } from '../../foundation/color.js';
 import { IndexPath, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
@@ -301,7 +301,7 @@ class DragController {
     cancelAnimationFrame(this.scrollTimer);
     const cv = this.dest?.cv;
     if (!cv) return;
-    const scroller = (cv.scrollHeight > cv.clientHeight + 1 ? cv : (cv.closest('ui-view-controller') as HTMLElement & { contentScrollView?: HTMLElement } | null)?.contentScrollView) ?? null;
+    const scroller = (cv.scrollHeight > cv.clientHeight + 1 ? cv : (closestKind(cv, 'viewController') as HTMLElement & { contentScrollView?: HTMLElement } | null)?.contentScrollView) ?? null;
     if (!scroller) return;
     const r = scroller.getBoundingClientRect();
     const speed = y < r.top + 48 ? -8 : y > r.bottom - 48 ? 8 : 0;

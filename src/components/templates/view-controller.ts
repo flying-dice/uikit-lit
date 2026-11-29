@@ -15,7 +15,7 @@
  * collapse and scroll-edge appearance, like UIKit.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, closestKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
@@ -35,6 +35,7 @@ import type { UISearchController } from './search-controller.js';
 export interface UIContentUnavailableConfigurationState { traitCollection: UITraitCollection; searchText: string | null }
 
 export class UIViewController extends UIView {
+  static [uikitKind]: UIKitKind = 'viewController';
   static override properties = {
     ...UIView.properties,
     title: {},
@@ -133,6 +134,8 @@ export class UIViewController extends UIView {
   viewDidLoad(): void {}
 
   override connectedCallback() {
+    // The role attribute the containers' slot rules match (a subclass has its own tag name).
+    this.toggleAttribute('view-controller', true);
     super.connectedCallback();
     if (!this.didLoadView) { this.didLoadView = true; this.viewDidLoad(); this.setNeedsUpdateContentUnavailableConfiguration(); }
   }
@@ -294,11 +297,11 @@ export class UIViewController extends UIView {
   get view(): this { return this; }
 
   /** The nearest ancestor navigation controller (UIViewController.navigationController). */
-  get navigationController(): UINavigationController | null { return this.closest('ui-navigation-controller'); }
+  get navigationController(): UINavigationController | null { return closestKind(this, 'navigationController'); }
   /** The nearest ancestor split view controller (UIViewController.splitViewController). */
-  get splitViewController(): UISplitViewController | null { return this.closest('ui-split-view-controller'); }
+  get splitViewController(): UISplitViewController | null { return closestKind(this, 'splitViewController'); }
   /** The nearest ancestor tab bar controller (UIViewController.tabBarController). */
-  get tabBarController(): UITabBarController | null { return this.closest('ui-tab-bar-controller'); }
+  get tabBarController(): UITabBarController | null { return closestKind(this, 'tabBarController'); }
 
   get showsLargeTitle() {
     const m = this.largeTitleDisplayMode;

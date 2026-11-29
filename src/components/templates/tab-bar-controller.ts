@@ -27,7 +27,7 @@
  * Events: didSelectTab { identifier, tab }.
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { UIView, define, closestKind, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
@@ -104,7 +104,7 @@ export class UITab extends UIView {
   /** UITab.parent */
   get parentGroup(): UITabGroup | null { return this.parentElement instanceof UITabGroup ? this.parentElement : null; }
   /** UITab.tabBarController */
-  get tabBarController(): UITabBarController | null { return this.closest('ui-tab-bar-controller'); }
+  get tabBarController(): UITabBarController | null { return closestKind(this, 'tabBarController'); }
   /** In a group with a managing navigation controller, the tab's view controller is shown on that stack. */
   get isManaged(): boolean { return !!this.parentGroup?.managingNavigationController; }
 
@@ -173,7 +173,7 @@ export class UITabGroup extends UITab {
   }
   /** UITabGroup.managingNavigationController: one stack for the whole group (a <ui-navigation-controller> child). */
   get managingNavigationController(): UINavigationController | null {
-    return this.querySelector(':scope > ui-navigation-controller');
+    return ([...this.children].find((c) => isKind(c, 'navigationController')) as UINavigationController | undefined) ?? null;
   }
   set managingNavigationController(nav: UINavigationController | null) {
     const old = this.managingNavigationController;
@@ -189,14 +189,14 @@ export class UITabGroup extends UITab {
   override get viewController(): HTMLElement | null {
     const provided = super.viewController;
     if (provided) return provided;
-    this.#markupRoot ??= this.managingNavigationController?.querySelector(':scope > ui-view-controller') as HTMLElement | null ?? null;
+    this.#markupRoot ??= ([...(this.managingNavigationController?.children ?? [])].find((c) => isKind(c, 'viewController')) as HTMLElement | undefined) ?? null;
     return this.#markupRoot;
   }
   #markupRoot: HTMLElement | null = null;
   static override styles = [UIView.baseStyles, css`
     :host { display: contents; }
-    ::slotted(ui-navigation-controller) { position: absolute; inset: 0; display: none; }
-    ::slotted(ui-navigation-controller[data-selected]) { display: block; }
+    ::slotted([navigation-controller]) { position: absolute; inset: 0; display: none; }
+    ::slotted([navigation-controller][data-selected]) { display: block; }
   `];
 }
 define('ui-tab-group', UITabGroup);
@@ -327,6 +327,7 @@ export interface UITabBarControllerDelegate {
 type Appearing = HTMLElement & { viewWillAppear?(a: boolean): void; viewDidAppear?(a: boolean): void; viewWillDisappear?(a: boolean): void; viewDidDisappear?(a: boolean): void };
 
 export class UITabBarController extends UIView {
+  static [uikitKind]: UIKitKind = 'tabBarController';
   static override properties = {
     ...UIView.properties,
     mode: {},

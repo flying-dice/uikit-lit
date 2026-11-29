@@ -15,6 +15,8 @@ import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { UIAction, UIMenu, UIContextMenuConfiguration } from '../../foundation/menu.js';
 import type { NSAttributedString, NSAttributes, NSRange, NSTextAttachment } from '../../foundation/attributed-string.js';
+import { UIEditMenuConfiguration, UIEditMenuInteraction } from '../../foundation/edit-menu-interaction.js';
+import type { UIMenuElement } from '../../foundation/menu.js';
 import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
@@ -42,6 +44,12 @@ export interface UITextViewDelegate {
   primaryActionFor?(textView: UITextView, textItem: UITextItem, defaultAction: UIAction): UIAction | null;
   /** textView(_:menuConfigurationFor:defaultMenu:) — the menu (and preview) for a long-pressed or right-clicked link; null: none. */
   menuConfigurationFor?(textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null;
+  /**
+   * textView(_:editMenuForTextIn:suggestedActions:) — the edit menu for a secondary click (or long press) in the text:
+   * `UIMenu({ children: [...suggestedActions, more] })`; null shows the suggested actions. Without this method the
+   * browser's own menu appears.
+   */
+  editMenuForTextIn?(textView: UITextView, range: NSRange, suggestedActions: UIMenuElement[]): UIMenu | null;
 }
 
 /** UITextPosition: a place in a text input's text (here, a UTF-16 offset). */
@@ -122,6 +130,108 @@ export class UITextView extends UIView {
   get beginningOfDocument(): UITextPosition { return new UITextPosition(0); }
   /** UITextInput.endOfDocument */
   get endOfDocument(): UITextPosition { return new UITextPosition(this.text.length); }
+  /** position(from:offset:) — null outside the text. */
+  position(from: UITextPosition, options: { offset: number }): UITextPosition | null {
+    const offset = from.offset + options.offset;
+    return offset < 0 || offset > this.text.length ? null : new UITextPosition(offset);
+  }
+  /** offset(from:to:) */
+  offset(from: UITextPosition, options: { to: UITextPosition }): number { return options.to.offset - from.offset; }
+  /**
+   * replace(_:withText:) — replaces a range as typing would, so the text's undo records it. Like UIKit, it doesn't call
+   * textViewDidChange (callers that need it call it).
+   */
+  replace(range: UITextRange, options: { withText: string }) {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (!ta) {
+      this.text = this.text.slice(0, range.start.offset) + options.withText + this.text.slice(range.end.offset);
+      return;
+    }
+    this.#replacing = true;
+    try {
+      ta.focus();
+      ta.setSelectionRange(range.start.offset, range.end.offset);
+      // execCommand keeps the textarea's own undo stack (⌘Z undoes the insertion); setRangeText where it's unavailable.
+      if (!document.execCommand('insertText', false, options.withText)) {
+        ta.setRangeText(options.withText, range.start.offset, range.end.offset, 'end');
+      }
+      this.text = ta.value;
+      this.autoSize();
+    } finally { this.#replacing = false; }
+  }
+  #replacing = false;
+
+  // ── Standard edit actions (UIResponderStandardEditActions) ──
+  /** The selected range now (a secondary click can move the selection before the menu opens). */
+  get selectedRange(): NSRange {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (ta) return { location: ta.selectionStart, length: ta.selectionEnd - ta.selectionStart };
+    const root = this.renderRoot as ShadowRoot & { getSelection?: () => Selection | null };
+    const selected = (root.getSelection?.() ?? document.getSelection())?.toString() ?? '';
+    const location = selected ? this.#plainText.indexOf(selected) : -1;
+    return location < 0 ? { location: 0, length: 0 } : { location, length: selected.length };
+  }
+  get #plainText(): string { return this.attributedText?.string ?? this.text; }
+  /** copy(_:) */
+  copy(_sender: unknown) {
+    const r = this.selectedRange;
+    if (r.length) UIPasteboard.general.string = this.#plainText.slice(r.location, r.location + r.length);
+  }
+  /** cut(_:) */
+  cut(sender: unknown) {
+    const r = this.selectedRange;
+    if (!r.length || !this.isEditable) return;
+    this.copy(sender);
+    this.replace(new UITextRange(new UITextPosition(r.location), new UITextPosition(r.location + r.length)), { withText: '' });
+    this.delegate?.textViewDidChange?.(this);
+  }
+  /** paste(_:) — the system clipboard when the page may read it, else the app's pasteboard. */
+  paste(_sender: unknown) {
+    if (!this.isEditable) return;
+    const r = this.selectedRange;
+    const insert = (text: string | null) => {
+      if (!text) return;
+      this.replace(new UITextRange(new UITextPosition(r.location), new UITextPosition(r.location + r.length)), { withText: text });
+      this.delegate?.textViewDidChange?.(this);
+    };
+    const fallback = UIPasteboard.general.string;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) navigator.clipboard.readText().then(insert, () => insert(fallback));
+    else insert(fallback);
+  }
+  /** selectAll(_:) */
+  selectAll(_sender: unknown) {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (ta) { ta.focus(); ta.select(); return; }
+    const text = this.renderRoot?.querySelector('.text');
+    if (text) document.getSelection()?.selectAllChildren(text);
+  }
+
+  // ── Edit menu (UIEditMenuInteraction) ──
+  #editMenuRange: NSRange = { location: 0, length: 0 };
+  #editMenu = new UIEditMenuInteraction({
+    menuFor: (_interaction, _configuration, suggested) => this.delegate?.editMenuForTextIn?.(this, this.#editMenuRange, suggested) ?? null,
+  });
+  /** The standard actions for a range: Cut, Copy, Paste, Select All, as they apply. */
+  #suggestedActions(range: NSRange): UIMenuElement[] {
+    const actions: UIMenuElement[] = [];
+    if (this.isEditable && range.length) actions.push(new UIAction({ title: 'Cut', image: 'scissors', handler: () => this.cut(null) }));
+    if (range.length) actions.push(new UIAction({ title: 'Copy', image: 'document.on.document', handler: () => this.copy(null) }));
+    if (this.isEditable) actions.push(new UIAction({ title: 'Paste', image: 'document.on.clipboard', handler: () => this.paste(null) }));
+    if (range.length < this.#plainText.length) actions.push(new UIAction({ title: 'Select All', handler: () => this.selectAll(null) }));
+    return actions;
+  }
+  /** A secondary click (or long press) in the text: the delegate's edit menu, at the pointer. */
+  #onContextMenu = (e: MouseEvent) => {
+    if (!this.delegate?.editMenuForTextIn || (e.target as Element | null)?.closest?.('a')) return;
+    e.preventDefault();
+    if (!this.#editMenu.view) this.addInteraction(this.#editMenu);
+    this.#editMenuRange = this.selectedRange;
+    const r = this.getBoundingClientRect();
+    const k = r.width && this.offsetWidth ? r.width / this.offsetWidth : 1;
+    const point = { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+    this.#editMenu.presentEditMenu(UIEditMenuConfiguration.configuration(null, point), this.#suggestedActions(this.#editMenuRange));
+  };
+
   /** textRange(from:to:) — `textView.textRange(start, { to: end })`. */
   textRange(from: UITextPosition, options: { to: UITextPosition }): UITextRange | null {
     const length = this.text.length;
@@ -293,9 +403,10 @@ export class UITextView extends UIView {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
-        @input=${(e: Event) => { this.text = (e.target as HTMLTextAreaElement).value; this.autoSize(); this.delegate?.textViewDidChange?.(this); }}></textarea>`;
+        @contextmenu=${this.#onContextMenu}
+        @input=${(e: Event) => { this.text = (e.target as HTMLTextAreaElement).value; this.autoSize(); if (!this.#replacing) this.delegate?.textViewDidChange?.(this); }}></textarea>`;
     }
-    return html`<div class="text ${this.isSelectable ? '' : 'unselectable'}" part="text" style="${base};${padding}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text || nothing}</div>`;
+    return html`<div class="text ${this.isSelectable ? '' : 'unselectable'}" part="text" style="${base};${padding}" @contextmenu=${this.#onContextMenu}>${this.attributedText ? this.renderAttributed(this.attributedText) : this.text || nothing}</div>`;
   }
 }
 define('ui-text-view', UITextView);

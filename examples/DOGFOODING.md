@@ -146,6 +146,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 152 | Dropping a page near a row's top edge in the Pages tree: the pointer lands in the gap the lifted row opened, and dropTarget asks indexPathForItem(at:) | The lifted cell left the collection view, so the gap answered nil and the drop was refused | While a cell is lifted, its index path's layout attributes are the gap where it will land, and indexPathForItem(at:) finds it there, as in UIKit |
 | 153 | A header-less first section in an inset-grouped list under a standard navigation bar (Issue Detail's title card) | The section spacer was dropped above every first section, so Issue Detail's title card sat 35 pt high against the Swift shot (it's flush only under a large title) | The 35 pt gap stays above a header-less first section unless the controller shows a large title |
 | 154 | columnView.scrollsToTop = status == centeredStatus (only the centred board column scrolls to top) | No scrollsToTop | UICollectionView.scrollsToTop exists for parity; the web has no status-bar tap, so it does nothing (documented) |
+| 155 | textView(_:editMenuForTextIn:suggestedActions:) adds Insert Issue Link ▸ to the editors' edit menus; position(from:offset:) and replace(_:withText:) insert the key | No edit menu, no UIEditMenuInteraction, and no position / replace on UITextView | UIEditMenuInteraction (UIEditMenuConfiguration, menuFor:suggestedActions:) and UIView.addInteraction; UITextView presents its delegate's menu on secondary click or long press, with Cut / Copy / Paste / Select All suggested and the selection read as the menu opens; replace keeps the textarea's undo |
 
 ## Open gaps
 
@@ -173,6 +174,9 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   leaves the background unblurred; the kit centres the preview, puts the menu below and blurs the screen as on iPhone.
 - **Pull-down menu material** (the Backlog's filter menu): more see-through than UIKit's; rows behind show through
   clearly.
+- **The horizontal edit-menu bar after a touch long-press** (the editors' Insert Issue Link ▸ on iPhone): UIKit shows
+  the edit menu as a horizontal bar above the selection for touch; the kit's `UIEditMenuInteraction` shows the vertical
+  menu at the pointer for both pointer and touch (the iPadOS / Mac secondary-click style).
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
 

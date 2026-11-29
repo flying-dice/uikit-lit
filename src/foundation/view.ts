@@ -58,6 +58,9 @@ function systemPrefersDark() {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** UIInteraction: an object a view hosts (UIEditMenuInteraction, …); addInteraction(_:) calls didMove(to:). */
+export interface UIInteraction { readonly view: HTMLElement | null; didMove?(view: HTMLElement | null): void }
+
 /** UIView.AutoresizingMask */
 export type UIViewAutoresizing = 'flexibleLeftMargin' | 'flexibleWidth' | 'flexibleRightMargin' | 'flexibleTopMargin' | 'flexibleHeight' | 'flexibleBottomMargin';
 
@@ -380,6 +383,23 @@ export class UIView extends LitElement {
     st.top = `${r.origin.y}px`;
     if (mask.includes('flexibleWidth')) { st.width = 'auto'; st.right = `${W - r.origin.x - r.size.width}px`; } else { st.width = `${r.size.width}px`; st.right = 'auto'; }
     if (mask.includes('flexibleHeight')) { st.height = 'auto'; st.bottom = `${H - r.origin.y - r.size.height}px`; } else { st.height = `${r.size.height}px`; st.bottom = 'auto'; }
+  }
+
+  #interactions: UIInteraction[] = [];
+  /** UIView.interactions */
+  get interactions(): UIInteraction[] { return [...this.#interactions]; }
+  /** addInteraction(_:) — the interaction's didMove(to:) gets this view. */
+  addInteraction(interaction: UIInteraction) {
+    if (this.#interactions.includes(interaction)) return;
+    this.#interactions.push(interaction);
+    interaction.didMove?.(this);
+  }
+  /** removeInteraction(_:) */
+  removeInteraction(interaction: UIInteraction) {
+    const index = this.#interactions.indexOf(interaction);
+    if (index < 0) return;
+    this.#interactions.splice(index, 1);
+    interaction.didMove?.(null);
   }
 
   /** sizeThatFits(_:): the size the view needs within `size` (the width is kept, the height fits the content). */

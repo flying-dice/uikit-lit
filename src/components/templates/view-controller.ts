@@ -163,6 +163,60 @@ export class UIViewController extends UIView {
   /** UIViewController.presentingViewController */
   get presentingViewController(): HTMLElement | null { return presentingController(this); }
 
+  // MARK: Child view-controller containment
+
+  #parent: UIViewController | null = null;
+  #children: UIViewController[] = [];
+  /** UIViewController.children */
+  get childViewControllers(): readonly UIViewController[] { return this.#children; }
+  /** UIViewController.parent */
+  get parentViewController(): UIViewController | null { return this.#parent; }
+  /** addChild(_:) — records the relationship (calls willMove(toParent:)); add the child's view yourself, then call didMove(toParent:). */
+  addChild(child: UIViewController) {
+    if (child.#parent === this) return;
+    child.removeFromParent();
+    child.willMove(this);
+    child.#parent = this;
+    this.#children.push(child);
+    child.setAttribute('child-view-controller', '');
+  }
+  /** removeFromParent() — call willMove(toParent: nil) and remove the child's view first, as in UIKit. */
+  removeFromParent() {
+    const p = this.#parent;
+    if (!p) return;
+    p.#children = p.#children.filter((c) => c !== this);
+    this.#parent = null;
+    this.removeAttribute('child-view-controller');
+    this.didMove(null);
+  }
+  /** willMove(toParent:) override point. */
+  willMove(_parent: UIViewController | null) {}
+  /** didMove(toParent:) override point. */
+  didMove(_parent: UIViewController | null) {}
+
+  /**
+   * transition(from:to:duration:options:animations:completion:) — swaps two children of this controller: `to`
+   * takes `from`'s place in the view hierarchy, with a cross-dissolve when `options` includes it. Appearance
+   * callbacks run on both.
+   */
+  async transition(from: UIViewController, to: UIViewController, duration: number, options: ('transitionCrossDissolve' | 'curveEaseInOut')[] = [], animations?: () => void, completion?: (finished: boolean) => void) {
+    if (from.#parent !== this || to.#parent !== this) throw new Error('transition(from:to:) requires both view controllers to be children of the receiver');
+    from.viewWillDisappear(true);
+    to.viewWillAppear(true);
+    from.after(to);
+    animations?.();
+    if (options.includes('transitionCrossDissolve') && duration > 0) {
+      const opts = { duration: duration * 1000, easing: 'ease-in-out' };
+      to.style.position = 'absolute'; to.style.inset = '0';
+      await Promise.all([to.animate([{ opacity: 0 }, { opacity: 1 }], opts).finished, from.animate([{ opacity: 1 }, { opacity: 0 }], opts).finished]);
+      to.style.position = ''; to.style.inset = '';
+    }
+    from.remove();
+    from.viewDidDisappear(true);
+    to.viewDidAppear(true);
+    completion?.(true);
+  }
+
   /** The nearest ancestor navigation controller (UIViewController.navigationController). */
   get navigationController(): UINavigationController | null { return this.closest('ui-navigation-controller'); }
   /** The nearest ancestor split view controller (UIViewController.splitViewController). */
@@ -192,13 +246,16 @@ export class UIViewController extends UIView {
     const largeH = 52;
     const progress = large ? Math.min(1, Math.max(0, this.contentOffsetY / largeH)) : 0;
     const hasSearch = !!this.querySelector(':scope > [slot=search]');
+    // A child view controller's safe area includes its parent's bars (UIKit propagates safeAreaInsets to children).
+    const child = this.hasAttribute('child-view-controller');
     const top = showBar
       ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
-      : 'var(--ui-safe-area-top, 0px)';
-    const bottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))' : 'var(--ui-safe-area-bottom, 0px)';
+      : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
+    const bottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))'
+      : child ? 'var(--_parent-content-bottom, var(--ui-safe-area-bottom, 0px))' : 'var(--ui-safe-area-bottom, 0px)';
     return html`
       <div class="scroller" part="content" @scroll=${this.onScroll}>
-        <div class="inset" style="padding-top:${top};padding-bottom:${bottom}">
+        <div class="inset" style="padding-top:${top};padding-bottom:${bottom}${child ? '' : `;--_parent-content-top:${top};--_parent-content-bottom:${bottom}`}">
           ${hasSearch && showBar ? html`<slot name="search"></slot>` : nothing}
           <slot></slot>
         </div>
@@ -221,9 +278,7 @@ export class UIViewController extends UIView {
   private renderContentUnavailable(top: string, bottom: string) {
     const c = this.contentUnavailable;
     if (!c) return nothing;
-    return html`<ui-content-unavailable-view class="unavailable" part="content-unavailable" style="top:${top};bottom:${bottom}"
-      .image=${c.image} .text=${c.text} .secondaryText=${c.secondaryText} .buttonTitle=${c.button.title} .buttonStyle=${c.button.style}
-      @buttonTapped=${(e: Event) => { e.stopPropagation(); const a = c.buttonProperties.primaryAction; a?.handler?.(a); }}></ui-content-unavailable-view>`;
+    return html`<ui-content-unavailable-view class="unavailable" part="content-unavailable" style="top:${top};bottom:${bottom}" .configuration=${c}></ui-content-unavailable-view>`;
   }
 }
 define('ui-view-controller', UIViewController);

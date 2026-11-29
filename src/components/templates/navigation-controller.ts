@@ -182,8 +182,11 @@ export class UINavigationController extends UIView {
     this.appeared = next;
   }
 
-  /** interactivePopGestureRecognizer: left-edge swipe. */
+  /** UINavigationController.interactivePopGestureRecognizer: the left-edge swipe that pops (disable it while editing). */
+  readonly interactivePopGestureRecognizer = { isEnabled: true };
+
   private onEdgeSwipe = (e: PointerEvent) => {
+    if (!this.interactivePopGestureRecognizer.isEnabled) return;
     const r = this.getBoundingClientRect();
     const rtl = this.traitCollection.isRTL;
     const edge = rtl ? r.right - e.clientX : e.clientX - r.left;

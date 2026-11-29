@@ -15,21 +15,18 @@ SR Search · SB sidebar · ALL app-wide.
 
 | Area | ✅ | 🟡 | ❌ | ⏸ |
 |---|---|---|---|---|
-| App, scenes, state | 2 | 1 | 0 | 3 |
-| Containers and presentation | 13 | 2 | 0 | 1 |
+| App, scenes, state | 3 | 0 | 0 | 3 |
+| Containers and presentation | 15 | 0 | 0 | 1 |
 | Bars and menus | 10 | 2 | 0 | 3 |
 | Collection views and cells | 18 | 2 | 0 | 1 |
-| Controls, text and services | 12 | 2 | 0 | 1 |
-| **Total** | **55** | **9** | **0** | **9** |
+| Controls, text and services | 13 | 1 | 0 | 1 |
+| **Total** | **59** | **5** | **0** | **9** |
 
 No ❌ rows remain: the four clusters that were missing (data source and layout; list interactions; text and input;
 view-controller plumbing) are all in the kit. The 🟡 rows left are smaller follow-ups:
-- `registerForTraitChanges` and `interactivePopGestureRecognizer.isEnabled`;
-- child view-controller containment API (`addChild`, `transition(from:to:)`);
 - `UISearchController` behaviour;
 - hierarchical section snapshots;
 - readable-content insets;
-- a collection view `backgroundView`;
 - font APIs on arbitrary content;
 - verifying `UIBarButtonItem(primaryAction:menu:)` long-press.
 
@@ -39,7 +36,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 |---|---|---|---|
 | `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ✅ | `UIKeyCommand({ title, input, modifierFlags, action })` with `inputEscape` / arrows, `discoverabilityTitle`, `isEnabled`, `wantsPriorityOverSystemBehavior`; `keyCommands` on views and controllers, routed through the key window's responder chain; holding ⌘ shows the shortcuts HUD |
 | `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ✅ | `UndoManager` per window (`undoManager` on every view and controller): `registerUndo(target, handler)`, `setActionName`, grouping by event or explicit, undo / redo stacks with names, `levelsOfUndo`; ⌘Z / ⇧⌘Z |
-| `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | 🟡 | `traitCollectionDidChange(previous)` exists on every view; add the iOS 17 registration API |
+| `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | ✅ | `view.registerForTraitChanges(['horizontalSizeClass'], (view, previous) => …)` on every view and view controller, `unregisterForTraitChanges` |
 | `UIMenuBuilder` main menu | ALL | ⏸ | §0 |
 | `UIWindowScene` state restoration, `NSUserActivity` | ALL | ⏸ | §0 |
 | Multiple scenes | ALL (iPad) | ⏸ | §0 |
@@ -55,7 +52,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `UISearchTab` | Search | ✅ | |
 | Sidebar delegate hooks (item tint, context menu), footer | SB | ✅ | `tabBarController.sidebar`: `delegate` (`itemFor` → image tint / accessories, `contextMenuConfigurationFor`, `sidebarVisibilityWillChange`), `isHidden`, `footerContentConfiguration` |
 | `UINavigationController` push / pop / large titles / toolbar / appearance callbacks | each tab, sheets | ✅ | Appearance callbacks added during dogfooding |
-| `interactivePopGestureRecognizer.isEnabled` | PG edit | 🟡 | Edge swipe always on; add a switch |
+| `interactivePopGestureRecognizer.isEnabled` | PG edit | ✅ | `navigationController.interactivePopGestureRecognizer.isEnabled = false` turns the edge swipe off |
 | `UIViewController.present(_:animated:)` / `dismiss(animated:)` | IE, PE, LP, MP, alerts | ✅ | `present(vc)` / `dismiss()` on view and navigation controllers, configured by `modalPresentationStyle`, `sheetPresentationController`, `popoverPresentationController`, `isModalInPresentation`. `presentedViewController` / `presentingViewController`. Sheets and popovers reset safe areas for their content |
 | `UISheetPresentationController` detents, grabber, selected detent | IE, PE, LP, MP | ✅ | `prefersScrollingExpandsWhenScrolledToEdge` to verify |
 | `modalPresentationStyle` `.pageSheet` / `.formSheet` | IE, PE, MP | ✅ | |
@@ -63,7 +60,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | `isModalInPresentation` | IE, PE | ✅ | |
 | `presentationControllerDidAttemptToDismiss(_:)` | IE, PE | ✅ | Sheets dispatch `didAttemptToDismiss` when a swipe or tap outside is blocked by `isModalInPresentation` |
 | `UIAlertController` `.alert` with text field, `preferredAction`; `.actionSheet` as a popover on iPad | ST, PT, ID, IE | ✅ | |
-| Child view-controller containment (reader ⇄ editor cross-dissolve) | PG | 🟡 | DOM append works; no `addChild` / `transition(from:to:)` API |
+| Child view-controller containment (reader ⇄ editor cross-dissolve) | PG | ✅ | `addChild`, `removeFromParent`, `willMove` / `didMove(toParent:)`, `childViewControllers` / `parentViewController` (`children` / `parent` collide with DOM names), `transition(from:to:duration:options:)` with cross-dissolve; children take the parent's bar insets |
 | `UIActivityViewController` | share, export | ⏸ | §0 |
 | `UISplitViewController` | — | ➖ | Not used by the design (D3). Present in the kit; the simulator's Settings uses it |
 
@@ -118,7 +115,7 @@ view-controller plumbing) are all in the kit. The 🟡 rows left are smaller fol
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
 | `UIContentUnavailableConfiguration` `.empty()` / `.search()` with button; `contentUnavailableConfiguration` on controllers | PL, RC, BL, BD, PT, PG, SR, ST, LP | ✅ | `UIContentUnavailableConfiguration.empty()` / `.search()` with image, text, secondary text, `button` (style) and `buttonProperties.primaryAction`; `contentUnavailableConfiguration` on view controllers overlays the content area |
-| `UIContentUnavailableView` as a collection view's `backgroundView` | BD | 🟡 | View exists; no `backgroundView` slot |
+| `UIContentUnavailableView` as a collection view's `backgroundView` | BD | ✅ | `collectionView.backgroundView = new UIContentUnavailableView(config)`; `UIContentUnavailableView.configuration` takes a `UIContentUnavailableConfiguration` (`.empty()`, `.loading()`, `.search()`) |
 | `UISearchBar` scopes | SR | ✅ | `scope-button-titles`, `selectedScopeButtonIndexDidChange` |
 | `UITextView` (editable / selectable, attributed text, links, non-scrolling in cells) | ID, IE, PG | ✅ | `<ui-text-view>`: plain-text editing (self-sizing when `isScrollEnabled = false`), read-only `attributedText` with paragraph styles, fonts, colours, backgrounds, headings and links; delegate `textViewDidChange` / begin / end and `primaryActionFor` for links. Find interaction deferred (§0) |
 | `UITextField` placeholder, autocapitalization, return key, clear button | PE, IE, BL, alerts | ✅ | |

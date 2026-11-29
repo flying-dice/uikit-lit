@@ -34,6 +34,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 24 | `UICollectionViewCompositionalLayout(sectionProvider:)` with orthogonal paging (the board), `UICollectionViewCell` + `UIContentConfiguration`, `UIBackgroundConfiguration` | Only list layouts | Layout model (sizes, items, groups, sections, decoration background) rendered with CSS grid / flex / snap scrolling; generic subclassable cells with content and background configurations |
 | 25 | `dragDelegate` / `dropDelegate` with `UIDragItem` and drop proposals; `reorderingHandlers` | Missing | In-app drag and drop across collection views: long-press lift (mouse: drag on move), preview copy, collapsing source, insertion gap, auto-scroll; reordering within a list through the data source |
 | 26 | `UITabBarController.sidebar` delegate (item tint, context menus, visibility) and footer | Missing; context menus from shadow-DOM lists mounted outside the window | Sidebar API; `closestComposed` for every window lookup |
+| 27 | `registerForTraitChanges`, `interactivePopGestureRecognizer.isEnabled`, child containment, `backgroundView`, `UIContentUnavailableView(configuration:)` | Missing, or the view took only a preset string | Added with UIKit names; child view controllers inherit the parent's bar insets |
 
 ## Open gaps
 

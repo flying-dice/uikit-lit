@@ -180,8 +180,24 @@ export class UIView extends LitElement {
     if (previous !== tc) {
       this.traitCollection = tc;
       if (previous.hasDifferentResolvedAppearance(tc) || previous.layoutDirection !== tc.layoutDirection) this.traitCollectionDidChange(previous);
+      for (const r of this.#traitRegistrations) {
+        if (r.traits.some((t) => previous[t] !== tc[t])) r.handler(this, previous);
+      }
     }
   }
+
+  #traitRegistrations = new Set<UITraitChangeRegistration>();
+  /**
+   * registerForTraitChanges(_:handler:) (iOS 17): call `handler(view, previousTraitCollection)` when any of the
+   * named traits changes, e.g. `registerForTraitChanges(['horizontalSizeClass'], (view) => view.rebuild())`.
+   */
+  registerForTraitChanges<V extends UIView>(this: V, traits: (keyof UITraitValues)[], handler: (view: V, previousTraitCollection: UITraitCollection) => void): UITraitChangeRegistration {
+    const registration: UITraitChangeRegistration = { traits, handler: handler as UITraitChangeRegistration['handler'] };
+    this.#traitRegistrations.add(registration);
+    return registration;
+  }
+  /** unregisterForTraitChanges(_:) */
+  unregisterForTraitChanges(registration: UITraitChangeRegistration) { this.#traitRegistrations.delete(registration); }
 
   /** Override point mirroring -traitCollectionDidChange:. */
   protected traitCollectionDidChange(_previous: UITraitCollection) {}
@@ -249,6 +265,9 @@ export class UIView extends LitElement {
 }
 
 /** Element.closest across shadow roots, so a view rendered inside a container's shadow root still finds its window. */
+/** A registration returned by registerForTraitChanges (UITraitChangeRegistration). */
+export interface UITraitChangeRegistration { traits: (keyof UITraitValues)[]; handler: (view: UIView, previous: UITraitCollection) => void }
+
 export function closestComposed<E extends Element = HTMLElement>(from: Element, selector: string): E | null {
   let el: Element | null = from;
   while (el) {

@@ -237,6 +237,12 @@ export class UICollectionView extends UIView {
     :host { display: block; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     :host([scrolls=false]) { overflow: visible; }
     .content { padding-bottom: var(--_bottom, 0); padding-top: var(--_top, 0); }
+    /* backgroundView: behind the cells, filling the collection view; taps outside the cells reach it. */
+    :host([has-background-view]) { position: relative; min-height: 100%; }
+    :host([has-background-view]) .content { position: relative; z-index: 1; pointer-events: none; }
+    :host([has-background-view]) .content ::slotted(*) { pointer-events: auto; }
+    .background { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; }
+    .background ::slotted(*) { flex: 1; }
   `];
 
   private widthObserver?: ResizeObserver;
@@ -290,7 +296,19 @@ export class UICollectionView extends UIView {
       : compositional ? 'var(--ui-color-system-background)' : cssColor(this.listBackgroundColor, listBackgroundColor(this.listAppearance));
     this.setAttribute('role', 'list');
     const grouped = this.listAppearance === 'grouped' || this.listAppearance === 'insetGrouped';
-    return html`<div class="content" part="content" style="--_top:${grouped ? '0px' : '0px'};--_bottom:${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'}"><slot></slot></div>`;
+    return html`${this.#backgroundView ? html`<div class="background" part="background"><slot name="background"></slot></div>` : nothing}<div class="content" part="content" style="--_top:${grouped ? '0px' : '0px'};--_bottom:${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'}"><slot></slot></div>`;
+  }
+
+  #backgroundView: HTMLElement | null = null;
+  /** UICollectionView.backgroundView — e.g. a UIContentUnavailableView for an empty board. */
+  get backgroundView(): HTMLElement | null { return this.#backgroundView; }
+  set backgroundView(view: HTMLElement | null) {
+    if (view === this.#backgroundView) return;
+    this.#backgroundView?.remove();
+    this.#backgroundView = view;
+    if (view) { view.slot = 'background'; this.append(view); }
+    this.toggleAttribute('has-background-view', !!view);
+    this.requestUpdate();
   }
 }
 define('ui-collection-view', UICollectionView);

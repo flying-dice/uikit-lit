@@ -10,14 +10,23 @@
  *   this.contentUnavailableConfiguration = config;
  */
 import type { UIAction } from '../../foundation/menu.js';
+import type { UIFont } from '../../foundation/font.js';
+import type { UIColor } from '../../foundation/color.js';
 import type { UIButtonConfigurationStyle } from '../atoms/button.js';
 
 export type UIContentUnavailableButtonStyle = 'plain' | 'filled' | 'tinted' | 'gray';
+
+/** UIContentUnavailableConfiguration.TextProperties (null keeps the system's font or colour). */
+export interface UIContentUnavailableTextProperties { font: string | UIFont | null; color: string | UIColor | null }
 
 export class UIContentUnavailableConfiguration {
   image: string | null = null;
   text: string | null = null;
   secondaryText: string | null = null;
+  /** UIContentUnavailableConfiguration.textProperties: the title's font and colour (title2 emphasized, label by default). */
+  textProperties: UIContentUnavailableTextProperties = { font: null, color: null };
+  /** secondaryTextProperties: the secondary text's font and colour (subheadline, secondary label by default). */
+  secondaryTextProperties: UIContentUnavailableTextProperties = { font: null, color: null };
   /** button: a UIButton.Configuration (e.g. `UIButton.Configuration.filled()` with a title); set a title to show it. */
   button: { title: string | null; style: UIContentUnavailableButtonStyle | UIButtonConfigurationStyle } = { title: null, style: 'filled' };
   buttonProperties: { primaryAction: UIAction | null } = { primaryAction: null };

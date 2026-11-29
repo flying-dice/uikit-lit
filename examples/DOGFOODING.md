@@ -113,6 +113,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 103 | Official SF Symbol names (HIG Icons → Standard icons) everywhere; the real glyphs locally | Mixed old and new names (`doc.on.doc`); the simulator lacked 28 standard and app symbols; no way to use SF Symbols exports with their weights | Renames resolve both ways; the simulator maps every HIG standard name and every Swift-app symbol, without replacing the kit's measured stand-ins; `UIImage.registerSymbolTemplate` reads SF Symbols export templates (all weights and scales, matched to adjacent text); a git-ignored, dev-only folder for local exports |
 | 104 | The issue context menu with its preview on iPhone (Backlog, Project Home, Recent) | The menu drew its anchor, the preview, at 50% (the treatment for a button's menu), and a long menu ran off the bottom of the screen | The preview stays opaque; it moves up so the preview and the menu fit between the safe areas, as UIKit lifts it |
 | 105 | Submenus in the issue menu (Status, Priority, Assignee) and the filter menu (Type, Assignee) | Submenu rows ended with a chevron and showed no image | Submenu rows lead with the chevron (turning down when open) and end with the submenu's image, as iOS 18 draws them |
+| 106 | An empty board column: UIContentUnavailableConfiguration with textProperties.font = subheadline, color = secondaryLabel | The configuration had no text properties; the title was always title2 emphasized in label colour | textProperties and secondaryTextProperties (font, colour), defaulting to the system styles |
 
 ## Open gaps
 
@@ -136,6 +137,10 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   fill; the Swift build shows it in the label colour on a grey fill until it's tapped.
 - **Search field Cancel in a popover on iPad** (Labels Picker): focusing the search field shows Cancel; the Swift
   build's iPad popover shows none.
+- **Context menus on iPad** (Backlog rows): UIKit keeps the preview near its row, attaches the menu beside it and
+  leaves the background unblurred; the kit centres the preview, puts the menu below and blurs the screen as on iPhone.
+- **Pull-down menu material** (the Backlog's filter menu): more see-through than UIKit's; rows behind show through
+  clearly.
 
 ## Developer-experience notes
 

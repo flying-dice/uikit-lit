@@ -11,6 +11,7 @@
  */
 import { createServer } from 'vite';
 import { PNG } from 'pngjs';
+import jpeg from 'jpeg-js';
 import { chromium, webkit, type Browser } from 'playwright-core';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -81,8 +82,17 @@ for (const idiom of ['pad', 'phone'] as const) {
 }
 
 // backdrop-filter lab: which ancestor configurations cut a backdrop off in this engine.
+// WebKit renders backdrop-filter (headless too), but Playwright's WebKit page.screenshot() paints the page in
+// software, and that path leaves backdrop-filter elements out entirely. So in WebKit the lab is read from a
+// composited page.screencast frame instead. Those frames are JPEG and only come at 1× CSS pixels, which is fine
+// for the lab's flat colours but not for scoring fixtures. `screenshotSeesBackdrop` records what the
+// screenshot path shows, which is what compare.ts actually scores.
 {
-  const page = await browser.newPage({ viewport: { width: 460, height: 360 }, deviceScaleFactor: 1 });
+  const viewport = { width: 460, height: 360 };
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  const composited = browser.browserType().name() === 'webkit';
+  let frame: Buffer | null = null;
+  if (composited) await page.screencast.start({ size: viewport, quality: 100, onFrame: (f) => { frame = f.data; } });
   await page.goto(url.replace('index.html', 'backdrop-lab.html'));
   await page.waitForFunction(() => (window as any).labReady === true);
   await page.waitForTimeout(300);
@@ -91,15 +101,38 @@ for (const idiom of ['pad', 'phone'] as const) {
   }));
   const buf = await page.screenshot();
   writeFileSync(join(out, 'backdrop-lab.png'), buf);
-  const png = PNG.sync.read(buf);
-  const result: Record<string, { rgb: number[]; seesBackdrop: boolean }> = {};
-  for (const b of boxes) {
+  const shot = PNG.sync.read(buf);
+  let img: { width: number; height: number; data: Uint8Array } = shot;
+  let capture = 'screenshot';
+  if (composited) {
+    // Screencast frames only arrive on a repaint: flip a 1 px corner pixel outside the grid, then take the next frame.
+    frame = null;
+    await page.evaluate(() => {
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;background:rgb(0,0,1)';
+      document.body.append(t);
+    });
+    for (let i = 0; i < 100 && !frame; i++) await page.waitForTimeout(50);
+    await page.screencast.stop();
+    const jpg = frame ? jpeg.decode(frame, { useTArray: true, formatAsRGBA: true }) : null;
+    if (jpg && jpg.width === shot.width && jpg.height === shot.height) {
+      writeFileSync(join(out, 'backdrop-lab-composited.jpg'), frame!);
+      img = jpg; capture = 'screencast';
+    } else {
+      console.error(`backdrop lab: no usable screencast frame (${jpg ? `${jpg.width}×${jpg.height}` : 'none'}), falling back to the screenshot`);
+    }
+  }
+  const sees = (png: { width: number; data: Uint8Array }, b: (typeof boxes)[number]) => {
     const i = (Math.round(b.y) * png.width + Math.round(b.x)) * 4;
     const rgb = [png.data[i], png.data[i + 1], png.data[i + 2]];
-    result[b.id] = { rgb, seesBackdrop: b.component ? rgb[1] > 40 || rgb[0] < 200 : rgb[0] < 128 && rgb[1] > 128 };
-  }
-  writeFileSync(join(out, 'backdrop-lab.json'), JSON.stringify({ engine: browser.browserType().name(), version: browser.version(), result }, null, 1));
-  console.log('backdrop lab:', Object.entries(result).map(([k, v]) => `${k}=${v.seesBackdrop ? 'ok' : 'CUT'}`).join(' '));
+    return { rgb, seesBackdrop: b.component ? rgb[1] > 40 || rgb[0] < 200 : rgb[0] < 128 && rgb[1] > 128 };
+  };
+  const result: Record<string, { rgb: number[]; seesBackdrop: boolean; screenshotSeesBackdrop: boolean }> = {};
+  for (const b of boxes) result[b.id] = { ...sees(img, b), screenshotSeesBackdrop: sees(shot, b).seesBackdrop };
+  writeFileSync(join(out, 'backdrop-lab.json'), JSON.stringify({ engine: browser.browserType().name(), version: browser.version(), capture, result }, null, 1));
+  console.log(`backdrop lab (${capture}):`, Object.entries(result).map(([k, v]) => `${k}=${v.seesBackdrop ? 'ok' : 'CUT'}`).join(' '));
+  const lost = Object.values(result).filter((v) => v.seesBackdrop && !v.screenshotSeesBackdrop).length;
+  if (lost) console.log(`backdrop lab: page.screenshot() drops the backdrop in ${lost} case(s) the engine renders`);
   await page.close();
 }
 

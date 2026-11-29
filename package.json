@@ -41,13 +41,14 @@
     "lit": "^3.2.0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "playwright-core": "^1.65.1",
-    "pixelmatch": "^8.0.0",
-    "pngjs": "^7.0.0",
-    "@types/pngjs": "^6.0.5",
     "@types/node": "^26.6.11",
-    "tsx": "^4.23.15"
+    "@types/pngjs": "^6.0.5",
+    "jpeg-js": "^0.4.4",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.65.1",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
   }
 }

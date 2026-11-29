@@ -6,9 +6,11 @@
  * Each fixture is measured in two engines on the same macOS runner (both resolve system-ui to SF Pro):
  *   WebKit   — report/summary.json
  *   Chrome   — report-chromium/summary.json
- * Playwright's headless WebKit screenshots don't render backdrop-filter (web/backdrop-lab.json shows
- * even an unstyled control case cut off), so a fixture whose UIKit view tree contains a
- * _UIVisualEffectBackdropView is scored in Chrome; every other fixture is scored in WebKit.
+ * WebKit renders backdrop-filter, headless included, but Playwright's WebKit page.screenshot() leaves
+ * backdrop-filter elements out entirely: it paints in software rather than capturing the compositor
+ * (web/backdrop-lab.json: seesBackdrop vs screenshotSeesBackdrop). Composited screencast frames do include
+ * them, but only as 1× JPEG. So a fixture whose UIKit view tree contains a _UIVisualEffectBackdropView is
+ * scored in Chrome; every other fixture is scored in WebKit.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +29,9 @@ const px = (r: any): [number | null, number | null] => [r?.pixels?.light?.mismat
 const result: Record<string, unknown> = {
   source: read('pad/dump.json')?.environment?.systemVersion ?? '18',
   sha,
-  webkitRendersBackdrop: lab ? Object.values<any>(lab.result).some((v) => v.seesBackdrop) : null,
+  // Only a composited (screencast) lab can tell whether the engine renders backdrops; older labs were screenshots.
+  webkitRendersBackdrop: lab?.capture === 'screencast' ? Object.values<any>(lab.result).some((v) => v.seesBackdrop) : null,
+  webkitScreenshotCapturesBackdrop: lab ? Object.values<any>(lab.result).some((v) => v.screenshotSeesBackdrop ?? v.seesBackdrop) : null,
 };
 for (const idiom of ['pad', 'phone'] as const) {
   const dump = read(`${idiom}/dump.json`);

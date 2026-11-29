@@ -38,6 +38,10 @@ import type { UICellAccessory } from '../molecules/cell-accessory.js';
 import type { UIBackgroundConfiguration } from '../molecules/collection-view-cell.js';
 import type { UINavigationController } from './navigation-controller.js';
 import type { UIViewController } from './view-controller.js';
+import {
+  UISheetPresentationController, UIPopoverPresentationController, presentController, dismissController, presentedController,
+  presentingController, type UIPresentable, type UIPresentableController, type UIViewControllerPresentationStyle,
+} from './presentation-controller.js';
 import '../organisms/tab-bar.js';
 import '../organisms/collection-view.js';
 import '../molecules/collection-view-list-cell.js';
@@ -242,8 +246,12 @@ export interface UITabBarControllerSidebarAnimating {
 export interface UITabBarControllerSidebarDelegate {
   /** tabBarController(_:sidebar:itemFor:): the row for a tab or action, on first display. */
   itemFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, request: UITabSidebarItemRequest): UITabSidebarItem;
-  /** tabBarController(_:sidebar:update:): on state changes (selection) and after reconfigureItem(for:). */
-  update?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, item: UITabSidebarItem): void;
+  /**
+   * tabBarController(_:sidebar:updateItem:) (Swift spells it `update:`): on state changes (selection) and after
+   * reconfigureItem(for:). Named by its Objective-C selector so a tab bar controller can be its own sidebar
+   * delegate, as in Swift (`update` is LitElement's render step).
+   */
+  updateItem?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, item: UITabSidebarItem): void;
   /** tabBarController(_:sidebar:contextMenuConfigurationFor:): a context menu for a tab's row. */
   contextMenuConfigurationFor?(tabBarController: UITabBarController, sidebar: UITabBarControllerSidebar, tab: UITab): UIContextMenuConfiguration | null;
   /** tabBarController(_:sidebarVisibilityWillChange:animator:) */
@@ -294,7 +302,7 @@ export class UITabBarControllerSidebar {
     if (item.needsUpdate || item.configurationState.isSelected !== isSelected) {
       item.configurationState = { isSelected };
       item.needsUpdate = false;
-      this.delegate?.update?.(this.tbc, this, item);
+      this.delegate?.updateItem?.(this.tbc, this, item);
     }
     return item;
   }
@@ -342,6 +350,28 @@ export class UITabBarController extends UIView {
   private mo?: MutationObserver;
   /** UITabBarController.sidebar (iOS 18) */
   readonly sidebar = new UITabBarControllerSidebar(this);
+
+  // ── Presentation (UIViewController.h): a tab bar controller presents sheets and alerts like any view controller ──
+  /** UIViewController.modalPresentationStyle */
+  modalPresentationStyle: UIViewControllerPresentationStyle = 'automatic';
+  readonly sheetPresentationController = new UISheetPresentationController();
+  readonly popoverPresentationController = new UIPopoverPresentationController();
+  isModalInPresentation = false;
+  /** -[UIViewController presentViewController:animated:completion:] */
+  present(vc: UIPresentableController, animated = true): Promise<void> { return presentController(this, vc, animated); }
+  /** -[UIViewController dismissViewControllerAnimated:completion:] */
+  dismiss(animated = true): Promise<void> { return dismissController(this, animated); }
+  /** UIViewController.presentedViewController */
+  get presentedViewController(): UIPresentable | null { return presentedController(this); }
+  /** UIViewController.presentingViewController */
+  get presentingViewController(): HTMLElement | null { return presentingController(this); }
+  /** UITabBarController.selectedViewController: the selected tab's view controller (a group's managing stack). */
+  get selectedViewController(): HTMLElement | null {
+    const sel = this.selectedTab;
+    if (!sel) return null;
+    if (sel instanceof UITabGroup) return sel.managingNavigationController ?? sel.viewController;
+    return sel.isManaged ? sel.parentGroup!.managingNavigationController : sel.viewController;
+  }
 
   /** UITabBarController.tabs (top level). Assigning replaces them, keeping instances. */
   get tabs(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }

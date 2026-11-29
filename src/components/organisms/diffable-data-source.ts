@@ -438,7 +438,7 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     const provider = cv.collectionViewLayout?.sectionProvider;
     if (!provider) return null;
     const env: NSCollectionLayoutEnvironment = {
-      container: { contentSize: { width: cv.clientWidth, height: cv.clientHeight } },
+      container: { contentSize: { width: cv.clientWidth, height: cv.clientHeight }, effectiveContentSize: { width: cv.clientWidth, height: cv.clientHeight } },
       traitCollection: cv.traitCollection,
     };
     return provider(index, env);

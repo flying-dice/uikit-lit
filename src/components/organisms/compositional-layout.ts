@@ -77,6 +77,12 @@ export class NSCollectionLayoutSection {
   interGroupSpacing = 0;
   orthogonalScrollingBehavior: UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none';
   decorationItems: NSCollectionLayoutDecorationItem[] = [];
+  /**
+   * NSCollectionLayoutSection.visibleItemsInvalidationHandler: called as an orthogonal section scrolls (and once laid
+   * out) with its visible items (frames in the section's scrolling content), the scroll offset and the environment.
+   * Setting an item's alpha or transform applies it, as in UIKit.
+   */
+  visibleItemsInvalidationHandler: ((visibleItems: NSCollectionLayoutVisibleItem[], contentOffset: { x: number; y: number }, environment: NSCollectionLayoutEnvironment) => void) | null = null;
   /** NSCollectionLayoutSection.contentInsetsReference: layoutMargins adds the layout margins; readableContent centres a readable-width column. */
   contentInsetsReference: UIContentInsetsReference = 'automatic';
   /** Set for list sections. */
@@ -96,9 +102,23 @@ export class NSCollectionLayoutSection {
   }
 }
 
+/** NSCollectionLayoutVisibleItem */
+export interface NSCollectionLayoutVisibleItem {
+  readonly indexPath: { section: number; item: number };
+  readonly frame: { x: number; y: number; width: number; height: number; midX: number; midY: number };
+  readonly center: { x: number; y: number };
+  readonly representedElementCategory: 'cell' | 'supplementaryView' | 'decorationView';
+  alpha: number;
+  /** A CSS transform (CGAffineTransform's role), e.g. 'scale(0.95)'. */
+  transform: string;
+  zIndex: number;
+  isHidden: boolean;
+}
+
 /** NSCollectionLayoutEnvironment */
 export interface NSCollectionLayoutEnvironment {
-  container: { contentSize: { width: number; height: number } };
+  /** contentSize; effectiveContentSize (minus the collection view's content insets, none here). */
+  container: { contentSize: { width: number; height: number }; effectiveContentSize: { width: number; height: number } };
   traitCollection: UITraitCollection;
 }
 

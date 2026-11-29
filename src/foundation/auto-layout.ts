@@ -170,14 +170,15 @@ const dirtyHosts = new Set<HTMLElement>();
 const pendingConstraints = new Set<NSLayoutConstraint>();
 const hostOf = new WeakMap<NSLayoutConstraint, HTMLElement | null>();
 const observed = new WeakSet<HTMLElement>();
-const hostWidths = new WeakMap<HTMLElement, number>();
+/** Each host's size after its last layout (a change from outside — a stretch, a resize — lays it out again). */
+const hostSizes = new WeakMap<HTMLElement, { w: number; h: number }>();
 let scheduled = false;
 
 const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => {
   for (const e of entries) {
     const host = e.target as HTMLElement;
-    const w = (e.target as HTMLElement).offsetWidth;
-    if (hostWidths.get(host) !== w) { dirtyHosts.add(host); schedule(); }
+    const last = hostSizes.get(host);
+    if (!last || Math.abs(last.w - host.offsetWidth) > 0.5 || Math.abs(last.h - host.offsetHeight) > 0.5) { dirtyHosts.add(host); schedule(); }
   }
 }) : null;
 
@@ -240,7 +241,7 @@ function flush() {
   pendingConstraints.clear();
   const hosts = [...dirtyHosts].filter((h) => h.isConnected && h.offsetWidth > 0);
   // A host that isn't on screen yet lays out when it gets a size.
-  for (const h of dirtyHosts) if (!hosts.includes(h) && resizeObserver) { hostWidths.delete(h); resizeObserver.observe(h); observed.add(h); }
+  for (const h of dirtyHosts) if (!hosts.includes(h) && resizeObserver) { hostSizes.delete(h); resizeObserver.observe(h); observed.add(h); }
   dirtyHosts.clear();
   // Outer hosts first, so inner hosts lay out at their final width.
   const depth = (el: HTMLElement) => { let d = 0; for (let n: Node | null = el; n; n = n.parentNode ?? (n as ShadowRoot).host ?? null) d++; return d; };
@@ -304,11 +305,10 @@ function layoutHost(host: LayoutHost) {
   host.setAttribute('auto-layout', '');
 
   // The host's size: width from CSS; height at least what CSS gives it, otherwise as small as the constraints allow.
-  if (host.dataset.autoLayoutHeight) { host.style.height = ''; delete host.dataset.autoLayoutHeight; }
+  if (host.dataset.autoLayoutHeight) { host.style.minHeight = ''; delete host.dataset.autoLayoutHeight; }
   for (const p of participants) { p.style.position = 'absolute'; }
   const W = host.offsetWidth;
   const minH = host.offsetHeight;
-  hostWidths.set(host, W);
 
   const rtl = getComputedStyle(host).direction === 'rtl';
   const margins = host.autoLayoutMargins?.() ?? { top: 8, leading: 8, bottom: 8, trailing: 8 };
@@ -409,7 +409,9 @@ function layoutHost(host: LayoutHost) {
   // Apply: frames are in the host's leading-edge space; place them in each view's containing block.
   const round = (n: number) => Math.round(n * 2) / 2;
   const H = round(result.H);
-  if (Math.abs(H - minH) > 0.25) { host.style.height = `${H}px`; host.dataset.autoLayoutHeight = '1'; }
+  // Self-sizing as a minimum height, so CSS can still stretch the host (a full-height board column).
+  if (H - minH > 0.25) { host.style.minHeight = `${H}px`; host.dataset.autoLayoutHeight = '1'; }
+  hostSizes.set(host, { w: W, h: Math.max(H, minH) });
   const hostRect = host.getBoundingClientRect();
   const s = hostRect.width && host.offsetWidth ? hostRect.width / host.offsetWidth : 1;
   for (const p of participants) {

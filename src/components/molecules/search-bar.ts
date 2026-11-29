@@ -38,6 +38,10 @@ export class UISearchBar extends UIView {
   isEnabled = true;
 
   get searchTextField(): UISearchTextField | null { return this.renderRoot.querySelector('ui-search-text-field'); }
+  override get canBecomeFirstResponder() { return true; }
+  /** becomeFirstResponder(): focuses the search field. */
+  override becomeFirstResponder() { return this.searchTextField?.becomeFirstResponder() ?? false; }
+  override resignFirstResponder() { return this.searchTextField?.resignFirstResponder() ?? true; }
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; padding: var(--ui-m-search-bar-field-inset-v) var(--ui-m-search-bar-field-inset-h); }

@@ -18,6 +18,7 @@
  */
 import { closestComposed } from '../../foundation/view.js';
 import type { UICollectionView } from './collection-view.js';
+import { cssColor } from '../../foundation/color.js';
 import { IndexPath, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
 
 /** NSItemProvider (string payloads, for in-app drags). */
@@ -63,9 +64,22 @@ export interface UICollectionViewDropCoordinator {
   drop(dragItem: UIDragItem, toItemAt: IndexPath): void;
 }
 
+/** UIDragPreviewParameters: the lifted preview's shape (visiblePath) and background. */
+export class UIDragPreviewParameters {
+  /** A UIBezierPath (in the cell's bounds) clipping the preview, e.g. a rounded rect. */
+  visiblePath: { cgPath: string } | null = null;
+  backgroundColor: string | null = null;
+}
+
 export interface UICollectionViewDragDelegate {
   /** collectionView(_:itemsForBeginning:at:) */
   itemsForBeginning(collectionView: UICollectionView, session: UIDragSession, indexPath: IndexPath): UIDragItem[];
+  /** collectionView(_:itemsForAddingTo:at:point:) — tapping another cell with a second finger during a drag adds it. */
+  itemsForAddingTo?(collectionView: UICollectionView, session: UIDragSession, indexPath: IndexPath, point: { x: number; y: number }): UIDragItem[];
+  /** collectionView(_:dragPreviewParametersForItemAt:) */
+  dragPreviewParametersForItemAt?(collectionView: UICollectionView, indexPath: IndexPath): UIDragPreviewParameters | null;
+  /** collectionView(_:dragSessionWillBegin:) */
+  dragSessionWillBegin?(collectionView: UICollectionView, session: UIDragSession): void;
   /** collectionView(_:dragSessionDidEnd:) */
   dragSessionDidEnd?(collectionView: UICollectionView, session: UIDragSession): void;
 }
@@ -77,8 +91,14 @@ export interface UICollectionViewDropDelegate {
   dropSessionDidUpdate?(collectionView: UICollectionView, session: UIDragSession, destinationIndexPath: IndexPath | null): UICollectionViewDropProposal;
   /** collectionView(_:performDropWith:) */
   performDrop(collectionView: UICollectionView, coordinator: UICollectionViewDropCoordinator): void;
-  /** collectionView(_:dropSessionDidEnd:) */
+  /** collectionView(_:dropSessionDidEnter:) */
+  dropSessionDidEnter?(collectionView: UICollectionView, session: UIDragSession): void;
+  /** collectionView(_:dropSessionDidExit:) */
+  dropSessionDidExit?(collectionView: UICollectionView, session: UIDragSession): void;
+  /** collectionView(_:dropSessionDidEnd:) — sent to every collection view the session entered. */
   dropSessionDidEnd?(collectionView: UICollectionView, session: UIDragSession): void;
+  /** collectionView(_:dropPreviewParametersForItemAt:) (the drop settles without an animation here). */
+  dropPreviewParametersForItemAt?(collectionView: UICollectionView, indexPath: IndexPath): UIDragPreviewParameters | null;
 }
 
 /** UICollectionViewDiffableDataSource.ReorderingHandlers */
@@ -104,28 +124,27 @@ export function dragHostFor(cell: HTMLElement): DragHost | null {
   return null;
 }
 
-/** A copy of a cell for the drag preview, rebuilt from its configurations (cells render from properties). */
-function previewOf(cell: HTMLElement): HTMLElement {
-  const copy = document.createElement(cell.localName) as HTMLElement & Record<string, unknown>;
-  const src = cell as HTMLElement & Record<string, unknown>;
-  for (const k of ['contentConfiguration', 'backgroundConfiguration', 'accessories', 'configuration', 'text', 'secondaryText', 'image', 'imageTintColor', 'cellBackgroundColor']) {
-    if (k in src && src[k] != null) copy[k] = src[k];
-  }
-  if (!copy.contentConfiguration && !copy.text) copy.innerHTML = cell.innerHTML; // custom content (plain light DOM)
-  return copy;
-}
-
 class DragController {
   private session: UIDragSession;
+  /** The lifted preview: a wrapper (shadow, position) holding the cell itself, as UIKit lifts a snapshot of the cell. */
   private preview: HTMLElement;
+  /** Where the cell came from, and its inline style, to put it back when the drag ends. */
+  private home: { parent: Node; next: Node | null; style: string | null };
   private placeholder: HTMLDivElement;
   private win: HTMLElement;
   private scale = 1;
   private grab = { x: 0, y: 0 };
   private dest: { cv: DragHost; indexPath: IndexPath | null; proposal: UICollectionViewDropProposal; target: HTMLElement | null } | null = null;
   private scrollTimer = 0;
+  private pointerId: number;
+  /** Collection views the session has entered (dropSessionDidEnd goes to each). */
+  private entered = new Set<DragHost>();
+  private over: DragHost | null = null;
+  /** Cells added with itemsForAddingTo, collapsed until the drag ends, with their source index paths. */
+  private added: { cell: HTMLElement; items: UIDragItem[]; indexPath: IndexPath | null }[] = [];
 
   constructor(private source: DragHost, private cell: HTMLElement, start: PointerEvent, private items: UIDragItem[], session: UIDragSession) {
+    this.pointerId = start.pointerId;
     this.session = session;
     this.session.items = items;
     this.win = closestComposed(cell, 'ui-window') as HTMLElement ?? document.body;
@@ -133,30 +152,54 @@ class DragController {
     this.scale = w.width / (this.win.offsetWidth || w.width) || 1;
     const r = cell.getBoundingClientRect();
     this.grab = { x: start.clientX - r.left, y: start.clientY - r.top };
-    // Preview: a copy of the cell, lifted, following the pointer above everything in the window.
-    this.preview = previewOf(cell);
+    // Preview: the cell itself, lifted into the window and following the pointer; its slot in the list collapses.
+    const width = r.width / this.scale, height = r.height / this.scale;
+    this.home = { parent: cell.parentNode!, next: cell.nextSibling, style: cell.getAttribute('style') };
+    this.preview = document.createElement('div');
     this.preview.setAttribute('role', 'presentation');
     Object.assign(this.preview.style, {
-      position: 'fixed', zIndex: '2000', pointerEvents: 'none', margin: '0', boxSizing: 'border-box',
-      width: `${r.width / this.scale}px`, height: `${r.height / this.scale}px`, borderRadius: '10px', overflow: 'hidden',
-      boxShadow: '0 10px 30px rgba(0,0,0,0.25)', transform: 'scale(1.03)', opacity: '0.95',
-      background: 'var(--ui-color-secondary-system-grouped-background)',
+      position: 'fixed', zIndex: '2000', pointerEvents: 'none', margin: '0', width: `${width}px`, height: `${height}px`,
+      transform: 'scale(1.03)', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.22))',
     });
+    // dragPreviewParametersForItemAt: the visible path clips the cell; without it, a rounded grouped background.
+    const params = source.dragDelegate?.dragPreviewParametersForItemAt?.(source, session.sourceIndexPath);
+    const clip = params?.visiblePath ? `path('${params.visiblePath.cgPath}')` : 'inset(0 round 10px)';
+    Object.assign(cell.style, { width: `${width}px`, height: `${height}px`, margin: '0', clipPath: clip,
+      background: params?.backgroundColor ? cssColor(params.backgroundColor) : 'var(--ui-color-secondary-system-grouped-background)' });
+    source.dragDelegate?.dragSessionWillBegin?.(source, session);
+    this.preview.append(cell);
     this.win.append(this.preview);
-    // The source collapses; a gap the size of the item marks where it will land.
+    // A gap the size of the item marks where it will land.
     this.placeholder = document.createElement('div');
-    Object.assign(this.placeholder.style, { height: `${cell.offsetHeight}px`, flex: 'none', transition: 'height 0.15s', pointerEvents: 'none' });
-    cell.style.display = 'none';
+    Object.assign(this.placeholder.style, { height: `${height}px`, flex: 'none', transition: 'height 0.15s', pointerEvents: 'none' });
     this.move(start);
     window.addEventListener('pointermove', this.onMove);
     window.addEventListener('pointerup', this.onUp);
     window.addEventListener('pointercancel', this.onCancel);
     window.addEventListener('keydown', this.onKey, true);
+    window.addEventListener('pointerdown', this.onOtherPointer, true);
   }
 
-  private onMove = (e: PointerEvent) => this.move(e);
-  private onUp = () => this.finish(true);
-  private onCancel = () => this.finish(false);
+  private onMove = (e: PointerEvent) => { if (e.pointerId === this.pointerId) this.move(e); };
+  private onUp = (e: PointerEvent) => { if (e.pointerId === this.pointerId) this.finish(true); };
+  private onCancel = (e: PointerEvent) => { if (e.pointerId === this.pointerId) this.finish(false); };
+  /** itemsForAddingTo: another pointer tapping a cell of a draggable collection view adds its items to the session. */
+  private onOtherPointer = (e: PointerEvent) => {
+    if (e.pointerId === this.pointerId) return;
+    const path = e.composedPath() as Element[];
+    const cell = path.find((el) => el instanceof HTMLElement && isCell(el)) as HTMLElement | undefined;
+    const cv = cell ? (cell.closest('ui-collection-view') as DragHost | null) : null;
+    const indexPath = cv && cell ? cv.indexPathForCell(cell) : null;
+    if (!cv || !cell || !indexPath || cell === this.cell || this.added.some((a) => a.cell === cell)) return;
+    const more = cv.dragDelegate?.itemsForAddingTo?.(cv, this.session, indexPath, { x: e.clientX, y: e.clientY }) ?? [];
+    if (!more.length) return;
+    e.preventDefault(); e.stopPropagation();
+    this.items.push(...more);
+    this.session.items = this.items;
+    this.added.push({ cell, items: more, indexPath: cv === this.source ? indexPath : null });
+    cell.style.display = 'none';
+    this.preview.dataset.count = String(this.items.length);
+  };
   private onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); this.finish(false); } };
 
   private move(e: PointerEvent) {
@@ -184,6 +227,12 @@ class DragController {
 
   private updateDestination(x: number, y: number) {
     const cv = this.hostAt(x, y);
+    // dropSessionDidEnter / DidExit as the pointer moves between collection views.
+    if (cv !== this.over) {
+      if (this.over) this.over.dropDelegate?.dropSessionDidExit?.(this.over, this.session);
+      if (cv) { cv.dropDelegate?.dropSessionDidEnter?.(cv, this.session); this.entered.add(cv); }
+      this.over = cv;
+    }
     this.dest?.target && ((this.dest.target as HTMLElement & { isHighlighted?: boolean }).isHighlighted = false);
     if (!cv) { this.placeholder.remove(); this.dest = null; return; }
     const sections = [...cv.children].filter((c) => c.localName === 'ui-list-section' || c.localName === 'ui-collection-layout-section') as HTMLElement[];
@@ -237,23 +286,32 @@ class DragController {
     window.removeEventListener('pointerup', this.onUp);
     window.removeEventListener('pointercancel', this.onCancel);
     window.removeEventListener('keydown', this.onKey, true);
+    window.removeEventListener('pointerdown', this.onOtherPointer, true);
+    for (const a of this.added) a.cell.style.display = '';
     const dest = this.dest;
     if (dest?.target) (dest.target as HTMLElement & { isHighlighted?: boolean }).isHighlighted = false;
     this.placeholder.remove();
+    // Put the cell back where it was (the drop's snapshot update then moves it as the app decides).
+    const { parent, next, style } = this.home;
+    parent.insertBefore(this.cell, next && next.parentNode === parent ? next : null);
+    if (style === null) this.cell.removeAttribute('style'); else this.cell.setAttribute('style', style);
     this.preview.remove();
-    this.cell.style.display = '';
     if (drop && dest && (dest.proposal.operation === 'move' || dest.proposal.operation === 'copy')) {
       if (dest.cv.dropDelegate) {
         const same = dest.cv === this.source;
         dest.cv.dropDelegate.performDrop(dest.cv, {
-          items: this.items.map((dragItem) => ({ dragItem, sourceIndexPath: same ? this.session.sourceIndexPath : null })),
+          items: this.items.map((dragItem) => {
+            const added = this.added.find((a) => a.items.includes(dragItem));
+            return { dragItem, sourceIndexPath: added ? (same ? added.indexPath : null) : same ? this.session.sourceIndexPath : null };
+          }),
           destinationIndexPath: dest.indexPath, proposal: dest.proposal, session: this.session, drop: () => {},
         });
       } else if (dest.cv === this.source && dest.indexPath) {
         this.reorder(dest.indexPath);
       }
     }
-    dest?.cv.dropDelegate?.dropSessionDidEnd?.(dest.cv, this.session);
+    if (dest) this.entered.add(dest.cv);
+    for (const cv of this.entered) cv.dropDelegate?.dropSessionDidEnd?.(cv, this.session);
     this.source.dragDelegate?.dragSessionDidEnd?.(this.source, this.session);
     active = null;
   }

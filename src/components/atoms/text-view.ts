@@ -69,9 +69,10 @@ export class UITextView extends UIView {
   `];
 
   /** UITextView.isFirstResponder */
-  get isFirstResponder() { return this.shadowRoot?.activeElement?.tagName === 'TEXTAREA'; }
-  becomeFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.focus(); return true; }
-  resignFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.blur(); return true; }
+  override get isFirstResponder() { return this.shadowRoot?.activeElement?.tagName === 'TEXTAREA'; }
+  override get canBecomeFirstResponder() { return true; }
+  override becomeFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.focus(); return true; }
+  override resignFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.blur(); return true; }
 
   private autoSize() {
     if (this.isScrollEnabled) return;

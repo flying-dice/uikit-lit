@@ -64,6 +64,12 @@ export class UICollectionViewCompositionalLayout {
 
 /** UICollectionViewDelegate: method names follow the Swift selector after the collection view argument. */
 export interface UICollectionViewDelegate {
+  /** collectionView(_:shouldBeginMultipleSelectionInteractionAt:) — a drag across cells (two-finger pan) selects them. */
+  shouldBeginMultipleSelectionInteractionAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
+  /** collectionView(_:didBeginMultipleSelectionInteractionAt:) — typically turns on editing. */
+  didBeginMultipleSelectionInteractionAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+  /** collectionViewDidEndMultipleSelectionInteraction(_:) */
+  collectionViewDidEndMultipleSelectionInteraction?(collectionView: UICollectionView): void;
   /** collectionView(_:shouldSelectItemAt:) */
   shouldSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
   /** collectionView(_:didSelectItemAt:) */
@@ -78,6 +84,9 @@ export interface UICollectionViewDelegate {
   willPerformPreviewActionForMenuWith?(collectionView: UICollectionView, configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimator): void;
 }
 
+/** UICollectionView.ScrollPosition */
+export type UICollectionViewScrollPosition = 'top' | 'centeredVertically' | 'bottom' | 'left' | 'centeredHorizontally' | 'right';
+
 export class UICollectionView extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -85,7 +94,8 @@ export class UICollectionView extends UIView {
     showsSeparators: { type: Boolean, attribute: 'shows-separators', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     listBackgroundColor: { attribute: 'list-background-color' },
     isEditing: { type: Boolean, attribute: 'editing' },
-    scrolls: { type: Boolean, converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    // Reflected, so `view.scrolls = false` set in code applies the same styles as the attribute.
+    scrolls: { type: Boolean, reflect: true, converter: { fromAttribute: (v: string | null) => v !== 'false', toAttribute: (v: boolean) => (v ? null : 'false') } },
     allowsMultipleSelection: { type: Boolean, attribute: 'allows-multiple-selection' },
     allowsSelection: { type: Boolean, attribute: 'allows-selection', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     allowsSelectionDuringEditing: { type: Boolean, attribute: 'allows-selection-during-editing' },
@@ -171,6 +181,41 @@ export class UICollectionView extends UIView {
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
+  /**
+   * scrollToItem(at:at:animated:) — `collectionView.scrollToItem(indexPath, { at: 'centeredHorizontally', animated })`.
+   * Scrolls an orthogonal section's row for horizontal positions, and the vertical scroll container for vertical ones.
+   */
+  scrollToItem(indexPath: IndexPath, o: { at: UICollectionViewScrollPosition | UICollectionViewScrollPosition[]; animated?: boolean }) {
+    const cell = this.cellForItemAt(indexPath);
+    if (!cell) return;
+    const positions = Array.isArray(o.at) ? o.at : [o.at];
+    const behavior: ScrollBehavior = o.animated === false ? 'instant' : 'smooth';
+    const scale = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.width && el.offsetWidth ? r.width / el.offsetWidth : 1; };
+    const section = cell.parentElement as HTMLElement | null;
+    const row = section?.shadowRoot?.querySelector('.items.row') as HTMLElement | null;
+    const horizontal = positions.find((p) => p === 'left' || p === 'centeredHorizontally' || p === 'right');
+    if (row && horizontal) {
+      const k = scale(row), rr = row.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+      const x = (cr.left - rr.left) / k + row.scrollLeft, w = cr.width / k;
+      const left = horizontal === 'left' ? x : horizontal === 'right' ? x + w - row.clientWidth : x + w / 2 - row.clientWidth / 2;
+      row.scrollTo({ left: Math.max(0, left), behavior });
+    }
+    const vertical = positions.find((p) => p === 'top' || p === 'centeredVertically' || p === 'bottom');
+    if (vertical) {
+      const scroller = (this.scrollHeight > this.clientHeight + 1 ? this
+        : (this.closest('ui-view-controller') as (HTMLElement & { contentScrollView?: HTMLElement | null }) | null)?.contentScrollView) ?? null;
+      if (scroller) {
+        const k = scale(scroller), sr = scroller.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+        const y = (cr.top - sr.top) / k + scroller.scrollTop, h = cr.height / k;
+        const top = vertical === 'top' ? y : vertical === 'bottom' ? y + h - scroller.clientHeight : y + h / 2 - scroller.clientHeight / 2;
+        scroller.scrollTo({ top: Math.max(0, top), behavior });
+      }
+    }
+  }
+
+  /** UICollectionView.selfSizingInvalidation (cells always size to their content here; kept for parity). */
+  selfSizingInvalidation: 'disabled' | 'enabled' | 'enabledIncludingConstraints' = 'enabled';
+
   /** @internal Context menus for template-rendered lists (no data source), e.g. a tab bar controller's sidebar. */
   contextMenuProvider: ((cell: HTMLElement) => UIContextMenuConfiguration | null) | null = null;
 

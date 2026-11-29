@@ -80,9 +80,11 @@ export class UITextField extends UIControl {
 
   get inputElement(): HTMLInputElement | null { return this.renderRoot.querySelector('input'); }
   /** -[UIResponder becomeFirstResponder] */
-  becomeFirstResponder() { this.inputElement?.focus(); return true; }
+  override becomeFirstResponder() { this.inputElement?.focus(); return true; }
   /** -[UIResponder resignFirstResponder] */
-  resignFirstResponder() { this.inputElement?.blur(); return true; }
+  override resignFirstResponder() { this.inputElement?.blur(); return true; }
+  override get canBecomeFirstResponder() { return true; }
+  override get isFirstResponder() { return this.shadowRoot?.activeElement?.tagName === 'INPUT'; }
   override focus() { this.becomeFirstResponder(); }
 
   protected visible(mode: UITextFieldViewMode, hasText = true) {

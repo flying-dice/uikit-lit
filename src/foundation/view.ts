@@ -74,6 +74,7 @@ export class UIView extends LitElement {
     accessibilityHint: { attribute: 'accessibility-hint' },
     accessibilityTraits: { attribute: false },
     accessibilityCustomActions: { attribute: false },
+    accessibilityContainerType: { attribute: false },
   };
 
   backgroundColor: string | null = null;
@@ -97,6 +98,8 @@ export class UIView extends LitElement {
   accessibilityTraits: UIAccessibilityTrait[] = [];
   /** VoiceOver's Actions rotor; on the web they open as a menu from the ContextMenu key or ⇧F10. */
   accessibilityCustomActions: UIAccessibilityCustomAction[] = [];
+  /** UIAccessibilityContainerType: semanticGroup / list / landmark / dataTable map to ARIA group / list / region / table. */
+  accessibilityContainerType: 'none' | 'dataTable' | 'list' | 'landmark' | 'semanticGroup' = 'none';
 
   private onAccessibilityKey = (e: KeyboardEvent) => {
     if (!this.accessibilityCustomActions.length || e.target !== this) return;
@@ -220,6 +223,10 @@ export class UIView extends LitElement {
     // A constrained view whose content changed re-lays out its host (its intrinsic size may have changed).
     invalidateView(this);
     const a11y = ['isAccessibilityElement', 'accessibilityLabel', 'accessibilityValue', 'accessibilityHint', 'accessibilityTraits', 'accessibilityCustomActions'];
+    if (changed.has('accessibilityContainerType') && this.accessibilityContainerType !== 'none') {
+      this.setAttribute('role', { dataTable: 'table', list: 'list', landmark: 'region', semanticGroup: 'group' }[this.accessibilityContainerType]);
+      if (this.accessibilityLabel) this.setAttribute('aria-label', this.accessibilityLabel);
+    }
     if (a11y.some((k) => changed.has(k)) && (this.isAccessibilityElement !== null || this.accessibilityLabel || this.accessibilityTraits.length || this.accessibilityCustomActions.length)) {
       applyAccessibility(this, this);
       if (this.accessibilityCustomActions.length) this.addEventListener('keydown', this.onAccessibilityKey);
@@ -249,6 +256,33 @@ export class UIView extends LitElement {
 
   /** Override point mirroring -layoutSubviews (called after every render). */
   protected layoutSubviews() {}
+
+  // MARK: Responder chain (UIResponder)
+
+  /** UIResponder.canBecomeFirstResponder (override to return true for screens that take key commands and undo). */
+  get canBecomeFirstResponder(): boolean { return false; }
+  /** becomeFirstResponder(): focuses the view, so its keyCommands and actions (undo, redo) are first in the chain. */
+  becomeFirstResponder(): boolean {
+    if (!this.canBecomeFirstResponder) return false;
+    if (!this.hasAttribute('tabindex')) this.tabIndex = -1;
+    this.focus({ preventScroll: true });
+    return true;
+  }
+  /** resignFirstResponder() */
+  resignFirstResponder(): boolean { if (this.isFirstResponder) this.blur(); return true; }
+  /** UIResponder.isFirstResponder */
+  get isFirstResponder(): boolean {
+    let el: Element | null = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el === this;
+  }
+  /**
+   * canPerformAction(_:withSender:) — whether this responder handles an action by name ('undo', 'redo', 'copy', …).
+   * By default: whether it has a method of that name.
+   */
+  canPerformAction(action: string, _sender: unknown): boolean {
+    return typeof (this as unknown as Record<string, unknown>)[action] === 'function';
+  }
 
   // MARK: View hierarchy and Auto Layout (auto-layout.ts)
 

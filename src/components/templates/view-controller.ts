@@ -43,7 +43,8 @@ export class UIViewController extends UIView {
     preferredSearchBarPlacement: { attribute: 'preferred-search-bar-placement' },
     itemStyle: { attribute: 'item-style' },
     viewBackgroundColor: { attribute: 'view-background-color' },
-    scrolls: { type: Boolean, converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    // Reflected, so `view.scrolls = false` set in code applies the same styles as the attribute.
+    scrolls: { type: Boolean, reflect: true, converter: { fromAttribute: (v: string | null) => v !== 'false', toAttribute: (v: boolean) => (v ? null : 'false') } },
     // Set by containers (navigationController / splitViewController / tabBarController):
     inNavigationController: { type: Boolean, attribute: 'in-navigation-controller' },
     resolvedBackTitle: { attribute: false },
@@ -93,8 +94,12 @@ export class UIViewController extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: absolute; inset: 0; overflow: hidden; }
+    /* A view controller that becomes first responder (for key commands and undo) shows no focus ring. */
+    :host(:focus) { outline: none; }
     .scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     :host([scrolls=false]) .scroller { overflow: hidden; }
+    /* A non-scrolling controller gives its content a definite height (a full-screen board or editor sizes to it). */
+    :host([scrolls=false]) .inset { height: 100%; }
     .inset { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
     /* In a navigation item the search field lines up with the large title (the layout margin), not UISearchBar's own 8 pt. */
     .search { --ui-m-search-bar-field-inset-h: var(--ui-m-layout-margin-horizontal, 16px); }

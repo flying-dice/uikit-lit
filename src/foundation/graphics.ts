@@ -138,6 +138,8 @@ export class UIBezierPath {
       this.#d = `M${x},${y}H${x + width}V${y + height}H${x}Z`;
     }
   }
+  /** UIBezierPath.cgPath: the path as SVG path data (for clipping a view or a drag preview). */
+  get cgPath(): string { return this.#d; }
   fill() { const c = currentGraphicsContext(); c.parts.push(`<path d="${this.#d}" fill="${attr(c.fillColor)}"/>`); }
   stroke() { const c = currentGraphicsContext(); c.parts.push(`<path d="${this.#d}" fill="none" stroke="${attr(c.strokeColor)}" stroke-width="${this.lineWidth}"/>`); }
 }

@@ -102,6 +102,24 @@ export class UIWindow extends UIView {
     return out.filter((c) => c.isEnabled);
   }
 
+  /** The first responder, from the focused element outward (else the visible view controllers), that can perform an action. */
+  responderFor(action: string): Element | null {
+    const can = (n: Element) => typeof (n as unknown as { canPerformAction?: (a: string, s: unknown) => boolean }).canPerformAction === 'function'
+      && (n as unknown as { canPerformAction: (a: string, s: unknown) => boolean }).canPerformAction(action, this)
+      && typeof (n as unknown as Record<string, unknown>)[action] === 'function';
+    const walk = (el: Element | null): Element | null => {
+      for (let n: Node | null = el; n && n !== this; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
+        if (n instanceof Element && can(n)) return n;
+      }
+      return null;
+    };
+    const focused = this.focusedElement();
+    if (focused) { const r = walk(focused); if (r) return r; }
+    const vcs = [...this.querySelectorAll<HTMLElement>('*')].filter((e) => 'viewDidLoad' in e && e.checkVisibility?.() !== false).reverse();
+    for (const vc of vcs) { const r = walk(vc); if (r) return r; }
+    return null;
+  }
+
   private onKeyDown = (e: KeyboardEvent) => {
     if (UIWindow.keyWindow !== this || e.defaultPrevented) return;
     if (e.key === 'Meta') {
@@ -123,10 +141,14 @@ export class UIWindow extends UIView {
       cmd.action(cmd);
       return;
     }
-    // Standard Undo / Redo (text inputs keep their own undo).
+    // Standard Undo / Redo (text inputs keep their own undo): the first responder in the chain that can perform
+    // undo: / redo: (UIResponder actions), else the window's undo manager.
     if (!typing && e.metaKey && !e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'z') {
       e.preventDefault();
-      if (e.shiftKey) this.windowUndoManager.redo(); else this.windowUndoManager.undo();
+      const action = e.shiftKey ? 'redo' : 'undo';
+      const responder = this.responderFor(action);
+      if (responder) (responder as unknown as Record<string, (sender: unknown) => void>)[action](this);
+      else if (e.shiftKey) this.windowUndoManager.redo(); else this.windowUndoManager.undo();
     }
   };
   private onKeyUp = (e: KeyboardEvent) => {

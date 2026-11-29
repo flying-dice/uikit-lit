@@ -12,13 +12,20 @@
  *   cell.contentConfiguration = new IssueCardConfiguration(issue);
  *   cell.backgroundConfiguration = UIBackgroundConfiguration.listCell();
  */
-import { html, css, nothing } from 'lit';
+import { html, css, nothing, type PropertyValues } from 'lit';
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import '../../foundation/shape.js';
 
-/** UICellConfigurationState (the parts content and background configurations react to). */
-export interface UICellConfigurationState { isSelected: boolean; isHighlighted: boolean; isEditing: boolean }
+/** UICellConfigurationState (UIConfigurationState): what content and background configurations react to. */
+export interface UICellConfigurationState {
+  isSelected: boolean; isHighlighted: boolean; isEditing: boolean; isDisabled: boolean; isFocused: boolean; isExpanded: boolean; isSwiped: boolean;
+  /** The cell's trait collection (Dynamic Type, appearance), e.g. to stack content at accessibility sizes. */
+  traitCollection: UITraitCollection;
+}
+/** UIConfigurationState */
+export type UIConfigurationState = UICellConfigurationState;
 
 /** UIContentConfiguration protocol. */
 export interface UIContentConfiguration {
@@ -43,6 +50,13 @@ export class UIBackgroundConfiguration {
   static listGroupedCell() { return UIBackgroundConfiguration.listCell(); }
   static listPlainCell() { const c = new UIBackgroundConfiguration(); c.backgroundColor = 'systemBackground'; return c; }
   static clear() { return new UIBackgroundConfiguration(); }
+
+  /** updated(for:): the configuration for a state — highlighted or selected list cells take the system highlight. */
+  updated(state: UICellConfigurationState): UIBackgroundConfiguration {
+    const c = this.copy();
+    if ((state.isHighlighted || state.isSelected) && this.backgroundColor) c.backgroundColor = 'systemGray4';
+    return c;
+  }
 
   copy() {
     const c = new UIBackgroundConfiguration();
@@ -82,7 +96,45 @@ export class UICollectionViewCell extends UIView {
   get contentView(): UIView { return this; }
 
   /** UICollectionViewCell.configurationState */
-  get configurationState(): UICellConfigurationState { return { isSelected: this.isSelected, isHighlighted: this.isHighlighted, isEditing: false }; }
+  get configurationState(): UICellConfigurationState {
+    return { isSelected: this.isSelected, isHighlighted: this.isHighlighted, isEditing: false, isDisabled: false, isFocused: this.matches(':focus-within'),
+      isExpanded: false, isSwiped: false, traitCollection: this.traitCollection };
+  }
+
+  /**
+   * updateConfiguration(using:) — override to update content and background configurations for a state. Called when the
+   * cell's state (selection, highlight, traits) changes and after setNeedsUpdateConfiguration().
+   */
+  updateConfiguration(_state: UICellConfigurationState): void {}
+  /** UICollectionViewCell.configurationUpdateHandler: (cell, state) => …, as an alternative to subclassing. */
+  configurationUpdateHandler: ((cell: UICollectionViewCell, state: UICellConfigurationState) => void) | null = null;
+  /** setNeedsUpdateConfiguration() */
+  setNeedsUpdateConfiguration() {
+    if (this.#configurationPending) return;
+    this.#configurationPending = true;
+    queueMicrotask(() => { this.#configurationPending = false; this.#applyState(); });
+  }
+  #configurationPending = false;
+  #applyState() {
+    const state = this.configurationState;
+    // Content configurations follow the state (updated(for:)), as automaticallyUpdatesContentConfiguration does.
+    if (this.#contentConfiguration?.updated && this.#contentView) this.#contentView.configuration = this.#contentConfiguration.updated(state);
+    this.updateConfiguration(state);
+    this.configurationUpdateHandler?.(this, state);
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    if (changed.has('isSelected') || changed.has('isHighlighted')) this.setNeedsUpdateConfiguration();
+  }
+  protected override traitCollectionDidChange(previous: UITraitCollection) {
+    super.traitCollectionDidChange(previous);
+    this.setNeedsUpdateConfiguration();
+  }
+  override connectedCallback() {
+    super.connectedCallback();
+    this.setNeedsUpdateConfiguration();
+  }
 
   get contentConfiguration(): UIContentConfiguration | null { return this.#contentConfiguration; }
   set contentConfiguration(c: UIContentConfiguration | null) {

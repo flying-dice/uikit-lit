@@ -329,6 +329,10 @@ class DragController {
     if (drop && dest && (dest.proposal.operation === 'move' || dest.proposal.operation === 'copy')) {
       if (dest.cv.dropDelegate) {
         const same = dest.cv === this.source;
+        // A local move into the list is applied by the data source's reorderingHandlers, as in UIKit; the drop
+        // delegate's performDrop still runs (it has nothing left to do for such a move).
+        const handlers = (dest.cv.dataSource as { reorderingHandlers?: UICollectionViewDiffableDataSourceReorderingHandlers } | null)?.reorderingHandlers;
+        if (same && dest.indexPath && handlers?.canReorderItem && dest.proposal.operation === 'move' && dest.proposal.intent === 'insertAtDestinationIndexPath') this.reorder(dest.indexPath);
         dest.cv.dropDelegate.performDrop(dest.cv, {
           items: this.items.map((dragItem) => {
             const added = this.added.find((a) => a.items.includes(dragItem));

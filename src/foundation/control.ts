@@ -7,7 +7,7 @@
  */
 import type { PropertyValues } from 'lit';
 import { UIView } from './view.js';
-import type { UIAction } from './menu.js';
+import { UIMenuAction, type UIAction } from './menu.js';
 
 export type UIControlEvent =
   | 'touchDown' | 'touchDownRepeat' | 'touchDragInside' | 'touchDragOutside' | 'touchDragEnter' | 'touchDragExit'
@@ -55,6 +55,43 @@ export class UIControl extends UIView {
     super();
     this.addEventListener('pointerdown', this._onDown);
     this.addEventListener('keydown', this._onKey);
+  }
+
+  // ── Target–action (UIControl.h) ──
+  #targets: { target: object | null; action: ((sender: never) => void) | UIAction; event: UIControlEvent; listener: EventListener }[] = [];
+
+  /**
+   * addTarget(_:action:for:) — `action` (Swift's #selector) is called with the target as `this` and the control as
+   * its argument: `textField.addTarget(this, { action: this.nameChanged, for: 'editingChanged' })`.
+   */
+  addTarget<T extends object | null>(target: T, options: { action: (this: T, sender: never) => void; for: UIControlEvent }) {
+    const action = options.action;
+    const listener = () => action.call(target, this as never);
+    this.#targets.push({ target, action: action as (sender: never) => void, event: options.for, listener });
+    this.addEventListener(options.for, listener);
+  }
+  /** removeTarget(_:action:for:) — null target or action matches all; 'allEvents' matches every event. */
+  removeTarget(target: object | null, options: { action: ((sender: never) => void) | null; for: UIControlEvent | 'allEvents' }) {
+    this.#targets = this.#targets.filter((t) => {
+      if (t.action instanceof UIMenuAction) return true;
+      const match = (target === null || t.target === target) && (options.action === null || t.action === options.action) && (options.for === 'allEvents' || t.event === options.for);
+      if (match) this.removeEventListener(t.event, t.listener);
+      return !match;
+    });
+  }
+  /** addAction(_:for:) — a UIAction run when the event fires. */
+  addAction(action: UIAction, options: { for: UIControlEvent }) {
+    const listener = () => action.handler?.(action);
+    this.#targets.push({ target: null, action, event: options.for, listener });
+    this.addEventListener(options.for, listener);
+  }
+  /** removeAction(_:for:) */
+  removeAction(action: UIAction, options: { for: UIControlEvent | 'allEvents' }) {
+    this.#targets = this.#targets.filter((t) => {
+      const match = t.action === action && (options.for === 'allEvents' || t.event === options.for);
+      if (match) this.removeEventListener(t.event, t.listener);
+      return !match;
+    });
   }
 
   /** -[UIControl sendActionsForControlEvents:] */

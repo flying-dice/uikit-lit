@@ -28,6 +28,16 @@ const inputMode: Record<UIKeyboardType, string> = {
 };
 const enterHint: Partial<Record<UIReturnKeyType, string>> = { go: 'go', google: 'search', yahoo: 'search', search: 'search', send: 'send', next: 'next', done: 'done', join: 'go', route: 'go', continue: 'next' };
 
+/** UITextFieldDelegate (the methods the kit calls). */
+export interface UITextFieldDelegate {
+  /** textFieldDidBeginEditing(_:) */
+  textFieldDidBeginEditing?(textField: UITextField): void;
+  /** textFieldDidEndEditing(_:) */
+  textFieldDidEndEditing?(textField: UITextField): void;
+  /** textFieldShouldReturn(_:) — return false to handle Return yourself (e.g. move to the next field). */
+  textFieldShouldReturn?(textField: UITextField): boolean;
+}
+
 export class UITextField extends UIControl {
   static override properties = {
     ...UIControl.properties,
@@ -46,6 +56,7 @@ export class UITextField extends UIControl {
     autocapitalizationType: { attribute: 'autocapitalization-type' },
     autocorrectionType: { attribute: 'autocorrection-type' },
     clearsOnBeginEditing: { type: Boolean, attribute: 'clears-on-begin-editing' },
+    spellCheckingType: { attribute: 'spell-checking-type' },
     isEditing: { type: Boolean, attribute: 'editing', reflect: true },
   };
   text = '';
@@ -62,7 +73,11 @@ export class UITextField extends UIControl {
   returnKeyType: UIReturnKeyType = 'default';
   autocapitalizationType: UITextAutocapitalizationType = 'sentences';
   autocorrectionType: 'default' | 'no' | 'yes' = 'default';
+  /** UITextInputTraits.spellCheckingType */
+  spellCheckingType: 'default' | 'no' | 'yes' = 'default';
   clearsOnBeginEditing = false;
+  /** UITextField.delegate */
+  delegate: UITextFieldDelegate | null = null;
   isEditing = false;
 
   protected override get handlesOwnTracking() { return true; }
@@ -139,9 +154,15 @@ export class UITextField extends UIControl {
         inputmode=${inputMode[this.keyboardType]} enterkeyhint=${enterHint[this.returnKeyType] ?? 'enter'} autocapitalize=${autocap}
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
         @input=${this.onInput}
-        @focus=${() => { this.isEditing = true; if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); }}
-        @blur=${() => { this.isEditing = false; this.sendActions('editingDidEnd', { text: this.text }); }}
-        @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') { this.sendActions('primaryActionTriggered'); this.sendActions('editingDidEndOnExit'); } }} />
+        spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
+        @focus=${() => { this.isEditing = true; if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
+        @blur=${() => { this.isEditing = false; this.sendActions('editingDidEnd', { text: this.text }); this.delegate?.textFieldDidEndEditing?.(this); }}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key !== 'Enter') return;
+          // textFieldShouldReturn(_:) decides; false keeps the default (end editing, primary action) from happening.
+          if (this.delegate?.textFieldShouldReturn?.(this) === false) { e.preventDefault(); return; }
+          this.sendActions('primaryActionTriggered'); this.sendActions('editingDidEndOnExit');
+        }} />
       ${this.renderClearButton()}
       ${this.visible(this.rightViewMode) ? html`<span class="side"><slot name="right-view"></slot></span>` : nothing}`;
   }

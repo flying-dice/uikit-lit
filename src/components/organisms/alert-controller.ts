@@ -157,11 +157,15 @@ export class UIAlertController extends UIPresentedView {
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
 
-  private trigger(a: UIAlertAction, index: number) {
+  private async trigger(a: UIAlertAction, index: number) {
     if (!a.isEnabled) return;
+    // UIKit dismisses the alert, then runs the action's handler: by then the presenter's presentedViewController is
+    // nil, so a handler that calls dismiss(animated:) on its controller dismisses that controller, not the alert, and
+    // a handler can present something else.
+    this.dismiss();
+    await this.updateComplete;
     a.handler?.(a);
     this.dispatchEvent(new CustomEvent('actionTriggered', { bubbles: true, composed: true, detail: { title: a.title, style: a.actionStyle, index } }));
-    this.dismiss();
   }
 
   protected override updated(changed: PropertyValues) {

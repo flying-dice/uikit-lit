@@ -6,5 +6,6 @@ export * from './toolbar.js';
 export * from './tab-bar.js';
 export * from './alert-controller.js';
 export * from './menu.js';
+export * from './context-menu.js';
 export * from './popover.js';
 export * from './sheet.js';

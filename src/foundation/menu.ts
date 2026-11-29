@@ -84,10 +84,40 @@ export const action = (init: UIActionInit) => new UIMenuAction(init);
 export const menu = (init: UIMenuInit) => new UIMenu(init);
 
 /** Presentation hook, installed by components/organisms/menu.ts (avoids an import cycle). */
-type MenuPresenter = (menu: UIMenu, source: HTMLElement, options?: { preferredEdge?: 'top' | 'bottom' | 'auto' }) => void;
+export interface MenuPresentationOptions {
+  preferredEdge?: 'top' | 'bottom' | 'auto';
+  /** false: no full-window tap catcher (a context menu's backdrop handles outside taps). */
+  dismissesOnOutsideTap?: boolean;
+}
+type MenuPresenter = (menu: UIMenu, source: HTMLElement, options?: MenuPresentationOptions) => HTMLElement | void;
 let presenter: MenuPresenter | null = null;
 export function setMenuPresenter(fn: MenuPresenter) { presenter = fn; }
-export function presentMenu(menu: UIMenu, source: HTMLElement, options?: { preferredEdge?: 'top' | 'bottom' | 'auto' }) {
+/** Presents `menu` anchored to `source`; returns the menu element (it dispatches didDismiss when it closes). */
+export function presentMenu(menu: UIMenu, source: HTMLElement, options?: MenuPresentationOptions): HTMLElement | void {
   if (!presenter) { console.warn('[uikit-lit] import components/organisms/menu to present menus'); return; }
-  presenter(menu, source, options);
+  return presenter(menu, source, options);
+}
+
+/** UIContextMenuConfiguration (UIContextMenuConfiguration.h) */
+export class UIContextMenuConfiguration {
+  identifier: string;
+  /** Builds the preview: a view controller (or any element) shown above the menu. Without one, the menu attaches to the source. */
+  previewProvider: (() => HTMLElement | null) | null;
+  /** Builds the menu; `suggestedActions` is empty here (no system-suggested actions). */
+  actionProvider: ((suggestedActions: UIMenuElement[]) => UIMenu | null) | null;
+  constructor(init: { identifier?: string; previewProvider?: (() => HTMLElement | null) | null; actionProvider?: ((suggestedActions: UIMenuElement[]) => UIMenu | null) | null } = {}) {
+    this.identifier = init.identifier ?? `menu-${Math.random().toString(36).slice(2)}`;
+    this.previewProvider = init.previewProvider ?? null;
+    this.actionProvider = init.actionProvider ?? null;
+  }
+}
+
+/** UIContextMenuInteractionCommitAnimating: passed to willPerformPreviewActionForMenuWith when the preview is tapped. */
+export class UIContextMenuInteractionCommitAnimator {
+  preferredCommitStyle: 'pop' | 'dismiss' = 'pop';
+  #completions: (() => void)[] = [];
+  constructor(readonly previewViewController: HTMLElement | null) {}
+  addCompletion(completion: () => void) { this.#completions.push(completion); }
+  /** @internal Runs once the menu has gone. */
+  runCompletions() { for (const c of this.#completions.splice(0)) c(); }
 }

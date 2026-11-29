@@ -17,10 +17,10 @@ SR Search · SB sidebar · ALL app-wide.
 |---|---|---|---|---|
 | App, scenes, state | 0 | 1 | 2 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
-| Bars and menus | 7 | 3 | 2 | 3 |
+| Bars and menus | 8 | 2 | 2 | 3 |
 | Collection views and cells | 8 | 7 | 5 | 1 |
 | Controls, text and services | 6 | 4 | 4 | 1 |
-| **Total** | **33** | **17** | **14** | **9** |
+| **Total** | **34** | **16** | **14** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -78,7 +78,7 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UIToolbar` (navigation toolbar) | BL edit | ✅ | |
 | `UIMenu` / `UIAction`: inline, single selection, destructive, disabled, `keepsMenuPresented`, `state` | ALL | ✅ | |
 | `UIDeferredMenuElement.uncached` | assignee menus | ❌ | Small: resolve the menu when it opens |
-| `UIContextMenuConfiguration` (`previewProvider`, `actionProvider`, commit) | PL, PH, RC, BL, BD, PT, SR, SB | 🟡 | `<ui-menu>` presents menus in the context-menu style. Missing the long-press interaction on cells and views, the preview, and the commit callback |
+| `UIContextMenuConfiguration` (`previewProvider`, `actionProvider`, commit) | PL, PH, RC, BL, BD, PT, SR, SB | ✅ | `delegate.contextMenuConfigurationForItemsAt` on long-press (0.5 s) or right-click; `UIContextMenuConfiguration` with `previewProvider` and `actionProvider`; blurred backdrop with the preview card, or the source kept sharp; tapping the preview calls `willPerformPreviewActionForMenuWith` and the animator's completions run after dismissal. Multi-item menus are deferred (§0) |
 | `UISegmentedControl` with actions | IE, BD compact title | ✅ | |
 | `titleMenuProvider`, `renameDelegate`, `.editor` centre items | PG | ⏸ | §0 |
 | Formatting bar (`inputAccessoryView`, `inputAssistantItem`) | IE, PG | ⏸ | §0 |

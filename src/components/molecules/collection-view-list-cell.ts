@@ -93,6 +93,9 @@ export class UICollectionViewListCell extends UIView {
     super();
     new ContextConsumer(this, { context: listContext, subscribe: true, callback: (e) => { this.env = e; } });
     this.addEventListener('pointerdown', this.onDown);
+    this.addEventListener('contextmenu', (e) => {
+      if (this.requestContextMenu({ x: e.clientX, y: e.clientY })) e.preventDefault();
+    });
     this.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.activate(); } });
   }
 
@@ -148,8 +151,15 @@ export class UICollectionViewListCell extends UIView {
     }
     const startX = e.clientX, startY = e.clientY, startOffset = this.swipeOffset;
     let swiping = false;
+    let longPressed = false;
+    // Long press opens the context menu (UIContextMenuInteraction's 0.5 s press).
+    const press = setTimeout(() => {
+      if (swiping || startOffset) return;
+      if (this.requestContextMenu({ x: startX, y: startY })) { longPressed = true; this.isHighlighted = false; cleanup(); }
+    }, 500);
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(press);
       if (!swiping && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.beginSwipe(startOffset + dx)) {
         swiping = true;
         this.isHighlighted = false;
@@ -162,15 +172,23 @@ export class UICollectionViewListCell extends UIView {
       const was = this.isHighlighted;
       this.isHighlighted = false;
       cleanup();
+      if (longPressed) return;
       if (swiping) this.endSwipe();
       else if (startOffset) this.closeSwipe();
       else if (was) this.activate();
     };
-    const cleanup = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+    const cleanup = () => { clearTimeout(press); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
   };
+
+  /** Asks the containing collection view to show this cell's context menu. */
+  private requestContextMenu(point: { x: number; y: number }): boolean {
+    if (this.editing) return false;
+    const list = this.closest('ui-collection-view') as (HTMLElement & { presentContextMenu?(c: HTMLElement, p: { x: number; y: number }): boolean }) | null;
+    return list?.presentContextMenu?.(this, point) ?? false;
+  }
 
   // ── Swipe actions (UICollectionLayoutListConfiguration leading/trailing swipe-actions providers) ──
 

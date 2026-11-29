@@ -1,0 +1,98 @@
+/**
+ * <ui-context-menu> — the presentation UIContextMenuInteraction shows: a blurred, dimmed backdrop, the preview from
+ * the configuration's previewProvider (or, without one, the source stays where it is, highlighted), and the
+ * actionProvider's menu attached below the preview or source. Tapping the preview commits (onCommit, then the
+ * animator's completions run after dismissal). Usually created by a collection view on long-press or right-click.
+ */
+import { html, css, nothing } from 'lit';
+import { define } from '../../foundation/view.js';
+import { presentMenu, UIContextMenuInteractionCommitAnimator, type UIContextMenuConfiguration } from '../../foundation/menu.js';
+import { UIPresentedView } from './presentation.js';
+
+export class UIContextMenuView extends UIPresentedView {
+  static override properties = {
+    ...UIPresentedView.properties,
+    configuration: { attribute: false },
+    source: { attribute: false },
+    previewFrame: { state: true },
+    sourceHole: { state: true },
+  };
+  configuration: UIContextMenuConfiguration | null = null;
+  source: HTMLElement | null = null;
+  /** Called when the preview is tapped (willPerformPreviewActionForMenuWith). */
+  onCommit: ((animator: UIContextMenuInteractionCommitAnimator) => void) | null = null;
+  previewFrame: { left: number; top: number; width: number; height: number } | null = null;
+  /** Without a preview the source stays sharp: the backdrop leaves a hole over it (UIKit's targeted preview). */
+  sourceHole: { x: number; y: number; w: number; h: number; W: number; H: number } | null = null;
+  private preview: HTMLElement | null = null;
+  private menuEl: HTMLElement | null = null;
+  private committing: UIContextMenuInteractionCommitAnimator | null = null;
+
+  static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
+    .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      opacity: 0; transition: opacity 0.25s ease; }
+    :host([phase=shown]) .backdrop { opacity: 1; }
+    .preview { position: absolute; border-radius: 13px; overflow: hidden; background: var(--ui-color-system-background);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: scale(0.9); opacity: 0; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+      --ui-safe-area-top: 0px; --ui-safe-area-bottom: 0px; --ui-m-navigation-bar-top: 0px; }
+    :host([phase=shown]) .preview { transform: scale(1); opacity: 1; }
+  `];
+
+  override present() {
+    const cfg = this.configuration;
+    const win = this.closest('ui-window') as HTMLElement | null;
+    const winRect = win?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
+    const src = this.source?.getBoundingClientRect();
+    this.preview = cfg?.previewProvider?.() ?? null;
+    if (this.preview && src) {
+      // Preview at the source's position, as wide as fits, leaving room for the menu below.
+      const width = Math.min(winRect.width - 32, 400);
+      const height = Math.min(winRect.height * 0.42, 440);
+      const left = (winRect.width - width) / 2;
+      const top = Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
+      this.previewFrame = { left, top, width, height };
+      this.preview.slot = 'preview';
+      this.append(this.preview);
+    } else if (src) {
+      this.sourceHole = { x: src.left - winRect.left, y: src.top - winRect.top, w: src.width, h: src.height, W: winRect.width, H: winRect.height };
+    }
+    super.present();
+    requestAnimationFrame(() => requestAnimationFrame(() => this.showMenu()));
+  }
+
+  private showMenu() {
+    const menu = this.configuration?.actionProvider?.([]) ?? null;
+    const anchor = (this.preview ? this.renderRoot.querySelector('.preview') : this.source) as HTMLElement | null;
+    if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false });
+    if (!el) return;
+    this.menuEl = el;
+    el.addEventListener('didDismiss', () => this.dismiss(), { once: true });
+  }
+
+  private commit() {
+    if (!this.onCommit) return;
+    this.committing = new UIContextMenuInteractionCommitAnimator(this.preview);
+    this.onCommit(this.committing);
+    (this.menuEl as (HTMLElement & { dismiss(): void }) | null)?.dismiss();
+    this.dismiss();
+  }
+
+  override dismiss() {
+    if (!this.isPresented) return;
+    super.dismiss();
+    const animator = this.committing;
+    setTimeout(() => { animator?.runCompletions(); this.remove(); }, 300);
+  }
+
+  protected override render() {
+    const f = this.previewFrame;
+    const h = this.sourceHole;
+    const hole = h ? `clip-path:path(evenodd, 'M0 0H${h.W}V${h.H}H0Z M${h.x} ${h.y}h${h.w}v${h.h}h${-h.w}Z')` : '';
+    return html`<div class="backdrop" style=${hole} @pointerdown=${() => { (this.menuEl as (HTMLElement & { dismiss(): void }) | null)?.dismiss(); this.dismiss(); }}></div>
+      ${this.preview && f ? html`<div class="preview" part="preview" style="left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px"
+          @click=${() => this.commit()}><slot name="preview"></slot></div>` : nothing}`;
+  }
+}
+define('ui-context-menu', UIContextMenuView);
+declare global { interface HTMLElementTagNameMap { 'ui-context-menu': UIContextMenuView } }

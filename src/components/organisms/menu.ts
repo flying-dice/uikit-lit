@@ -25,11 +25,13 @@ export class UIMenuView extends UIPresentedView {
     menu: { attribute: false },
     source: { attribute: false },
     preferredEdge: { attribute: 'preferred-edge' },
+    dismissesOnOutsideTap: { attribute: false },
     expanded: { state: true },
   };
   menu: UIMenu | null = null;
   source: HTMLElement | null = null;
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
+  dismissesOnOutsideTap = true;
   expanded = new Set<string>();
   private corners?: ContinuousCorners;
   private matCorners?: ContinuousCorners;
@@ -38,6 +40,9 @@ export class UIMenuView extends UIPresentedView {
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     .catcher { position: absolute; inset: 0; }
+    /* Without a catcher (context menus) only the panel takes pointer events; the backdrop below handles the rest. */
+    :host([passthrough]) { pointer-events: none; }
+    :host([passthrough]) .panel { pointer-events: auto; }
     /* No filter/opacity/clip-path on ancestors of the material (each would create a CSS Backdrop Root). */
     .panel { position: absolute; width: var(--ui-m-menu-width); transform: scale(0.5); }
     :host([phase=shown]) .panel { transform: scale(1); }
@@ -135,7 +140,7 @@ export class UIMenuView extends UIPresentedView {
     const m = materialCSS('systemMaterial', this.traitCollection.isDark);
     const t = transitionCSS('menu', 'opacity, transform');
     const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
-    return html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
+    return html`${this.dismissesOnOutsideTap ? html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>` : nothing}
       <div class="panel" part="menu" role="menu" style="left:${left}px;${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
         <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
         <div class="clip">
@@ -153,8 +158,10 @@ setMenuPresenter((menu, source, options) => {
   el.menu = menu;
   el.source = source;
   if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
+  if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
+  return el;
 });
 
 declare global { interface HTMLElementTagNameMap { 'ui-menu': UIMenuView } }

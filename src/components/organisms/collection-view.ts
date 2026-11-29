@@ -24,6 +24,9 @@ import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
+import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
+import type { UIContextMenuView } from './context-menu.js';
+import './context-menu.js';
 import {
   IndexPath, UICollectionViewCellRegistration, UICollectionViewSupplementaryRegistration, elementKindSectionHeader, elementKindSectionFooter,
   type UICollectionViewDataSource,
@@ -61,6 +64,10 @@ export interface UICollectionViewDelegate {
   didSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionView(_:didDeselectItemAt:) */
   didDeselectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
+  /** collectionView(_:contextMenuConfigurationForItemsAt:point:): long-press or right-click on items. */
+  contextMenuConfigurationForItemsAt?(collectionView: UICollectionView, indexPaths: IndexPath[], point: { x: number; y: number } | null): UIContextMenuConfiguration | null;
+  /** collectionView(_:willPerformPreviewActionForMenuWith:animator:): the preview was tapped. */
+  willPerformPreviewActionForMenuWith?(collectionView: UICollectionView, configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimator): void;
 }
 
 export class UICollectionView extends UIView {
@@ -142,6 +149,26 @@ export class UICollectionView extends UIView {
   }
   /** UICollectionView.indexPathsForSelectedItems, as cells. */
   get selectedCells(): UICollectionViewListCell[] { return this.cells.filter((c) => c.isSelected); }
+  /**
+   * Shows the context menu the delegate configures for a cell (UIContextMenuInteraction on collection views).
+   * Called by list cells on long-press and right-click; returns false when there is no menu.
+   */
+  presentContextMenu(cell: HTMLElement, point: { x: number; y: number } | null = null): boolean {
+    const indexPath = this.indexPathForCell(cell);
+    const config = indexPath ? this.delegate?.contextMenuConfigurationForItemsAt?.(this, [indexPath], point) : null;
+    if (!config) return false;
+    const view = document.createElement('ui-context-menu') as UIContextMenuView;
+    view.configuration = config;
+    view.source = cell;
+    view.onCommit = (animator) => this.delegate?.willPerformPreviewActionForMenuWith?.(this, config, animator);
+    const highlight = cell as HTMLElement & { isHighlighted?: boolean };
+    highlight.isHighlighted = true;
+    view.addEventListener('didDismiss', () => { highlight.isHighlighted = false; }, { once: true });
+    (cell.closest('ui-window') ?? document.body).append(view);
+    requestAnimationFrame(() => view.present());
+    return true;
+  }
+
   /** -[UICollectionView deselectItemAtIndexPath:animated:] (also accepts the cell) */
   deselectItem(at: UICollectionViewListCell | IndexPath) {
     const cell = at instanceof IndexPath ? (this.cellForItemAt(at) as UICollectionViewListCell | null) : at;

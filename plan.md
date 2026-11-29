@@ -89,9 +89,10 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** every catalog entry the Swift app uses is present.
 
 ### 3. Web mirror
-- [ ] `examples/projects/web`, mirroring the Swift app file by file; IndexedDB store with the same model and seed data
-- [ ] Registered as an app in the simulator
-- [ ] No-app-CSS check in CI, with its allowlist
+- [ ] `examples/projects/web`, mirroring the Swift app file by file; localStorage store with the same model and seed data
+      (M0–M1 done; M2–M3 in progress)
+- [x] Registered as an app in the simulator
+- [x] No-app-CSS check in CI, with its allowlist (`.github/workflows/projects.yml`; 0 entries so far)
 - [ ] `MAPPING.md` complete
 
 **Exit:** check passes; mapping complete; every feature works in the simulator.
@@ -136,5 +137,5 @@ Expected work, confirmed against the catalog in phase 0:
 - Phase 2: the catalog has no missing or partial rows (68 present, 9 deferred). The Swift M2 / M3 build surfaced
   more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring is
   logged in `examples/DOGFOODING.md`.
-- Phase 3: the web mirror of M0–M1 is in progress.
+- Phase 3: the web mirror's M0–M1 is on main (69/69 acceptance checks, no app CSS); M2–M3 in progress.
 - Phase 5: Settings meets the no-app-CSS bar.

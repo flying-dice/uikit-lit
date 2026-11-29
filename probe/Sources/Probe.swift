@@ -522,12 +522,23 @@ final class Probe {
         }
         let sections = p["sections"] as? [[String: Any]] ?? []
         let prominent = str(p, "headerStyle") == "prominent"
-        var listConfig = UICollectionLayoutListConfiguration(appearance: appearance)
-        listConfig.headerMode = sections.contains { $0["header"] != nil } ? .supplementary : .none
-        listConfig.footerMode = sections.contains { $0["footer"] != nil } ? .supplementary : .none
-        let layout = UICollectionViewCompositionalLayout.list(using: listConfig)
+        let layout: UICollectionViewCompositionalLayout
+        if bool(p, "perSection") == true {
+            // As apps build them: each section's own list configuration, with a header only where it has a title.
+            layout = UICollectionViewCompositionalLayout { index, environment in
+                var c = UICollectionLayoutListConfiguration(appearance: appearance)
+                c.headerMode = sections[index]["header"] != nil ? .supplementary : .none
+                c.footerMode = sections[index]["footer"] != nil ? .supplementary : .none
+                return NSCollectionLayoutSection.list(using: c, layoutEnvironment: environment)
+            }
+        } else {
+            var listConfig = UICollectionLayoutListConfiguration(appearance: appearance)
+            listConfig.headerMode = sections.contains { $0["header"] != nil } ? .supplementary : .none
+            listConfig.footerMode = sections.contains { $0["footer"] != nil } ? .supplementary : .none
+            layout = UICollectionViewCompositionalLayout.list(using: listConfig)
+        }
         let cv = UICollectionView(frame: CGRect(x: 0, y: 120, width: width, height: height), collectionViewLayout: layout)
-        let ds = ListDataSource(sections: sections, appearance: appearance, prominent: prominent)
+        let ds = ListDataSource(sections: sections, appearance: appearance, prominent: prominent, adaptiveHeaders: str(p, "headerConfig") == "header")
         ds.register(cv)
         cv.dataSource = ds
         retained.append(ds)
@@ -552,10 +563,15 @@ final class ListDataSource: NSObject, UICollectionViewDataSource {
     var headerReg: UICollectionView.SupplementaryRegistration<UICollectionViewListCell>!
     var footerReg: UICollectionView.SupplementaryRegistration<UICollectionViewListCell>!
 
-    init(sections: [[String: Any]], appearance: UICollectionLayoutListConfiguration.Appearance, prominent: Bool) {
+    /// UIListContentConfiguration.header() / .footer() (iOS 18's adaptive styles, as apps use them) instead of the
+    /// appearance-specific .groupedHeader() / .plainHeader() family.
+    let adaptiveHeaders: Bool
+
+    init(sections: [[String: Any]], appearance: UICollectionLayoutListConfiguration.Appearance, prominent: Bool, adaptiveHeaders: Bool = false) {
         self.sections = sections
         self.appearance = appearance
         self.prominent = prominent
+        self.adaptiveHeaders = adaptiveHeaders
     }
 
     func cells(_ s: Int) -> [[String: Any]] { sections[s]["cells"] as? [[String: Any]] ?? [] }
@@ -594,9 +610,11 @@ final class ListDataSource: NSObject, UICollectionViewDataSource {
         let appearance = self.appearance
         let prominent = self.prominent
         let sections = self.sections
+        let adaptive = self.adaptiveHeaders
         headerReg = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { view, _, ip in
             var c: UIListContentConfiguration
             switch appearance {
+            case _ where adaptive: c = .header()
             case .plain: c = .plainHeader()
             case .sidebar, .sidebarPlain: c = .sidebarHeader()
             default: c = prominent ? .prominentInsetGroupedHeader() : .groupedHeader()
@@ -605,7 +623,7 @@ final class ListDataSource: NSObject, UICollectionViewDataSource {
             view.contentConfiguration = c
         }
         footerReg = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionFooter) { view, _, ip in
-            var c: UIListContentConfiguration = appearance == .plain ? .plainFooter() : .groupedFooter()
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
             c.text = sections[ip.section]["footer"] as? String
             view.contentConfiguration = c
         }

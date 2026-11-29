@@ -86,6 +86,9 @@ const shared = {
   listTextToSecondaryVerticalPadding: v(3, 'EST'),
   listInsetGroupedCornerRadius: v(10, 'RT'),
   listGroupedSectionSpacing: v(35, 'RT'),
+  // probe (list-inset-grouped-sections): a (inset-)grouped section with a header, after another section, starts 17.5 pt
+  // below it (rounded up to device pixels); the first section's header starts at the top.
+  listGroupedHeaderSectionSpacing: { phone: v(17.667, 'probe iOS 18.2 (17.5 pt at 3x)'), pad: v(17.5, 'probe iOS 18.2') },
   listGroupedHeaderTopPadding: v(17, 'EST'),
   listGroupedHeaderBottomPadding: v(6, 'EST'),
   listGroupedFooterTopPadding: v(6, 'EST'),
@@ -172,7 +175,7 @@ const shared = {
   listGroupedFooterBottomPadding: v(12, 'EST'),
   listImageCenterX: { phone: v(32, 'EST'), pad: v(28, 'EST') },
   listTextLeadingWithImage: { phone: v(60, 'EST'), pad: v(56, 'EST') },
-  listPlainHeaderTopPadding: v(22, 'EST'),
+  listPlainHeaderTopPadding: v(22, 'probe iOS 18.2 (list-plain-sections: above every header)'),
   listProminentHeaderLeading: v(3, 'EST'),
   sidebarImageCenterX: v(22, 'EST'),
   sidebarTextLeading: v(46, 'EST'),

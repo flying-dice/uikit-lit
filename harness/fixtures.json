@@ -1193,6 +1193,194 @@
           }
         ]
       }
+    },
+    {
+      "id": "list-plain-sections",
+      "kind": "list",
+      "width": 390,
+      "height": 560,
+      "props": {
+        "appearance": "plain",
+        "perSection": true,
+        "headerConfig": "header",
+        "sections": [
+          {
+            "header": "Issues (2)",
+            "cells": [
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Elevation chart clips",
+                "secondaryText": "MOB-8 · To Do",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          },
+          {
+            "header": "Pages (2)",
+            "cells": [
+              {
+                "config": "subtitleCell",
+                "text": "Release checklist",
+                "secondaryText": "Mobile App",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Design review notes",
+                "secondaryText": "Mobile App",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          },
+          {
+            "header": "Projects",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Mobile App",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-inset-grouped-sections",
+      "kind": "list",
+      "width": 390,
+      "height": 520,
+      "props": {
+        "appearance": "insetGrouped",
+        "perSection": true,
+        "headerConfig": "header",
+        "sections": [
+          {
+            "cells": [
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads for saved trails",
+                "secondaryText": "MOB-4",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          },
+          {
+            "header": "Details",
+            "cells": [
+              {
+                "config": "valueCell",
+                "text": "Status",
+                "secondaryText": "In Progress"
+              },
+              {
+                "config": "valueCell",
+                "text": "Priority",
+                "secondaryText": "High"
+              },
+              {
+                "config": "valueCell",
+                "text": "Assignee",
+                "secondaryText": "Alex Smith"
+              }
+            ]
+          },
+          {
+            "header": "Description",
+            "footer": "Updated 2 days ago",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Cache tiles for the trails a user saves."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-inset-grouped-sections-grouped-header",
+      "kind": "list",
+      "width": 390,
+      "height": 520,
+      "props": {
+        "appearance": "insetGrouped",
+        "perSection": true,
+        "sections": [
+          {
+            "cells": [
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads for saved trails",
+                "secondaryText": "MOB-4",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          },
+          {
+            "header": "Details",
+            "cells": [
+              {
+                "config": "valueCell",
+                "text": "Status",
+                "secondaryText": "In Progress"
+              },
+              {
+                "config": "valueCell",
+                "text": "Priority",
+                "secondaryText": "High"
+              },
+              {
+                "config": "valueCell",
+                "text": "Assignee",
+                "secondaryText": "Alex Smith"
+              }
+            ]
+          },
+          {
+            "header": "Description",
+            "footer": "Updated 2 days ago",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Cache tiles for the trails a user saves."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "colorVariants": [

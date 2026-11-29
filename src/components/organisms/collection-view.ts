@@ -572,8 +572,13 @@ export class UIListSection extends UIView {
     :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-prominent-header-leading)); }
     :host([appearance=plain]) .header { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
-    /* headerTopPadding: above the first section's header only; a plain list without headers starts at the content top. */
-    :host([appearance=plain][has-header]:first-of-type) { padding-top: var(--ui-m-list-plain-header-top-padding); }
+    /* headerTopPadding: above every plain section's header (probe: list-plain-sections); a plain list without headers
+       starts at the content top. */
+    :host([appearance=plain][has-header]) { padding-top: var(--ui-m-list-plain-header-top-padding); }
+    /* A (inset-)grouped section with a header, after another section, starts 17.5 pt below it (probe:
+       list-inset-grouped-sections); the first section's header starts at the top. */
+    :host([appearance=grouped][has-header]:not(:first-of-type)),
+    :host([appearance=insetGrouped][has-header]:not(:first-of-type)) { padding-top: var(--ui-m-list-grouped-header-section-spacing); }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }

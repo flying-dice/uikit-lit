@@ -530,7 +530,8 @@ export class UIListSection extends UIView {
     :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-prominent-header-leading)); }
     :host([appearance=plain]) .header { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
-    :host([appearance=plain]:first-of-type) { padding-top: var(--ui-m-list-plain-header-top-padding); }
+    /* headerTopPadding: above the first section's header only; a plain list without headers starts at the content top. */
+    :host([appearance=plain][has-header]:first-of-type) { padding-top: var(--ui-m-list-plain-header-top-padding); }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
@@ -552,6 +553,7 @@ export class UIListSection extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('appearance', this.sectionEnvironment.appearance);
+    this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
     // contentInsetsReference: the section's own inset is the list inset measured from that reference.
     const reference = this.layoutSection?.contentInsetsReference ?? 'automatic';
     if (reference === 'automatic' || reference === 'none' || reference === 'safeArea') this.style.removeProperty('--_section-inset');
@@ -588,7 +590,7 @@ export class UIListSection extends UIView {
     const footer = this.footer
       ? html`<div class="footer" part="footer"><ui-list-content-view configuration=${grouped ? 'groupedFooter' : 'plainFooter'} .text=${this.footer}></ui-list-content-view></div>`
       : nothing;
-    return html`<slot name="header">${header}</slot>
+    return html`<slot name="header" @slotchange=${() => this.requestUpdate()}>${header}</slot>
       <div class="cells" part="cells" style="background:${cellBackgroundColor(a)}" role="group"><slot></slot></div>
       <slot name="footer">${footer}</slot>`;
   }

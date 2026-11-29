@@ -19,7 +19,7 @@
 import { closestComposed, closestKind } from '../../foundation/view.js';
 import type { UICollectionView } from './collection-view.js';
 import { cssColor } from '../../foundation/color.js';
-import { IndexPath, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
+import { IndexPath, NSDiffableDataSourceSectionSnapshot, NSDiffableDataSourceSnapshot, type ItemIdentifier } from './diffable-data-source.js';
 
 /** NSItemProvider (string payloads, for in-app drags). */
 export class NSItemProvider {
@@ -125,6 +125,15 @@ export interface CollectionDifference<E> { insertions: CollectionDifferenceChang
 export interface NSDiffableDataSourceTransaction<S extends ItemIdentifier, I extends ItemIdentifier> {
   initialSnapshot: NSDiffableDataSourceSnapshot<S, I>;
   finalSnapshot: NSDiffableDataSourceSnapshot<S, I>;
+  difference: CollectionDifference<I>;
+  /** sectionTransactions: one per section the reorder changed. */
+  sectionTransactions: NSDiffableDataSourceSectionTransaction<S, I>[];
+}
+/** NSDiffableDataSourceSectionTransaction: one section's section snapshots around a reorder (`difference` is over their items). */
+export interface NSDiffableDataSourceSectionTransaction<S extends ItemIdentifier, I extends ItemIdentifier> {
+  sectionIdentifier: S;
+  initialSnapshot: NSDiffableDataSourceSectionSnapshot<I>;
+  finalSnapshot: NSDiffableDataSourceSectionSnapshot<I>;
   difference: CollectionDifference<I>;
 }
 
@@ -357,25 +366,59 @@ class DragController {
     active = null;
   }
 
-  /** reorderingHandlers: move the item in the data source's snapshot and report the transaction. */
+  /**
+   * reorderingHandlers: move the item in the data source's snapshot and report the transaction. Within one section the
+   * move goes through its section snapshot, so an outline keeps its tree: the item (with its children) becomes a sibling
+   * of the row it lands before, as in UIKit.
+   */
   private reorder(to: IndexPath) {
+    type Snapshot = NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>;
+    type SectionSnapshot = NSDiffableDataSourceSectionSnapshot<ItemIdentifier>;
     const ds = this.source.dataSource as unknown as {
       reorderingHandlers?: UICollectionViewDiffableDataSourceReorderingHandlers;
-      snapshot(): NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>;
-      apply(s: NSDiffableDataSourceSnapshot<ItemIdentifier, ItemIdentifier>): void;
+      snapshot(): Snapshot;
+      snapshot(o: { for: ItemIdentifier }): SectionSnapshot;
+      apply(s: Snapshot | SectionSnapshot, o?: { to: ItemIdentifier }): void;
       itemIdentifier(ip: IndexPath): ItemIdentifier | null;
     };
     const item = ds.itemIdentifier(this.session.sourceIndexPath);
     if (item === null) return;
     const initial = ds.snapshot();
+    const section = initial.sectionIdentifiers[to.section];
+    const trees = (snapshot: Snapshot) => new Map(snapshot.sectionIdentifiers.map((sid) => [sid, ds.snapshot({ for: sid })] as const));
+    const initialTrees = trees(initial);
+    if (initial.sectionIdentifierContainingItem(item) === section) {
+      const tree = initialTrees.get(section)!.copy();
+      const moved = tree.snapshot(item, true);
+      tree.delete([item]);
+      const before = tree.visibleItems[to.item];
+      if (before !== undefined) tree.insert([item], { before }); else tree.append([item]);
+      const graft = (parent: ItemIdentifier) => { const kids = moved.children(parent); tree.append(kids, parent); kids.forEach(graft); };
+      graft(item);
+      tree.expand(moved.items.filter((i) => moved.isExpanded(i)));
+      ds.apply(tree, { to: section });
+    } else {
+      const final = ds.snapshot();
+      const others = final.itemIdentifiersInSection(section).filter((i) => i !== item);
+      if (others[to.item] !== undefined) final.moveItem(item, { beforeItem: others[to.item] });
+      else if (others.length) final.moveItem(item, { afterItem: others[others.length - 1] });
+      else { final.deleteItems([item]); final.appendItems([item], section); }
+      ds.apply(final);
+    }
     const final = ds.snapshot();
-    const section = final.sectionIdentifiers[to.section];
-    const others = final.itemIdentifiersInSection(section).filter((i) => i !== item);
-    if (others[to.item] !== undefined) final.moveItem(item, { beforeItem: others[to.item] });
-    else if (others.length) final.moveItem(item, { afterItem: others[others.length - 1] });
-    else { final.deleteItems([item]); final.appendItems([item], section); }
-    ds.apply(final);
-    ds.reorderingHandlers?.didReorder?.({ initialSnapshot: initial, finalSnapshot: final, difference: collectionDifference(initial.itemIdentifiers, final.itemIdentifiers) });
+    const finalTrees = trees(final);
+    const sectionTransactions = [...new Set([...initial.sectionIdentifiers, ...final.sectionIdentifiers])].flatMap((sid) => {
+      const a = initialTrees.get(sid) ?? new NSDiffableDataSourceSectionSnapshot<ItemIdentifier>();
+      const b = finalTrees.get(sid) ?? new NSDiffableDataSourceSectionSnapshot<ItemIdentifier>();
+      const difference = collectionDifference(a.items, b.items);
+      const changed = difference.insertions.length || difference.removals.length
+        || a.items.some((i) => a.parent(i) !== b.parent(i));
+      return changed ? [{ sectionIdentifier: sid, initialSnapshot: a, finalSnapshot: b, difference }] : [];
+    });
+    ds.reorderingHandlers?.didReorder?.({
+      initialSnapshot: initial, finalSnapshot: final, sectionTransactions,
+      difference: collectionDifference(initial.itemIdentifiers, final.itemIdentifiers),
+    });
   }
 }
 

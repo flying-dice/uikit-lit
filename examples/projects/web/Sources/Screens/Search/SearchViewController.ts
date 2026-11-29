@@ -7,6 +7,17 @@ import { UIColor, UIContentUnavailableConfiguration, UISearchController, UIViewC
 export class SearchViewController extends UIViewController {
   private readonly searchController = new UISearchController(null);
 
+  /**
+   * The screen takes first responder when it appears, so its key commands and the root's
+   * ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
+  override viewDidAppear(animated: boolean) {
+    super.viewDidAppear(animated);
+    this.becomeFirstResponder();
+  }
+
   override viewDidLoad() {
     super.viewDidLoad();
     this.title = 'Search';

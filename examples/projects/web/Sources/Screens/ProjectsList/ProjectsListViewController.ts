@@ -13,6 +13,7 @@ import { ProjectTile } from '../../Shared/ProjectTile.js';
 import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 import { ArchivedProjectsViewController } from '../ArchivedProjects/ArchivedProjectsViewController.js';
 import { ProjectEditorViewController } from '../ProjectEditor/ProjectEditorViewController.js';
+import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
 import { SettingsViewController } from '../Settings/SettingsViewController.js';
 import type { RootTabBarController } from '../../App/RootTabBarController.js';
 
@@ -33,6 +34,17 @@ export class ProjectsListViewController extends UIViewController implements UICo
     return (this.#doneButton ??= new UIBarButtonItem({ systemItem: 'done', primaryAction: new UIAction({ handler: () => {
       this.setEditing(false, true);
     } }) }));
+  }
+
+  /**
+   * The screen takes first responder when it appears, so its key commands and the root's
+   * ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
+  override viewDidAppear(animated: boolean) {
+    super.viewDidAppear(animated);
+    this.becomeFirstResponder();
   }
 
   override viewDidLoad() {
@@ -241,8 +253,9 @@ export class ProjectsListViewController extends UIViewController implements UICo
     const projectID = indexPaths.length === 1 ? this.dataSource.itemIdentifier(indexPaths[0]) : null;
     if (projectID === null) return null;
     return new UIContextMenuConfiguration({ actionProvider: () => new UIMenu({ children: [
-      // New Issue arrives with the Issue Editor (M2).
-      new UIAction({ title: 'New Issue', image: 'plus', attributes: ['disabled'], handler: () => {} }),
+      new UIAction({ title: 'New Issue', image: 'plus', handler: () => {
+        SheetPresentation.present(new IssueEditorViewController({ projectID }), { from: this });
+      } }),
       new UIAction({ title: 'Edit Project…', image: 'pencil', handler: () => {
         this.presentEditor(projectID);
       } }),

@@ -1,10 +1,8 @@
 # Projects (web) — mapping to the UIKit build
 
-The TypeScript mirror of `examples/projects/uikit`, built on uikit-lit. It covers M0 (store and seed) and M1 (shell
-and navigation), file for file against the Swift sources at **b17778d**. Main's later Swift M2 / M3 commits also
-edit some M1 files (new launch-route steps, issue rows, swipe actions, rank helpers). Those edits arrive with the
-M2 / M3 port, with one exception mirrored now: the responder-chain undo in `RootTabBarController` and the
-launch route's `undo` step that exercises it.
+The TypeScript mirror of `examples/projects/uikit`, built on uikit-lit, file for file against the Swift sources.
+It covers M0 (store and seed) and M1 (shell and navigation) at **b17778d**, and M2 (issues) at **9a4d918**, including
+M2's edits to M1 files (launch-route steps, issue rows, swipe actions, rank helpers, screens taking first responder).
 
 ```
 npm run projects:test        # the ported unit tests (node:test via tsx)
@@ -52,12 +50,21 @@ Every Swift file has a TypeScript file of the same name and folder. The notes li
 | `Sources/Screens/ArchivedProjects/ArchivedProjectsViewController.swift` | `…/ArchivedProjectsViewController.ts` | |
 | `Sources/Screens/ProjectEditor/ProjectEditorViewController.swift` | `…/ProjectEditorViewController.ts` | |
 | `Sources/Screens/ProjectEditor/GroupedBackgroundView.swift` | `…/GroupedBackgroundView.ts` | A `UICollectionReusableView` registered with `layout.register(_:forDecorationViewOfKind:)` |
-| `Sources/Screens/ProjectEditor/TextFieldCell.swift` | `…/TextFieldCell.ts` | Auto Layout |
+| `Sources/Shared/TextFieldCell.swift` (moved from ProjectEditor in M2) | `Sources/Shared/TextFieldCell.ts` | Auto Layout |
 | `Sources/Screens/ProjectEditor/SymbolGridCell.swift` | `…/SymbolGridCell.ts` | Auto Layout |
 | `Sources/Screens/ProjectEditor/ProjectPreviewCell.swift` | `…/ProjectPreviewCell.ts` | Auto Layout |
-| `Sources/Screens/Board/BoardViewController.swift`, `Backlog/…`, `Pages/…`, `Page/…`, `IssueDetail/…` | same names | M1 placeholders, as in Swift (IssueDetail marks the issue viewed in `viewDidAppear`) |
+| `Sources/Model/IssueDraft.swift` | `Sources/Model/IssueDraft.ts` | `init(type:title:status:)` and `init(issue:)` are one constructor taking `{ type, title, status }` or `{ issue }` |
+| `Sources/Model/IssueFilter.swift` | `Sources/Model/IssueFilter.ts` | `Assignee` (an enum with an associated value) is `'anyone' \| 'unassigned' \| { person: id }`. `UserDefaults` has no `Data`, so `save` / `load` store the same JSON (Swift's synthesized shape) as a string |
+| `Sources/Shared/IssueMenu.swift`, `IssueFilterMenu.swift` | same names | `Handlers` is `IssueMenu.Handlers` (an interface); `UIDeferredMenuElement.uncached` as in Swift |
+| `Sources/Screens/Backlog/BacklogViewController.swift`, `QuickAddCell.swift` | same names | The two `presentEditor(draft:)` / `presentEditor(issueID:)` overloads are one `presentEditor({ draft } \| { issueID })`; `DispatchQueue.main.async` is `setTimeout`. `focusedIssueID` is kept but stays null (the focus system is deferred), so the focus-driven key commands (⌥⌘↑/↓, ⌥⌘1–3, ⌘⌫) don't appear |
+| `Sources/Screens/IssueDetail/IssueDetailViewController.swift`, `DescriptionTextCell.swift` | same names | `navigationController.viewControllers.removeAll { $0 === self }` is a filter assigned back |
+| `Sources/Screens/IssueEditor/*.swift` (4 files) | same names | `init(projectID:issueID:draft:focus:)` is `new IssueEditorViewController({ projectID, issueID, draft, focus })`. The stored `focus` is `#focus`: a view controller is an HTML element, and `focus` is its `focus()` method |
+| `Sources/Screens/IssuePreview/IssuePreviewViewController.swift` | same name | The screen width comes from `view.window.bounds` (`<ui-window>` is the window, its scene and its screen; there's no `UIScreen.main`) |
+| `Sources/Screens/LabelsPicker/LabelsPickerViewController.swift` | same name | `localizedStandardContains` is a local case- and diacritic-folding helper |
+| `Sources/Screens/Board/BoardViewController.swift`, `Pages/…`, `Page/…` | same names | M1 placeholders, as in Swift |
 | `Tests/RankTests.swift` | `Tests/RankTests.test.ts` | XCTest → `node:test` + `node:assert/strict`, one `test()` per `func test…` |
 | `Tests/StoreTests.swift` | `Tests/StoreTests.test.ts` | The temporary-directory store is an in-memory `localStorage` (`MemoryStorage`) for the disk round trip. Model and store import no DOM |
+| `Tests/IssueCommandTests.swift` | `Tests/IssueCommandTests.test.ts` | `setUp()` returns the store, undo manager and helpers each test destructures |
 
 Every `UIView` subclass also calls `define('projects-…', Class)`: custom elements need a tag name, and Swift has no
 equivalent line.
@@ -104,6 +111,7 @@ Kit API names follow UIKit. These are the places where the TypeScript call reads
 | `UserDefaults.standard.bool(forKey:)` / `set(_:forKey:)` | `UserDefaults.standard.bool(key)` / `set(value, { forKey })` |
 | `Calendar.current.date(byAdding: .day, value: -1, to: now)` | `Calendar.current.date({ byAdding: 'day', value: -1, to: now })` |
 | `UIPasteboard.general.string = text` | the same |
+| `IndexPath(item: i, section: s)` | `new IndexPath(s, i)`: the kit's constructor takes the section first |
 
 ## Differences and why
 
@@ -119,6 +127,10 @@ Kit API names follow UIKit. These are the places where the TypeScript call reads
   becomes `&resetStore=YES`. Both are read through `UserDefaults`, as in Swift.
 - **Symbols.** SF Symbols resolve through the simulator's symbol provider (Lucide plus a few hand-drawn glyphs). The
   app code names symbols exactly as the Swift does.
+- **Lines left out.** `autoresizingMask` (kit content views fill their controller), the focus-system properties and
+  delegate methods (`allowsFocus`, `selectionFollowsFocus`, `remembersLastFocusedIndexPath`, `didUpdateFocusIn`; the
+  focus system is deferred by DESIGN §0), `keyboardDismissMode` and `keyboardDidShowNotification` observers (no software
+  keyboard), and `init(coder:)`.
 - **No keyboard.** The simulator has no software keyboard, so the editor shows its full grid where the Swift shots
   show the keyboard.
 

@@ -26,6 +26,31 @@ export abstract class Rank {
     return values.length ? Math.min(...values) - Rank.step : 0;
   }
 
+  /**
+   * Values for `count` items inserted together between `previous` and `next`, keeping their
+   * order: evenly spaced in the gap, or 1024 apart above the top or below the bottom.
+   * `null` when a gap would fall below `1e-9`, so the caller renumbers the list.
+   */
+  static values(inserting: number, options: { between: number | null; and: number | null }): number[] | null {
+    const { between: previous, and: next } = options;
+    const count = inserting;
+    if (count <= 0) return [];
+    const ones = Array.from({ length: count }, (_, i) => i + 1);
+    let values: number[];
+    if (previous === null && next === null) values = ones.map((i) => (i - 1) * Rank.step);
+    else if (next === null) values = ones.map((i) => previous! + i * Rank.step);
+    else if (previous === null) values = [...ones].reverse().map((i) => next - i * Rank.step);
+    else {
+      const gap = (next - previous) / (count + 1);
+      values = ones.map((i) => previous + i * gap);
+    }
+    const edges = [previous, ...values, next].filter((v): v is number => v !== null);
+    for (let i = 0; i + 1 < edges.length; i++) {
+      if (edges[i + 1] - edges[i] < Rank.minimumGap) return null;
+    }
+    return values;
+  }
+
   /** Renumbered values, `index × 1024`, keeping the order. */
   static rebalanced(count: number): number[] {
     return Array.from({ length: count }, (_, index) => index * Rank.step);

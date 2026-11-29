@@ -1,9 +1,9 @@
 import {
   Calendar, NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NotificationCenter, UIAction, UIBarButtonItem,
   UICollectionLayoutListConfiguration, UICollectionView, UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UIColor,
-  UIContentUnavailableConfiguration, UIContextualAction, UIListContentConfiguration, UIMenu, UISwipeActionsConfiguration, UIViewController,
+  UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIContextualAction, UIListContentConfiguration, UIMenu, UISwipeActionsConfiguration, UIViewController,
   define, type IndexPath, type NSNotification, type UICollectionViewDelegate, type UICollectionViewListCell,
-  type UIContentUnavailableConfigurationState,
+  type UIContentUnavailableConfigurationState, type UIContextMenuInteractionCommitAnimator,
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import type { RecentItem } from '../../Model/RecentItem.js';
@@ -12,6 +12,11 @@ import { IssueRow } from '../../Shared/IssueRow.js';
 import { PageRow } from '../../Shared/PageRow.js';
 import { IssueDetailViewController } from '../IssueDetail/IssueDetailViewController.js';
 import { PageViewController } from '../Page/PageViewController.js';
+import { IssuePreviewViewController } from '../IssuePreview/IssuePreviewViewController.js';
+import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
+import { PeopleViewController } from '../People/PeopleViewController.js';
+import { IssueMenu } from '../../Shared/IssueMenu.js';
+import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 
 type Section = 'today' | 'yesterday' | 'previousSevenDays' | 'earlier';
 const Section = {
@@ -61,8 +66,15 @@ export class RecentViewController extends UIViewController implements UICollecti
     NotificationCenter.default.addObserver(this, { selector: this.storeDidChange, name: Store.didChangeNotification, object: this.store });
   }
 
+  /**
+   * The screen takes first responder when it appears, so its key commands and the root's
+   * ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
   override viewDidAppear(animated: boolean) {
     super.viewDidAppear(animated);
+    this.becomeFirstResponder();
     if (this.needsSnapshot) {
       this.applySnapshot(true);
     }
@@ -195,17 +207,61 @@ export class RecentViewController extends UIViewController implements UICollecti
     return false;
   }
 
+  /**
+   * The issue menu plus **Remove from Recent** (§4.6). Pages get Open and Remove until the
+   * page menu arrives in M4.
+   */
+  contextMenuConfigurationForItemsAt(_collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
+    const id = indexPaths.length === 1 ? this.dataSource.itemIdentifier(indexPaths[0]) : null;
+    const item = id === null ? undefined : this.items.get(id);
+    if (id === null || !item) return null;
+    const remove = new UIAction({ title: 'Remove from Recent', image: 'xmark', handler: () => {
+      this.store.removeFromRecent(item, { undoManager: this.undoManager });
+    } });
+    switch (item.kind) {
+      case 'issue':
+        return new UIContextMenuConfiguration({ identifier: id, previewProvider: () => new IssuePreviewViewController(id), actionProvider: () => {
+          const issue = this.store.issue(id);
+          if (!issue) return null;
+          const menu = IssueMenu.make(issue, { store: this.store, undoManager: this.undoManager, includesMove: false, handlers: {
+            open: () => { this.open(item); },
+            edit: () => {
+              SheetPresentation.present(new IssueEditorViewController({ projectID: issue.projectId, issueID: id }), { from: this });
+            },
+            managePeople: () => { void this.navigationController?.pushViewController(new PeopleViewController(), true); },
+          } });
+          return menu.replacingChildren([...menu.children, new UIMenu({ options: ['displayInline'], children: [remove] })]);
+        } });
+      case 'page':
+        return new UIContextMenuConfiguration({ actionProvider: () => new UIMenu({ children: [
+          new UIAction({ title: 'Open', image: 'arrow.right.circle', handler: () => { this.open(item); } }),
+          new UIMenu({ options: ['displayInline'], children: [remove] }),
+        ] }) });
+    }
+  }
+
+  willPerformPreviewActionForMenuWith(_collectionView: UICollectionView, configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimator) {
+    const id = configuration.identifier;
+    const item = id ? this.items.get(id) : undefined;
+    if (!item) return;
+    animator.addCompletion(() => { this.open(item); });
+  }
+
+  private open(item: RecentItem) {
+    let destination: UIViewController;
+    switch (item.kind) {
+      case 'issue': destination = new IssueDetailViewController(item.id); break;
+      case 'page': destination = new PageViewController(item.id); break;
+    }
+    void this.navigationController?.pushViewController(destination, true);
+  }
+
   /** Pushes the item onto this tab's stack. */
   performPrimaryActionForItemAt(_collectionView: UICollectionView, indexPath: IndexPath) {
     const id = this.dataSource.itemIdentifier(indexPath);
     const item = id === null ? undefined : this.items.get(id);
-    if (!item || id === null) return;
-    let destination: UIViewController;
-    switch (item.kind) {
-      case 'issue': destination = new IssueDetailViewController(id); break;
-      case 'page': destination = new PageViewController(id); break;
-    }
-    void this.navigationController?.pushViewController(destination, true);
+    if (!item) return;
+    this.open(item);
   }
 }
 define('projects-recent-view-controller', RecentViewController);

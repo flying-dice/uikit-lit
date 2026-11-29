@@ -1,4 +1,10 @@
-import { UIApplication, UINavigationController, UserDefaults, type UIViewController } from 'uikit-lit';
+import {
+  IndexPath, UIApplication, UICollectionView, UIListContentConfiguration, UINavigationController, UIView, UserDefaults,
+  type UIBarButtonItem, type UICollectionViewListCell, type UIViewController,
+} from 'uikit-lit';
+import type { UUID } from '../Model/StoreDocument.js';
+import { SheetPresentation } from '../Shared/SheetPresentation.js';
+import { IssueEditorViewController } from '../Screens/IssueEditor/IssueEditorViewController.js';
 import { Store } from '../Store/Store.js';
 import type { RootTabBarController } from './RootTabBarController.js';
 import { IssueDetailViewController } from '../Screens/IssueDetail/IssueDetailViewController.js';
@@ -20,7 +26,9 @@ import { ArchivedProjectsViewController } from '../Screens/ArchivedProjects/Arch
  * Steps, comma-separated, run 0.6 s apart: `sidebar=hidden|visible`, `projects`,
  * `project=<KEY>`, `recent`, `search`, `settings` (tab or sheet), `settings-sheet`,
  * `editor=new|<KEY>`, `push=board|backlog|pages|people|labels|archived`,
- * `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`.
+ * `issue=<KEY-N>`, `page=<title>`, `edit-list`, `archive=<KEY>`, `undo`, `erase`, `restore`, `back`, `dump`,
+ * `new-issue`, `edit-issue=<KEY-N>`, `tap=<row text>` (primary action of the visible row with that text),
+ * `bar=<accessibility label or title>` (primary action of a bar button), `select=<count>` (first rows).
  * (`orientation=` is the simulator's Rotate button on the web: apps can't rotate the page.)
  *
  * `?resetStore=YES` replaces the store with fresh sample data before the UI loads (UI tests).
@@ -103,6 +111,40 @@ export abstract class LaunchRoute {
         console.log(`[route] undo handled by the responder chain: ${handled}`);
         break;
       }
+      case 'new-issue': {
+        const projectID = LaunchRoute.currentProjectID(root) ?? store.activeProjects[0]?.id ?? null;
+        if (projectID) {
+          SheetPresentation.present(new IssueEditorViewController({ projectID }), { from: LaunchRoute.topViewController(root) });
+        }
+        break;
+      }
+      case 'edit-issue': {
+        const issue = store.document.issues.find((i) => store.key(i) === value);
+        if (issue) {
+          SheetPresentation.present(new IssueEditorViewController({ projectID: issue.projectId, issueID: issue.id }), { from: LaunchRoute.topViewController(root) });
+        }
+        break;
+      }
+      case 'tap':
+        LaunchRoute.tapRow(value, root);
+        break;
+      case 'bar': {
+        const viewController = LaunchRoute.topNavigationController(root)?.topViewController ?? null;
+        const items = viewController ? [...viewController.navigationItem.rightBarButtonItems, ...viewController.navigationItem.leftBarButtonItems] as UIBarButtonItem[] : [];
+        const item = items.find((i) => i.accessibilityLabel === value || i.title === value);
+        item?.primaryAction?.performWithSender(null, { target: null });
+        break;
+      }
+      case 'select': {
+        const collectionView = LaunchRoute.topCollectionView(root);
+        if (!collectionView) break;
+        for (let item = 0; item < (Number.parseInt(value, 10) || 1); item++) {
+          const indexPath = new IndexPath(0, item);
+          collectionView.selectItem(indexPath, { animated: false, scrollPosition: [] });
+          collectionView.delegate?.didSelectItemAt?.(collectionView, indexPath);
+        }
+        break;
+      }
       case 'erase':
         store.eraseAllData({ undoManager: null });
         break;
@@ -141,6 +183,45 @@ export abstract class LaunchRoute {
     }
     if (viewController) {
       void navigationController.pushViewController(viewController, true);
+    }
+  }
+
+  private static topViewController(root: RootTabBarController): UIViewController {
+    let top: HTMLElement & { presentedViewController: HTMLElement | null } = root;
+    while (top.presentedViewController) top = top.presentedViewController as typeof top;
+    if (top === root) top = (root.selectedViewController as typeof top | null) ?? root;
+    return ((top instanceof UINavigationController ? top.topViewController : null) ?? top) as UIViewController;
+  }
+
+  private static currentProjectID(root: RootTabBarController): UUID | null {
+    return LaunchRoute.topNavigationController(root)?.viewControllers.flatMap((vc) => (vc instanceof ProjectHomeViewController ? [vc.projectID] : [])).at(-1) ?? null;
+  }
+
+  private static topCollectionView(root: RootTabBarController): UICollectionView | null {
+    const find = (view: HTMLElement): UICollectionView | null => {
+      if (view instanceof UICollectionView) return view;
+      for (const subview of view instanceof UIView ? view.subviews : []) {
+        const found = find(subview);
+        if (found) return found;
+      }
+      return null;
+    };
+    return find(LaunchRoute.topViewController(root).view);
+  }
+
+  /** Runs the collection view delegate's primary action for the visible row whose text matches. */
+  private static tapRow(name: string, root: RootTabBarController) {
+    const collectionView = LaunchRoute.topCollectionView(root);
+    if (!collectionView) return;
+    for (const indexPath of collectionView.indexPathsForVisibleItems) {
+      const cell = collectionView.cellForItem(indexPath) as UICollectionViewListCell | null;
+      if (!cell) continue;
+      const configuration = cell.contentConfiguration;
+      const text = configuration instanceof UIListContentConfiguration ? configuration.text : null;
+      if (text === name || cell.accessibilityLabel?.includes(name)) {
+        collectionView.delegate?.performPrimaryActionForItemAt?.(collectionView, indexPath);
+        return;
+      }
     }
   }
 

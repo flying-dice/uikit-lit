@@ -36,7 +36,7 @@ export abstract class IssueRow {
     cell.contentConfiguration = content;
 
     const accessories: UICellAccessory[] = [];
-    if (context !== 'projectHome') {
+    if (typeof context === 'object') {
       accessories.push(UICellAccessory.label(DateText.viewed(context.recent.viewedAt)));
     }
     const symbol = issue.priority.symbolName;
@@ -52,6 +52,10 @@ export abstract class IssueRow {
       accessories.push(UICellAccessory.customView(imageView, { placement: 'trailing' }));
     }
     accessories.push(UICellAccessory.disclosureIndicator({ displayed: 'whenNotEditing' }));
+    if (context === 'backlog') {
+      accessories.push(UICellAccessory.reorder({ displayed: 'whenEditing' }));
+      accessories.unshift(UICellAccessory.multiselect({ displayed: 'whenEditing' }));
+    }
     cell.accessories = accessories;
 
     cell.accessibilityLabel = `${key}, ${issue.type.title}, ${issue.title}`;
@@ -64,7 +68,7 @@ export abstract class IssueRow {
     const keyFont = UIFont.monospacedDigitSystemFont(font.pointSize, 'regular');
     const parts: NSAttributedString[] = [new NSAttributedString(key, { font: keyFont })];
 
-    if (context !== 'projectHome') {
+    if (typeof context === 'object') {
       const project = store.project(issue.projectId);
       if (project) {
         parts.push(new NSAttributedString(project.name));
@@ -141,7 +145,8 @@ export abstract class IssueRow {
 export declare namespace IssueRow {
   /**
    * `projectHome`: key · status (In Progress only, tinted) · due · labels.
+   * `backlog`: as Project Home, plus `.reorder` and a leading `.multiselect` while editing (§4.8).
    * `{ recent: { viewedAt } }`: key · project · status, plus a `.label` accessory with when it was viewed (§4.6).
    */
-  type Context = 'projectHome' | { recent: { viewedAt: Date } };
+  type Context = 'projectHome' | 'backlog' | { recent: { viewedAt: Date } };
 }

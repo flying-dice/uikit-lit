@@ -1,4 +1,5 @@
 import { Calendar } from 'uikit-lit';
+import type { Issue } from '../Model/Issue.js';
 import { DateOnly } from '../Model/DateOnly.js';
 
 /** Date strings used in rows and footers (§1.5: `Date.FormatStyle` and `RelativeDateTimeFormatter`, here Intl). */
@@ -51,12 +52,25 @@ export abstract class DateText {
 
   /** "Updated 2 days ago". */
   static updated(date: Date, now: Date = new Date()): string {
+    if ((now.getTime() - date.getTime()) / 1000 < 60) return 'Updated just now';
     // RelativeDateTimeFormatter(unitsStyle: .full) names the largest whole unit.
     const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'always', style: 'long' });
     const seconds = (date.getTime() - now.getTime()) / 1000;
     const units: [Intl.RelativeTimeFormatUnit, number][] = [['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60], ['second', 1]];
     const [unit, length] = units.find(([, s]) => Math.abs(seconds) >= s) ?? ['second', 1];
     return 'Updated ' + formatter.format(Math.trunc(seconds / length), unit);
+  }
+
+  /** "Created 12 Nov 2026 · Updated 2 hours ago · Completed 3 Dec" (§4.10, §4.11). */
+  static issueFooter(issue: Issue, options: { includesCompleted: boolean; now?: Date }): string {
+    const now = options.now ?? new Date();
+    // .dateTime.day().month(.abbreviated).year()
+    const created = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(issue.createdAt);
+    const parts = ['Created ' + created, DateText.updated(issue.updatedAt, now)];
+    if (options.includesCompleted && issue.completedAt) {
+      parts.push('Completed ' + DateText.shortDate(issue.completedAt, now));
+    }
+    return parts.join(' · ');
   }
 }
 

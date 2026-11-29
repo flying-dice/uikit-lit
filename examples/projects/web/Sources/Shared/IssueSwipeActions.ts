@@ -2,6 +2,7 @@ import { UIColor, UIContextualAction, UISwipeActionsConfiguration, type UndoMana
 import type { Issue } from '../Model/Issue.js';
 import { IssueStatus } from '../Model/IssueStatus.js';
 import type { Store } from '../Store/Store.js';
+import { IssueMenu } from './IssueMenu.js';
 
 /** Issue swipe actions shared by every IssueRow list (§4.1.3). */
 export abstract class IssueSwipeActions {
@@ -15,6 +16,7 @@ export abstract class IssueSwipeActions {
         next = IssueStatus.inProgress;
         action = new UIContextualAction('normal', 'Start', (_action, _view, completion) => {
           store.setStatus(next, { forIssue: issue.id, undoManager });
+          IssueMenu.announceMove(issue, { to: next, store });
           completion(true);
         });
         action.image = 'play.fill';
@@ -24,6 +26,7 @@ export abstract class IssueSwipeActions {
         next = IssueStatus.done;
         action = new UIContextualAction('normal', 'Done', (_action, _view, completion) => {
           store.setStatus(next, { forIssue: issue.id, undoManager });
+          IssueMenu.announceMove(issue, { to: next, store });
           completion(true);
         });
         action.image = 'checkmark';
@@ -33,6 +36,7 @@ export abstract class IssueSwipeActions {
         next = IssueStatus.todo;
         action = new UIContextualAction('normal', 'Reopen', (_action, _view, completion) => {
           store.setStatus(next, { forIssue: issue.id, undoManager });
+          IssueMenu.announceMove(issue, { to: next, store });
           completion(true);
         });
         action.image = 'arrow.uturn.backward';
@@ -43,15 +47,25 @@ export abstract class IssueSwipeActions {
     return configuration;
   }
 
-  /** **Delete** (destructive, full swipe deletes, undoable). The Backlog adds **Top** in M2. */
-  static trailing(issue: Issue, options: { undoManager: UndoManager | null; store: Store }): UISwipeActionsConfiguration {
+  /** **Delete** (destructive, full swipe deletes, undoable) and, in the Backlog only, **Top**. */
+  static trailing(issue: Issue, options: { undoManager: UndoManager | null; store: Store; includesTop?: boolean }): UISwipeActionsConfiguration {
     const { undoManager, store } = options;
     const remove = new UIContextualAction('destructive', 'Delete', (_action, _view, completion) => {
       store.deleteIssue(issue.id, { undoManager });
       completion(true);
     });
     remove.image = 'trash';
-    const configuration = new UISwipeActionsConfiguration([remove]);
+    const actions = [remove];
+    if (options.includesTop) {
+      const top = new UIContextualAction('normal', 'Top', (_action, _view, completion) => {
+        store.moveIssueToTop(issue.id, { undoManager });
+        completion(true);
+      });
+      top.image = 'arrow.up.to.line';
+      top.backgroundColor = UIColor.systemIndigo;
+      actions.push(top);
+    }
+    const configuration = new UISwipeActionsConfiguration(actions);
     configuration.performsFirstActionWithFullSwipe = true;
     return configuration;
   }

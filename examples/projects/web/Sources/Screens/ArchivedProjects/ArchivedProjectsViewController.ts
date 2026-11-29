@@ -22,6 +22,17 @@ export class ArchivedProjectsViewController extends UIViewController implements 
   private collectionView!: UICollectionView;
   private dataSource!: UICollectionViewDiffableDataSource<Section, UUID>;
 
+  /**
+   * The screen takes first responder when it appears, so its key commands and the root's
+   * ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
+  override viewDidAppear(animated: boolean) {
+    super.viewDidAppear(animated);
+    this.becomeFirstResponder();
+  }
+
   override viewDidLoad() {
     super.viewDidLoad();
     this.title = 'Archived Projects';

@@ -15,7 +15,7 @@ import { ProjectTile } from '../../Shared/ProjectTile.js';
 import { GroupedBackgroundView } from './GroupedBackgroundView.js';
 import { ProjectPreviewCell } from './ProjectPreviewCell.js';
 import { SymbolGridCell } from './SymbolGridCell.js';
-import { TextFieldCell } from './TextFieldCell.js';
+import { TextFieldCell } from '../../Shared/TextFieldCell.js';
 
 type Section = 'preview' | 'details' | 'color' | 'icon' | 'actions';
 

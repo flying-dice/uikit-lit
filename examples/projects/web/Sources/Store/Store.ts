@@ -1,7 +1,10 @@
 import { NotificationCenter, NSNotification, type UndoManager } from 'uikit-lit';
 import { StoreDocument, isEqual, type UUID } from '../Model/StoreDocument.js';
 import { Project } from '../Model/Project.js';
-import type { Issue } from '../Model/Issue.js';
+import { Issue } from '../Model/Issue.js';
+import { IssueDraft } from '../Model/IssueDraft.js';
+import type { IssuePriority } from '../Model/IssuePriority.js';
+import type { IssueType } from '../Model/IssueType.js';
 import type { Page } from '../Model/Page.js';
 import { Person } from '../Model/Person.js';
 import { Label } from '../Model/Label.js';
@@ -288,22 +291,180 @@ export class Store {
 
   // MARK: - Issue commands
 
-  /** Changes status and keeps rank (D8). Sets or clears `completedAt`. */
-  setStatus(status: IssueStatus, options: { forIssue: UUID } & Undo & { now?: Date }) {
+  /**
+   * Creates an issue at the bottom of the backlog and of its column (`max + 1024`, §2.8).
+   * The issue number is taken in a step of its own that undo doesn't revert, so numbers are
+   * never reused (§2.2).
+   */
+  createIssue(options: { in: UUID; draft: IssueDraft } & Undo & { now?: Date }): UUID | null {
+    const { in: projectID, draft } = options;
     const now = options.now ?? new Date();
-    this.perform('Change Status', options, (document) => {
-      const issue = document.issues.find((i) => i.id === options.forIssue);
-      if (!issue || issue.status === status) return;
-      issue.status = status;
-      issue.completedAt = status === IssueStatus.done ? now : null;
-      issue.updatedAt = now;
+    const number = this.project(projectID)?.nextIssueNumber;
+    if (number === undefined) return null;
+    this.perform('Take Issue Number', { undoManager: null }, (document) => {
+      const project = document.projects.find((p) => p.id === projectID);
+      if (!project) return;
+      project.nextIssueNumber += 1;
     });
+    const id = crypto.randomUUID();
+    this.perform('New Issue', options, (document) => {
+      const rank = Rank.after(document.issues.filter((i) => i.projectId === projectID).map((i) => i.rank));
+      document.issues.push(new Issue({
+        id, projectId: projectID, number, type: draft.type, title: draft.normalizedTitle,
+        descriptionMarkdown: [...draft.descriptionMarkdown].slice(0, IssueDraft.descriptionLimit).join(''),
+        status: draft.status, priority: draft.priority, assigneeId: draft.assigneeId,
+        labelIds: draft.labelIds.slice(0, IssueDraft.labelLimit), dueDate: draft.dueDate, rank,
+        createdAt: now, updatedAt: now, completedAt: draft.status === IssueStatus.done ? now : null, lastViewedAt: null,
+      }));
+    });
+    return id;
+  }
+
+  /** Saves every field of the editor as one "Edit Issue" step (§4.11). */
+  updateIssue(id: UUID, options: { with: IssueDraft } & Undo & { now?: Date }) {
+    const draft = options.with;
+    this.updateIssues([id], { actionName: 'Edit Issue', undoManager: options.undoManager, now: options.now }, (issue) => {
+      issue.type = draft.type;
+      issue.title = draft.normalizedTitle;
+      issue.descriptionMarkdown = [...draft.descriptionMarkdown].slice(0, IssueDraft.descriptionLimit).join('');
+      issue.status = draft.status;
+      issue.priority = draft.priority;
+      issue.assigneeId = draft.assigneeId;
+      issue.labelIds = draft.labelIds.slice(0, IssueDraft.labelLimit);
+      issue.dueDate = draft.dueDate;
+    });
+  }
+
+  /**
+   * Applies `change` to several issues as one step. Bumps `updatedAt` on the issues whose
+   * fields changed, and keeps `completedAt` in step with the status (§2.3).
+   */
+  updateIssues(ids: UUID[], options: { actionName: string } & Undo & { now?: Date }, change: (issue: Issue) => void) {
+    const idSet = new Set(ids);
+    const now = options.now ?? new Date();
+    this.perform(options.actionName, options, (document) => {
+      document.issues.forEach((before, index) => {
+        if (!idSet.has(before.id)) return;
+        const issue = before.copy();
+        change(issue);
+        if (isEqual(issue, before)) return;
+        if (issue.status !== before.status) {
+          issue.completedAt = issue.status === IssueStatus.done ? now : null;
+        }
+        issue.updatedAt = now;
+        document.issues[index] = issue;
+      });
+    });
+  }
+
+  /** Changes status and keeps rank (D8): menus, pop-ups, swipes, keyboard. */
+  setStatus(status: IssueStatus, options: { forIssue: UUID } & Undo & { now?: Date }) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Status', undoManager: options.undoManager, now: options.now }, (issue) => { issue.status = status; });
+  }
+
+  setPriority(priority: IssuePriority, options: { forIssue: UUID } & Undo) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Priority', undoManager: options.undoManager }, (issue) => { issue.priority = priority; });
+  }
+
+  setType(type: IssueType, options: { forIssue: UUID } & Undo) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Type', undoManager: options.undoManager }, (issue) => { issue.type = type; });
+  }
+
+  setAssignee(personID: UUID | null, options: { forIssue: UUID } & Undo) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Assignee', undoManager: options.undoManager }, (issue) => { issue.assigneeId = personID; });
+  }
+
+  setLabels(labelIDs: UUID[], options: { forIssue: UUID } & Undo) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Labels', undoManager: options.undoManager }, (issue) => {
+      issue.labelIds = labelIDs.slice(0, IssueDraft.labelLimit);
+    });
+  }
+
+  setDueDate(dueDate: string | null, options: { forIssue: UUID } & Undo) {
+    this.updateIssues([options.forIssue], { actionName: 'Change Due Date', undoManager: options.undoManager }, (issue) => { issue.dueDate = dueDate; });
   }
 
   /** Deletes an issue. Undo restores it with the same `id`, `number` and `rank`. */
   deleteIssue(id: UUID, options: Undo) {
-    this.perform('Delete Issue', options, (document) => {
-      document.issues = document.issues.filter((i) => i.id !== id);
+    this.deleteIssues([id], options);
+  }
+
+  deleteIssues(ids: UUID[], options: Undo) {
+    const idSet = new Set(ids);
+    this.perform(ids.length === 1 ? 'Delete Issue' : 'Delete Issues', options, (document) => {
+      document.issues = document.issues.filter((i) => !idSet.has(i.id));
+    });
+  }
+
+  /**
+   * Places `ids` (keeping their order) between two neighbours of the destination list as
+   * displayed: the Backlog (filtered rows only) or a board column, with the moved issues
+   * excluded. A board drop also sets the column's status (D8). If the gap gets too small,
+   * every issue in the project is renumbered in the same write (§2.8).
+   */
+  moveIssues(ids: UUID[], options: { after: UUID | null; before: UUID | null; status?: IssueStatus | null; actionName: string } & Undo & { now?: Date }) {
+    const { after: previousID, before: nextID, actionName } = options;
+    const status = options.status ?? null;
+    const now = options.now ?? new Date();
+    const first = ids.length ? this.issue(ids[0]) : null;
+    if (!first) return;
+    const projectID = first.projectId;
+    this.perform(actionName, options, (document) => {
+      const movedSet = new Set(ids);
+      const rankByID = new Map(document.issues.map((i) => [i.id, i.rank] as const));
+      const previous = previousID !== null ? rankByID.get(previousID) ?? null : null;
+      const next = nextID !== null ? rankByID.get(nextID) ?? null : null;
+      let updates = new Map<UUID, number>();
+      const values = Rank.values(ids.length, { between: previous, and: next });
+      if (values) {
+        updates = new Map(ids.map((id, i) => [id, values[i]]));
+      } else {
+        // Renumber the whole project, keeping the order, with the moved block in place.
+        const order = document.issues.filter((i) => i.projectId === projectID && !movedSet.has(i.id))
+          .sort((a, b) => a.rank - b.rank).map((i) => i.id);
+        let insertAt: number;
+        if (previousID !== null && order.includes(previousID)) insertAt = order.indexOf(previousID) + 1;
+        else if (nextID !== null && order.includes(nextID)) insertAt = order.indexOf(nextID);
+        else insertAt = order.length;
+        order.splice(insertAt, 0, ...ids);
+        const rebalanced = Rank.rebalanced(order.length);
+        updates = new Map(order.map((id, i) => [id, rebalanced[i]]));
+      }
+      for (const issue of document.issues) {
+        const rank = updates.get(issue.id);
+        if (rank !== undefined) issue.rank = rank;
+        if (status && movedSet.has(issue.id) && issue.status !== status) {
+          issue.status = status;
+          issue.completedAt = status === IssueStatus.done ? now : null;
+          issue.updatedAt = now;
+        }
+      }
+    });
+  }
+
+  /** `min(rank in project) − 1024` (§2.8). */
+  moveIssueToTop(id: UUID, options: Undo) {
+    const projectID = this.issue(id)?.projectId;
+    if (!projectID) return;
+    this.perform('Move to Top', options, (document) => {
+      const others = document.issues.filter((i) => i.projectId === projectID && i.id !== id).map((i) => i.rank);
+      const issue = document.issues.find((i) => i.id === id);
+      if (!issue) return;
+      if (others.length && issue.rank < Math.min(...others)) return;
+      issue.rank = Rank.before(others);
+    });
+  }
+
+  /** `max(rank in project) + 1024` (§2.8). */
+  moveIssueToBottom(id: UUID, options: Undo) {
+    const projectID = this.issue(id)?.projectId;
+    if (!projectID) return;
+    this.perform('Move to Bottom', options, (document) => {
+      const others = document.issues.filter((i) => i.projectId === projectID && i.id !== id).map((i) => i.rank);
+      const issue = document.issues.find((i) => i.id === id);
+      if (!issue) return;
+      if (others.length && issue.rank > Math.max(...others)) return;
+      issue.rank = Rank.after(others);
     });
   }
 

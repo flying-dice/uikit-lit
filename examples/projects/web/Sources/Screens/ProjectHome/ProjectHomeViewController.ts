@@ -1,8 +1,8 @@
 import {
   Calendar, NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NotificationCenter, UIAction, UIBackgroundConfiguration,
   UIBarButtonItem, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView, UICollectionViewCompositionalLayout,
-  UICollectionViewDiffableDataSource, UIColor, UIListContentConfiguration, UIMenu, UIViewController, define,
-  type IndexPath, type NSNotification, type UICollectionViewDelegate, type UICollectionViewListCell, type UISwipeActionsConfiguration,
+  UICollectionViewDiffableDataSource, UIColor, UIContextMenuConfiguration, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
+  type UIContextMenuInteractionCommitAnimator, type IndexPath, type NSNotification, type UICollectionViewDelegate, type UICollectionViewListCell, type UISwipeActionsConfiguration,
 } from 'uikit-lit';
 import type { UUID } from '../../Model/StoreDocument.js';
 import type { Issue } from '../../Model/Issue.js';
@@ -21,6 +21,10 @@ import { PagesViewController } from '../Pages/PagesViewController.js';
 import { IssueDetailViewController } from '../IssueDetail/IssueDetailViewController.js';
 import { PageViewController } from '../Page/PageViewController.js';
 import { ProjectEditorViewController } from '../ProjectEditor/ProjectEditorViewController.js';
+import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
+import { IssuePreviewViewController } from '../IssuePreview/IssuePreviewViewController.js';
+import { PeopleViewController } from '../People/PeopleViewController.js';
+import { IssueMenu } from '../../Shared/IssueMenu.js';
 
 type Section = 'summary' | 'work' | 'dueSoon' | 'inProgress' | 'recentPages';
 const Section = {
@@ -65,6 +69,17 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     super();
   }
 
+  /**
+   * The screen takes first responder when it appears, so its key commands and the root's
+   * ⌘Z / shake to undo (§4.1.7) have a responder chain to travel.
+   */
+  override get canBecomeFirstResponder(): boolean { return true; }
+
+  override viewDidAppear(animated: boolean) {
+    super.viewDidAppear(animated);
+    this.becomeFirstResponder();
+  }
+
   override viewDidLoad() {
     super.viewDidLoad();
     // A tab root: `.automatic` (§7.3) resolves to inline on iPadOS 18 with `.tabSidebar`; see NOTES.md.
@@ -81,8 +96,10 @@ export class ProjectHomeViewController extends UIViewController implements UICol
   private configureNavigationItem() {
     this.title = this.store.project(this.projectID)?.name ?? '';
     const addMenu = new UIMenu({ children: [
-      // The Issue Editor arrives in M2 and the New Page alert in M4.
-      new UIAction({ title: 'New Issue', image: 'plus', attributes: ['disabled'], handler: () => {} }),
+      new UIAction({ title: 'New Issue', image: 'plus', handler: () => {
+        this.presentIssueEditor(null);
+      } }),
+      // The New Page alert arrives in M4.
       new UIAction({ title: 'New Page', image: 'doc.badge.plus', attributes: ['disabled'], handler: () => {} }),
     ] });
     const addButton = new UIBarButtonItem({ image: 'plus', menu: addMenu });
@@ -274,8 +291,35 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     SheetPresentation.present(new ProjectEditorViewController(this.projectID), { from: this });
   }
 
+  private presentIssueEditor(issueID: UUID | null) {
+    SheetPresentation.present(new IssueEditorViewController({ projectID: this.projectID, issueID }), { from: this });
+  }
+
   private archiveProject() {
     this.store.archiveProject(this.projectID, { undoManager: this.undoManager });
+  }
+
+  /** The issue menu without Move to Top / Bottom, with a preview (§4.5). */
+  contextMenuConfigurationForItemsAt(_collectionView: UICollectionView, indexPaths: IndexPath[], _point: { x: number; y: number } | null): UIContextMenuConfiguration | null {
+    const id = indexPaths.length === 1 ? this.issueID(indexPaths[0]) : null;
+    if (id === null) return null;
+    return new UIContextMenuConfiguration({ identifier: id, previewProvider: () => new IssuePreviewViewController(id), actionProvider: () => {
+      const issue = this.store.issue(id);
+      if (!issue) return null;
+      return IssueMenu.make(issue, { store: this.store, undoManager: this.undoManager, includesMove: false, handlers: {
+        open: () => { void this.navigationController?.pushViewController(new IssueDetailViewController(id), true); },
+        edit: () => { this.presentIssueEditor(id); },
+        managePeople: () => { void this.navigationController?.pushViewController(new PeopleViewController(), true); },
+      } });
+    } });
+  }
+
+  willPerformPreviewActionForMenuWith(_collectionView: UICollectionView, configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionCommitAnimator) {
+    const id = configuration.identifier;
+    if (!id) return;
+    animator.addCompletion(() => {
+      void this.navigationController?.pushViewController(new IssueDetailViewController(id), true);
+    });
   }
 
   private issueID(indexPath: IndexPath): UUID | null {
@@ -324,5 +368,23 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     }
     void this.navigationController?.pushViewController(destination, true);
   }
+
+  // MARK: - Keyboard (iPad)
+
+  override get keyCommands(): UIKeyCommand[] {
+    return [
+      new UIKeyCommand({ title: 'Board', action: () => this.showBoardCommand(), input: '1', modifierFlags: ['command'] }),
+      new UIKeyCommand({ title: 'Backlog', action: () => this.showBacklogCommand(), input: '2', modifierFlags: ['command'] }),
+      new UIKeyCommand({ title: 'Pages', action: () => this.showPagesCommand(), input: '3', modifierFlags: ['command'] }),
+      new UIKeyCommand({ title: 'New Issue', action: () => this.newIssueCommand(), input: 'n', modifierFlags: ['command'] }),
+      new UIKeyCommand({ title: 'Edit Project…', action: () => this.editProjectCommand(), input: 'e', modifierFlags: ['command'] }),
+    ];
+  }
+
+  private showBoardCommand() { void this.navigationController?.pushViewController(new BoardViewController(this.projectID), true); }
+  private showBacklogCommand() { void this.navigationController?.pushViewController(new BacklogViewController(this.projectID), true); }
+  private showPagesCommand() { void this.navigationController?.pushViewController(new PagesViewController(this.projectID), true); }
+  private newIssueCommand() { this.presentIssueEditor(null); }
+  private editProjectCommand() { this.editProject(); }
 }
 define('projects-project-home-view-controller', ProjectHomeViewController);

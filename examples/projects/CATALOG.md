@@ -128,6 +128,6 @@ DESIGN.md §0.
 | `NSCollectionLayoutSection.list(using:layoutEnvironment:).contentInsets` | PE grids | ✅ | Inset-grouped sections report the width-stepped layout-margin inset (probe: list-width-* fixtures) |
 | Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ✅ | `accessibilityLabel` / `Value` / `Hint` / `Traits`, `isAccessibilityElement`, `accessibilityCustomActions` (menu from the ContextMenu key or ⇧F10), `UIAccessibility.post('announcement', …)`, reduce-motion / transparency / contrast queries |
 | `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | ✅ | `NSAttributedString` / `NSMutableAttributedString` / `NSParagraphStyle` with font, colours, link, underline / strikethrough, paragraph indents and spacing, heading level. Both apps build it from markdown; `UITextView` renders it |
-| `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | Web: `navigator.clipboard`, `window.open`, `Intl` |
+| `UIPasteboard`, `UIApplication.open`, `RelativeDateTimeFormatter` / `Date.FormatStyle` | ID, PG, ALL | ➖ | `UIPasteboard.general.string` is a kit API (writes `navigator.clipboard`). Web: `window.open`, `Intl` |
 | `UIKeyboardLayoutGuide`, `keyboardDismissMode` | BL, IE, PG | ➖ | No software keyboard in the simulator |
 | `UIFindInteraction`, search tokens, `UIFeedbackGenerator`, `UIPointerInteraction`, focus system | PG, SR, BD, ALL | ⏸ | §0 |

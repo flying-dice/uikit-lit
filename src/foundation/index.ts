@@ -20,3 +20,4 @@ export * from './notification-center.js';
 export * from './application.js';
 export * from './calendar.js';
 export * from './user-defaults.js';
+export * from './pasteboard.js';

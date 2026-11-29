@@ -134,10 +134,12 @@ export class UISplitViewController extends UIView {
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
-    // Place the displayModeButtonItem (sidebar.left) in the leading bar of the first visible non-primary column.
+    // probe (iPadOS 18): the displayModeButtonItem (sidebar.leading) sits in the leading bar of the first visible column —
+    // the primary column while it shows, else the supplementary (triple column), else the secondary.
     const mode = this.resolvedDisplayMode();
     const want = this.displayModeButtonVisibility !== 'never' && !this.isCollapsed;
-    const target = this.splitStyle === 'tripleColumn' && mode !== 'secondaryOnly' ? 'supplementary' : 'secondary';
+    const primaryVisible = this.splitStyle === 'tripleColumn' ? mode.startsWith('two') : mode !== 'secondaryOnly';
+    const target = primaryVisible ? 'primary' : this.splitStyle === 'tripleColumn' && mode !== 'secondaryOnly' ? 'supplementary' : 'secondary';
     for (const slot of ['primary', 'supplementary', 'secondary']) {
       const el = this.querySelector(`:scope > [slot=${slot}]`) as (HTMLElement & { showsDisplayModeButton?: boolean }) | null;
       if (el && 'showsDisplayModeButton' in el) el.showsDisplayModeButton = want && slot === target;

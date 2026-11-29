@@ -22,6 +22,11 @@ export interface SymbolGlyph {
   /** Inner SVG from a registered real symbol (overrides `draw`). */
   svg?: string;
   viewBox?: string;
+  /**
+   * Per weight and scale drawings (`'regular-medium'`, `'semibold-large'`…) from an SF Symbols template, so a symbol
+   * matches the weight of the text next to it, as the HIG asks.
+   */
+  variants?: Partial<Record<`${UIFontWeightName}-${'small' | 'medium' | 'large'}`, { svg: string; viewBox: string; aspect: number }>>;
 }
 
 const S = (d: string, sw: number, extra = '') =>
@@ -134,8 +139,53 @@ export function registerSymbols(glyphs: Record<string, { svg: string; viewBox: s
   }
 }
 
+/** Whether the kit draws a stand-in for this symbol (providers then only need to fill the rest). */
 export function registerSymbolProvider(provider: (name: string) => SymbolGlyph | undefined) {
   providers.unshift(provider);
+}
+
+const templateWeights: Record<string, UIFontWeightName> = {
+  Ultralight: 'ultraLight', Thin: 'thin', Light: 'light', Regular: 'regular', Medium: 'medium',
+  Semibold: 'semibold', Bold: 'bold', Heavy: 'heavy', Black: 'black',
+};
+const templateScales: Record<string, 'small' | 'medium' | 'large'> = { S: 'small', M: 'medium', L: 'large' };
+
+/**
+ * Registers a symbol from an SF Symbols export template (SF Symbols app: File → Export Template), keeping each weight
+ * and scale it contains. For local use: SF Symbols' licence limits them to software for Apple platforms, so don't
+ * ship them in a web build. Browser only (measures the drawings).
+ */
+export function registerSymbolTemplate(name: string, templateSVG: string) {
+  const doc = new DOMParser().parseFromString(templateSVG, 'image/svg+xml');
+  const measure = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  measure.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden');
+  document.body.append(measure);
+  const variants: NonNullable<SymbolGlyph['variants']> = {};
+  try {
+    for (const g of doc.querySelectorAll('g[id]')) {
+      const m = /^(Ultralight|Thin|Light|Regular|Medium|Semibold|Bold|Heavy|Black)-(S|M|L)$/.exec(g.id);
+      if (!m) continue;
+      const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const clone = document.importNode(g, true) as SVGGElement;
+      clone.querySelectorAll('[class]').forEach((e) => e.removeAttribute('class'));
+      wrap.append(clone);
+      measure.append(wrap);
+      const box = wrap.getBBox();
+      wrap.remove();
+      // The template's margin guides give the symbol's advance width; the drawing's bounds give its height.
+      const line = (id: string) => doc.getElementById(id) as Element | null;
+      const left = Number(line(`left-margin-${g.id}`)?.getAttribute('x1') ?? box.x);
+      const right = Number(line(`right-margin-${g.id}`)?.getAttribute('x1') ?? box.x + box.width);
+      const x = Math.min(left, box.x), w = Math.max(right, box.x + box.width) - x;
+      clone.setAttribute('fill', 'currentColor');
+      variants[`${templateWeights[m[1]]}-${templateScales[m[2]]}`] = { svg: clone.outerHTML, viewBox: `${x} ${box.y} ${w} ${box.height}`, aspect: w / box.height };
+    }
+  } finally {
+    measure.remove();
+  }
+  const base = variants['regular-medium'] ?? Object.values(variants)[0];
+  if (!base) throw new Error(`registerSymbolTemplate: ${name} has no weight / scale variants`);
+  registry.set(name, { width: 17 * base.aspect, height: 17, svg: base.svg, viewBox: base.viewBox, draw: () => base.svg, variants });
 }
 
 const aliases: Record<string, string> = {
@@ -143,11 +193,27 @@ const aliases: Record<string, string> = {
   'gearshape.fill': 'gearshape', 'gear.fill': 'gear', 'sidebar.leading': 'sidebar.left',
 };
 
+/**
+ * SF Symbols renames (SF Symbols 6–7): the HIG's standard icons use the new names (Copy is document.on.document);
+ * the old names keep working, so each pair resolves both ways.
+ */
+const renames: [string, string][] = [
+  ['doc.on.doc', 'document.on.document'], ['doc.on.clipboard', 'document.on.clipboard'], ['doc', 'document'],
+  ['doc.text', 'text.document'], ['doc.richtext', 'richtext.page'], ['doc.text.magnifyingglass', 'text.page.badge.magnifyingglass'],
+  ['doc.badge.plus', 'document.badge.plus'], ['doc.fill', 'document.fill'], ['doc.on.doc.fill', 'document.on.document.fill'],
+];
+const renamed = new Map<string, string>(renames.flatMap(([a, b]) => [[a, b], [b, a]] as [string, string][]));
+
+export function hasBuiltinSymbol(name: string): boolean { const o = renamed.get(name); return !!builtinSymbols[aliases[name] ?? name] || (!!o && !!builtinSymbols[o]); }
+
 export function lookupSymbol(name: string): SymbolGlyph | undefined {
   const n = aliases[name] ?? name;
-  const g = registry.get(name) ?? registry.get(n) ?? providers.map((p) => p(name)).find(Boolean) ?? builtinSymbols[n];
+  const other = renamed.get(name);
+  const fromProviders = (key: string) => providers.map((p) => p(key)).find(Boolean);
+  const g = registry.get(name) ?? registry.get(n) ?? (other ? registry.get(other) : undefined) ?? fromProviders(name)
+    ?? (other ? fromProviders(other) : undefined) ?? builtinSymbols[n] ?? (other ? builtinSymbols[other] : undefined);
   if (!g) return undefined;
-  const box = probeBoxes[name] ?? probeBoxes[n];
+  const box = probeBoxes[name] ?? probeBoxes[n] ?? (other ? probeBoxes[other] : undefined);
   // Keep the drawing's own coordinate space; only the rendered box takes UIKit's measured size.
   return box ? { ...g, viewBox: g.viewBox ?? `0 0 ${g.width} ${g.height}`, width: box[0], height: box[1] } : g;
 }

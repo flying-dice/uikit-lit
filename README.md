@@ -148,6 +148,24 @@ The remaining outliers are bar materials (UIKit's luminance-curve filter is appr
 * Values still marked `EST` in `metricsProvenance()` have not been measured yet. The fixture list in `harness/fixtures.json` is the place to add coverage.
 * Interaction physics (springs, rubber-banding) use UIKit's documented spring model, but the exact system transition parameters are not yet probed.
 
+## Symbols
+
+Use Apple's official SF Symbol names, as the HIG lists them for standard actions
+([Icons → Standard icons](https://developer.apple.com/design/human-interface-guidelines/icons)): Copy is
+`document.on.document`, Share `square.and.arrow.up`, Filter `line.3.horizontal.decrease`, Archive `archivebox`, and so
+on. Renamed symbols resolve both ways (`doc.on.doc` ⇄ `document.on.document`).
+
+SF Symbols' licence limits the glyphs to software for Apple platforms, so the kit can't ship them. It draws stand-ins
+for the symbols its components use, sized to UIKit's measured boxes, and apps register glyphs for the rest with
+`UIImage.registerSymbolProvider()`. The simulator and Storybook map every HIG standard name, and every symbol the Projects
+app uses, to [Lucide](https://lucide.dev) icons (ISC).
+
+**Real SF Symbols, locally.** On a Mac with the [SF Symbols app](https://developer.apple.com/sf-symbols/), export
+templates (File → Export Template…, one file per symbol, named `<symbol name>.svg`) into
+`examples/simulator/sf-symbols/`. That folder is git-ignored, and the simulator and Storybook dev servers load it, never
+a build. `UIImage.registerSymbolTemplate(name, svg)` keeps every weight and scale in the template, so a symbol matches
+the weight of the text next to it, as the HIG recommends.
+
 ## Development
 
 ```bash

@@ -8,3 +8,4 @@ harness/out/
 *.log
 storybook-static/
 stories/fixtures/
+examples/simulator/sf-symbols/

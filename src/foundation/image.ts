@@ -6,7 +6,7 @@ import { preferredFontMetrics } from '../tokens/typography.js';
 import type { UIColor } from './color.js';
 import type { UITraitCollection } from './trait-collection.js';
 import type { UIImageAsset } from './graphics.js';
-import { lookupSymbol, probedExactSymbolBox, probedSymbolBox, registerSymbolProvider, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
+import { lookupSymbol, probedExactSymbolBox, probedSymbolBox, registerSymbolProvider, registerSymbolTemplate, hasBuiltinSymbol, registerSymbols, standInStroke, symbolScaleFactor, type SymbolGlyph } from './symbols.js';
 
 export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
 export type UIImageSymbolWeight = 'unspecified' | UIFontWeightName;
@@ -108,6 +108,10 @@ export class UIImage {
 
   static registerSymbols = registerSymbols;
   static registerSymbolProvider = registerSymbolProvider;
+  /** Register a symbol from an SF Symbols export template (local use only; see symbols.ts). */
+  static registerSymbolTemplate = registerSymbolTemplate;
+  /** Whether the kit draws a stand-in for a symbol name. */
+  static hasBuiltinSymbol = hasBuiltinSymbol;
 
   /** Render a symbol to SVG markup + its point size. */
   static renderSymbol(name: string, config: UIImageSymbolConfiguration, category: UIContentSizeCategory = 'large'): { svg: string; width: number; height: number } | null {
@@ -119,10 +123,12 @@ export class UIImage {
     const exact = probedExactSymbolBox(name, size, scale, weight);
     const probed = exact ? undefined : probedSymbolBox(name, scale, weight);
     const k = (size / 17) * symbolScaleFactor[scale];
-    const width = round(exact ? exact[0] : probed ? probed[0] * (size / 17) : glyph.width * k);
+    // A template-registered symbol draws the variant for the requested weight and scale (matching adjacent text).
+    const variant = glyph.variants?.[`${weight}-${scale}`] ?? glyph.variants?.[`${weight}-medium`] ?? glyph.variants?.[`regular-${scale}`];
     const height = round(exact ? exact[1] : probed ? probed[1] * (size / 17) : glyph.height * k);
-    const viewBox = glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
-    const inner = glyph.svg ?? glyph.draw(standInStroke[weight]);
+    const width = round(exact ? exact[0] : probed ? probed[0] * (size / 17) : variant ? height * variant.aspect : glyph.width * k);
+    const viewBox = variant?.viewBox ?? glyph.viewBox ?? `0 0 ${glyph.width} ${glyph.height}`;
+    const inner = variant?.svg ?? glyph.svg ?? glyph.draw(standInStroke[weight]);
     return {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${inner}</svg>`,
       width, height,

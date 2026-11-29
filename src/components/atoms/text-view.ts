@@ -119,7 +119,7 @@ export class UITextView extends UIView {
   private showLinkMenu(anchor: HTMLElement, item: UITextItem): boolean {
     const defaultMenu = new UIMenu({ children: [
       this.defaultLinkAction(item),
-      new UIAction({ title: 'Copy Link', image: 'doc.on.doc', handler: () => { UIPasteboard.general.string = item.link ?? item.text; } }),
+      new UIAction({ title: 'Copy Link', image: 'document.on.document', handler: () => { UIPasteboard.general.string = item.link ?? item.text; } }),
     ] });
     const cfg = this.delegate?.menuConfigurationFor ? this.delegate.menuConfigurationFor(this, item, defaultMenu) : new UITextItemMenuConfiguration({ menu: defaultMenu });
     if (!cfg) return false;

@@ -145,6 +145,8 @@ export interface MenuPresentationOptions {
   dismissesOnOutsideTap?: boolean;
   /** false: the source isn't drawn at 50% while the menu shows (a context menu's preview stays opaque). */
   dimsSource?: boolean;
+  /** Space between the source and the menu, in points (0.5 for a pull-down menu; a context menu's preview leaves 16). */
+  spacing?: number;
 }
 type MenuPresenter = (menu: UIMenu, source: HTMLElement, options?: MenuPresentationOptions) => HTMLElement | void;
 let presenter: MenuPresenter | null = null;

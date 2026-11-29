@@ -158,6 +158,23 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 164 | Bar button symbols at AX5 (the Backlog's filter and + buttons) | Bar symbols used the body text style, which follows Dynamic Type, so they grew to AX5 size and crowded the bar | Bar symbols are pinned at 17 pt (large scale), fixed like the bar's 17 pt text, as UIKit's bars don't scale |
 | 165 | Long words in list rows at AX5 ("downloads", "VoiceOver" in the Backlog and Issue Detail) | Words broke anywhere to fit ("download s") | At accessibility sizes list text and secondary text hyphenate ("down-loads"), as in the Swift AX5 shots |
 | 166 | Section spacing in multi-section lists (Search: "Pages (2)" ~22 pt high; Issue Detail / Pages: a headed inset-grouped section ~17 pt high) | Plain lists added headerTopPadding above the first header only; a headed (inset-)grouped section followed the previous one with no gap | New probe fixtures (list-plain-sections, list-inset-grouped-sections and its .groupedHeader() twin, built per section with `.header()` as apps do) measured UIKit. A plain list puts its 22 pt headerTopPadding above every header. A headed (inset-)grouped section after another starts 17.5 pt below it, rounded up to device pixels (17.67 on iPhone); the first section's header starts at the top; `.header()` and `.groupedHeader()` measure the same. The new fixtures went from 22–44 pt off to within 1 pt |
+| 167 | defaults.dictionaryRepresentation().keys (the launch route's reset clears per-project UI state) | No dictionaryRepresentation() | UserDefaults.dictionaryRepresentation() lists registered, stored and argument values |
+| 168 | collectionView.numberOfSections and numberOfItems(inSection:) (the launch route's scroll=bottom) | Neither existed | UICollectionView.numberOfSections and numberOfItems(inSection), from the data source's snapshot (or the rendered rows) |
+| 169 | sheet.animateChanges { sheet.selectedDetentIdentifier = .large } on a presented sheet (the launch route's detent step) | The configuration was copied when the sheet appeared, so later changes did nothing, and there was no animateChanges | selectedDetentIdentifier moves the presented sheet; animateChanges(_:) runs the changes |
+| 170 | The status bar clock in the parity set (en_GB at 09:41: "09:41", iPad "09:41  Sun 29 Nov") | The status bar always read "9:41" (iPad "9:41  Mon Jun 10") | The status bar shows the device time in the locale's hour cycle without AM/PM, and the iPad adds the short weekday, day and month; it refreshes as the clock moves |
+| 171 | UserDefaults read from model code under node:test (AppClock in the store) | Node 25's method-less localStorage global made every UserDefaults read throw | UserDefaults treats a localStorage without methods as no storage (values last for the session) |
+| 172 | textView.becomeFirstResponder() and selectedTextRange right after the editor is created (the page editor's beginEditing) | Before the first render there was no textarea, so focus and the caret were silently dropped and typing went nowhere | becomeFirstResponder() and selectedTextRange wait for the first render and apply then |
+| 173 | Search fields' default autocapitalization; the labels picker sets searchBar.autocapitalizationType = .none | UISearchBar and UISearchTextField defaulted to .none, but UIKit's search keyboard starts shifted in the simulator shots, and the Swift labels picker's explicit .none implies the default isn't none | UISearchBar and UISearchTextField default to .sentences |
+| 174 | Search's empty state below an active search bar with a scope bar | The empty state's area started at the safe area's top, under the pinned search bar, so it centred too high | A pinned search bar's height (scope bar included) adds to the top of the area the content unavailable view centres in, as UIKit's safe area includes a search bar in the navigation bar |
+| 175 | Tapping the issue editor's Title field, then typing (issue-editor-discard-confirm) | The caret landed exactly under the tap, mid-word, so the text went into the middle of a word ("downloa (edited)ds") | A tap that starts editing a text field or text view snaps the caret to the nearer end of the word under it, as UIKit does; taps while editing place it exactly |
+| 176 | The issue preview sizes itself from view.window?.windowScene?.screen.bounds.width ?? UIScreen.main.bounds.width while it loads off-screen | No UIScreen: the app fell back to 0, so on iPhone link-menu previews were 0 pt wide and invisible | UIScreen.main with bounds (the device screen's size in points, current orientation) and scale, from the key window's device like UIDevice |
+| 177 | Alerts, sheets and context menus over the status bar and home indicator (every presented state in the parity set) | The status bar and home indicator sat below presentations, so alert and sheet dimming and the context-menu blur covered them; UIKit keeps both sharp | The status bar and home indicator draw above presentations, as system UI |
+| 178 | Large page sheets on iPhone in the simulator (the editors, Settings): UIKit scales the presenting app back over the black window | The sheet scaled the window's first child, which in the simulator is the SpringBoard, so the app never receded; the status bar stayed dark | The sheet recedes the window child that holds its presenter (the app's layer), hides other layers behind it so the black window shows, and the status bar turns light |
+| 179 | descriptionLabel.attributedText = MarkdownRenderer.render(…) in the issue preview (lines of a paragraph joined with U+2028) | UILabel ignored U+2028 LINE SEPARATOR (CSS doesn't honour it), so the preview joined lines UIKit breaks; UITextView already handled it | UILabel breaks the line at U+2028 in attributed and plain text, as UITextView does |
+| 180 | Issue context menus built from consecutive inline groups (Open | Status, Priority, Assignee | Edit, Copy… | Delete) | Two neighbouring inline groups each drew an 8 pt gap, so a 16 pt gap appeared between them and the panel was 17 pt taller than UIKit's | One 8 pt gap between neighbouring groups |
+| 181 | Context menus on iPhone (projects, backlog, board, pages, search, project home) | The blurred backdrop dimmed with 0.12 black in both appearances; UIKit's light backdrop is darker (242 → 195, with a faint blue) and its dark one adds a faint violet | The backdrop's tint is sampled from the simulator shots: about rgba(0, 0, 16, 0.19) in light and rgba(23, 18, 41, 0.22) in dark, under the same blur |
+| 182 | Context menus with a preview on iPhone (issue rows in project home, backlog, search) | The menu hung flush under the preview, measured while the preview was still scaling in, and the pair could reach 8 pt from the bottom safe area | The menu sits 16 pt below the preview's final frame, and a preview that doesn't fit lifts so the menu ends 20 pt above the bottom safe area (simulator shots: 445–820 pt for the issue menu); MenuPresentationOptions.spacing |
+| 183 | The Due Date calendar in en-GB (issue detail, issue editor) | The calendar always started its week on Sunday; UIKit follows the region (Monday in en-GB), and the kit's Calendar had no firstWeekday | Calendar.firstWeekday from the locale's week info (1 = Sunday … 7 = Saturday); the date picker's weekday header and leading days start there |
 
 ## Open gaps
 
@@ -175,10 +192,17 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   133) and about 0.24 in light (13-inch iPad). The kit has one estimated value per idiom for both appearances
   (`sheetDimmingAlpha`: 0.2 iPad, 0.12 iPhone, marked EST). Needs probe measurements in light and dark (probe/ and
   the token generator weren't touched here).
-- **Empty state under a navigation search field** (Search tab on iPhone): the content-unavailable view sits about
-  27 pt higher than UIKit's, and the search field about 7 pt lower.
+- **Search field under the status bar** (Search tab on iPhone): the active search field sits about 7 pt lower than
+  UIKit's. The empty state below it now centres below the search bar, as UIKit's does.
+- **iPad search presentation** (Search tab on iPad): UIKit hides the navigation bar during search and centres a
+  narrower search field and scope bar at the top. The kit keeps the large title and a full-width field: it hides the
+  bar only in compact width.
 - **Compact date picker** (Issue Detail's Due Date): the web capsule draws the date in the tint colour on a tinted
   fill; the Swift build shows it in the label colour on a grey fill until it's tapped.
+- **Compact date picker's calendar overlay**: UIKit shows the calendar in an arrowless, translucent overlay, 319 × 332 pt.
+  - iPhone: above the capsule with a 9 pt gap, at x 16–335 when the capsule spans 200–320.
+  - iPad: below the capsule, at about x 467–786 when the capsule ends at about 782.
+  - The kit uses an arrowed popover centred on the capsule. The two samples don't settle UIKit's horizontal rule.
 - **Search field Cancel in a popover on iPad** (Labels Picker): focusing the search field shows Cancel; the Swift
   build's iPad popover shows none.
 - **Context menus on iPad** (Backlog rows): UIKit keeps the preview near its row, attaches the menu beside it and
@@ -195,10 +219,24 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5): UIKit puts the image beside
   the first line and wraps the following lines under it, using the row's full width; the kit keeps the image in its
   own column, centred, so the text column is narrower and wraps more.
-- **Large title at accessibility sizes** (the Backlog at AX5): the web large title sits partly under the navigation bar
-  and the list starts about 10 pt higher than UIKit's.
+- **Large title at accessibility sizes** (the Backlog at AX5): UIKit's large-title area grows from 52 to 73 pt (the
+  list's first separator moves from 152.3 to 173.3 pt on iPhone 16 Pro). Its title glyphs, cap top to descender, span
+  about 43 pt, which suggests the bar caps the title near 46 pt rather than the text style's AX5 size. The kit keeps
+  52 pt and scales the title to the full text style, so the title sits partly under the bar. UIKit also drops the back
+  button's title at AX5 (chevron only); the kit keeps "Mobile App". Needs probe values: the large-title font and bar
+  height per size category, and the back title rule.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
+- **Dimmed tint behind sheets and alerts**: UIKit sets tintAdjustmentMode = .dimmed behind a modal presentation,
+  so bar buttons behind a sheet or alert turn grey. The kit keeps the tint colour. Sampling the shots doesn't settle
+  the colour: it reads about 147 grey behind a sheet and about 171 behind an alert in light, once the dimming is
+  divided out. The probe should read `tintColor` while dimmed, in light and dark.
+- **Home indicator**: UIKit's simulator draws it dim (about 46–76 grey in dark, about 97 over some light screens)
+  where the kit draws pure black or white. It's 144 pt wide on iPhone 16 Pro, not the kit's 134 pt.
+- **No software keyboard** (Phase 4 parity): the web simulator has no software keyboard. States that the Swift shots
+  show with the keyboard up are keyboard-limited: the editors, quick add, search with focus and the text-input alerts.
+  Alerts and editors sit where they would without a keyboard, and `keyboardLayoutGuide` stays on the safe area.
+  `report.json` flags these states (`keyboardLimited`) and leaves them out of the ranking; they're still captured.
 
 ## Developer-experience notes
 

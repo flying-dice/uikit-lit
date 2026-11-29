@@ -22,6 +22,7 @@ import { SheetPresentation } from '../../Shared/SheetPresentation.js';
 import { IssueEditorViewController } from '../IssueEditor/IssueEditorViewController.js';
 import { LabelsPickerViewController } from '../LabelsPicker/LabelsPickerViewController.js';
 import { DescriptionTextCell } from './DescriptionTextCell.js';
+import { AppClock } from '../../App/AppClock.js';
 
 type Section = 'title' | 'details' | 'description' | 'actions';
 
@@ -257,7 +258,7 @@ export class IssueDetailViewController extends UIViewController implements UICol
       configuration.title = 'Add Date';
       configuration.contentInsets = NSDirectionalEdgeInsetsZero;
       const button = new UIButton({ configuration, primaryAction: new UIAction({ handler: () => {
-        const tomorrow = Calendar.current.date({ byAdding: 'day', value: 1, to: new Date() }) ?? new Date();
+        const tomorrow = Calendar.current.date({ byAdding: 'day', value: 1, to: AppClock.now }) ?? AppClock.now;
         this.store.setDueDate(DateOnly.string(tomorrow), { forIssue: this.issueID, undoManager: this.undoManager });
       } }) });
       return [UICellAccessory.customView(button, { placement: 'trailing' })];

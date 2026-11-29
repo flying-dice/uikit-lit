@@ -1,5 +1,5 @@
 import {
-  NSLayoutConstraint, UIColor, UIDevice, UIFont, UIFontMetrics, UILabel, UILayoutPriority, UIStackView, UIView, UIViewController, define,
+  NSLayoutConstraint, UIColor, UIDevice, UIFont, UIFontMetrics, UILabel, UILayoutPriority, UIScreen, UIStackView, UIView, UIViewController, define,
   type UIFontTextStyle,
 } from 'uikit-lit';
 import { IssuePriority } from '../../Model/IssuePriority.js';
@@ -62,7 +62,7 @@ export class IssuePreviewViewController extends UIViewController {
     ]);
 
     // The size class isn't settled while a preview loads, so go by device. (The window is the screen here.)
-    const screenWidth = this.view.window?.bounds.size.width ?? 0;
+    const screenWidth = this.view.window?.bounds.size.width ?? UIScreen.main.bounds.size.width;
     const width = UIDevice.current.userInterfaceIdiom === 'phone' ? screenWidth - 32 : 340;
     const fitting = stack.systemLayoutSizeFitting({ width: width - 32, height: UIView.layoutFittingCompressedSize.height },
       { withHorizontalFittingPriority: UILayoutPriority.required, verticalFittingPriority: UILayoutPriority.fittingSizeLevel });

@@ -208,6 +208,16 @@ export class UICollectionView extends UIView {
     registration.handler(view, registration.elementKind, indexPath);
     return view;
   }
+  /** UICollectionView.numberOfSections */
+  get numberOfSections(): number { return this.sectionViews.length; }
+  /** numberOfItems(inSection:) — `collectionView.numberOfItems(section)`. */
+  numberOfItems(inSection: number): number {
+    const ds = this.dataSource as (UICollectionViewDataSource & { snapshot?: () => { sectionIdentifiers: unknown[]; numberOfItemsInSection(s: unknown): number } }) | null;
+    const snapshot = ds?.snapshot?.();
+    if (snapshot) { const s = snapshot.sectionIdentifiers[inSection]; return s === undefined ? 0 : snapshot.numberOfItemsInSection(s); }
+    const section = this.sectionViews[inSection];
+    return section ? this.cells.filter((c) => c.parentElement === section).length : 0;
+  }
   /** The section elements, in section order. */
   private get sectionViews(): Element[] {
     return [...this.children].filter((c) => c.localName === 'ui-list-section' || c.localName === 'ui-collection-layout-section');

@@ -19,6 +19,7 @@ import { UIEditMenuConfiguration, UIEditMenuInteraction } from '../../foundation
 import type { UIMenuElement } from '../../foundation/menu.js';
 import { closestComposed } from '../../foundation/view.js';
 import { UIPasteboard } from '../../foundation/pasteboard.js';
+import { snapCaretToWordBoundary } from './text-field.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
 import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
@@ -246,9 +247,13 @@ export class UITextView extends UIView {
   }
   set selectedTextRange(range: UITextRange | null) {
     const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
-    if (!ta || !range) return;
+    if (!range) return;
+    // Before the first render (a text view set up and focused in the same turn) the selection waits for the textarea.
+    if (!ta) { this.#pendingSelection = range; this.requestUpdate(); return; }
     ta.setSelectionRange(range.start.offset, range.end.offset);
   }
+  #pendingSelection: UITextRange | null = null;
+  #pendingFocus = false;
 
   /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the text view's content size category. */
   adjustsFontForContentSizeCategory = false;
@@ -263,6 +268,7 @@ export class UITextView extends UIView {
   readonly textContainer = new NSTextContainer(this);
   autocapitalizationType: 'none' | 'words' | 'sentences' | 'allCharacters' = 'sentences';
   delegate: UITextViewDelegate | null = null;
+  #tapStartsEditing = false;
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; min-height: 0; }
@@ -279,7 +285,12 @@ export class UITextView extends UIView {
   /** UITextView.isFirstResponder */
   override get isFirstResponder() { return this.shadowRoot?.activeElement?.tagName === 'TEXTAREA'; }
   override get canBecomeFirstResponder() { return true; }
-  override becomeFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.focus(); return true; }
+  /** becomeFirstResponder(): focuses the text, now or as soon as it's rendered (UIKit takes it immediately). */
+  override becomeFirstResponder() {
+    const ta = this.renderRoot?.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (ta) ta.focus(); else { this.#pendingFocus = true; this.requestUpdate(); }
+    return true;
+  }
   override resignFirstResponder() { (this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null)?.blur(); return true; }
 
   private autoSize() {
@@ -305,6 +316,9 @@ export class UITextView extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.autoSize();
+    const ta = this.renderRoot.querySelector('textarea') as HTMLTextAreaElement | null;
+    if (ta && this.#pendingFocus) { this.#pendingFocus = false; ta.focus(); }
+    if (ta && this.#pendingSelection) { const r = this.#pendingSelection; this.#pendingSelection = null; ta.setSelectionRange(r.start.offset, r.end.offset); }
     if (!this.#widthObserver && typeof ResizeObserver !== 'undefined') {
       this.#widthObserver = new ResizeObserver(([entry]) => {
         const width = entry.contentRect.width;
@@ -403,6 +417,8 @@ export class UITextView extends UIView {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
+        @pointerdown=${(e: Event) => { this.#tapStartsEditing = (this.renderRoot as ShadowRoot).activeElement !== e.currentTarget; }}
+        @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLTextAreaElement); this.#tapStartsEditing = false; }}
         @contextmenu=${this.#onContextMenu}
         @input=${(e: Event) => { this.text = (e.target as HTMLTextAreaElement).value; this.autoSize(); if (!this.#replacing) this.delegate?.textViewDidChange?.(this); }}></textarea>`;
     }

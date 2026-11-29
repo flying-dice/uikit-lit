@@ -19,6 +19,7 @@ import { IssueMenu } from '../../Shared/IssueMenu.js';
 import { PageMenu } from '../../Shared/PageMenu.js';
 import { PagePreviewViewController } from '../PagePreview/PagePreviewViewController.js';
 import { SheetPresentation } from '../../Shared/SheetPresentation.js';
+import { AppClock } from '../../App/AppClock.js';
 
 type Section = 'today' | 'yesterday' | 'previousSevenDays' | 'earlier';
 const Section = {
@@ -33,7 +34,7 @@ const Section = {
     }
   },
 
-  bucket(date: Date, today: Date = new Date(), calendar: Calendar = Calendar.current): Section {
+  bucket(date: Date, today: Date = AppClock.now, calendar: Calendar = Calendar.current): Section {
     if (calendar.isDate(date, { inSameDayAs: today })) return 'today';
     const yesterday = calendar.date({ byAdding: 'day', value: -1, to: today });
     if (yesterday && calendar.isDate(date, { inSameDayAs: yesterday })) {

@@ -1,11 +1,12 @@
 import { Calendar } from 'uikit-lit';
 import type { Issue } from '../Model/Issue.js';
 import { DateOnly } from '../Model/DateOnly.js';
+import { AppClock } from '../App/AppClock.js';
 
 /** Date strings used in rows and footers (§1.5: `Date.FormatStyle` and `RelativeDateTimeFormatter`, here Intl). */
 export abstract class DateText {
   /** "Due Today", "Due Tomorrow", "Due Fri" (within a week), "Due 12 Dec". */
-  static due(dueDate: string, today: Date = new Date(), calendar: Calendar = Calendar.current): string {
+  static due(dueDate: string, today: Date = AppClock.now, calendar: Calendar = Calendar.current): string {
     const due = DateOnly.date(dueDate, calendar);
     if (!due) return dueDate;
     const start = calendar.startOfDay(today);
@@ -18,7 +19,7 @@ export abstract class DateText {
     }
   }
 
-  static dueUrgency(dueDate: string, isDone: boolean, today: Date = new Date(), calendar: Calendar = Calendar.current): DateText.DueUrgency {
+  static dueUrgency(dueDate: string, isDone: boolean, today: Date = AppClock.now, calendar: Calendar = Calendar.current): DateText.DueUrgency {
     const due = DateOnly.date(dueDate, calendar);
     if (isDone || !due) return 'normal';
     const days = calendar.dateComponents(['day'], { from: calendar.startOfDay(today), to: due }).day ?? 0;
@@ -28,7 +29,7 @@ export abstract class DateText {
   }
 
   /** "12 Dec", or "12 Dec 2025" outside the current year. */
-  static shortDate(date: Date, today: Date = new Date(), calendar: Calendar = Calendar.current): string {
+  static shortDate(date: Date, today: Date = AppClock.now, calendar: Calendar = Calendar.current): string {
     if (calendar.component('year', { from: date }) === calendar.component('year', { from: today })) {
       return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     }
@@ -39,7 +40,7 @@ export abstract class DateText {
    * When a Recent item was viewed: the time for Today, the weekday for the last 7 days,
    * the date otherwise (§4.6).
    */
-  static viewed(date: Date, today: Date = new Date(), calendar: Calendar = Calendar.current): string {
+  static viewed(date: Date, today: Date = AppClock.now, calendar: Calendar = Calendar.current): string {
     if (calendar.isDate(date, { inSameDayAs: today })) {
       return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     }
@@ -51,7 +52,7 @@ export abstract class DateText {
   }
 
   /** "Updated 2 days ago". */
-  static updated(date: Date, now: Date = new Date()): string {
+  static updated(date: Date, now: Date = AppClock.now): string {
     if ((now.getTime() - date.getTime()) / 1000 < 60) return 'Updated just now';
     // RelativeDateTimeFormatter(unitsStyle: .full) names the largest whole unit.
     const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'always', style: 'long' });
@@ -63,7 +64,7 @@ export abstract class DateText {
 
   /** "Created 12 Nov 2026 · Updated 2 hours ago · Completed 3 Dec" (§4.10, §4.11). */
   static issueFooter(issue: Issue, options: { includesCompleted: boolean; now?: Date }): string {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     // .dateTime.day().month(.abbreviated).year()
     const created = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(issue.createdAt);
     const parts = ['Created ' + created, DateText.updated(issue.updatedAt, now)];

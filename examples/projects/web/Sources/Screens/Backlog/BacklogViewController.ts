@@ -84,7 +84,7 @@ export class BacklogViewController extends UIViewController
     this.filter = IssueFilter.load(BacklogViewController.filterKey(projectID));
   }
 
-  private static filterKey(projectID: UUID): string { return `backlog.filter.${projectID}`; }
+  static filterKey(projectID: UUID): string { return `backlog.filter.${projectID}`; }
 
   /**
    * The screen takes first responder when it appears, so its key commands and the root's

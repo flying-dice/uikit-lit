@@ -154,10 +154,21 @@ export class UISheet extends UIPresentedView {
     this.updatePresentingRecession();
   }
 
+  /** The controller that presented this sheet: the window's content that holds it is what recedes. */
+  presentingElement: HTMLElement | null = null;
+
+  /** The window's child that holds the presenting controller (in a host with several layers, the app's), else its first content. */
+  private presentingContent(win: HTMLElement): HTMLElement | null {
+    for (let n: Node | null = this.presentingElement; n && n !== win; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) {
+      if (n.parentNode === win && n instanceof HTMLElement) return n;
+    }
+    return win.querySelector(':scope > :not(ui-sheet):not(ui-alert-controller):not(ui-menu):not(ui-popover)') as HTMLElement | null;
+  }
+
   /** At the large detent on phones the presenting content scales back (UIKit's "card stack"). */
   private updatePresentingRecession() {
     const win = closestComposed(this, 'ui-window');
-    const presenting = win?.querySelector(':scope > :not(ui-sheet):not(ui-alert-controller):not(ui-menu):not(ui-popover)') as HTMLElement | null;
+    const presenting = win ? this.presentingContent(win) : null;
     if (!presenting) return;
     const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
     const { easing, duration } = springEasing(systemTransitions.sheet);
@@ -172,6 +183,14 @@ export class UISheet extends UIPresentedView {
     presenting.style.borderRadius = recede ? `${metric('sheetRecededCornerRadius', idiom) / scale}px` : '';
     presenting.style.overflow = recede ? 'hidden' : '';
     win!.style.background = recede ? '#000' : '';
+    // Only the app's window shows behind the card: other layers in the window (a host's home screen) step aside.
+    for (const child of win!.children) {
+      if (child === presenting || !(child instanceof HTMLElement) || /^ui-(sheet|alert-controller|menu|popover|context-menu)$/.test(child.localName)) continue;
+      if (recede && !child.hasAttribute('data-receded-hidden')) { child.setAttribute('data-receded-hidden', child.style.visibility); child.style.visibility = 'hidden'; }
+      if (!recede && child.hasAttribute('data-receded-hidden')) { child.style.visibility = child.getAttribute('data-receded-hidden') ?? ''; child.removeAttribute('data-receded-hidden'); }
+    }
+    // The status bar turns light over the bare (black) window.
+    (win as HTMLElement & { recededByPresentation?: boolean }).recededByPresentation = recede;
   }
 
   protected override render() {

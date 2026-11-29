@@ -22,6 +22,7 @@ import { UndoManager } from '../../foundation/undo-manager.js';
 import { UIKeyCommand } from '../../foundation/key-command.js';
 import { registerFirstResponderLookup } from '../../foundation/application.js';
 import { materialCSS } from '../../tokens/materials.js';
+import type { CGRect } from '../../foundation/geometry.js';
 
 /** A text system shortcut: ⌘Z, ⇧⌘Z, ⌘X, ⌘C, ⌘V or ⌘A with no other modifiers. */
 function isTextEditingShortcut(cmd: UIKeyCommand): boolean {
@@ -47,6 +48,7 @@ export class UIWindow extends UIView {
     bezel: { type: Boolean },
     statusBarStyle: { attribute: 'status-bar-style' },
     drawsSystemChrome: { type: Boolean, attribute: 'draws-system-chrome', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
+    recededByPresentation: { state: true },
     measured: { state: true },
     hudCommands: { state: true },
   };
@@ -66,6 +68,8 @@ export class UIWindow extends UIView {
   statusBarStyle: 'default' | 'lightContent' | 'darkContent' = 'default';
   /** Draw the status bar and home indicator (system UI outside the app's window in UIKit). Safe areas apply either way. */
   drawsSystemChrome = true;
+  /** @internal A large sheet on a phone has scaled the content back over the bare window: the status bar is light. */
+  recededByPresentation = false;
   measured = { width: 0, height: 0 };
   private ro?: ResizeObserver;
 
@@ -228,7 +232,10 @@ export class UIWindow extends UIView {
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     UIWindow.keyWindow ??= this;
+    // The status bar clock follows the device time.
+    this.#clockTimer = setInterval(() => this.requestUpdate(), 15_000);
   }
+  #clockTimer: ReturnType<typeof setInterval> | undefined;
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.ro?.disconnect();
@@ -237,6 +244,7 @@ export class UIWindow extends UIView {
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
     if (UIWindow.keyWindow === this) UIWindow.keyWindow = null;
+    clearInterval(this.#clockTimer);
   }
 
   protected override willUpdate(changed: PropertyValues) {
@@ -249,7 +257,8 @@ export class UIWindow extends UIView {
     :host { display: block; position: relative; overflow: hidden; contain: layout; background: var(--ui-color-system-background); }
     :host([bezel]) { box-shadow: 0 0 0 10px #1a1a1c, 0 0 0 11px #3a3a3c, 0 20px 60px rgba(0,0,0,0.35); }
     .content { position: absolute; inset: 0; }
-    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 900; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+    /* System UI: the status bar and home indicator stay sharp above presentations, their dimming and context-menu blur. */
+    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 1060; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
       padding: 0 var(--_sb-pad); ${sysFont(15, 'semibold')}; }
     :host([idiom=pad]) .status { ${sysFont(13, 'semibold')}; }
     .status .right { display: flex; gap: 5px; align-items: center; }
@@ -259,7 +268,7 @@ export class UIWindow extends UIView {
     .hud-row { display: flex; justify-content: space-between; gap: 32px; }
     .hud-key { color: var(--ui-color-secondary-label); font-variant-numeric: tabular-nums; }
     .home { position: absolute; bottom: var(--ui-m-home-indicator-bottom); left: 50%; transform: translateX(-50%); width: var(--ui-m-home-indicator-width);
-      height: var(--ui-m-home-indicator-height); border-radius: 100px; z-index: 900; pointer-events: none; }
+      height: var(--ui-m-home-indicator-height); border-radius: 100px; z-index: 1060; pointer-events: none; }
   `];
 
   protected override render() {
@@ -273,12 +282,12 @@ export class UIWindow extends UIView {
     this.style.setProperty('--ui-safe-area-right', `${s.right}px`);
     this.setAttribute('idiom', this.idiom);
     const dark = this.traitCollection.isDark;
-    const sbColor = this.statusBarStyle === 'lightContent' ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');
+    const sbColor = this.statusBarStyle === 'lightContent' || this.recededByPresentation ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');
     const phone = this.idiom === 'phone';
     const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
     const sbH = this.device ? devices[this.device].statusBar : s.top;
     const status = this.drawsSystemChrome && this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
-        <span>${phone ? '9:41' : html`9:41&nbsp;&nbsp;Mon Jun 10`}</span>
+        <span>${phone ? statusBarTime(new Date()) : html`${statusBarTime(new Date())}&nbsp;&nbsp;${statusBarDate(new Date())}`}</span>
         ${hasIsland ? html`<span class="island"></span>` : nothing}
         <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="17" tint-color=${sbColor}></ui-image-view>` : nothing}
           <ui-image-view image="wifi" point-size="15" tint-color=${sbColor}></ui-image-view>
@@ -293,6 +302,21 @@ export class UIWindow extends UIView {
     return html`<div class="content" part="content"><slot></slot></div>${status}${home}${hud}`;
   }
 }
+/**
+ * The status bar clock: the device time in the locale's hour cycle with no AM/PM ("09:41" in en-GB, "9:41" in en-US),
+ * as iOS draws it.
+ */
+export function statusBarTime(date: Date, locale?: string): string {
+  const cycle = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
+  const twentyFour = cycle === 'h23' || cycle === 'h24';
+  return new Intl.DateTimeFormat(locale, { hour: twentyFour ? '2-digit' : 'numeric', minute: '2-digit' })
+    .formatToParts(date).filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim();
+}
+/** The iPad status bar date: short weekday, day and month in the locale's order ("Sun 29 Nov" in en-GB). */
+export function statusBarDate(date: Date, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(date).replace(/,/g, '');
+}
+
 define('ui-window', UIWindow);
 // UIApplication.sendAction(_:to:from:for:) with no target goes up the key window's responder chain.
 registerFirstResponderLookup((action) => {
@@ -322,5 +346,28 @@ export class UIDevice {
   readonly systemName = 'iOS';
   /** UIDevice.systemVersion (the SDK the kit ports). */
   readonly systemVersion = '18.6';
+}
+/**
+ * UIScreen (UIScreen.h): the device's screen. On the web that's the window's device screen: the key window's, else the
+ * first <ui-window> in the page (the simulator's device frame).
+ *
+ *   const width = this.view.window?.bounds.size.width ?? UIScreen.main.bounds.size.width;
+ */
+export class UIScreen {
+  /** UIScreen.main */
+  static readonly main = new UIScreen();
+  private get window(): UIWindow | null {
+    return UIWindow.keyWindow?.isConnected ? UIWindow.keyWindow : (typeof document !== 'undefined' && typeof document.querySelector === 'function' ? document.querySelector('ui-window') : null);
+  }
+  /** UIScreen.bounds: the screen's size in points, in the current orientation (zero when there is no window). */
+  get bounds(): CGRect {
+    const size = this.window?.screenSize ?? { width: 0, height: 0 };
+    return { origin: { x: 0, y: 0 }, size: { width: size.width, height: size.height } };
+  }
+  /** UIScreen.scale: points to pixels (the device's, else the display's). */
+  get scale(): number {
+    const device = this.window?.device;
+    return device ? devices[device].scale : (typeof devicePixelRatio !== 'undefined' ? Math.max(1, Math.round(devicePixelRatio)) : 2);
+  }
 }
 declare global { interface HTMLElementTagNameMap { 'ui-window': UIWindow } }

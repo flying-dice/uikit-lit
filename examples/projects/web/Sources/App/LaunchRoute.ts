@@ -1,6 +1,6 @@
 import {
   IndexPath, UIApplication, UICollectionView, UIListContentConfiguration, UINavigationController, UISegmentedControl, UIView, UserDefaults,
-  type UIBarButtonItem, type UICollectionViewListCell, type UIViewController,
+  type UIBarButtonItem, type UICollectionViewListCell, type UIPresentable, type UITraitCollection, type UIViewController,
 } from 'uikit-lit';
 import type { UUID } from '../Model/StoreDocument.js';
 import { SheetPresentation } from '../Shared/SheetPresentation.js';
@@ -10,6 +10,11 @@ import { SearchScope } from '../Store/SearchEngine.js';
 import { SearchViewController } from '../Screens/Search/SearchViewController.js';
 import { IssueEditorViewController } from '../Screens/IssueEditor/IssueEditorViewController.js';
 import { Store } from '../Store/Store.js';
+import { IssueDraft } from '../Model/IssueDraft.js';
+import { IssueFilter } from '../Model/IssueFilter.js';
+import { IssueStatus } from '../Model/IssueStatus.js';
+import { IssueType } from '../Model/IssueType.js';
+import { ProjectColor } from '../Model/ProjectColor.js';
 import type { RootTabBarController } from './RootTabBarController.js';
 import { IssueDetailViewController } from '../Screens/IssueDetail/IssueDetailViewController.js';
 import { PageViewController } from '../Screens/Page/PageViewController.js';
@@ -36,7 +41,10 @@ import { ArchivedProjectsViewController } from '../Screens/ArchivedProjects/Arch
  * `segment=<index>` (a segment of the compact board title), `edit-page` (the top page into edit mode),
  * `move-page=<title>` (the Move Page sheet), `new-page=<title>` (an empty top-level page, in read mode),
  * `query=<text>[|issues|pages]` (types into Search), `recent-searches=<a|b>` (seeds recent searches),
- * `new-issue-anywhere` (the New Issue sheet with its Project row).
+ * `new-issue-anywhere` (the New Issue sheet with its Project row), `new-project=<KEY>` (an empty project "Garden",
+ * selected), `add-issue=<title>` (a To Do task in the current project), `filter=<person>` (the Board and Backlog
+ * filters of the current project, set to one assignee), `clear=labels|people`, `detent=large|medium` (the sheet on
+ * top), `scroll=bottom` (the top list). The parity screenshot set (`examples/projects/parity/uikit/manifest.json`) is built from these steps.
  * (`orientation=` is the simulator's Rotate button on the web: apps can't rotate the page.)
  *
  * `?resetStore=YES` replaces the store with fresh sample data before the UI loads (UI tests).
@@ -47,6 +55,13 @@ export abstract class LaunchRoute {
     Store.shared.eraseAllData({ undoManager: null });
     Store.shared.restoreSampleData({ undoManager: null });
     RecentSearches.clear();
+    // Per-project UI state (§2.9) is keyed by project IDs that the reset just replaced.
+    const defaults = UserDefaults.standard;
+    for (const key of Object.keys(defaults.dictionaryRepresentation())) {
+      if (['board.filter.', 'backlog.filter.', 'pages.expanded.', 'issueEditor.lastProject'].some((prefix) => key.startsWith(prefix))) {
+        defaults.removeObject(key);
+      }
+    }
   }
 
   static apply(root: RootTabBarController) {
@@ -209,6 +224,61 @@ export abstract class LaunchRoute {
       case 'back':
         void LaunchRoute.topNavigationController(root)?.popViewController(true);
         break;
+      case 'new-project': {
+        const id = store.createProject({ name: 'Garden', key: value, summary: '', symbolName: 'leaf', color: ProjectColor.green, undoManager: null });
+        root.showProject(id);
+        break;
+      }
+      case 'add-issue': {
+        const projectID = LaunchRoute.currentProjectID(root) ?? root.currentProjectID;
+        if (projectID) store.createIssue({ in: projectID, draft: new IssueDraft({ type: IssueType.task, title: value, status: IssueStatus.todo }), undoManager: null });
+        break;
+      }
+      case 'filter': {
+        const projectID = LaunchRoute.currentProjectID(root) ?? root.currentProjectID;
+        const person = store.document.people.find((p) => p.name === value);
+        if (projectID && person) {
+          const filter = new IssueFilter();
+          filter.assignee = { person: person.id };
+          filter.save(BoardViewController.filterKey(projectID));
+          filter.save(BacklogViewController.filterKey(projectID));
+        }
+        break;
+      }
+      case 'clear':
+        if (value === 'labels') {
+          for (const label of store.document.labels) store.deleteLabel(label.id, { undoManager: null });
+        } else if (value === 'people') {
+          for (const person of store.document.people) store.deletePerson(person.id, { undoManager: null });
+        }
+        break;
+      case 'scroll': {
+        // `scroll=bottom`: the top screen's list, scrolled to its end.
+        // Twice, because self-sizing rows replace their estimated heights once they're on screen.
+        const collectionView = LaunchRoute.topCollectionView(root);
+        if (collectionView && collectionView.numberOfSections > 0) {
+          const section = collectionView.numberOfSections - 1;
+          const item = collectionView.numberOfItems(section) - 1;
+          for (let pass = 0; pass < 2 && item >= 0; pass++) {
+            collectionView.scrollToItem(new IndexPath(section, item), { at: 'bottom', animated: false });
+            collectionView.layoutIfNeeded();
+          }
+        }
+        break;
+      }
+      case 'detent': {
+        type Presentable = UIPresentable & { presentedViewController: UIPresentable | null; traitCollection: UITraitCollection };
+        let top = root as unknown as Presentable;
+        while (top.presentedViewController) top = top.presentedViewController as Presentable;
+        // A popover adapts to a sheet in compact width; its detents live on the adaptive controller.
+        const sheet = top.traitCollection.horizontalSizeClass === 'compact' && top.modalPresentationStyle === 'popover'
+          ? top.popoverPresentationController.adaptiveSheetPresentationController
+          : top.sheetPresentationController;
+        sheet.animateChanges(() => {
+          sheet.selectedDetentIdentifier = value === 'large' ? 'large' : 'medium';
+        });
+        break;
+      }
       case 'dump': {
         const navigationController = root.selectedViewController instanceof UINavigationController ? root.selectedViewController : null;
         const stack = navigationController?.viewControllers.map((vc) => vc.constructor.name) ?? [];

@@ -7,6 +7,7 @@
  * Inline: month header with previous / next, weekday symbols and a day grid; today in the tint colour, the selected
  * day on a tinted circle.
  */
+import { Calendar } from '../../foundation/calendar.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define, closestComposed } from '../../foundation/view.js';
@@ -105,11 +106,13 @@ export class UIDatePicker extends UIControl {
     const m = this.shownMonth;
     const first = new Date(m.getFullYear(), m.getMonth(), 1);
     const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-    const lead = first.getDay();
+    // The week starts on the calendar's first weekday (Monday in en-GB), as UIDatePicker's calendar does.
+    const firstWeekday = Calendar.current.firstWeekday - 1;
+    const lead = (first.getDay() - firstWeekday + 7) % 7;
     const today = dayStart(new Date());
     const fmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
     const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-    const symbols = Array.from({ length: 7 }, (_, i) => wd.format(new Date(2023, 0, 1 + i)).slice(0, 3));
+    const symbols = Array.from({ length: 7 }, (_, i) => wd.format(new Date(2023, 0, 1 + firstWeekday + i)).slice(0, 3));
     const prev = new Date(m.getFullYear(), m.getMonth() - 1, 1);
     const next = new Date(m.getFullYear(), m.getMonth() + 1, 1);
     const prevDisabled = !!this.minimumDate && new Date(m.getFullYear(), m.getMonth(), 0) < dayStart(this.minimumDate);

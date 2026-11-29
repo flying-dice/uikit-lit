@@ -71,7 +71,7 @@ export class BoardViewController extends UIViewController
     this.filter = IssueFilter.load(BoardViewController.filterKey(projectID));
   }
 
-  private static filterKey(projectID: UUID): string { return `board.filter.${projectID}`; }
+  static filterKey(projectID: UUID): string { return `board.filter.${projectID}`; }
 
   /**
    * The screen takes first responder when it appears, so its key commands and the root's

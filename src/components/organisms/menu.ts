@@ -19,6 +19,9 @@ import { UIPresentedView } from './presentation.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import '../atoms/image-view.js';
 
+/** The separator between menu groups (one shared template, so neighbouring groups can see one is already there). */
+const groupGap = html`<div class="gap"></div>`;
+
 export class UIMenuView extends UIPresentedView {
   protected override get dismissesOnEscape() { return true; }
   static override properties = {
@@ -32,6 +35,8 @@ export class UIMenuView extends UIPresentedView {
   menu: UIMenu | null = null;
   source: HTMLElement | null = null;
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
+  /** Space between the source and the menu (MenuPresentationOptions.spacing). */
+  spacing = 0.5;
   dismissesOnOutsideTap = true;
   /** Draw the source control at 50% while the menu shows (not for a context menu's preview). */
   dimsSource = true;
@@ -81,12 +86,14 @@ export class UIMenuView extends UIPresentedView {
 
   private renderElements(elements: UIMenuElement[], parent: UIMenu, depth = 0): unknown[] {
     const out: unknown[] = [];
+    const gap = groupGap;
     const anyChecked = elements.some((e) => e.kind === 'action' && e.state !== 'off');
     elements.forEach((e, i) => {
       if (e.kind === 'menu' && e.displaysInline) {
-        if (i > 0) out.push(html`<div class="gap"></div>`);
+        // One 8 pt gap between neighbouring groups, even when both are inline groups.
+        if (i > 0 && out[out.length - 1] !== gap) out.push(gap);
         out.push(...this.renderElements(e.children, e, depth));
-        if (i < elements.length - 1) out.push(html`<div class="gap"></div>`);
+        if (i < elements.length - 1) out.push(gap);
         return;
       }
       if (e.kind === 'menu') {
@@ -121,7 +128,7 @@ export class UIMenuView extends UIPresentedView {
     if (left + w > host.width - 8) left = src.right - host.left - w;
     left = Math.max(8, left);
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
-    const top = below ? src.bottom - host.top + 0.5 : src.top - host.top - 0.5;
+    const top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;
     return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
   }
 
@@ -167,6 +174,7 @@ setMenuPresenter((menu, source, options) => {
   if (options?.preferredEdge) el.preferredEdge = options.preferredEdge;
   if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }
   if (options?.dimsSource === false) el.dimsSource = false;
+  if (options?.spacing !== undefined) el.spacing = options.spacing;
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
   return el;

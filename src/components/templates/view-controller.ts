@@ -360,7 +360,21 @@ export class UIViewController extends UIView {
     const bg = cssColor(this.backgroundColor ?? this.viewBackgroundColor, 'var(--ui-content-scroll-view-background, var(--ui-color-system-background))');
     this.style.background = bg;
     this.style.setProperty('--_vc-bg', bg);
+    // A pinned search bar (and its scope bar) is part of the safe area the empty state centres in, as in UIKit, where it
+    // sits in the navigation bar.
+    const search = this.renderRoot.querySelector('.search.pinned') as HTMLElement | null;
+    if (search && !this.#searchObserver && typeof ResizeObserver !== 'undefined') {
+      this.#searchObserver = new ResizeObserver(() => this.style.setProperty('--_vc-search-height', `${search.isConnected ? search.offsetHeight : 0}px`));
+    }
+    if (search !== this.#observedSearch) {
+      if (this.#observedSearch) this.#searchObserver?.unobserve(this.#observedSearch);
+      if (search) this.#searchObserver?.observe(search);
+      this.#observedSearch = search;
+      if (!search) this.style.removeProperty('--_vc-search-height');
+    }
   }
+  #searchObserver: ResizeObserver | null = null;
+  #observedSearch: HTMLElement | null = null;
 
   protected override render() {
     const sc = this.#searchController;
@@ -403,7 +417,7 @@ export class UIViewController extends UIView {
           <slot name="center-items" slot="center"></slot>
         </ui-navigation-bar>` : nothing}
       ${showToolbar ? html`<ui-toolbar class="bar-layer" part="toolbar" bar-position="bottom"><slot name="toolbar-items"></slot></ui-toolbar>` : nothing}
-      ${this.renderContentUnavailable(top, bottom)}`;
+      ${this.renderContentUnavailable(hasSearch && hasBar && (!this.hidesSearchBarWhenScrolling || searchPresented) ? `calc(${top} + var(--_vc-search-height, 0px))` : top, bottom)}`;
   }
 
   private renderContentUnavailable(top: string, bottom: string) {

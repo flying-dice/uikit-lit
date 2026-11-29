@@ -14,6 +14,7 @@ import { RecentItem } from '../Model/RecentItem.js';
 import { StoreChange } from './StoreChange.js';
 import { Rank } from './Rank.js';
 import { SeedData } from './SeedData.js';
+import { AppClock } from '../App/AppClock.js';
 
 type Undo = { undoManager: UndoManager | null };
 
@@ -59,7 +60,7 @@ export class Store {
     if (document) {
       this.#document = document;
     } else {
-      this.#document = SeedData.document(init.now ?? new Date());
+      this.#document = SeedData.document(init.now ?? AppClock.now);
       if (init.storageKey !== null) this.save();
     }
   }
@@ -125,7 +126,7 @@ export class Store {
   }
 
   overdueCount(inProject: UUID, options: { today?: Date } = {}): number {
-    return this.document.issues.filter((i) => i.projectId === inProject && i.isOverdue(options.today ?? new Date())).length;
+    return this.document.issues.filter((i) => i.projectId === inProject && i.isOverdue(options.today ?? AppClock.now)).length;
   }
 
   assignedIssueCount(personID: UUID): number {
@@ -232,7 +233,7 @@ export class Store {
   // MARK: - Project commands
 
   createProject(options: { name: string; key: string; summary: string; symbolName: string; color: ProjectColor } & Undo & { now?: Date }): UUID {
-    const { name, key, summary, symbolName, color, undoManager, now = new Date() } = options;
+    const { name, key, summary, symbolName, color, undoManager, now = AppClock.now } = options;
     const id = crypto.randomUUID();
     this.perform('New Project', { undoManager }, (document) => {
       const sortIndex = Rank.after(document.projects.filter((p) => !p.isArchived).map((p) => p.sortIndex));
@@ -246,7 +247,7 @@ export class Store {
   }
 
   updateProject(id: UUID, options: { name: string; key: string; summary: string; symbolName: string; color: ProjectColor } & Undo & { now?: Date }) {
-    const { name, key, summary, symbolName, color, undoManager, now = new Date() } = options;
+    const { name, key, summary, symbolName, color, undoManager, now = AppClock.now } = options;
     this.perform('Edit Project', { undoManager }, (document) => {
       const index = document.projects.findIndex((p) => p.id === id);
       if (index < 0) return;
@@ -265,7 +266,7 @@ export class Store {
 
   /** Hides the project everywhere and keeps its data (§2.7). Undoable. */
   archiveProject(id: UUID, options: Undo & { now?: Date }) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Archive Project', options, (document) => {
       const project = document.projects.find((p) => p.id === id);
       if (!project) return;
@@ -332,7 +333,7 @@ export class Store {
    */
   createIssue(options: { in: UUID; draft: IssueDraft } & Undo & { now?: Date }): UUID | null {
     const { in: projectID, draft } = options;
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     const number = this.project(projectID)?.nextIssueNumber;
     if (number === undefined) return null;
     this.perform('Take Issue Number', { undoManager: null }, (document) => {
@@ -375,7 +376,7 @@ export class Store {
    */
   updateIssues(ids: UUID[], options: { actionName: string } & Undo & { now?: Date }, change: (issue: Issue) => void) {
     const idSet = new Set(ids);
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform(options.actionName, options, (document) => {
       document.issues.forEach((before, index) => {
         if (!idSet.has(before.id)) return;
@@ -439,7 +440,7 @@ export class Store {
   moveIssues(ids: UUID[], options: { after: UUID | null; before: UUID | null; status?: IssueStatus | null; actionName: string } & Undo & { now?: Date }) {
     const { after: previousID, before: nextID, actionName } = options;
     const status = options.status ?? null;
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     const first = ids.length ? this.issue(ids[0]) : null;
     if (!first) return;
     const projectID = first.projectId;
@@ -507,7 +508,7 @@ export class Store {
   /** Appends a page as the last of its siblings. An empty title becomes "Untitled" (§2.4). */
   createPage(options: { in: UUID; parentID: UUID | null; title: string } & Undo & { now?: Date }): UUID {
     const { in: projectID, parentID, title } = options;
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     const id = crypto.randomUUID();
     this.perform('New Page', options, (document) => {
       const siblings = document.pages.filter((p) => p.projectId === projectID && p.parentId === parentID).map((p) => p.sortIndex);
@@ -524,7 +525,7 @@ export class Store {
   }
 
   renamePage(id: UUID, options: { to: string } & Undo & { now?: Date }) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Rename Page', options, (document) => {
       const page = document.pages.find((p) => p.id === id);
       if (!page) return;
@@ -537,7 +538,7 @@ export class Store {
 
   /** Saves the editor's text as one "Edit Page" step; bumps `updatedAt`. */
   updatePageBody(id: UUID, options: { to: string } & Undo & { now?: Date }) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Edit Page', options, (document) => {
       const page = document.pages.find((p) => p.id === id);
       if (!page) return;
@@ -610,7 +611,7 @@ export class Store {
 
   /** Set when Issue Detail appears. Not undoable, and doesn't bump `updatedAt`. */
   markIssueViewed(id: UUID, options: { now?: Date } = {}) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('View Issue', { undoManager: null }, (document) => {
       const issue = document.issues.find((i) => i.id === id);
       if (!issue) return;
@@ -620,7 +621,7 @@ export class Store {
 
   /** Set when the Page screen appears in read mode. */
   markPageViewed(id: UUID, options: { now?: Date } = {}) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('View Page', { undoManager: null }, (document) => {
       const page = document.pages.find((p) => p.id === id);
       if (!page) return;
@@ -650,7 +651,7 @@ export class Store {
 
   addPerson(options: { named: string } & Undo & { now?: Date }): UUID {
     const id = crypto.randomUUID();
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Add Person', options, (document) => {
       document.people.push(new Person({ id, name: options.named, createdAt: now }));
     });
@@ -667,7 +668,7 @@ export class Store {
 
   /** Issues assigned to the person become Unassigned (§2.7). */
   deletePerson(id: UUID, options: Undo & { now?: Date }) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Delete Person', options, (document) => {
       document.people = document.people.filter((p) => p.id !== id);
       for (const issue of document.issues) {
@@ -682,7 +683,7 @@ export class Store {
 
   addLabel(options: { named: string } & Undo & { now?: Date }): UUID {
     const id = crypto.randomUUID();
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('New Label', options, (document) => {
       document.labels.push(new Label({ id, name: Label.normalizedName(options.named), createdAt: now }));
     });
@@ -699,7 +700,7 @@ export class Store {
 
   /** The label is removed from every issue (§2.7). */
   deleteLabel(id: UUID, options: Undo & { now?: Date }) {
-    const now = options.now ?? new Date();
+    const now = options.now ?? AppClock.now;
     this.perform('Delete Label', options, (document) => {
       document.labels = document.labels.filter((l) => l.id !== id);
       for (const issue of document.issues) {
@@ -715,7 +716,7 @@ export class Store {
   /** Adds the three sample projects again. Your own projects aren't changed (§4.7). */
   restoreSampleData(options: Undo & { now?: Date }) {
     this.perform('Restore Sample Data', options, (document) => {
-      SeedData.add(document, options.now ?? new Date());
+      SeedData.add(document, options.now ?? AppClock.now);
     });
   }
 

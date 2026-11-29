@@ -34,6 +34,18 @@ export class Calendar {
   static get current(): Calendar { return current; }
   readonly identifier = 'gregorian';
   readonly timeZone = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC';
+  /**
+   * Calendar.firstWeekday: 1 = Sunday … 7 = Saturday, from the locale (Monday, 2, in en-GB; Sunday, 1, in en-US), as
+   * Foundation's autoupdating calendar takes it from the region.
+   */
+  get firstWeekday(): number {
+    try {
+      const locale = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+      const first = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay;
+      // Intl counts 1 = Monday … 7 = Sunday.
+      return first ? (first % 7) + 1 : 1;
+    } catch { return 1; }
+  }
 
   /** startOfDay(for:) */
   startOfDay(date: Date): Date { return new Date(date.getFullYear(), date.getMonth(), date.getDate()); }

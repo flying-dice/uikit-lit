@@ -77,8 +77,20 @@ export class UIBarButtonItem extends UIControl {
   /** True when the item shows a glyph and no title (navigation bars pad these on both sides). */
   get displaysImageOnly(): boolean {
     if (this.isSpace) return false;
-    const sys = this.systemItem ? systemItemContent[this.systemItem] : {};
-    return !!(this.image ?? sys.image) && !(this.title || sys.title);
+    const { title, image } = this.content;
+    return !!image && !title;
+  }
+
+  /**
+   * What the item shows: its own title or image, else its system item's, else its primary action's image (or, with
+   * no image, the action's title), as UIBarButtonItem(primaryAction:) shows the action.
+   */
+  private get content(): { title: string; image: string | UIImage | null } {
+    const sys: { title?: string; image?: string } = this.systemItem ? systemItemContent[this.systemItem] : {};
+    const action = this.primaryAction;
+    const image = this.image ?? sys.image ?? action?.image ?? null;
+    const title = this.title || sys.title || (image ? '' : action?.title ?? '');
+    return { title, image };
   }
 
   static override styles = [UIControl.baseStyles, css`
@@ -139,8 +151,7 @@ export class UIBarButtonItem extends UIControl {
   protected override render() {
     if (this.isSpace) return nothing;
     const sys = this.systemItem ? systemItemContent[this.systemItem] : {};
-    const title = this.title || sys.title || '';
-    const image = this.image ?? sys.image ?? null;
+    const { title, image } = this.content;
     const done = this.itemStyle === 'done' || sys.done;
     const fg = this.effectivelyEnabled ? (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)') : 'var(--ui-color-tertiary-label)';
     const showImage = image && !title;

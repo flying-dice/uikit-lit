@@ -105,6 +105,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 95 | presenter.view.bounds.midX (SheetPresentation.presentPicker's sourceRect) and view.subviews (the launch route finds the top collection view) | UIView had no bounds, frame or subviews | UIView.bounds and frame (CGRect, in points, unaffected by transforms) and subviews |
 | 96 | A context-menu preview controller that sets preferredContentSize in viewDidLoad (IssuePreviewViewController) | The preview had a fixed frame, and the controller loaded before its container was shown, so it couldn't measure anything | The menu presents, renders the preview slot, then loads the controller and sizes the preview from its preferredContentSize |
 | 97 | collectionView.collectionViewLayout.invalidateLayout() (the Labels Picker shows its limit footer once 10 labels are chosen) | Layouts had no invalidateLayout(); a section provider ran again only on a size or trait change | UICollectionViewLayout.invalidateLayout() runs the section provider again for every section; the layout knows its collectionView |
+| 98 | collectionView.cellForItem(at:) (launch route) and deselectItem(at:animated: false) (Backlog) | The kit spelled cellForItem as cellForItemAt, and deselectItem took no animated option | cellForItem(indexPath) with cellForItemAt kept as an alias; deselectItem(indexPath, { animated }) |
 
 ## Open gaps
 

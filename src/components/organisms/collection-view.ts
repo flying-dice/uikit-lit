@@ -207,7 +207,9 @@ export class UICollectionView extends UIView {
     const id = this.dataSource?.itemForCell(cell);
     return id === undefined || id === null ? null : this.dataSource!.indexPath(id);
   }
-  /** -[UICollectionView cellForItemAtIndexPath:] */
+  /** cellForItem(at:) — the visible cell for an item, or null. */
+  cellForItem(indexPath: IndexPath): HTMLElement | null { return this.cellForItemAt(indexPath); }
+  /** -[UICollectionView cellForItemAtIndexPath:] (the earlier name, kept as an alias of cellForItem(at:)). */
   cellForItemAt(indexPath: IndexPath): HTMLElement | null {
     const id = this.dataSource?.itemIdentifier(indexPath);
     return id === undefined || id === null ? null : this.dataSource!.cellForItem(id);
@@ -318,8 +320,8 @@ export class UICollectionView extends UIView {
     return true;
   }
 
-  /** -[UICollectionView deselectItemAtIndexPath:animated:] (also accepts the cell) */
-  deselectItem(at: UICollectionViewListCell | IndexPath) {
+  /** deselectItem(at:animated:) — `collectionView.deselectItem(indexPath, { animated: false })` (also accepts the cell). */
+  deselectItem(at: UICollectionViewListCell | IndexPath, _o: { animated?: boolean } = {}) {
     const cell = at instanceof IndexPath ? (this.cellForItemAt(at) as UICollectionViewListCell | null) : at;
     if (cell) cell.isSelected = false;
   }

@@ -2,7 +2,7 @@ import {
   Calendar, IndexPath, NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NSDirectionalEdgeInsetsZero, NotificationCenter, UIAccessibility,
   UIAction, UIAlertAction, UIAlertController, UIBarButtonItem, UIButton, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView,
   UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UICollectionViewListCell, UIColor, UIDatePicker, UIDeferredMenuElement,
-  UIFont, UIFontMetrics, UIImage, UIImageSymbolConfiguration, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
+  UIFont, UIImage, UIImageSymbolConfiguration, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
   type NSNotification, type UICollectionViewDelegate, type UITextItem, type UITextItemMenuConfiguration, type UITextView,
   type UITextViewDelegate,
 } from 'uikit-lit';
@@ -174,7 +174,7 @@ export class IssueDetailViewController extends UIViewController implements UICol
         content.imageProperties.tintColor = issue.type.color;
         content.imageProperties.preferredSymbolConfiguration = UIImageSymbolConfiguration.withTextStyle('title3');
         content.text = issue.title;
-        content.textProperties.font = new UIFontMetrics('title2').scaledFont(UIFont.systemFont(22, 'semibold'));
+        content.textProperties.font = UIFont.systemFont(22, 'semibold');
         content.textProperties.numberOfLines = 0;
         content.secondaryText = [issue.type.title, this.store.project(issue.projectId)?.name].flatMap((part) => part ?? []).join(' · ');
         content.secondaryTextProperties.color = UIColor.secondaryLabel;
@@ -203,7 +203,7 @@ export class IssueDetailViewController extends UIViewController implements UICol
       case 'assignee': {
         const person = issue.assigneeId ? this.store.person(issue.assigneeId) : null;
         if (person) {
-          content.image = InitialsAvatar.image(person.initials, InitialsAvatar.scaledSize(cell.traitCollection));
+          content.image = InitialsAvatar.image(person.initials, InitialsAvatar.baseSize);
         } else {
           content.image = UIImage.systemImage('person.crop.circle');
           content.imageProperties.tintColor = UIColor.tertiaryLabel;

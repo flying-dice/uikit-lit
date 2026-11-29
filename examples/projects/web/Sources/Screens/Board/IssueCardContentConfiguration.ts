@@ -30,7 +30,6 @@ export class IssueCardContentConfiguration implements UIContentConfiguration {
   dueColor: UIColor = UIColor.secondaryLabel;
   isOverdue = false;
   initials: string | null = null;
-  isAccessibilitySize = false;
 
   /** A value copy (Swift structs copy on assignment). */
   copy(): IssueCardContentConfiguration {
@@ -71,8 +70,6 @@ export class IssueCardContentConfiguration implements UIContentConfiguration {
   }
 
   updated(state: UIConfigurationState): IssueCardContentConfiguration {
-    const updated = this.copy();
-    updated.isAccessibilitySize = state.traitCollection.isAccessibilityCategory;
-    return updated;
+    return this.copy();
   }
 }

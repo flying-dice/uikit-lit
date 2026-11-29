@@ -68,7 +68,7 @@ export class ArchivedProjectsViewController extends UIViewController implements 
       const project = this.store.project(projectID);
       if (!project) return;
       const content = UIListContentConfiguration.subtitleCell();
-      content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.scaledListSize(cell.traitCollection));
+      content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.listSize);
       content.text = project.name;
       content.secondaryText = this.summary(project);
       content.secondaryTextProperties.color = UIColor.secondaryLabel;

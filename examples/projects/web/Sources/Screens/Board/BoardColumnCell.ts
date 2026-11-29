@@ -37,10 +37,8 @@ export class BoardColumnCell extends UICollectionViewCell {
     this.symbolView.preferredSymbolConfiguration = UIImageSymbolConfiguration.withTextStyle('headline');
     this.symbolView.setContentHuggingPriority(UILayoutPriority.required, 'horizontal');
     this.titleLabel.font = UIFont.preferredFont('headline');
-    this.titleLabel.adjustsFontForContentSizeCategory = true;
     this.titleLabel.accessibilityTraits = ['header'];
     this.countLabel.font = UIFont.preferredFont('subheadline');
-    this.countLabel.adjustsFontForContentSizeCategory = true;
     this.countLabel.textColor = UIColor.secondaryLabel;
     if (this.addButton.configuration) this.addButton.configuration.image = 'plus';
     this.addButton.addAction(new UIAction({ handler: () => {
@@ -51,10 +49,10 @@ export class BoardColumnCell extends UICollectionViewCell {
     this.titleStack.addArrangedSubview(this.titleLabel);
     this.titleStack.addArrangedSubview(this.countLabel);
     for (const view of [this.symbolView, this.titleStack, new UIView(), this.addButton]) this.header.addArrangedSubview(view);
-    this.updateHeaderForContentSize();
-    this.registerForTraitChanges(['preferredContentSizeCategory'], (self) => {
-      self.updateHeaderForContentSize();
-    });
+    this.titleStack.axis = 'horizontal';
+    this.titleStack.alignment = 'firstBaseline';
+    this.titleStack.spacing = 6;
+    this.titleLabel.numberOfLines = 1;
     this.header.spacing = 6;
     this.header.alignment = 'center';
     this.header.isLayoutMarginsRelativeArrangement = true;
@@ -78,18 +76,6 @@ export class BoardColumnCell extends UICollectionViewCell {
     this.contentView.layer.cornerCurve = 'continuous';
     this.accessibilityContainerType = 'semanticGroup';
     this.configureDataSource();
-  }
-
-  /**
-   * §4.9: at accessibility sizes the header wraps. The title takes as many lines as it needs
-   * and the count goes under it, so "In Progress" never truncates in a 340 pt column.
-   */
-  private updateHeaderForContentSize() {
-    const isAccessibilitySize = this.traitCollection.isAccessibilityCategory;
-    this.titleStack.axis = isAccessibilitySize ? 'vertical' : 'horizontal';
-    this.titleStack.alignment = isAccessibilitySize ? 'leading' : 'firstBaseline';
-    this.titleStack.spacing = isAccessibilitySize ? 0 : 6;
-    this.titleLabel.numberOfLines = isAccessibilitySize ? 0 : 1;
   }
 
   /** Cards: item and group height `.estimated(96)`, 8 pt apart, insets 4/0/16/0. */

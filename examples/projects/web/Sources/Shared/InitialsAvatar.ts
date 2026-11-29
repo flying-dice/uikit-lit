@@ -1,21 +1,16 @@
 import {
-  CGRectMake, NSAttributedString, UIBezierPath, UIColor, UIFont, UIFontMetrics, UIGraphicsImageRenderer,
+  CGRectMake, NSAttributedString, UIBezierPath, UIColor, UIFont, UIGraphicsImageRenderer,
   UIGraphicsImageRendererFormat, UIImage, UIImageAsset, UITraitCollection,
 } from 'uikit-lit';
 
 /**
- * The initials avatar (§4.1.2, custom code allowed by §1.6 #3): a 22 pt circle (scaled by
- * `.footnote` metrics) in `tertiarySystemFill`, carrying initials in `.caption2` semibold
+ * The initials avatar (§4.1.2, custom code allowed by §1.6 #3): a 22 pt circle in `tertiarySystemFill`, carrying initials in `.caption2` semibold
  * `label`. One `UIImageAsset` holds the light, dark and high-contrast variants.
  */
 export abstract class InitialsAvatar {
   static readonly baseSize = 22;
 
   private static cache = new Map<string, UIImage>();
-
-  static scaledSize(traitCollection: UITraitCollection): number {
-    return new UIFontMetrics('footnote').scaledValue(InitialsAvatar.baseSize, traitCollection);
-  }
 
   static image(initials: string, size: number): UIImage {
     const key = `${initials}|${size}`;
@@ -46,7 +41,7 @@ export abstract class InitialsAvatar {
       new UIBezierPath({ ovalIn: bounds }).fill();
       // `.caption2` at the default size, scaled with the circle: callers scale `size` for
       // Dynamic Type, so the initials always fit.
-      const base = UIFont.preferredFont('caption2', new UITraitCollection({ preferredContentSizeCategory: 'large' }));
+      const base = UIFont.preferredFont('caption2', new UITraitCollection());
       const font = UIFont.systemFont(base.pointSize * size / InitialsAvatar.baseSize, 'semibold');
       const text = new NSAttributedString(initials, {
         font,

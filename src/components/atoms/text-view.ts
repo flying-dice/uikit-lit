@@ -90,7 +90,6 @@ export class UITextView extends UIView {
     isScrollEnabled: { type: Boolean, attribute: 'scroll-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     textContainerInset: { attribute: false },
     autocapitalizationType: { attribute: 'autocapitalization-type' },
-    adjustsFontForContentSizeCategory: { type: Boolean, attribute: 'adjusts-font-for-content-size-category' },
   };
   text = '';
   attributedText: NSAttributedString | null = null;
@@ -255,8 +254,6 @@ export class UITextView extends UIView {
   #pendingSelection: UITextRange | null = null;
   #pendingFocus = false;
 
-  /** adjustsFontForContentSizeCategory: re-scales a UIFontMetrics-scaled font for the text view's content size category. */
-  adjustsFontForContentSizeCategory = false;
   textColor: string | UIColor | null = null;
   textAlignment: 'natural' | 'left' | 'center' | 'right' | 'justified' = 'natural';
   isEditable = true;
@@ -411,7 +408,7 @@ export class UITextView extends UIView {
     const adjusted = this.adjustedContentInset;
     const padding = `padding:${inset.top + adjusted.top}px ${inset.right + fragment}px ${inset.bottom + adjusted.bottom}px ${inset.left + fragment}px;`
       + `scroll-padding-top:${adjusted.top}px;scroll-padding-bottom:${adjusted.bottom}px`;
-    const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
+    const font = this.font;
     const base = `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}

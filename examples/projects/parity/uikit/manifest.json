@@ -46,16 +46,6 @@
       "contentSize": "large",
       "increaseContrast": false
     },
-    "light-ax5": {
-      "appearance": "light",
-      "contentSize": "accessibility-extra-extra-extra-large",
-      "increaseContrast": false
-    },
-    "dark-ax5": {
-      "appearance": "dark",
-      "contentSize": "accessibility-extra-extra-extra-large",
-      "increaseContrast": false
-    },
     "light-contrast-default": {
       "appearance": "light",
       "contentSize": "large",

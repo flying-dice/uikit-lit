@@ -8,7 +8,6 @@
  * resolve through — the web equivalent of UIKit re-resolving dynamic providers.
  */
 import { createContext } from '@lit/context';
-import type { UIContentSizeCategory } from '../tokens/typography.js';
 
 export type UIUserInterfaceIdiom = 'unspecified' | 'phone' | 'pad' | 'tv' | 'carPlay' | 'mac' | 'vision';
 export type UIUserInterfaceStyle = 'unspecified' | 'light' | 'dark';
@@ -25,7 +24,6 @@ export interface UITraitValues {
   userInterfaceStyle: UIUserInterfaceStyle;
   horizontalSizeClass: UIUserInterfaceSizeClass;
   verticalSizeClass: UIUserInterfaceSizeClass;
-  preferredContentSizeCategory: UIContentSizeCategory;
   accessibilityContrast: UIAccessibilityContrast;
   userInterfaceLevel: UIUserInterfaceLevel;
   layoutDirection: UITraitEnvironmentLayoutDirection;
@@ -40,7 +38,6 @@ const DEFAULTS: UITraitValues = {
   userInterfaceStyle: 'light',
   horizontalSizeClass: 'regular',
   verticalSizeClass: 'regular',
-  preferredContentSizeCategory: 'large',
   accessibilityContrast: 'normal',
   userInterfaceLevel: 'base',
   layoutDirection: 'leftToRight',
@@ -55,7 +52,6 @@ export class UITraitCollection implements Readonly<UITraitValues> {
   readonly userInterfaceStyle!: UIUserInterfaceStyle;
   readonly horizontalSizeClass!: UIUserInterfaceSizeClass;
   readonly verticalSizeClass!: UIUserInterfaceSizeClass;
-  readonly preferredContentSizeCategory!: UIContentSizeCategory;
   readonly accessibilityContrast!: UIAccessibilityContrast;
   readonly userInterfaceLevel!: UIUserInterfaceLevel;
   readonly layoutDirection!: UITraitEnvironmentLayoutDirection;
@@ -101,7 +97,6 @@ export class UITraitCollection implements Readonly<UITraitValues> {
     if (!other) return true;
     return this.hasDifferentColorAppearance(other)
       || this.userInterfaceIdiom !== other.userInterfaceIdiom
-      || this.preferredContentSizeCategory !== other.preferredContentSizeCategory
       || this.horizontalSizeClass !== other.horizontalSizeClass
       || this.verticalSizeClass !== other.verticalSizeClass
       || this.legibilityWeight !== other.legibilityWeight
@@ -114,9 +109,6 @@ export class UITraitCollection implements Readonly<UITraitValues> {
   get isRTL() { return this.layoutDirection === 'rightToLeft'; }
   /** UIKit metric tables exist for phone and pad; everything else maps to the closer one. */
   get metricIdiom(): 'phone' | 'pad' { return this.userInterfaceIdiom === 'phone' ? 'phone' : 'pad'; }
-
-  /** UIContentSizeCategoryIsAccessibilityCategory */
-  get isAccessibilityCategory() { return this.preferredContentSizeCategory.startsWith('accessibility'); }
 
   static readonly default = new UITraitCollection();
   /** UITraitCollection.current — set while resolving a dynamic provider. */

@@ -1,5 +1,5 @@
 import {
-  NSLayoutConstraint, UIColor, UIFont, UIFontMetrics, UIImage, UIImageSymbolConfiguration, UIImageView, UILabel, UILayoutPriority, UIStackView,
+  NSLayoutConstraint, UIColor, UIFont, UIImage, UIImageSymbolConfiguration, UIImageView, UILabel, UILayoutPriority, UIStackView,
   UIView, define,
   type UIContentConfiguration, type UIContentView,
 } from 'uikit-lit';
@@ -36,14 +36,11 @@ export class IssueCardContentView extends UIView implements UIContentView {
     super();
     this.currentConfiguration = configuration;
     const caption = UIFont.preferredFont('caption1');
-    this.keyLabel.font = new UIFontMetrics('caption1').scaledFont(UIFont.monospacedDigitSystemFont(12, 'regular'));
-    this.keyLabel.adjustsFontForContentSizeCategory = true;
+    this.keyLabel.font = UIFont.monospacedDigitSystemFont(12, 'regular');
     this.keyLabel.textColor = UIColor.secondaryLabel;
-    this.titleLabel.font = new UIFontMetrics('subheadline').scaledFont(UIFont.systemFont(15, 'semibold'));
-    this.titleLabel.adjustsFontForContentSizeCategory = true;
+    this.titleLabel.font = UIFont.systemFont(15, 'semibold');
     for (const label of [this.labelsLabel, this.dueLabel]) {
       label.font = caption;
-      label.adjustsFontForContentSizeCategory = true;
       label.textColor = UIColor.secondaryLabel;
     }
     this.labelsLabel.lineBreakMode = 'byTruncatingTail';
@@ -96,7 +93,7 @@ export class IssueCardContentView extends UIView implements UIContentView {
     this.priorityImageView.isHidden = configuration.prioritySymbolName === null;
     this.titleLabel.text = configuration.title;
     this.titleLabel.textColor = configuration.isDone ? UIColor.secondaryLabel : UIColor.label;
-    this.titleLabel.numberOfLines = configuration.isAccessibilitySize ? 6 : 3;
+    this.titleLabel.numberOfLines = 3;
     this.labelsLabel.text = configuration.labelsText;
     this.labelsLabel.isHidden = configuration.labelsText === null;
     this.dueLabel.text = configuration.dueText;
@@ -105,7 +102,7 @@ export class IssueCardContentView extends UIView implements UIContentView {
     this.dueImageView.tintColor = configuration.dueColor;
     this.dueStack.isHidden = configuration.dueText === null;
     if (configuration.initials !== null) {
-      const size = InitialsAvatar.scaledSize(this.traitCollection);
+      const size = InitialsAvatar.baseSize;
       this.avatarImageView.image = InitialsAvatar.image(configuration.initials, size);
       this.avatarWidth.constant = size;
       this.avatarHeight.constant = size;
@@ -114,9 +111,9 @@ export class IssueCardContentView extends UIView implements UIContentView {
       this.avatarImageView.isHidden = true;
     }
     this.footerStack.isHidden = configuration.labelsText === null && configuration.dueText === null && configuration.initials === null;
-    this.footerStack.axis = configuration.isAccessibilitySize ? 'vertical' : 'horizontal';
-    this.footerStack.alignment = configuration.isAccessibilitySize ? 'leading' : 'center';
-    this.footerSpacer.isHidden = configuration.isAccessibilitySize;
+    this.footerStack.axis = 'horizontal';
+    this.footerStack.alignment = 'center';
+    this.footerSpacer.isHidden = false;
   }
 }
 define('projects-issue-card-content-view', IssueCardContentView);

@@ -106,7 +106,7 @@ Kit API names follow UIKit. These are the places where the TypeScript call reads
 | `UIImage(systemName: "x")` | `UIImage.systemImage('x')`. `UIAction`, `UIMenu`, `UIContextualAction`, `UIBarButtonItem`, `UITab` and `UITabGroup` take the symbol name as a string (`image: 'pencil'`); see Open gaps in DOGFOODING |
 | `.systemBlue`, `.secondaryLabel` | `UIColor.systemBlue`, `UIColor.secondaryLabel` |
 | `UIFont.preferredFont(forTextStyle: .body)` | `UIFont.preferredFont('body')` |
-| `UIFontMetrics(forTextStyle: .title2).scaledFont(for: font)` | `new UIFontMetrics('title2').scaledFont(font)` |
+| `UIFontMetrics(forTextStyle: .title2).scaledFont(for: font)` | `font`: the kit has no Dynamic Type, so the base font is used as is |
 | `registerForTraitChanges([UITraitHorizontalSizeClass.self]) { (self: Self, _) in … }` | `registerForTraitChanges(['horizontalSizeClass'], (self) => …)` |
 | `NotificationCenter.default.addObserver(self, selector:, name:, object:)` | `NotificationCenter.default.addObserver(this, { selector, name, object })` |
 | `UICollectionView.CellRegistration<Cell, Item> { cell, indexPath, item in … }` | `new UICollectionView.CellRegistration<Cell, Item>((cell, indexPath, item) => …)`. A custom cell class follows the handler (`…, ProjectSummaryCell)`), because TypeScript generics don't exist at run time |

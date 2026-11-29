@@ -7,7 +7,7 @@ import {
 import { MarkdownRenderer } from '../Sources/Shared/MarkdownRenderer.js';
 
 /** The §4.14.4 table, row by row. */
-const traits = new UITraitCollection({ preferredContentSizeCategory: 'large' });
+const traits = new UITraitCollection();
 
 function render(markdown: string, issues: Set<string> = new Set()): NSAttributedString {
   return MarkdownRenderer.render(markdown, { traitCollection: traits, linksIssueKey: (key) => issues.has(key) });

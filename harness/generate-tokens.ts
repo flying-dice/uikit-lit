@@ -68,7 +68,9 @@ const weightName = (w: number) => {
 };
 const typo = (dumps.pad ?? dumps.phone).typography;
 const styles: Record<string, Record<string, unknown>> = {};
+// The kit has no Dynamic Type: only the default content size category (.large) is emitted.
 for (const [cat, row] of Object.entries<Record<string, any>>(typo.styles)) {
+  if (cat !== 'large') continue;
   styles[cat] = {};
   for (const [style, f] of Object.entries<any>(row)) {
     styles[cat][style] = {

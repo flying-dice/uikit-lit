@@ -1,7 +1,7 @@
 /**
  * UIImage / UIImage.SymbolConfiguration (UIImage.h, UIImageSymbolConfiguration.h).
  */
-import type { UIFontTextStyle, UIFontWeightName, UIContentSizeCategory } from '../tokens/typography.js';
+import type { UIFontTextStyle, UIFontWeightName } from '../tokens/typography.js';
 import { preferredFontMetrics } from '../tokens/typography.js';
 import type { UIColor } from './color.js';
 import type { UIImageAsset } from './graphics.js';
@@ -47,12 +47,12 @@ export class UIImageSymbolConfiguration {
     );
   }
 
-  /** Resolved point size / weight / scale for a content size category. */
-  resolve(category: UIContentSizeCategory = 'large') {
+  /** Resolved point size / weight / scale (a text style resolves to its default size; the kit has no Dynamic Type). */
+  resolve() {
     let size = this.pointSize ?? 17;
     let weight: UIFontWeightName = this.weight === 'unspecified' ? 'regular' : this.weight;
     if (this.textStyle) {
-      const m = preferredFontMetrics(this.textStyle, category);
+      const m = preferredFontMetrics(this.textStyle);
       size = m.pointSize;
       if (this.weight === 'unspecified') weight = m.weight;
     }
@@ -125,9 +125,9 @@ export class UIImage {
    * Render a symbol to SVG markup, with UIImage.size and baselineOffsetFromBottom in points. Sizes round to the pixels of
    * `displayScale` (the trait collection's); `rtl` mirrors directional symbols.
    */
-  static renderSymbol(name: string, config: UIImageSymbolConfiguration, category: UIContentSizeCategory = 'large',
+  static renderSymbol(name: string, config: UIImageSymbolConfiguration,
     displayScale = UITraitCollection.current.displayScale, rtl = UITraitCollection.current.isRTL): { svg: string; width: number; height: number; baseline: number } | null {
-    const { size, weight, scale } = config.resolve(category);
+    const { size, weight, scale } = config.resolve();
     const drawing = drawSFSymbol(name, size, weight, scale, displayScale, rtl);
     if (drawing) {
       const { width, height } = drawing;

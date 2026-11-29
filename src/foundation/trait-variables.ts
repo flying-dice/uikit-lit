@@ -1,7 +1,7 @@
 /**
  * Projects a UITraitCollection onto CSS custom properties:
  *   --ui-color-*            every UIColor, resolved for style × contrast × level
- *   --ui-font-<style>[-emphasized], --ui-tracking-<style>   Dynamic Type for the content size category
+ *   --ui-font-<style>[-emphasized], --ui-tracking-<style>   text styles at the default text size
  *   --ui-m-*                idiom-dependent metrics
  *   --ui-hairline           1 physical pixel
  */
@@ -19,8 +19,8 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
   }
   const bold = tc.legibilityWeight === 'bold';
   for (const s of textStyles) {
-    const m = preferredFontMetrics(s, tc.preferredContentSizeCategory, bold);
-    const e = preferredFontMetrics(s, tc.preferredContentSizeCategory, true);
+    const m = preferredFontMetrics(s, bold);
+    const e = preferredFontMetrics(s, true);
     const v = textStyleVar(s);
     const lh = pixelCeil(m.lineHeight, tc.displayScale);
     out[`--ui-font-${v}`] = `${cssWeight[m.weight]} ${m.pointSize}px/${r(lh)}px ${SYSTEM_FONT_STACK}`;
@@ -37,9 +37,8 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
   // CoreText applies each font's 'trak' table; WebKit does too for a web font that has one, Chromium doesn't. The
   // bundled fonts leave 'trak' out (scripts/fonts/extract.py) and the kit applies it as letter-spacing everywhere.
   out['--ui-tracking-scale'] = '1';
-  out['--ui-scale-factor-body'] = String(r(preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17));
-  // readableContentGuide width: 672 pt at the default text size (EST), scaling with the body font.
-  out['--ui-readable-width'] = `${Math.round(672 * preferredFontMetrics('body', tc.preferredContentSizeCategory).pointSize / 17)}px`;
+  // readableContentGuide width: 672 pt (EST; the kit has no Dynamic Type, so it doesn't scale).
+  out['--ui-readable-width'] = '672px';
   out['color-scheme'] = tc.isDark ? 'dark' : 'light';
   return out;
 }

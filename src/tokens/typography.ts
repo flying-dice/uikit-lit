@@ -1,11 +1,12 @@
 /**
- * UIFont text styles (UIFontDescriptor.h) × UIContentSizeCategory (UIContentSizeCategory.h).
+ * UIFont text styles (UIFontDescriptor.h) at the default text size. The kit has no Dynamic Type: text styles are fixed
+ * at UIKit's default content size category (.large), and nothing scales with a text-size setting.
  *
- * `size` is the point size UIFont.preferredFont(forTextStyle:compatibleWith:) returns.
+ * `size` is the point size UIFont.preferredFont(forTextStyle:) returns at the default size.
  * `lineHeight` is UIFont.lineHeight (ascender + |descender| + leading) — the value UILabel
  * actually lays out with. It is NOT the HIG "leading" column used by design tools.
  * Provisional lineHeight = size × SF hhea ratio (1950 + 494) / 2048; the probe replaces it
- * with measured UIFont.lineHeight / ascender / descender per style and category.
+ * with measured UIFont.lineHeight / ascender / descender per style.
  *
  * extraLargeTitle / extraLargeTitle2 are visionOS-only (API_AVAILABLE(xros)) and are omitted.
  */
@@ -18,13 +19,6 @@ export const textStyles = [
   'callout', 'subheadline', 'footnote', 'caption1', 'caption2',
 ] as const;
 export type UIFontTextStyle = (typeof textStyles)[number];
-
-export const contentSizeCategories = [
-  'extraSmall', 'small', 'medium', 'large', 'extraLarge', 'extraExtraLarge', 'extraExtraExtraLarge',
-  'accessibilityMedium', 'accessibilityLarge', 'accessibilityExtraLarge',
-  'accessibilityExtraExtraLarge', 'accessibilityExtraExtraExtraLarge',
-] as const;
-export type UIContentSizeCategory = (typeof contentSizeCategories)[number];
 
 /** UIFont.Weight raw values (UIFontDescriptor.h). */
 export const UIFontWeight = {
@@ -104,25 +98,12 @@ export const fontVariationSettings = (v: SystemFontVariation) =>
  */
 export const cssWeight = Object.fromEntries(W.map((w) => [w, systemFontVariation('default', w).weight])) as Record<UIFontWeightName, number>;
 
-// HIG Dynamic Type sizes for iOS / iPadOS: [pointSize, HIG leading]
+// HIG text style sizes for iOS / iPadOS at the default text size: [pointSize, HIG leading]
 type Row = Record<UIFontTextStyle, readonly [number, number]>;
 const row = (...v: [number, number][]): Row =>
   Object.fromEntries(textStyles.map((s, i) => [s, v[i]])) as unknown as Row;
 
-export const provisionalDynamicType: Record<UIContentSizeCategory, Row> = {
-  extraSmall:            row([31, 38], [25, 31], [19, 24], [17, 22], [14, 19], [14, 19], [13, 18], [12, 16], [12, 16], [11, 13], [11, 13]),
-  small:                 row([32, 39], [26, 32], [20, 25], [18, 23], [15, 20], [15, 20], [14, 19], [13, 18], [12, 16], [11, 13], [11, 13]),
-  medium:                row([33, 40], [27, 33], [21, 26], [19, 24], [16, 21], [16, 21], [15, 20], [14, 19], [12, 16], [11, 13], [11, 13]),
-  large:                 row([34, 41], [28, 34], [22, 28], [20, 25], [17, 22], [17, 22], [16, 21], [15, 20], [13, 18], [12, 16], [11, 13]),
-  extraLarge:            row([36, 43], [30, 37], [24, 30], [22, 28], [19, 24], [19, 24], [18, 23], [17, 22], [15, 20], [14, 19], [13, 18]),
-  extraExtraLarge:       row([38, 46], [32, 39], [26, 32], [24, 30], [21, 26], [21, 26], [20, 25], [19, 24], [17, 22], [16, 21], [15, 20]),
-  extraExtraExtraLarge:  row([40, 48], [34, 41], [28, 34], [26, 32], [23, 29], [23, 29], [22, 28], [21, 28], [19, 24], [18, 23], [17, 22]),
-  accessibilityMedium:   row([44, 52], [38, 46], [34, 41], [31, 38], [28, 34], [28, 34], [26, 32], [25, 31], [23, 29], [22, 28], [20, 25]),
-  accessibilityLarge:    row([48, 57], [43, 51], [39, 47], [37, 44], [33, 40], [33, 40], [32, 39], [30, 37], [27, 33], [26, 32], [24, 30]),
-  accessibilityExtraLarge:          row([52, 61], [48, 57], [44, 52], [43, 51], [40, 48], [40, 48], [38, 46], [36, 43], [33, 40], [32, 39], [29, 35]),
-  accessibilityExtraExtraLarge:     row([56, 66], [53, 63], [50, 59], [49, 58], [47, 56], [47, 56], [44, 52], [42, 50], [38, 46], [37, 44], [34, 41]),
-  accessibilityExtraExtraExtraLarge: row([60, 70], [58, 69], [56, 66], [55, 65], [53, 62], [53, 62], [51, 60], [49, 58], [44, 52], [43, 51], [40, 48]),
-};
+export const textStyleSizes: Row = row([34, 41], [28, 34], [22, 28], [20, 25], [17, 22], [17, 22], [16, 21], [15, 20], [13, 18], [12, 16], [11, 13]);
 
 /** Default weight of each text style (HIG). */
 export const textStyleWeight: Record<UIFontTextStyle, UIFontWeightName> = {
@@ -177,7 +158,7 @@ export interface FontMetrics {
 }
 
 type GeneratedTypography = {
-  styles?: Partial<Record<UIContentSizeCategory, Partial<Record<UIFontTextStyle, Partial<FontMetrics>>>>>;
+  styles?: { large?: Partial<Record<UIFontTextStyle, Partial<FontMetrics>>> };
   tracking?: Record<string, number>;
 };
 const gen = generated as GeneratedTypography;
@@ -230,8 +211,8 @@ function interpolate(table: Record<number, number>, size: number): number {
 }
 
 /** UIFont.preferredFont(forTextStyle:compatibleWith:) metrics. */
-export function preferredFontMetrics(style: UIFontTextStyle, category: UIContentSizeCategory = 'large', emphasized = false): FontMetrics {
-  const [size] = provisionalDynamicType[category][style];
+export function preferredFontMetrics(style: UIFontTextStyle, emphasized = false): FontMetrics {
+  const [size] = textStyleSizes[style];
   const weight = emphasized ? textStyleEmphasizedWeight[style] : textStyleWeight[style];
   const base: FontMetrics = {
     pointSize: size,
@@ -239,11 +220,11 @@ export function preferredFontMetrics(style: UIFontTextStyle, category: UIContent
     ascender: size * SF_ASCENDER,
     descender: -size * SF_DESCENDER,
     lineHeight: size * (SF_ASCENDER + SF_DESCENDER),
-    leading: provisionalDynamicType[category][style][1] - size * (SF_ASCENDER + SF_DESCENDER),
+    leading: textStyleSizes[style][1] - size * (SF_ASCENDER + SF_DESCENDER),
     tracking: trackingFor(size),
     source: 'HIG17 (provisional)',
   };
-  const g = gen.styles?.[category]?.[style] as (Partial<FontMetrics> & { emphasizedWeight?: UIFontWeightName }) | undefined;
+  const g = gen.styles?.large?.[style] as (Partial<FontMetrics> & { emphasizedWeight?: UIFontWeightName }) | undefined;
   if (!g) return base;
   const w = emphasized ? (g.emphasizedWeight ?? weight) : (g.weight ?? weight);
   return { ...base, ...g, weight: w, tracking: trackingFor(g.pointSize ?? size), source: g.source ?? base.source };

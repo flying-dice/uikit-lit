@@ -37,7 +37,7 @@ const shared = {
   navigationBarCompactHeight: { phone: v(32, 'RT (landscape phone)'), pad: v(50, 'RT') },
   navigationBarLargeTitleHeight: { phone: v(52, 'RT'), pad: v(52, 'EST') },
   navigationBarLargeTitleBottomInset: v(8, 'EST'),
-  navigationBarTitleFontSize: v(17, 'RT: bars do not scale with Dynamic Type'),
+  navigationBarTitleFontSize: v(17, 'RT'),
   navigationBarItemFontSize: v(17, 'RT'),
   navigationBarEdgeInset: { phone: v(16, 'RT'), pad: v(20, 'EST') },
   navigationBarInterItemSpacing: { phone: v(8, 'EST'), pad: v(16, 'EST') },

@@ -220,7 +220,7 @@ export class ProjectHomeViewController extends UIViewController implements UICol
     const issues = this.store.issues(this.projectID);
     const done = issues.filter((i) => i.status === IssueStatus.done).length;
     const content = UIListContentConfiguration.subtitleCell();
-    content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.scaledListSize(cell.traitCollection));
+    content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.listSize);
     if (!project.summary) {
       content.text = 'No summary';
       content.textProperties.color = UIColor.tertiaryLabel;

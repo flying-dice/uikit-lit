@@ -1,6 +1,7 @@
 import {
-  CGRectMake, CGSizeZero, NSAttributedString, NSMutableAttributedString, NSTextAttachment, UICellAccessory, UIColor, UIFont, UIImage, UIImageSymbolConfiguration,
-  UIImageView, UIListContentConfiguration, type UICollectionViewListCell, type UITraitCollection,
+  NSAttributedString, NSMutableAttributedString, NSTextAttachment, UICellAccessory, UIColor, UIFont, UIImage,
+  UIImageSymbolConfiguration, UIImageView, UIListContentConfiguration, type UICollectionViewListCell,
+  type UITraitCollection,
 } from 'uikit-lit';
 import type { Issue } from '../Model/Issue.js';
 import { IssueStatus } from '../Model/IssueStatus.js';
@@ -19,7 +20,6 @@ export abstract class IssueRow {
   static configure(cell: UICollectionViewListCell, options: { issue: Issue; context: IssueRow.Context; store: Store }) {
     const { issue, context, store } = options;
     const traits = cell.traitCollection;
-    const isAccessibilitySize = traits.isAccessibilityCategory;
     const key = store.key(issue);
 
     const content = UIListContentConfiguration.subtitleCell();
@@ -34,21 +34,11 @@ export abstract class IssueRow {
         color: issue.status === IssueStatus.done ? UIColor.secondaryLabel : UIColor.label });
     }
     content.textProperties.color = issue.status === IssueStatus.done ? UIColor.secondaryLabel : UIColor.label;
-    content.textProperties.numberOfLines = isAccessibilitySize ? 0 : 2;
-    // At accessibility sizes in compact width the trailing priority and avatar would leave
-    // the title a word per line, so they lead the metadata line instead (§6 row 26).
-    const inlinesAccessories = isAccessibilitySize && traits.horizontalSizeClass === 'compact';
-    const secondary = IssueRow.secondaryText(issue, { key, context, store, traits });
-    if (inlinesAccessories) {
-      const combined = new NSMutableAttributedString(IssueRow.inlineAccessoryPrefix(issue, { store, traits }));
-      combined.append(secondary);
-      content.secondaryAttributedText = combined;
-    } else {
-      content.secondaryAttributedText = secondary;
-    }
+    content.textProperties.numberOfLines = 2;
+    content.secondaryAttributedText = IssueRow.secondaryText(issue, { key, context, store, traits });
     content.secondaryTextProperties.font = UIFont.preferredFont('subheadline');
     content.secondaryTextProperties.color = UIColor.secondaryLabel;
-    content.secondaryTextProperties.numberOfLines = isAccessibilitySize ? 2 : 1;
+    content.secondaryTextProperties.numberOfLines = 1;
     cell.contentConfiguration = content;
 
     const accessories: UICellAccessory[] = [];
@@ -56,14 +46,14 @@ export abstract class IssueRow {
       accessories.push(UICellAccessory.label(DateText.viewed(context.recent.viewedAt)));
     }
     const symbol = issue.priority.symbolName;
-    if (!inlinesAccessories && symbol) {
+    if (symbol) {
       const imageView = new UIImageView(UIImage.systemImage(symbol, UIImageSymbolConfiguration.withTextStyle('body')));
       imageView.tintColor = issue.priority.color;
       accessories.push(UICellAccessory.customView(imageView, { placement: 'trailing' }));
     }
     const person = issue.assigneeId ? store.person(issue.assigneeId) : null;
-    if (!inlinesAccessories && person) {
-      const imageView = new UIImageView(InitialsAvatar.image(person.initials, InitialsAvatar.scaledSize(traits)));
+    if (person) {
+      const imageView = new UIImageView(InitialsAvatar.image(person.initials, InitialsAvatar.baseSize));
       imageView.accessibilityLabel = person.name;
       accessories.push(UICellAccessory.customView(imageView, { placement: 'trailing' }));
     }
@@ -76,28 +66,6 @@ export abstract class IssueRow {
 
     cell.accessibilityLabel = `${key}, ${issue.type.title}, ${issue.title}`;
     cell.accessibilityValue = IssueRow.accessibilityValue(issue, store);
-  }
-
-  /** The priority symbol and initials avatar as text attachments: "!!! (AS) ". */
-  private static inlineAccessoryPrefix(issue: Issue, options: { store: Store; traits: UITraitCollection }): NSAttributedString {
-    const { store, traits } = options;
-    const prefix = new NSMutableAttributedString();
-    const symbol = issue.priority.symbolName;
-    if (symbol) {
-      const image = UIImage.systemImage(symbol, UIImageSymbolConfiguration.withTextStyle('subheadline'));
-      prefix.append(new NSAttributedString({ attachment: new NSTextAttachment(image.withTintColor(issue.priority.color, 'alwaysOriginal')) }));
-      prefix.append(new NSAttributedString(' '));
-    }
-    const person = issue.assigneeId ? store.person(issue.assigneeId) : null;
-    if (person) {
-      const attachment = new NSTextAttachment(InitialsAvatar.image(person.initials, InitialsAvatar.scaledSize(traits)));
-      const font = UIFont.preferredFont('subheadline', traits);
-      const size = attachment.image instanceof UIImage ? attachment.image.size : CGSizeZero;
-      attachment.bounds = CGRectMake(0, (font.capHeight - size.height) / 2, size.width, size.height);
-      prefix.append(new NSAttributedString({ attachment }));
-      prefix.append(new NSAttributedString(' '));
-    }
-    return prefix;
   }
 
   private static secondaryText(issue: Issue, options: { key: string; context: IssueRow.Context; store: Store; traits: UITraitCollection }): NSAttributedString {

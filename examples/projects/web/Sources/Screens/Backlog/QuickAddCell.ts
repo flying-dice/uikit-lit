@@ -20,7 +20,6 @@ export class QuickAddCell extends UICollectionViewListCell {
     this.textField.placeholder = 'New Issue';
     this.textField.accessibilityLabel = 'New Issue';
     this.textField.font = UIFont.preferredFont('body');
-    this.textField.adjustsFontForContentSizeCategory = true;
     this.textField.returnKeyType = 'next';
     this.textField.autocapitalizationType = 'sentences';
     const stack = new UIStackView([this.iconView, this.textField]);

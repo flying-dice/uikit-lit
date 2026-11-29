@@ -100,13 +100,13 @@ From each milestone's report:
     while it's dragged.
 - **M5 (search).** Almost identical to Swift. String unions replaced Swift enums with raw values. Highlighting reuses
   the font descriptor's symbolic traits.
-- **M6 (keys, Dynamic Type, VoiceOver).** The app side is thin. The kit needed:
+- **M6 (keys, VoiceOver).** The app side is thin. The kit needed:
   - an edit menu (`UIEditMenuInteraction`) and UITextInput `position` / `replace`;
   - `popToViewController`, `capHeight`, attachment bounds as a CGRect;
   - traits on dequeued cells.
 
-  The AX5 screenshots then found kit behaviour that only shows at large sizes: line pitch, list fonts that re-scale,
-  side-by-side text that stacks, fixed bar symbols and hyphenation.
+  The Swift M6 also adapts layouts at accessibility text sizes. The kit has no Dynamic Type (removed by decision), so
+  those branches have no web counterpart.
 - **Phase 4 (parity).** The capture drives the same launch routes as Swift, at the same instant and locale. The app
   needed `AppClock` and six new route steps. The kit needed:
   - `UserDefaults.dictionaryRepresentation`, collection-view counts, live sheet detents, and a status bar clock that
@@ -147,5 +147,4 @@ From each milestone's report:
 - **Open layout gaps** are listed in DOGFOODING.md:
   - iPad large title under the floating tab bar;
   - compact sheet bar height;
-  - context menus on iPad;
-  - list images and large titles at AX5.
+  - context menus on iPad.

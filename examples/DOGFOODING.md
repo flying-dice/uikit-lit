@@ -175,6 +175,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 181 | Context menus on iPhone (projects, backlog, board, pages, search, project home) | The blurred backdrop dimmed with 0.12 black in both appearances; UIKit's light backdrop is darker (242 → 195, with a faint blue) and its dark one adds a faint violet | The backdrop's tint is sampled from the simulator shots: about rgba(0, 0, 16, 0.19) in light and rgba(23, 18, 41, 0.22) in dark, under the same blur |
 | 182 | Context menus with a preview on iPhone (issue rows in project home, backlog, search) | The menu hung flush under the preview, measured while the preview was still scaling in, and the pair could reach 8 pt from the bottom safe area | The menu sits 16 pt below the preview's final frame, and a preview that doesn't fit lifts so the menu ends 20 pt above the bottom safe area (simulator shots: 445–820 pt for the issue menu); MenuPresentationOptions.spacing |
 | 183 | The Due Date calendar in en-GB (issue detail, issue editor) | The calendar always started its week on Sunday; UIKit follows the region (Monday in en-GB), and the kit's Calendar had no firstWeekday | Calendar.firstWeekday from the locale's week info (1 = Sunday … 7 = Saturday); the date picker's weekday header and leading days start there |
+| 184 | Dynamic Type removed (the user's decision: no false promises) | The kit scaled text styles across 12 content size categories (UIFontMetrics, adjustsFontForContentSizeCategory, preferredContentSizeCategory), and the Projects web app switched layouts at accessibility sizes, but only the default size was ever measured against UIKit | The kit has no Dynamic Type. Text styles are fixed at UIKit's default size (.large). Removed: UIContentSizeCategory and the per-category tables, the trait, UIFontMetrics, adjustsFontForContentSizeCategory, list re-scaling and AX hyphenation (rows 161, 162, 165), Storybook's text-size toolbar, the simulator's Text Size and Larger Text settings, the web app's AX5 layout branches, and the AX5 parity variants. UIFont.preferredFont, text styles, Bold Text and Increase Contrast stay |
 
 ## Open gaps
 
@@ -212,20 +213,9 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **The horizontal edit-menu bar after a touch long-press** (the editors' Insert Issue Link ▸ on iPhone): UIKit shows
   the edit menu as a horizontal bar above the selection for touch; the kit's `UIEditMenuInteraction` shows the vertical
   menu at the pointer for both pointer and touch (the iPadOS / Mac secondary-click style).
-- **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, at the default
-  size and AX5, light and dark with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver
-  twins, announcements and AX5 layout switches by hand. An axe-core pass over the same screens would be the web
-  equivalent; it isn't wired up.
-- **List rows at accessibility sizes: the leading image** (Backlog, Issue Detail at AX5). *Deferred by the user's
-  decision: parity is judged at the default text size for now.* UIKit puts the image beside
-  the first line and wraps the following lines under it, using the row's full width; the kit keeps the image in its
-  own column, centred, so the text column is narrower and wraps more.
-- **Large title at accessibility sizes** (the Backlog at AX5). *Deferred by the user's decision, as above.* UIKit's large-title area grows from 52 to 73 pt (the
-  list's first separator moves from 152.3 to 173.3 pt on iPhone 16 Pro). Its title glyphs, cap top to descender, span
-  about 43 pt, which suggests the bar caps the title near 46 pt rather than the text style's AX5 size. The kit keeps
-  52 pt and scales the title to the full text style, so the title sits partly under the bar. UIKit also drops the back
-  button's title at AX5 (chevron only); the kit keeps "Mobile App". Needs probe values: the large-title font and bar
-  height per size category, and the back title rule.
+- **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, light and dark
+  with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver twins and announcements by
+  hand. An axe-core pass over the same screens would be the web equivalent; it isn't wired up.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.
 - **Dimmed tint behind sheets and alerts**: UIKit sets tintAdjustmentMode = .dimmed behind a modal presentation,
@@ -234,9 +224,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   divided out. The probe should read `tintColor` while dimmed, in light and dark.
 - **Home indicator**: UIKit's simulator draws it dim (about 46–76 grey in dark, about 97 over some light screens)
   where the kit draws pure black or white. It's 144 pt wide on iPhone 16 Pro, not the kit's 134 pt.
-- **Other AX5 differences** (the labels picker, context menus and the other AX5 parity shots): *deferred by the user's
-  decision, as above.* AX5 is still captured and compared, reported separately in `report.json` (`ax5`) and not
-  ranked.
 - **No software keyboard** (Phase 4 parity): the web simulator has no software keyboard. States that the Swift shots
   show with the keyboard up are keyboard-limited: the editors, quick add, search with focus and the text-input alerts.
   Alerts and editors sit where they would without a keyboard, and `keyboardLayoutGuide` stays on the safe area.

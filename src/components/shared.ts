@@ -9,7 +9,7 @@ import type { UITraitCollection } from '../foundation/trait-collection.js';
 
 /**
  * Parse a font attribute into CSS declarations:
- *   "body" | "headline" | "largeTitle" …   → Dynamic Type text style
+ *   "body" | "headline" | "largeTitle" …   → text style
  *   "body.emphasized"                       → text style with traitBold
  *   "system:17:semibold" | "system:17"      → UIFont.systemFont(ofSize:weight:)
  *   "boldSystem:17"                         → UIFont.boldSystemFont(ofSize:)
@@ -81,19 +81,13 @@ export function attributedRunStyle(a: NSAttributes): string {
 
 /** The line height and leading of a font value (a UIFont, a text style name, or 'system:<size>:<weight>'). */
 export function lineMetrics(value: string | UIFont | null | undefined, traits: UITraitCollection, fallback: UIFontTextStyle = 'body'): { lineHeight: number; leading: number } {
-  if (value instanceof UIFont) {
-    // A text-style font draws through its Dynamic Type variable (UIFont.cssDeclarations), so its metrics follow the
-    // view's content size category too, not the size it was created at.
-    if (!value.textStyle || value.design !== 'default') return { lineHeight: value.lineHeight, leading: value.leading };
-    const m = preferredFontMetrics(value.textStyle, traits.preferredContentSizeCategory, value.emphasized || traits.legibilityWeight === 'bold');
-    return { lineHeight: m.lineHeight, leading: m.leading };
-  }
+  if (value instanceof UIFont) return { lineHeight: value.lineHeight, leading: value.leading };
   const [head, a, b] = (value ?? fallback).split(/[:.]/);
   if (head === 'system' || head === 'boldSystem' || head === 'monospaced') {
     return { lineHeight: systemFontMetrics(Number(a) || 17, (b as UIFontWeightName) || 'regular').lineHeight, leading: 0 };
   }
   const style = (textStyles as readonly string[]).includes(head) ? (head as UIFontTextStyle) : fallback;
-  const m = preferredFontMetrics(style, traits.preferredContentSizeCategory, a === 'emphasized' || traits.legibilityWeight === 'bold');
+  const m = preferredFontMetrics(style, a === 'emphasized' || traits.legibilityWeight === 'bold');
   return { lineHeight: m.lineHeight, leading: m.leading };
 }
 

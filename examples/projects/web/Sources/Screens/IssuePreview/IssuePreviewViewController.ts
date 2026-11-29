@@ -1,5 +1,5 @@
 import {
-  NSLayoutConstraint, UIColor, UIDevice, UIFont, UIFontMetrics, UILabel, UILayoutPriority, UIScreen, UIStackView, UIView, UIViewController, define,
+  NSLayoutConstraint, UIColor, UIDevice, UIFont, UILabel, UILayoutPriority, UIScreen, UIStackView, UIView, UIViewController, define,
   type UIFontTextStyle,
 } from 'uikit-lit';
 import { IssuePriority } from '../../Model/IssuePriority.js';
@@ -29,7 +29,7 @@ export class IssuePreviewViewController extends UIViewController {
     keyLabel.text = `${this.store.key(issue)} · ${issue.type.title}`;
 
     const titleLabel = this.makeLabel('title3', UIColor.label);
-    titleLabel.font = new UIFontMetrics('title3').scaledFont(UIFont.systemFont(20, 'semibold'));
+    titleLabel.font = UIFont.systemFont(20, 'semibold');
     titleLabel.text = issue.title;
     titleLabel.numberOfLines = 0;
 
@@ -72,7 +72,6 @@ export class IssuePreviewViewController extends UIViewController {
   private makeLabel(textStyle: UIFontTextStyle, color: UIColor): UILabel {
     const label = new UILabel();
     label.font = UIFont.preferredFont(textStyle);
-    label.adjustsFontForContentSizeCategory = true;
     label.textColor = color;
     return label;
   }

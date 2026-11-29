@@ -31,14 +31,15 @@ type Section = 'project' | 'main' | 'description' | 'details';
 
 /**
  * Swift's `enum Item { case project, title, typeSegments, typePopUp, description, statusSegments, statusPopUp, priority,
- * assignee, labels, dueDate, dueDatePicker }`.
+ * assignee, labels, dueDate, dueDatePicker }`, without typePopUp / statusPopUp: the Swift app swaps those in at
+ * accessibility text sizes, and the kit has no Dynamic Type.
  */
 type Item =
   | 'project'
   | 'title'
-  | 'typeSegments' | 'typePopUp'
+  | 'typeSegments'
   | 'description'
-  | 'statusSegments' | 'statusPopUp'
+  | 'statusSegments'
   | 'priority' | 'assignee' | 'labels' | 'dueDate' | 'dueDatePicker';
 
 /**
@@ -103,9 +104,6 @@ export class IssueEditorViewController extends UIViewController
     this.applySnapshot(false);
     if (this.navigationController) this.navigationController.presentationController.delegate = this;
     this.updateSaveState();
-    this.registerForTraitChanges(['preferredContentSizeCategory'], (self) => {
-      self.applySnapshot(false);
-    });
   }
 
   override viewDidAppear(animated: boolean) {
@@ -273,20 +271,6 @@ export class IssueEditorViewController extends UIViewController
             } }),
         ) }))];
         break;
-      case 'typePopUp':
-        content.text = 'Type';
-        content.secondaryText = this.draft.type.title;
-        accessories = [UICellAccessory.popUpMenu(new UIMenu({ options: ['singleSelection'], children: IssueType.allCases.map((type) =>
-          new UIAction({ title: type.title, state: this.draft.type === type ? 'on' : 'off', handler: () => { this.setType(type); } }),
-        ) }))];
-        break;
-      case 'statusPopUp':
-        content.text = 'Status';
-        content.secondaryText = this.draft.status.title;
-        accessories = [UICellAccessory.popUpMenu(new UIMenu({ options: ['singleSelection'], children: IssueStatus.allCases.map((status) =>
-          new UIAction({ title: status.title, state: this.draft.status === status ? 'on' : 'off', handler: () => { this.setStatus(status); } }),
-        ) }))];
-        break;
       case 'priority':
         content.text = 'Priority';
         content.secondaryText = this.draft.priority.title;
@@ -338,17 +322,15 @@ export class IssueEditorViewController extends UIViewController
   }
 
   applySnapshot(animatingDifferences: boolean) {
-    const isAccessibilitySize = this.traitCollection.isAccessibilityCategory;
     const snapshot = new NSDiffableDataSourceSnapshot<Section, Item>();
     if (this.choosesProject) {
       snapshot.appendSections(['project']);
       snapshot.appendItems(['project'], 'project');
     }
     snapshot.appendSections(['main', 'description', 'details']);
-    // Segmented controls can't wrap, so accessibility sizes use pop-up rows instead.
-    snapshot.appendItems(['title', isAccessibilitySize ? 'typePopUp' : 'typeSegments'], 'main');
+    snapshot.appendItems(['title', 'typeSegments'], 'main');
     snapshot.appendItems(['description'], 'description');
-    const details: Item[] = [isAccessibilitySize ? 'statusPopUp' : 'statusSegments', 'priority', 'assignee', 'labels', 'dueDate'];
+    const details: Item[] = ['statusSegments', 'priority', 'assignee', 'labels', 'dueDate'];
     if (this.draft.dueDate !== null) details.push('dueDatePicker');
     snapshot.appendItems(details, 'details');
     this.dataSource.apply(snapshot, animatingDifferences);
@@ -388,13 +370,11 @@ export class IssueEditorViewController extends UIViewController
   private setType(type: IssueType) {
     this.draft.type = type;
     this.draftDidChange();
-    this.reconfigure(['typePopUp']);
   }
 
   private setStatus(status: IssueStatus) {
     this.draft.status = status;
     this.draftDidChange();
-    this.reconfigure(['statusPopUp']);
   }
 
   /** Turning the switch on inserts an inline date picker row, defaulting to tomorrow. */

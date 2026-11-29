@@ -2,8 +2,6 @@
  * Simulated system settings (the parts of iOS that Settings changes and every app observes through traits).
  * Plain TypeScript with an EventTarget so apps written with uikit-lit don't depend on Svelte.
  */
-import type { UIContentSizeCategory } from 'uikit-lit';
-
 export type DeviceName = 'iPhone 16 Pro' | 'iPad Pro 13-inch (M4)';
 export type Appearance = 'light' | 'dark';
 
@@ -11,7 +9,6 @@ export interface SystemState {
   device: DeviceName;
   orientation: 'portrait' | 'landscape';
   appearance: Appearance;
-  contentSizeCategory: UIContentSizeCategory;
   boldText: boolean;
   increaseContrast: boolean;
   airplaneMode: boolean;
@@ -26,7 +23,6 @@ const defaults: SystemState = {
   device: 'iPhone 16 Pro',
   orientation: 'portrait',
   appearance: 'light',
-  contentSizeCategory: 'large',
   boldText: false,
   increaseContrast: false,
   airplaneMode: false,

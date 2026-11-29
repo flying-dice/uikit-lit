@@ -10,7 +10,7 @@ A mechanical port of **UIKit for iOS / iPadOS 18** to [Lit](https://lit.dev) web
 UIKit's implementation is closed source, so nothing here is a line-by-line translation of Apple's code; what is ported mechanically is the public API surface and the measured output.
 
 **Storybook:** [flying-dice.github.io/uikit-lit](https://flying-dice.github.io/uikit-lit/) — components in a simulated
-iPhone / iPad (switch device, appearance, Dynamic Type and contrast from the toolbar), every UIKit probe fixture, the
+iPhone / iPad (switch device, appearance and contrast from the toolbar), every UIKit probe fixture, the
 local simulator and its apps, including *Projects*, an app built twice (Swift / UIKit and TypeScript / uikit-lit) to
 compare the two.
 
@@ -55,7 +55,7 @@ npm install uikit-lit lit
 
 | Layer | Element | UIKit |
 |---|---|---|
-| foundation | `UITraitCollection`, `UIColor`, `UIFont`, `UIFontMetrics`, `UIImage`, `UIImage.SymbolConfiguration`, `UIMenu`/`UIAction`, spring/cubic timing, `UIBezierPath(roundedRect:)` continuous corners | same names |
+| foundation | `UITraitCollection`, `UIColor`, `UIFont`, `UIImage`, `UIImage.SymbolConfiguration`, `UIMenu`/`UIAction`, spring/cubic timing, `UIBezierPath(roundedRect:)` continuous corners | same names |
 | atom | `ui-view` | UIView |
 | atom | `ui-label` | UILabel |
 | atom | `ui-image-view` | UIImageView |
@@ -106,7 +106,7 @@ harness/capture-web.ts     ──►  geometry.json + snapshots  (uikit-lit in W
 harness/capture-web.ts --browser chromium ──► the same in Chrome on that runner (materials; see below)
 harness/compare.ts         ──►  report/index.html  (label/symbol anchor deltas, root sizes, pixel diffs)
 harness/fidelity-summary.ts ──► gallery/fidelity.json (per-fixture score shown in the gallery)
-harness/generate-tokens.ts ──►  src/tokens/generated/*  (colors, Dynamic Type, SF tracking, materials, metrics)
+harness/generate-tokens.ts ──►  src/tokens/generated/*  (colors, text styles, SF tracking, materials, metrics)
 ```
 
 `.github/workflows/probe.yml` runs all of this on `macos-15` and force-pushes the results to the `probe-results` branch. To refresh the tokens:
@@ -133,7 +133,7 @@ On the 58 iPad / 48 iPhone fixtures of the previous run, the median text-anchor 
 The remaining outliers are bar materials (UIKit's luminance-curve filter is approximated with CSS filter functions), the large activity indicator's spoke shading, and symbols (stand-in glyphs, see Known limits).
 
 * All 54 UIColors × 8 trait variants (light/dark × normal/high contrast × base/elevated).
-* Dynamic Type for 11 text styles × 12 content size categories (point size, weight, `lineHeight`, ascender, descender, emphasized weight). SF tracking comes from the font's `trak` table.
+* The 11 text styles at UIKit's default text size (point size, weight, `lineHeight`, ascender, descender, leading, emphasized weight). The kit has no Dynamic Type: text doesn't scale with a text-size setting. SF tracking comes from the font's `trak` table.
 * Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.
 * `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's path elements in all 12 test cases (Hausdorff ≤ 0.006 pt). Non-clamped cases use UIKit's exact control-point table. The clamped (near-capsule) regime is interpolated bilinearly from a probed per-corner grid of 91 samples.
 * List section insets track the list's own width, as UIKit's layout margins do (probed width sweep 320–1032 pt).

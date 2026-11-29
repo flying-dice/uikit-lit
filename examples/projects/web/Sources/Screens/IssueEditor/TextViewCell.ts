@@ -15,14 +15,12 @@ export class TextViewCell extends UICollectionViewListCell {
   constructor() {
     super();
     this.textView.font = UIFont.preferredFont('body');
-    this.textView.adjustsFontForContentSizeCategory = true;
     this.textView.isScrollEnabled = false;
     this.textView.backgroundColor = UIColor.clear;
     this.textView.textContainerInset = UIEdgeInsetsZero;
     this.textView.textContainer.lineFragmentPadding = 0;
     this.textView.translatesAutoresizingMaskIntoConstraints = false;
     this.placeholderLabel.font = UIFont.preferredFont('body');
-    this.placeholderLabel.adjustsFontForContentSizeCategory = true;
     this.placeholderLabel.textColor = UIColor.placeholderText;
     this.placeholderLabel.translatesAutoresizingMaskIntoConstraints = false;
     this.contentView.addSubview(this.textView);
@@ -39,9 +37,6 @@ export class TextViewCell extends UICollectionViewListCell {
       this.placeholderLabel.trailingAnchor.constraint({ equalTo: this.textView.trailingAnchor }),
       this.placeholderLabel.topAnchor.constraint({ equalTo: this.textView.topAnchor }),
     ]);
-    this.registerForTraitChanges(['preferredContentSizeCategory'], (self) => {
-      self.minimumHeight.constant = TextViewCell.minimumHeight(self.textView.font);
-    });
   }
 
   /** Six lines of the current font. */

@@ -21,7 +21,7 @@ import '../../foundation/shape.js';
 /** UICellConfigurationState (UIConfigurationState): what content and background configurations react to. */
 export interface UICellConfigurationState {
   isSelected: boolean; isHighlighted: boolean; isEditing: boolean; isDisabled: boolean; isFocused: boolean; isExpanded: boolean; isSwiped: boolean;
-  /** The cell's trait collection (Dynamic Type, appearance), e.g. to stack content at accessibility sizes. */
+  /** The cell's trait collection (appearance, size classes). */
   traitCollection: UITraitCollection;
 }
 /** UIConfigurationState */

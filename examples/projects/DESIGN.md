@@ -4,6 +4,7 @@
 - **Visual language:** iOS 18 / iPadOS 18 (pre-iOS 26): standard bars and materials, the iPadOS 18 floating tab bar and tab sidebar
 - **Data:** on-device only. No accounts, no server, no sync.
 - **Status:** v1.0, ready to implement twice: native UIKit (programmatic, no storyboards) and a web reimplementation of UIKit components.
+- **Dynamic Type scope:** the native app follows Dynamic Type as UIKit does, including the accessibility-size layouts below. The web kit has no Dynamic Type (removed by decision on 2026-11-29): its text styles are fixed at the default size, so requirements about text sizes and accessibility sizes apply to the native app only.
 
 Projects is a project tracker and wiki in one app: issues on a board and a ranked backlog, plus a tree of markdown pages for each project. Think Jira and Confluence rebuilt as an Apple app: system containers, system lists, system menus and nothing custom unless a feature needs it.
 

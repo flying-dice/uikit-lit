@@ -1,6 +1,6 @@
 import {
   NSAttributedString, NSMutableAttributedString, NSMutableParagraphStyle, NSTextAttachment, NSTextTab, UIColor, UIFont,
-  UIFontMetrics, UIImage, UIImageSymbolConfiguration,
+  UIImage, UIImageSymbolConfiguration,
   type NSAttributes, type UIFontDescriptorSymbolicTrait, type UITraitCollection,
 } from 'uikit-lit';
 import type { UUID } from '../Model/StoreDocument.js';
@@ -228,7 +228,7 @@ class BlockRenderer {
   }
 
   private appendCodeBlock(lines: string[]) {
-    const font = new UIFontMetrics('body').scaledFont(UIFont.monospacedSystemFont(15, 'regular'), this.traits);
+    const font = UIFont.monospacedSystemFont(15, 'regular');
     const paragraph = this.style();
     paragraph.firstLineHeadIndent = 12;
     paragraph.headIndent = 12;
@@ -319,8 +319,7 @@ class BlockRenderer {
       } else if (c === '`' && (end = find('`', { from: i + 1 })) !== null && end > i + 1) {
         flush();
         const code = chars.slice(i + 1, end).join('');
-        const codeFont = new UIFontMetrics('body').scaledFont(
-          UIFont.monospacedSystemFont(15 * font.pointSize / this.body.pointSize, 'regular'), this.traits);
+        const codeFont = UIFont.monospacedSystemFont(15 * font.pointSize / this.body.pointSize, 'regular');
         const codeAttributes = attributes(codeFont);
         codeAttributes.backgroundColor = UIColor.tertiarySystemFill;
         result.append(new NSAttributedString(code, codeAttributes));

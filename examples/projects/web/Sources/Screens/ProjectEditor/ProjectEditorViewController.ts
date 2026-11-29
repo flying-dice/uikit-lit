@@ -151,7 +151,7 @@ export class ProjectEditorViewController extends UIViewController
    * inset-grouped list section computes for the same environment.
    */
   private makeGridSection(environment: NSCollectionLayoutEnvironment): NSCollectionLayoutSection {
-    const columns = environment.traitCollection.isAccessibilityCategory ? 4 : 6;
+    const columns = 6;
     const item = new NSCollectionLayoutItem(new NSCollectionLayoutSize(
       NSCollectionLayoutDimension.fractionalWidth(1 / columns), NSCollectionLayoutDimension.fractionalHeight(1)));
     const group = NSCollectionLayoutGroup.horizontalRepeating(

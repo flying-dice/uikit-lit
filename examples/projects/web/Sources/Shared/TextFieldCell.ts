@@ -7,7 +7,6 @@ export class TextFieldCell extends UICollectionViewListCell {
   constructor() {
     super();
     this.textField.font = UIFont.preferredFont('body');
-    this.textField.adjustsFontForContentSizeCategory = true;
     this.textField.clearButtonMode = 'whileEditing';
     this.textField.translatesAutoresizingMaskIntoConstraints = false;
     this.contentView.addSubview(this.textField);

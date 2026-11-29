@@ -3,7 +3,7 @@ import {
   UIBarButtonItem, UIButton, UICellAccessory,
   UICollectionLayoutListConfiguration, UICollectionView, UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource,
   UICollectionViewDropProposal, UIColor, UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIContextualAction,
-  UIDevice, UIDragItem, UIFont, UIFontMetrics, UIListContentConfiguration, UIMenu, UISwipeActionsConfiguration, UIViewController,
+  UIDevice, UIDragItem, UIFont, UIListContentConfiguration, UIMenu, UISwipeActionsConfiguration, UIViewController,
   NSDiffableDataSourceSnapshot, define, type IndexPath, type NSNotification, type UICollectionViewDelegate,
   type UICollectionViewDragDelegate, type UICollectionViewDropCoordinator, type UICollectionViewDropDelegate,
   type UICollectionViewListCell, type UIContentUnavailableConfigurationState, type UIDragSession,
@@ -109,10 +109,10 @@ export class ProjectsListViewController extends UIViewController implements UICo
       const project = this.store.project(projectID);
       if (!project) return;
       const content = UIListContentConfiguration.subtitleCell();
-      content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.scaledListSize(cell.traitCollection));
+      content.image = ProjectTile.image(project.symbolName, project.color, ProjectTile.listSize);
       content.text = project.name;
       content.secondaryText = project.key;
-      content.secondaryTextProperties.font = new UIFontMetrics('subheadline').scaledFont(UIFont.monospacedSystemFont(15, 'regular'));
+      content.secondaryTextProperties.font = UIFont.monospacedSystemFont(15, 'regular');
       content.secondaryTextProperties.color = UIColor.secondaryLabel;
       cell.contentConfiguration = content;
       cell.accessories = [

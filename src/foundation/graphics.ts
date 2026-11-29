@@ -161,7 +161,7 @@ UIImage.prototype.draw = function (this: UIImage, rect: CGRect) {
   const c = currentGraphicsContext();
   if (this.systemName) {
     const tc = c.format.traitCollection;
-    const r = UIImage.renderSymbol(this.systemName, this.symbolConfiguration ?? new UIImageSymbolConfiguration(), tc.preferredContentSizeCategory, tc.displayScale, tc.isRTL);
+    const r = UIImage.renderSymbol(this.systemName, this.symbolConfiguration ?? new UIImageSymbolConfiguration(), tc.displayScale, tc.isRTL);
     if (!r) return;
     const color = this.tintColor ? resolve(this.tintColor, c) : 'black';
     const inner = r.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');

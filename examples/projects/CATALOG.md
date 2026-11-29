@@ -5,7 +5,7 @@ in uikit-lit. It comes from the design's component inventory (§7). Phase 2 of [
 every row the Swift build uses is ✅.
 
 **Status:** ✅ present with UIKit semantics · 🟡 partial (the gap is noted) · ❌ missing · ⏸ deferred by §0 ·
-➖ platform concern, not a kit API (persistence, date formatting, pasteboard)
+➖ platform concern, not a kit API (persistence, date formatting, pasteboard) · 🚫 left out of the kit by decision
 
 Screen codes follow DESIGN.md §7: PL Projects List · PE Project Editor · PH Project Home · RC Recent · ST Settings ·
 BL Backlog · BD Board · ID Issue Detail · IE Issue Editor · LP Labels Picker · PT Pages Tree · PG Page · MP Move Page ·
@@ -13,17 +13,18 @@ SR Search · SB sidebar · ALL app-wide.
 
 ## Summary
 
-| Area | ✅ | 🟡 | ❌ | ⏸ |
-|---|---|---|---|---|
-| App, scenes, state | 3 | 0 | 0 | 3 |
-| Containers and presentation | 15 | 0 | 0 | 1 |
-| Bars and menus | 12 | 0 | 0 | 3 |
-| Collection views and cells | 20 | 0 | 0 | 1 |
-| Controls, text and services | 18 | 0 | 0 | 1 |
-| **Total** | **68** | **0** | **0** | **9** |
+| Area | ✅ | 🟡 | ❌ | ⏸ | 🚫 |
+|---|---|---|---|---|---|
+| App, scenes, state | 3 | 0 | 0 | 3 | 0 |
+| Containers and presentation | 15 | 0 | 0 | 1 | 0 |
+| Bars and menus | 12 | 0 | 0 | 3 | 0 |
+| Collection views and cells | 20 | 0 | 0 | 1 | 0 |
+| Controls, text and services | 18 | 0 | 0 | 1 | 1 |
+| **Total** | **68** | **0** | **0** | **9** | **1** |
 
-No ❌ or 🟡 rows remain: every API the parity build uses is in the kit. ⏸ rows are deferred on both platforms by
-DESIGN.md §0.
+No ❌ or 🟡 rows remain. ⏸ rows are deferred on both platforms by DESIGN.md §0. The 🚫 row is Dynamic Type: the kit
+leaves it out by decision (text styles are fixed at the default size), so the Swift app's accessibility-size layouts
+have no web counterpart.
 
 
 ## App, scenes and state (§7.1)
@@ -90,7 +91,7 @@ DESIGN.md §0.
 | `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ✅ | `new UICollectionViewCompositionalLayout((index, environment) => section)`, re-evaluated on resize; list sections (`NSCollectionLayoutSection.list`) and grid / column / orthogonal sections mixed per section; `invalidateLayout()` runs the provider again, `collectionView` |
 | `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItem(indexPath, { animated, scrollPosition })` (alias `selectItemAt`), `indexPathsForVisibleItems`, `cellForItem(at:)` (alias `cellForItemAt`), `deselectItem(at:animated:)`, `indexPathForItem(at:)`, `layoutAttributesForItem(at:)` (`.frame` in the collection view's coordinate space, as `session.location(in:)` reports) |
 | `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ✅ | Providers on `UICollectionLayoutListConfiguration`; drag to reveal, snap open, full swipe performs the first action, tap outside closes; `UIContextualAction` style, image, background colour, completion handler |
-| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | ✅ | `orthogonalScrollingBehavior` (continuous, paging, groupPaging, groupPagingCentered with snap), `interGroupSpacing`, `contentInsets`, `contentInsetsReference` on list and compositional sections (`layoutMargins`: the collection view's 8 pt margins; `readableContent`: a centred 672 pt column scaled with Dynamic Type, at least 8 pt in; measured against the Swift build); `UIView.readableContentGuide` for constraints. `visibleItemsInvalidationHandler` (visible items with frames in the scrolling content, offset, environment; alpha / transform settable), `scrollToItem(indexPath, { at, animated })`, `environment.container.effectiveContentSize`; orthogonal insets scroll with the content so neighbours peek; item `contentInsets`; `fractionalHeight` groups fill the collection view |
+| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | ✅ | `orthogonalScrollingBehavior` (continuous, paging, groupPaging, groupPagingCentered with snap), `interGroupSpacing`, `contentInsets`, `contentInsetsReference` on list and compositional sections (`layoutMargins`: the collection view's 8 pt margins; `readableContent`: a centred 672 pt column, at least 8 pt in; measured against the Swift build); `UIView.readableContentGuide` for constraints. `visibleItemsInvalidationHandler` (visible items with frames in the scrolling content, offset, environment; alpha / transform settable), `scrollToItem(indexPath, { at, animated })`, `environment.container.effectiveContentSize`; orthogonal insets scroll with the content so neighbours peek; item `contentInsets`; `fractionalHeight` groups fill the collection view |
 | `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ✅ | Fractional / absolute / estimated dimensions; horizontal groups (grid rows, `count`), vertical groups; `interItemSpacing`, `interGroupSpacing`, `contentInsets` |
 | `NSCollectionLayoutDecorationItem.background` | PE grids | ✅ | A grouped rounded background behind the section, with insets |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
@@ -120,8 +121,9 @@ DESIGN.md §0.
 | `UILabel` text style, colour, lines | ALL | ✅ | `attributedText` (runs, paragraph styles, attachments; links drawn but not interactive) |
 | `UIImageView`, `UIImage(systemName:)` + `SymbolConfiguration` | ALL | ✅ | UIKit's SF Symbols geometry for every weight and scale (`UIImage.size` / `baselineOffsetFromBottom` exact against the probe); Apple's outlines locally (apple-assets/), open glyphs fitted to the same geometry elsewhere. Hierarchical rendering 🟡 (renders monochrome) |
 | `UIStackView` | BD cards, PE, PH | ✅ | `new UIStackView([views])`, `axis`, `spacing`, `alignment` (incl. baselines), `distribution` (fill, fillEqually, fillProportionally, equalSpacing, equalCentering), layout-margins-relative arrangement; hidden subviews drop out; `setCustomSpacing(_:after:)` / `customSpacing(after:)` |
-| Semantic and system colours, Dynamic Type text styles | ALL | ✅ | |
-| `UIFont.preferredFont`, `adjustsFontForContentSizeCategory`, monospaced digits | ALL | ✅ | `UIFont.preferredFont(forTextStyle:)`, `systemFont`, `monospacedSystemFont`, `monospacedDigitSystemFont` / `withMonospacedDigits()` (tabular figures), `withWeight` / `withDesign` / `withSize`, `UIFontMetrics.scaledFont`; labels, text fields, text views, buttons and list content take a `UIFont` or a font name; `adjustsFontForContentSizeCategory` on labels, text fields and text views. Apple's iOS 18 fonts locally (apple-assets/), at CoreText's wght / opsz / trak; a measured open fallback (Inter, Nunito, Roboto Mono, Source Serif 4) elsewhere |
+| Semantic and system colours, text styles (at the default size) | ALL | ✅ | |
+| `UIFont.preferredFont`, monospaced digits | ALL | ✅ | `UIFont.preferredFont(forTextStyle:)`, `systemFont`, `monospacedSystemFont`, `monospacedDigitSystemFont` / `withMonospacedDigits()` (tabular figures), `withWeight` / `withDesign` / `withSize`; labels, text fields, text views, buttons and list content take a `UIFont` or a font name. Apple's iOS 18 fonts locally (apple-assets/), at CoreText's wght / opsz / trak; a measured open fallback (Inter, Nunito, Roboto Mono, Source Serif 4) elsewhere |
+| Dynamic Type: `preferredContentSizeCategory`, `UIFontMetrics`, `adjustsFontForContentSizeCategory` | — | 🚫 | Not supported, by decision: text styles are fixed at UIKit's default size. The Swift app's accessibility-size layouts have no web counterpart |
 | Auto Layout: `NSLayoutConstraint.activate`, layout anchors, `layoutMarginsGuide` / `safeAreaLayoutGuide` / `keyboardLayoutGuide`, priorities, hugging / compression, `intrinsicContentSize` | PE cells, PH summary, QuickAdd | ✅ | Cassowary (kiwi.js) per layout host, priorities as exponential strengths; intrinsic sizes measured (or declared); self-sizing cells; constant sizes inside stack views size in place; `addSubview` / `superview`. Cells are built with `new`, so their initializers can add subviews; `CellRegistration` takes the cell class; `systemLayoutSizeFitting(_:withHorizontalFittingPriority:verticalFittingPriority:)` with `UIView.layoutFittingCompressedSize` / `ExpandedSize`; a collection view constrained under its controller's bars gets them as its `adjustedContentInset` (`contentInsetAdjustmentBehavior`) |
 | `UIGraphicsImageRenderer`, `UIBezierPath`, `UIColor.setFill()`, `UIImage.draw(in:)` / `withTintColor` / `size` | project tiles, avatars | ✅ | Records vector drawing into an SVG image (symbols draw synchronously); colours resolve against the format's traits; `UITraitCollection { traits in … }` mutations closure |
 | `UIImageAsset` (variants per appearance and contrast) | project tiles, avatars | ✅ | `register(_:with:)`, `image(with:)`; image views and list content switch variants when their appearance changes |

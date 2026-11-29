@@ -34,8 +34,8 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
      with UIKit semantics.
    - Every item on the design's iOS baseline UX checklist is covered or explicitly deferred with a reason.
 4. **Same behaviour.** The parity checklist below passes in both apps on iPhone 16 Pro and iPad Pro 13", in light and
-   dark, at the default Dynamic Type size. Accessibility sizes are deferred by the user's decision (2026-11-29): they're
-   captured and reported, but they don't gate.
+   dark, at the default text size. The kit has no Dynamic Type (removed by the user's decision, 2026-11-29), so text
+   sizes aren't part of parity.
 5. **Measured parity.**
    - The same documented states are captured from both apps (`xcrun simctl io screenshot` / Playwright) and shown
      side by side.
@@ -82,7 +82,7 @@ Expected work, confirmed against the catalog in phase 0:
 - [ ] Sheet presentation: form sheets, custom detents, `isModalInPresentation`, sheet toolbars
 - [x] `UIKeyCommand` plus the shortcut discoverability overlay; `UndoManager`
 - [x] Appearance callbacks from `UITabBarController` and `UISplitViewController`
-- [ ] `UILabel` / text style API so content can use Dynamic Type without inline styles
+- [x] `UILabel` / text style API so content uses text styles without inline styles
 - [x] Found while mirroring M1: the iOS 18 tab API on the Swift object model, sidebar items, Auto Layout
       (`NSLayoutConstraint`, anchors, guides; built-in solver), `UIGraphicsImageRenderer` / `UIImageAsset`, child
       containment, `registerForTraitChanges`, pop-up menu cells, segment editing
@@ -100,8 +100,8 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** check passes; mapping complete; every feature works in the simulator.
 
 ### 4. Parity verification
-- [x] Capture both apps in the same states (iPhone and iPad × light and dark × default and accessibility text sizes; only
-      the default size gates)
+- [x] Capture both apps in the same states (iPhone and iPad × light and dark, plus Increase Contrast, at the default
+      text size)
 - [ ] Run the parity checklist in both apps
 - [ ] DX write-up: lines of code per screen, API name mismatches, friction log, what's still awkward
 
@@ -112,6 +112,8 @@ Expected work, confirmed against the catalog in phase 0:
 - [ ] More built-ins if time allows (Files, Reminders, Contacts), held to the same rules
 
 ## Parity checklist
+
+Dynamic Type is out of scope: the kit has none, so text sizes aren't compared.
 
 | Behaviour | Swift | Web |
 |---|---|---|
@@ -129,7 +131,6 @@ Expected work, confirmed against the catalog in phase 0:
 | Keyboard shortcuts and discoverability overlay (iPad) | ⚠️ Shortcuts ✅ (UI-tested on iPhone). The HUD is a flat list, because the main menu is deferred, and can't be shown here: no hardware ⌘ in these simulators, and XCUITest drops ⌘ on iPad | ⚠️ Shortcuts ✅ on both devices (⌘, ⇧⌘R ⌃⌘N ⌘1–3 ⌘[ ⌘0 ⌘N), following the screen. The HUD shows while ⌘ is held but isn't checked |
 | Undo / redo | ✅ ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures can't be driven | ✅ ⌘Z / ⇧⌘Z through the responder chain on both devices, and the undo: route step. While typing, ⌘Z belongs to the field |
 | Dark mode, Increase Contrast, Bold Text | ⚠️ Dark and Increase Contrast ✅ (audit plus screenshots). Bold Text isn't checked: simctl has no switch for it | ⚠️ Every suite runs light and dark ✅, and Increase Contrast is in the screenshot set. Bold Text is wired (legibility weight) but not checked |
-| Dynamic Type up to accessibility sizes | ✅ AX5 on both devices (audit plus screenshots) | ⚠️ AX5 is captured on both devices, and the suite checks the AX5 issue rows. AX5 gaps remain open (list image wrap, large title); see DOGFOODING |
 | VoiceOver labels and actions on custom views | ✅ Labels, values and custom actions pass the audit. Spoken output isn't verified | ⚠️ Custom actions and announcements ✅ (Move Down / Move to Top). Labels come from the UIKit accessibility properties as ARIA. No screen-reader audit, and spoken output isn't checked |
 
 ## Status

@@ -5,7 +5,7 @@
  * fixedSpace, compose, reply, action, organize, bookmarks, search, refresh, stop, camera,
  * trash, play, pause, rewind, fastForward, undo, redo, close).
  * item-style: plain | done (UIBarButtonItem.style — renamed, `style` is the CSS attribute).
- * Bar items use fixed 17 pt text (bars don't scale with Dynamic Type) and symbols at
+ * Bar items use fixed 17 pt text and symbols at
  * SymbolConfiguration(pointSize: 17, scale: .large): body at the default text size, fixed like the bar.
  */
 import type { UIImage } from '../../foundation/image.js';

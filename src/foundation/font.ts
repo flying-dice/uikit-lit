@@ -1,10 +1,11 @@
 /**
- * UIFont / UIFontMetrics (UIFont.h, UIFontDescriptor.h, UIFontMetrics.h).
+ * UIFont (UIFont.h, UIFontDescriptor.h). The kit has no Dynamic Type: text styles are fixed at the default text size,
+ * and there's no UIFontMetrics scaling.
  */
 import {
-  type UIFontTextStyle, type UIFontWeightName, type UIContentSizeCategory,
+  type UIFontTextStyle, type UIFontWeightName,
   preferredFontMetrics, systemFontMetrics, SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_ROUNDED,
-  SYSTEM_FONT_STACK_MONO, SYSTEM_FONT_STACK_SERIF, textStyleVar, provisionalDynamicType, trackingFor,
+  SYSTEM_FONT_STACK_MONO, SYSTEM_FONT_STACK_SERIF, textStyleVar, trackingFor,
   systemFontVariation, fontVariationSettings, fallbackTrackingDelta, type UIFontDesign, type SystemFontVariation,
 } from '../tokens/typography.js';
 import { UITraitCollection } from './trait-collection.js';
@@ -25,13 +26,6 @@ export class UIFont {
   ) {}
   /** Monospaced (tabular) digits: monospacedDigitSystemFont, or withMonospacedDigits(). */
   monospacedDigits = false;
-  /** Set by UIFontMetrics.scaledFont(for:): the text style and unscaled size it scales, so views with
-   *  adjustsFontForContentSizeCategory can re-scale it for their own content size category. */
-  scaling: { textStyle: UIFontTextStyle; pointSize: number } | null = null;
-  /** The font for a trait collection: a UIFontMetrics-scaled font scaled again for `traits`, else this font. */
-  adjusted(traits: UITraitCollection): UIFont {
-    return this.scaling ? new UIFontMetrics(this.scaling.textStyle).scaledFont(this.withSize(this.scaling.pointSize), traits) : this;
-  }
   /** Italic (UIFontDescriptor's .traitItalic). */
   italic = false;
   /**
@@ -78,7 +72,7 @@ export class UIFont {
 
   /** +[UIFont preferredFontForTextStyle:compatibleWithTraitCollection:] */
   static preferredFont(textStyle: UIFontTextStyle, traits: UITraitCollection = UITraitCollection.current): UIFont {
-    const m = preferredFontMetrics(textStyle, traits.preferredContentSizeCategory, traits.legibilityWeight === 'bold');
+    const m = preferredFontMetrics(textStyle, traits.legibilityWeight === 'bold');
     const f = new UIFont(m.pointSize, m.weight, textStyle, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
     f.leading = m.leading;
     return f;
@@ -109,7 +103,7 @@ export class UIFont {
   /** Applying UIFontDescriptor.SymbolicTraits.traitBold to a text style (HIG "emphasized"). */
   bold(): UIFont {
     if (!this.textStyle) return UIFont.systemFont(this.pointSize, 'bold');
-    const m = preferredFontMetrics(this.textStyle, 'large', true);
+    const m = preferredFontMetrics(this.textStyle, true);
     return this.#derive(new UIFont(this.pointSize, m.weight, this.textStyle, true, this.design, this.lineHeight, this.ascender, this.descender, this.tracking));
   }
   withWeight(weight: UIFontWeightName): UIFont {
@@ -138,7 +132,7 @@ export class UIFont {
     const d = fallbackTrackingDelta(this.pointSize, this.design);
     return d ? `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1) + ${d}px * var(--ui-font-fallback, 1))` : `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1))`;
   }
-  /** Declarations that keep following Dynamic Type through CSS variables when this is a text-style font. */
+  /** Declarations for this font; a text-style font uses its text style's CSS variable (which follows Bold Text). */
   get cssDeclarations(): string {
     const v = this.variation;
     const settings = ` font-variation-settings: ${fontVariationSettings(v)};`;
@@ -154,22 +148,6 @@ export class UIFont {
   }
 }
 
-export class UIFontMetrics {
-  constructor(readonly textStyle: UIFontTextStyle = 'body') {}
-  static get default() { return new UIFontMetrics('body'); }
-  /** -[UIFontMetrics scaledValueForValue:compatibleWithTraitCollection:] */
-  scaledValue(value: number, traits: UITraitCollection = UITraitCollection.current): number {
-    const at = (c: UIContentSizeCategory) => provisionalDynamicType[c][this.textStyle][0];
-    return value * (at(traits.preferredContentSizeCategory) / at('large'));
-  }
-  /** -[UIFontMetrics scaledFontForFont:compatibleWithTraitCollection:] */
-  scaledFont(font: UIFont, traits: UITraitCollection = UITraitCollection.current): UIFont {
-    const scaled = font.withSize(Math.round(this.scaledValue(font.pointSize, traits) * 100) / 100);
-    scaled.scaling = { textStyle: this.textStyle, pointSize: font.pointSize };
-    return scaled;
-  }
-}
-
 export function stackFor(design: UIFontDescriptorSystemDesign): string {
   switch (design) {
     case 'rounded': return SYSTEM_FONT_STACK_ROUNDED;
@@ -181,12 +159,12 @@ export function stackFor(design: UIFontDescriptorSystemDesign): string {
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-/** CSS for a fixed-size system font, e.g. bar button items (bars don't scale with Dynamic Type). */
+/** CSS for a fixed-size system font, e.g. bar button items. */
 export function systemFontCSS(size: number, weight: UIFontWeightName = 'regular'): string {
   return UIFont.systemFont(size, weight).cssDeclarations;
 }
 
-/** CSS for a Dynamic Type text style. */
+/** CSS for a text style (fixed at the default text size). */
 export function textStyleCSS(style: UIFontTextStyle, emphasized = false): string {
   const v = textStyleVar(style);
   return `font: var(--ui-font-${v}${emphasized ? '-emphasized' : ''}); letter-spacing: calc(var(--ui-tracking-${v}) * var(--ui-tracking-scale, 1));`;

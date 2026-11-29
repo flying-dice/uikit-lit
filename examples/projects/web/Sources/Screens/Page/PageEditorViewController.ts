@@ -26,7 +26,6 @@ export class PageEditorViewController extends UIViewController implements UIText
     this.view.backgroundColor = UIColor.systemBackground;
     this.textView.text = this.initialText;
     this.textView.font = UIFont.preferredFont('body');
-    this.textView.adjustsFontForContentSizeCategory = true;
     this.textView.autocapitalizationType = 'sentences';
     this.textView.backgroundColor = UIColor.clear;
     this.textView.textContainerInset = { top: 16, left: 0, bottom: 16, right: 0 };

@@ -4,7 +4,7 @@
  * The root of a trait hierarchy. Derives traits the way UIKit does for the device:
  *   device="iPad Pro 13-inch (M4)" | "iPhone 16 Pro" | … (see tokens/metrics.ts `devices`)
  *   orientation="portrait|landscape"
- *   user-interface-style, preferred-content-size-category, accessibility-contrast,
+ *   user-interface-style, accessibility-contrast,
  *   layout-direction, legibility-weight override the system values.
  * Without `device` it fills its container and uses user-interface-idiom + its own size.
  *
@@ -15,7 +15,6 @@ import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import type { UITraitValues, UIUserInterfaceIdiom, UIUserInterfaceSizeClass } from '../../foundation/trait-collection.js';
 import { devices, type DeviceName } from '../../tokens/metrics.js';
-import type { UIContentSizeCategory } from '../../tokens/typography.js';
 import { sysFont } from '../shared.js';
 import '../atoms/image-view.js';
 import { UndoManager } from '../../foundation/undo-manager.js';
@@ -39,7 +38,6 @@ export class UIWindow extends UIView {
     orientation: {},
     userInterfaceIdiom: { attribute: 'user-interface-idiom' },
     userInterfaceStyle: { attribute: 'user-interface-style' },
-    preferredContentSizeCategory: { attribute: 'preferred-content-size-category' },
     accessibilityContrast: { attribute: 'accessibility-contrast' },
     layoutDirection: { attribute: 'layout-direction' },
     legibilityWeight: { attribute: 'legibility-weight' },
@@ -56,7 +54,6 @@ export class UIWindow extends UIView {
   orientation: 'portrait' | 'landscape' = 'portrait';
   userInterfaceIdiom: UIUserInterfaceIdiom = 'pad';
   userInterfaceStyle: 'light' | 'dark' | 'unspecified' = 'unspecified';
-  preferredContentSizeCategory: UIContentSizeCategory = 'large';
   accessibilityContrast: 'normal' | 'high' = 'normal';
   layoutDirection: 'leftToRight' | 'rightToLeft' = 'leftToRight';
   legibilityWeight: 'regular' | 'bold' = 'regular';
@@ -211,7 +208,6 @@ export class UIWindow extends UIView {
       userInterfaceStyle: this.userInterfaceStyle === 'unspecified' ? (this.overrideUserInterfaceStyle !== 'unspecified' ? this.overrideUserInterfaceStyle : prefersDark ? 'dark' : 'light') : this.userInterfaceStyle,
       horizontalSizeClass: h,
       verticalSizeClass: v,
-      preferredContentSizeCategory: this.preferredContentSizeCategory,
       accessibilityContrast: this.accessibilityContrast,
       layoutDirection: this.layoutDirection,
       legibilityWeight: this.legibilityWeight,
@@ -249,7 +245,7 @@ export class UIWindow extends UIView {
 
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
-    const keys = ['device', 'orientation', 'userInterfaceIdiom', 'userInterfaceStyle', 'preferredContentSizeCategory', 'accessibilityContrast', 'layoutDirection', 'legibilityWeight', 'measured', 'showsStatusBar'];
+    const keys = ['device', 'orientation', 'userInterfaceIdiom', 'userInterfaceStyle', 'accessibilityContrast', 'layoutDirection', 'legibilityWeight', 'measured', 'showsStatusBar'];
     if (keys.some((k) => changed.has(k))) this.recomputeTraits();
   }
 

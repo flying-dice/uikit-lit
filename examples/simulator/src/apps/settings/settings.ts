@@ -4,7 +4,7 @@
  * content in viewDidLoad and rebuild it when state changes (UIKit: apply a new snapshot).
  */
 import { html, nothing, render, type TemplateResult } from 'lit';
-import { UIViewController, UISplitViewController, UINavigationController, UICollectionView, UICollectionViewListCell, UISlider, UILabel, UIStackView, NSLayoutConstraint, contentSizeCategories, define, type UIContentSizeCategory } from 'uikit-lit';
+import { UIViewController, UISplitViewController, UINavigationController, UICollectionView, UICollectionViewListCell, UISlider, NSLayoutConstraint, define } from 'uikit-lit';
 import type { SystemSettings, SystemState } from '../../lib/system';
 import { settingsIcon, tint } from './icons';
 
@@ -252,7 +252,6 @@ class DisplayViewController extends SettingsViewController {
         checkCell('Dark', s.appearance === 'dark', () => sys.update({ appearance: 'dark' })),
       ], { header: 'Appearance' }),
       section([
-        navCell('Text Size', { onSelect: () => this.push(new TextSizeViewController(sys, false)) }),
         toggleCell('Bold Text', s.boldText, (on) => sys.update({ boldText: on })),
       ], { header: 'Text' }),
       section([
@@ -283,56 +282,10 @@ class DisplayTextSizeViewController extends SettingsViewController {
     return list(
       section([
         toggleCell('Bold Text', s.boldText, (on) => sys.update({ boldText: on })),
-        navCell('Larger Text', { value: s.contentSizeCategory.startsWith('accessibility') ? 'On' : 'Off', onSelect: () => this.push(new TextSizeViewController(sys, true)) }),
       ]),
       section([toggleCell('Increase Contrast', s.increaseContrast, (on) => sys.update({ increaseContrast: on }))],
         { footer: 'Increase color contrast between app foreground and background colors.' }),
     );
-  }
-}
-
-/** Text Size (Display & Brightness) and Larger Text (Accessibility): a stepped slider over content size categories. */
-class TextSizeViewController extends SettingsViewController {
-  allowsAccessibilitySizes: boolean;
-  private readonly sizeCell = new SliderCell();
-  /** The explanation above the slider: a centred label inside the list's margins (a stack view's layout margins). */
-  private readonly sample = new UIStackView();
-
-  constructor(system: SystemSettings, private readonly accessibility: boolean) {
-    super(system, accessibility ? 'Larger Text' : 'Text Size');
-    this.allowsAccessibilitySizes = accessibility && system.state.contentSizeCategory.startsWith('accessibility');
-    const label = new UILabel();
-    label.text = 'Apps that support Dynamic Type will adjust to your preferred reading size below.';
-    label.font = 'body'; label.textAlignment = 'center'; label.numberOfLines = 0;
-    this.sample.axis = 'vertical';
-    this.sample.isLayoutMarginsRelativeArrangement = true;
-    this.sample.directionalLayoutMargins = { top: 20, leading: 20, bottom: 12, trailing: 20 };
-    this.sample.addArrangedSubview(label);
-    const slider = this.sizeCell.slider;
-    slider.minimumValue = 0; slider.minimumValueImage = 'textformat.size.smaller'; slider.maximumValueImage = 'textformat.size.larger';
-    slider.addEventListener('valueChanged', (e) => {
-      const next = this.steps[Math.round((e as CustomEvent<{ value: number }>).detail.value)];
-      if (next !== this.system.state.contentSizeCategory) this.system.update({ contentSizeCategory: next });
-    });
-  }
-
-  private get steps(): readonly UIContentSizeCategory[] {
-    return (this.allowsAccessibilitySizes ? contentSizeCategories : contentSizeCategories.filter((c) => !c.startsWith('accessibility'))) as readonly UIContentSizeCategory[];
-  }
-
-  protected body(s: Readonly<SystemState>): TemplateResult {
-    const steps = this.steps;
-    const slider = this.sizeCell.slider;
-    slider.maximumValue = steps.length - 1;
-    slider.value = Math.max(0, steps.indexOf(s.contentSizeCategory));
-    return html`
-      ${this.accessibility ? list(section([toggleCell('Larger Accessibility Sizes', this.allowsAccessibilitySizes, (on) => {
-        this.allowsAccessibilitySizes = on;
-        if (!on && s.contentSizeCategory.startsWith('accessibility')) this.system.update({ contentSizeCategory: 'extraExtraExtraLarge' });
-        else this.reload();
-      })])) : nothing}
-      ${this.sample}
-      ${list(section([html`${this.sizeCell}`]))}`;
   }
 }
 
@@ -350,7 +303,6 @@ define('settings-software-update-view-controller', SoftwareUpdateViewController)
 define('settings-display-view-controller', DisplayViewController);
 define('settings-accessibility-view-controller', AccessibilityViewController);
 define('settings-display-text-size-view-controller', DisplayTextSizeViewController);
-define('settings-text-size-view-controller', TextSizeViewController);
 define('settings-placeholder-view-controller', PlaceholderViewController);
 
 // ── App root ────────────────────────────────────────────────────────────────────────────────────────────────────

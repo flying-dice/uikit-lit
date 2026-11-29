@@ -1,5 +1,5 @@
 import {
-  CGRectMake, UIBezierPath, UIColor, UIFontMetrics, UIGraphicsImageRenderer, UIGraphicsImageRendererFormat, UIImage,
+  CGRectMake, UIBezierPath, UIColor, UIGraphicsImageRenderer, UIGraphicsImageRendererFormat, UIImage,
   UIImageAsset, UIImageSymbolConfiguration, UITraitCollection,
 } from 'uikit-lit';
 import type { ProjectColor } from '../Model/ProjectColor.js';
@@ -16,16 +16,10 @@ import type { ProjectColor } from '../Model/ProjectColor.js';
 export abstract class ProjectTile {
   /** Base size in lists, before Dynamic Type scaling. */
   static readonly listSize = 29;
-  static readonly maximumListSize = 44;
   /** Size in the Project Editor preview. */
   static readonly editorSize = 72;
 
   private static cache = new Map<string, UIImage>();
-
-  /** The list size scaled with `UIFontMetrics(forTextStyle: .body)`, capped at 44 pt. */
-  static scaledListSize(traitCollection: UITraitCollection): number {
-    return Math.min(new UIFontMetrics('body').scaledValue(ProjectTile.listSize, traitCollection), ProjectTile.maximumListSize);
-  }
 
   static image(symbolName: string, color: ProjectColor, size: number): UIImage {
     const key = `${symbolName}|${color.rawValue}|${size}`;

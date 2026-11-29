@@ -16,7 +16,6 @@ export class DescriptionTextCell extends UICollectionViewListCell {
     this.textView.textContainerInset = UIEdgeInsetsZero;
     this.textView.textContainer.lineFragmentPadding = 0;
     this.textView.font = UIFont.preferredFont('body');
-    this.textView.adjustsFontForContentSizeCategory = true;
     this.textView.textColor = UIColor.label;
     this.textView.translatesAutoresizingMaskIntoConstraints = false;
     this.contentView.addSubview(this.textView);

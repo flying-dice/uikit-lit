@@ -176,10 +176,10 @@ export class PagesViewController extends UIViewController
         accessories.push(UICellAccessory.reorder({ displayed: 'whenEditing' }));
       }
       cell.accessories = accessories;
-      // Indentation comes from the outline level, clamped at 6 (10 pt per level at accessibility sizes).
+      // Indentation comes from the outline level, clamped at 6.
       const level = this.dataSource.snapshot({ for: 'all' }).level(item);
       cell.indentationLevel = Math.min(level, 6);
-      cell.indentationWidth = cell.traitCollection.isAccessibilityCategory ? 10 : 20;
+      cell.indentationWidth = 20;
       cell.accessibilityCustomActions = this.isPicker ? [] : PageMenu.accessibilityActions(page, {
         store: this.store, undoManager: this.undoManager,
         move: () => { PageMenu.presentMoveSheet(page.id, { from: this }); },

@@ -45,9 +45,6 @@ export class PageReaderViewController extends UIViewController implements UIText
       this.textView.trailingAnchor.constraint({ equalTo: readable.trailingAnchor }),
     ]);
     this.renderPage();
-    this.registerForTraitChanges(['preferredContentSizeCategory'], (self) => {
-      self.renderPage();
-    });
   }
 
   /**

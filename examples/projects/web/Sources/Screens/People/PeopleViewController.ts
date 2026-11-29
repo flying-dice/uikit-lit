@@ -69,7 +69,7 @@ export class PeopleViewController extends UIViewController implements UICollecti
       const person = this.store.person(personID);
       if (!person) return;
       const content = UIListContentConfiguration.subtitleCell();
-      content.image = InitialsAvatar.image(person.initials, InitialsAvatar.scaledSize(cell.traitCollection));
+      content.image = InitialsAvatar.image(person.initials, InitialsAvatar.baseSize);
       content.text = person.name;
       const count = this.store.assignedIssueCount(personID);
       content.secondaryText = count === 0 ? 'No assigned issues' : `${count} assigned ${count === 1 ? 'issue' : 'issues'}`;

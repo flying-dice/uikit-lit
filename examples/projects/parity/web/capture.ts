@@ -7,7 +7,7 @@
  *
  *   npm run --prefix examples/simulator dev -- --port 5320 &   (or any running simulator)
  *   npx tsx examples/projects/parity/web/capture.ts [--url http://localhost:5320] [--device iphone|ipad]
- *       [--variant light-default,dark-ax5] [--state backlog,board] [--workers 4]
+ *       [--variant light-default,dark-default] [--state backlog,board] [--workers 4]
  *
  * Every state runs at Sunday 29 November 2026, 09:41 in Europe/London with the en-GB locale, as the UIKit set does:
  * Playwright pins the clock (`clock.setFixedTime`), the zone (`timezoneId`) and the locale, and the app also gets
@@ -28,7 +28,7 @@ interface Action { kind: string; element?: Locator; target?: Locator; duration?:
 interface StateOverride { route?: string; actions?: Action[]; description?: string }
 interface State { id: string; section: string; description: string; devices: DeviceID[]; route: string; actions?: Action[]; contrast?: boolean; sidebar?: boolean; iphone?: StateOverride; ipad?: StateOverride }
 type DeviceID = 'iphone' | 'ipad';
-interface Variant { appearance: 'light' | 'dark'; contentSize: string; increaseContrast: boolean }
+interface Variant { appearance: 'light' | 'dark'; increaseContrast: boolean }
 interface Manifest { devices: Record<DeviceID, { simulator: string; points: [number, number]; scale: number }>; variants: Record<string, Variant>; states: State[] }
 
 const args = new Map<string, string>();
@@ -42,11 +42,6 @@ const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const CLOCK = '2026-11-29T09:41:00Z';
 const TIME_ZONE = 'Europe/London';
 const LOCALE = 'en-GB';
-/** The manifest's content sizes, as UIContentSizeCategory values. */
-const contentSizes: Record<string, string> = {
-  large: 'large',
-  'accessibility-extra-extra-extra-large': 'accessibilityExtraExtraExtraLarge',
-};
 
 interface Job { device: DeviceID; variant: string; state: State }
 const jobs: Job[] = [];
@@ -373,8 +368,7 @@ async function capture(browser: Browser, job: Job) {
     await page.addInitScript(() => { (globalThis as { __name?: unknown }).__name = (f: unknown) => f; });
     await page.clock.setFixedTime(new Date(CLOCK));
     await page.addInitScript((s) => { localStorage.setItem('uikit-lit-simulator.system', JSON.stringify(s)); }, {
-      device: device.simulator, orientation: 'portrait', appearance: v.appearance,
-      contentSizeCategory: contentSizes[v.contentSize] ?? 'large', increaseContrast: v.increaseContrast,
+      device: device.simulator, orientation: 'portrait', appearance: v.appearance, increaseContrast: v.increaseContrast,
     });
     const query = new URLSearchParams({
       launch: 'com.example.projects', resetStore: 'YES', sidebarHidden: job.state.sidebar ? 'NO' : 'YES',

@@ -64,7 +64,6 @@ export class BoardViewController extends UIViewController
 
   private get dragContext(): string { return `board.${this.projectID}`; }
   private static readonly minimumColumnWidth = 260;
-  private static readonly accessibilityColumnWidth = 340;
 
   constructor(readonly projectID: UUID) {
     super();
@@ -145,7 +144,7 @@ export class BoardViewController extends UIViewController
   private makeLayout(): UICollectionViewCompositionalLayout {
     return new UICollectionViewCompositionalLayout((_sectionIndex, environment) => {
       const traits = environment.traitCollection;
-      const minimumWidth = traits.isAccessibilityCategory ? BoardViewController.accessibilityColumnWidth : BoardViewController.minimumColumnWidth;
+      const minimumWidth = BoardViewController.minimumColumnWidth;
       const insets: NSDirectionalEdgeInsets = { top: 8, leading: 16, bottom: 8, trailing: 16 };
       const spacing = 12;
       const width = environment.container.effectiveContentSize.width;

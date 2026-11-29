@@ -100,7 +100,7 @@ export class MovePageViewController extends UIViewController implements UICollec
         const project = this.store.project(this.projectID);
         if (project) {
           content.image = ProjectTile.image(project.symbolName, project.color,
-            ProjectTile.scaledListSize(cell.traitCollection));
+            ProjectTile.listSize);
           content.text = project.name;
         }
         content.secondaryText = 'Top Level';

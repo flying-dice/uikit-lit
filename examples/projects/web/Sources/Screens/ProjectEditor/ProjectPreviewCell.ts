@@ -1,5 +1,5 @@
 import {
-  NSLayoutConstraint, UIBackgroundConfiguration, UICollectionViewCell, UIColor, UIFont, UIFontMetrics, UIImageView, UILabel, UIStackView, define,
+  NSLayoutConstraint, UIBackgroundConfiguration, UICollectionViewCell, UIColor, UIFont, UIImageView, UILabel, UIStackView, define,
 } from 'uikit-lit';
 import { ProjectTile } from '../../Shared/ProjectTile.js';
 
@@ -15,8 +15,7 @@ export class ProjectPreviewCell extends UICollectionViewCell {
     super();
     this.backgroundConfiguration = UIBackgroundConfiguration.clear();
     this.tileView.contentMode = 'center';
-    this.nameLabel.font = new UIFontMetrics('title2').scaledFont(UIFont.systemFont(22, 'semibold'));
-    this.nameLabel.adjustsFontForContentSizeCategory = true;
+    this.nameLabel.font = UIFont.systemFont(22, 'semibold');
     this.nameLabel.textAlignment = 'center';
     this.nameLabel.numberOfLines = 0;
     this.nameLabel.textColor = UIColor.label;

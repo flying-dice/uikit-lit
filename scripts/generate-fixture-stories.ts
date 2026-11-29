@@ -10,7 +10,7 @@ const { fixtures } = JSON.parse(readFileSync(`${root}harness/fixtures.json`, 'ut
 
 const groups: Record<string, string> = {
   button: 'Buttons', legacyButton: 'Buttons', switch: 'Controls', segmented: 'Controls', slider: 'Controls', stepper: 'Controls',
-  progress: 'Indicators', activity: 'Indicators', pageControl: 'Indicators', textField: 'Text', searchTextField: 'Text', labels: 'Text',
+  progress: 'Indicators', activity: 'Indicators', pageControl: 'Indicators', textField: 'Text', searchTextField: 'Text', labels: 'Text', labelLines: 'Text',
   searchBar: 'Search', list: 'Lists', navigationBar: 'Bars', toolbar: 'Bars', tabBar: 'Bars', tabBarController: 'Containers',
   splitView: 'Containers', sheet: 'Presentation', alert: 'Presentation', actionSheet: 'Presentation', menu: 'Presentation',
   contentUnavailable: 'Content',

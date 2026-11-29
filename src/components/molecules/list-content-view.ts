@@ -13,7 +13,7 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
-import { fontDeclarations, attributedRunStyle } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, wrappingLineCSS } from '../shared.js';
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import type { UIFont } from '../../foundation/font.js';
@@ -48,7 +48,9 @@ const T = (font: string, color: string, transform: UIListContentTextTransform = 
 export const listContentDefaults: Record<Exclude<UIListContentConfigurationName, 'header' | 'footer'>, ConfigDefaults> = {
   cell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
   // probe: secondary text caption1 in label color, no vertical padding between text and secondary text
-  subtitleCell: { text: T('body', 'label'), secondary: T('caption1', 'label'), imageTint: 'tint', sideBySide: false, margins: [4.5, 4.5], source: 'probe iOS 18.6' },
+  // probe (list-subtitle-lines): 4 pt above and below the text, centred in the 44 pt minimum row (so 4.5–4.67 pt with a
+  // caption1 secondary); 46.33 pt with a subheadline secondary, 68.33 pt when the title wraps to two lines.
+  subtitleCell: { text: T('body', 'label'), secondary: T('caption1', 'label'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'probe iOS 18.2' },
   valueCell: { text: T('body', 'label'), secondary: T('body', 'secondaryLabel'), imageTint: 'tint', sideBySide: true, margins: [11, 11], source: 'EST' },
   sidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'probe iOS 18.6' },
   sidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
@@ -255,8 +257,8 @@ export class UIListContentView extends UIView {
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};${secondaryLines === 1 ? '' : wrappingLineCSS(this.secondaryTextFont ?? d.secondary.font, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }

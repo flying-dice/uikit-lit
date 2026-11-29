@@ -350,6 +350,23 @@ final class Probe {
                 stack.addArrangedSubview(l)
             }
             return host(stack, width: width ?? 400, height: nil)
+        case "labelLines":
+            // Multi-line labels at a fixed width: line pitch with preferred fonts (text styles) and system fonts.
+            let stack = UIStackView()
+            stack.axis = .vertical
+            stack.alignment = .fill
+            for item in (p["labels"] as? [[String: Any]] ?? []) {
+                let l = UILabel()
+                if let name = item["style"] as? String, let style = Tokens.textStyles.first(where: { $0.0 == name })?.1 {
+                    l.font = .preferredFont(forTextStyle: style)
+                } else {
+                    l.font = .systemFont(ofSize: CGFloat((item["size"] as? Double) ?? 17))
+                }
+                l.numberOfLines = (item["lines"] as? Int) ?? 0
+                l.text = item["text"] as? String
+                stack.addArrangedSubview(l)
+            }
+            return host(stack, width: width ?? 300, height: nil)
         case "list":
             return buildList(p, width: width ?? 390, height: height ?? 400)
         case "contentUnavailable":
@@ -556,6 +573,9 @@ final class ListDataSource: NSObject, UICollectionViewDataSource {
             }
             content.text = d["text"]
             content.secondaryText = d["secondaryText"]
+            // Fonts as apps set them (textProperties.font / secondaryTextProperties.font = .preferredFont(forTextStyle:)).
+            if let ts = d["textStyle"], let style = Tokens.textStyles.first(where: { $0.0 == ts })?.1 { content.textProperties.font = .preferredFont(forTextStyle: style) }
+            if let ts = d["secondaryTextStyle"], let style = Tokens.textStyles.first(where: { $0.0 == ts })?.1 { content.secondaryTextProperties.font = .preferredFont(forTextStyle: style) }
             if let img = d["image"] { content.image = UIImage(systemName: img) }
             cell.contentConfiguration = content
             var accessories: [UICellAccessory] = []

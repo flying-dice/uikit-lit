@@ -117,9 +117,12 @@ for (const idiom of ['pad', 'phone']) {
       const t = web.texts[idx] as WebText;
       // Centre-aligned labels are wider than their text in UIKit; compare their centres instead.
       const centred = l.label!.textAlignment === 1 && l.frame[2] - t.rect[2] > 2;
+      // A wrapped label's UIKit frame is its layout width (it fills its column), not its longest line's: heights and
+      // positions still compare, widths can't. Line breaks show up in the height.
+      const wrapped = l.frame[3] > l.label!.font.lineHeight * 1.5 && l.frame[2] > t.rect[2];
       return {
-        kind: 'label', text: l.label!.text, uikit: l.frame, web: t.rect,
-        dx: centred ? +((t.rect[0] + t.rect[2] / 2) - (l.frame[0] + l.frame[2] / 2)).toFixed(2) : +(t.rect[0] - l.frame[0]).toFixed(2), dy: +(t.rect[1] - l.frame[1]).toFixed(2), dw: centred ? 0 : +(t.rect[2] - l.frame[2]).toFixed(2), dh: +(t.rect[3] - l.frame[3]).toFixed(2),
+        kind: 'label', text: l.label!.text, uikit: l.frame, web: t.rect, ...(wrapped ? { wrapped: true } : {}),
+        dx: centred ? +((t.rect[0] + t.rect[2] / 2) - (l.frame[0] + l.frame[2] / 2)).toFixed(2) : +(t.rect[0] - l.frame[0]).toFixed(2), dy: +(t.rect[1] - l.frame[1]).toFixed(2), dw: centred || wrapped ? 0 : +(t.rect[2] - l.frame[2]).toFixed(2), dh: +(t.rect[3] - l.frame[3]).toFixed(2),
         fontSize: [l.label!.font.pointSize, t.fontSize], fontWeight: [uikitWeightToCSS(l.label!.font.weight), t.fontWeight],
         color: [l.label!.textColor?.hex ?? null, cssToHex(t.color)],
       };

@@ -11,6 +11,8 @@ import { loadSystemFonts } from '../../src/foundation/system-fonts.js';
 // Matches nothing in a checkout without them, which runs on the open alternatives.
 import.meta.glob('../../apple-assets/*.register.ts', { eager: true });
 import { menu as makeMenu, action, presentMenu } from '../../src/foundation/menu.js';
+import { UIFont } from '../../src/foundation/font.js';
+import { UIListContentConfiguration } from '../../src/components/molecules/list-content-configuration.js';
 import type { UIWindow } from '../../src/components/templates/window.js';
 
 type Props = Record<string, any>;
@@ -91,15 +93,31 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       for (const s of p.styles as string[]) box.append(el('ui-label', { font: s, text: s }));
       node = leaf(box, W ?? 400, screenW); break;
     }
+    case 'labelLines': {
+      const box = el('div', { style: 'display:flex;flex-direction:column;align-items:stretch' });
+      for (const l of p.labels as Props[]) {
+        box.append(el('ui-label', { font: l.style ?? `system:${l.size ?? 17}`, text: l.text, 'number-of-lines': l.lines ?? 0, style: 'display:block' }));
+      }
+      node = leaf(box, W ?? 300, screenW); break;
+    }
     case 'list': {
       const cv = el('ui-collection-view', { 'list-appearance': p.appearance, scrolls: 'false' });
       for (const s of p.sections as Props[]) {
         const sec = el('ui-list-section', { header: s.header, footer: s.footer, 'header-style': p.headerStyle === 'prominent' ? 'prominent' : undefined });
         for (const c of s.cells as Props[]) {
-          sec.append(el('ui-collection-view-list-cell', {
+          const cell = el('ui-collection-view-list-cell', {
             configuration: c.config, text: c.text, 'secondary-text': c.secondaryText, image: c.image,
             accessories: (c.accessories ?? []).join(' '), selected: c.selected,
-          }));
+          });
+          if (c.textStyle || c.secondaryTextStyle) {
+            // Fonts as apps set them: textProperties.font / secondaryTextProperties.font = UIFont.preferredFont(style).
+            const content = (UIListContentConfiguration as unknown as Record<string, () => UIListContentConfiguration>)[c.config ?? 'cell']();
+            content.text = c.text; content.secondaryText = c.secondaryText ?? null;
+            if (c.textStyle) content.textProperties.font = UIFont.preferredFont(c.textStyle);
+            if (c.secondaryTextStyle) content.secondaryTextProperties.font = UIFont.preferredFont(c.secondaryTextStyle);
+            cell.contentConfiguration = content;
+          }
+          sec.append(cell);
         }
         cv.append(sec);
       }

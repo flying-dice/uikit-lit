@@ -1079,6 +1079,120 @@
       "idioms": [
         "pad"
       ]
+    },
+    {
+      "id": "list-subtitle-lines",
+      "kind": "list",
+      "width": 390,
+      "height": 560,
+      "props": {
+        "appearance": "plain",
+        "sections": [
+          {
+            "cells": [
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads",
+                "secondaryText": "MOB-4 · In Progress",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads for saved trails",
+                "secondaryText": "MOB-4 · In Progress",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads for saved trails",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads for saved trails and the routes between them",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "subheadline",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "caption1",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Offline map downloads",
+                "secondaryText": "MOB-4 · In Progress",
+                "textStyle": "body",
+                "secondaryTextStyle": "footnote",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-lines",
+      "kind": "labelLines",
+      "width": 300,
+      "props": {
+        "labels": [
+          {
+            "style": "body",
+            "text": "Offline map downloads for saved trails and the routes between them"
+          },
+          {
+            "size": 17,
+            "text": "Offline map downloads for saved trails and the routes between them"
+          },
+          {
+            "style": "subheadline",
+            "text": "Offline map downloads for saved trails and the routes between them"
+          },
+          {
+            "style": "footnote",
+            "text": "Offline map downloads for saved trails and the routes between them"
+          },
+          {
+            "style": "title2",
+            "text": "Offline map downloads for saved trails"
+          },
+          {
+            "size": 13,
+            "text": "Offline map downloads for saved trails and the routes between them"
+          }
+        ]
+      }
     }
   ],
   "colorVariants": [

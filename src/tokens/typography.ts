@@ -167,6 +167,11 @@ export interface FontMetrics {
   lineHeight: number;
   ascender: number;
   descender: number;
+  /**
+   * UIFont.leading: extra space between the lines of wrapping text. Text styles have it (lineHeight + leading is the
+   * HIG's line spacing: 22 pt for body); system fonts don't.
+   */
+  leading: number;
   tracking: number;
   source: string;
 }
@@ -234,6 +239,7 @@ export function preferredFontMetrics(style: UIFontTextStyle, category: UIContent
     ascender: size * SF_ASCENDER,
     descender: -size * SF_DESCENDER,
     lineHeight: size * (SF_ASCENDER + SF_DESCENDER),
+    leading: provisionalDynamicType[category][style][1] - size * (SF_ASCENDER + SF_DESCENDER),
     tracking: trackingFor(size),
     source: 'HIG17 (provisional)',
   };
@@ -249,6 +255,7 @@ export function systemFontMetrics(size: number, weight: UIFontWeightName = 'regu
     pointSize: size, weight,
     ascender: size * SF_ASCENDER, descender: -size * SF_DESCENDER,
     lineHeight: size * (SF_ASCENDER + SF_DESCENDER),
+    leading: 0,
     tracking: trackingFor(size),
     source: 'SF hhea (provisional)',
   };

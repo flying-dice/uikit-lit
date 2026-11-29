@@ -3,7 +3,8 @@ import { unsafeCSS } from 'lit';
 import { cssColor } from '../foundation/color.js';
 import type { NSAttributes } from '../foundation/attributed-string.js';
 import { UIFont, textStyleCSS, systemFontCSS } from '../foundation/font.js';
-import { textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
+import { pixelCeil, preferredFontMetrics, systemFontMetrics, textStyles, type UIFontTextStyle, type UIFontWeightName } from '../tokens/typography.js';
+import type { UITraitCollection } from '../foundation/trait-collection.js';
 
 /**
  * Parse a font attribute into CSS declarations:
@@ -32,6 +33,32 @@ export function attributedRunStyle(a: NSAttributes): string {
     a.backgroundColor ? `background:${cssColor(a.backgroundColor)};border-radius:3px` : '',
     a.underlineStyle || a.strikethroughStyle ? `text-decoration:${[a.underlineStyle ? 'underline' : '', a.strikethroughStyle ? 'line-through' : ''].join(' ')}` : '',
   ].filter(Boolean).join(';');
+}
+
+/** The line height and leading of a font value (a UIFont, a text style name, or 'system:<size>:<weight>'). */
+export function lineMetrics(value: string | UIFont | null | undefined, traits: UITraitCollection, fallback: UIFontTextStyle = 'body'): { lineHeight: number; leading: number } {
+  if (value instanceof UIFont) return { lineHeight: value.lineHeight, leading: value.leading };
+  const [head, a, b] = (value ?? fallback).split(/[:.]/);
+  if (head === 'system' || head === 'boldSystem' || head === 'monospaced') {
+    return { lineHeight: systemFontMetrics(Number(a) || 17, (b as UIFontWeightName) || 'regular').lineHeight, leading: 0 };
+  }
+  const style = (textStyles as readonly string[]).includes(head) ? (head as UIFontTextStyle) : fallback;
+  const m = preferredFontMetrics(style, traits.preferredContentSizeCategory, a === 'emphasized' || traits.legibilityWeight === 'bold');
+  return { lineHeight: m.lineHeight, leading: m.leading };
+}
+
+/**
+ * Line pitch for text that may wrap, as UILabel lays it out (probe: label-lines, list-subtitle-lines): lines are
+ * lineHeight + font.leading apart, with no leading above the first line or below the last, and the whole rounded up to
+ * device pixels. A label of n lines is ⌈n·lineHeight + (n−1)·leading⌉ tall, and a single line keeps ⌈lineHeight⌉. Goes
+ * after the font declarations, on a block whose margins don't collapse into its parent.
+ */
+export function wrappingLineCSS(value: string | UIFont | null | undefined, traits: UITraitCollection, fallback: UIFontTextStyle = 'body'): string {
+  const { lineHeight, leading } = lineMetrics(value, traits, fallback);
+  if (!leading) return '';
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  const extra = pixelCeil(lineHeight, traits.displayScale) - lineHeight;
+  return `line-height:${round(lineHeight + leading)}px;margin-block:${round(-leading / 2)}px ${round(-leading / 2 + extra)}px;`;
 }
 
 export const fontCSS = (value: string | null | undefined, fallback: UIFontTextStyle = 'body') => unsafeCSS(fontDeclarations(value, fallback));

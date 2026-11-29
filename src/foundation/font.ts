@@ -34,7 +34,16 @@ export class UIFont {
   }
   /** Italic (UIFontDescriptor's .traitItalic). */
   italic = false;
-  #derive(f: UIFont): UIFont { f.monospacedDigits = this.monospacedDigits; f.italic = this.italic; return f; }
+  /**
+   * UIFont.leading: the extra space UILabel puts between wrapped lines. preferredFont(forTextStyle:) fonts carry the
+   * text style's (body 1.713 pt at the default size, so lines are 22 pt apart); system fonts have none.
+   */
+  leading = 0;
+  #derive(f: UIFont): UIFont {
+    f.monospacedDigits = this.monospacedDigits; f.italic = this.italic;
+    if (f.pointSize === this.pointSize && f.textStyle === this.textStyle) f.leading = this.leading;
+    return f;
+  }
   /** UIFont.fontDescriptor */
   get fontDescriptor(): UIFontDescriptor { return new UIFontDescriptor(this); }
   /** UIFont(descriptor:size:) (+fontWithDescriptor:size:): the descriptor's font, at `size` (0 keeps its size). */
@@ -62,7 +71,9 @@ export class UIFont {
   /** +[UIFont preferredFontForTextStyle:compatibleWithTraitCollection:] */
   static preferredFont(textStyle: UIFontTextStyle, traits: UITraitCollection = UITraitCollection.current): UIFont {
     const m = preferredFontMetrics(textStyle, traits.preferredContentSizeCategory, traits.legibilityWeight === 'bold');
-    return new UIFont(m.pointSize, m.weight, textStyle, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
+    const f = new UIFont(m.pointSize, m.weight, textStyle, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
+    f.leading = m.leading;
+    return f;
   }
 
   /** +[UIFont systemFontOfSize:weight:] */

@@ -9,7 +9,7 @@ import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
-import { fontDeclarations } from '../shared.js';
+import { fontDeclarations, wrappingLineCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 export class UILabel extends UIView {
@@ -40,7 +40,8 @@ export class UILabel extends UIView {
   adjustsFontForContentSizeCategory = false;
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: block; min-width: 0; }
+    /* flow-root: the text's negative leading margins (wrappingLineCSS) stay inside the label. */
+    :host { display: flow-root; min-width: 0; }
     /* UILabel's default lineBreakStrategy (.standard) avoids orphaned last words ≈ text-wrap: pretty */
     .text { display: block; white-space: pre-wrap; overflow-wrap: break-word; text-wrap: pretty; }
     .single { white-space: pre; overflow: hidden; }
@@ -54,7 +55,9 @@ export class UILabel extends UIView {
     const lines = this.numberOfLines;
     const cls = lines === 1 ? 'text single' : lines > 1 ? 'text multi' : 'text';
     const font = this.adjustsFontForContentSizeCategory && this.font instanceof UIFont ? this.font.adjusted(this.traitCollection) : this.font;
-    const style = `${fontDeclarations(font)} color:${color}; text-align:${textAlignCSS(this.textAlignment)};`
+    // Wrapping text: UILabel's line pitch (lineHeight + leading) for text-style fonts.
+    const pitch = lines === 1 ? '' : wrappingLineCSS(font, this.traitCollection);
+    const style = `${fontDeclarations(font)} ${pitch} color:${color}; text-align:${textAlignCSS(this.textAlignment)};`
       + `text-overflow:${ellipsis};` + (lines > 1 ? `-webkit-line-clamp:${lines};` : '')
       + (this.lineBreakMode === 'byCharWrapping' ? 'word-break: break-all;' : '')
       + (this.lineBreakMode === 'byTruncatingHead' ? 'direction: rtl; text-align: end;' : '');

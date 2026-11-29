@@ -44,6 +44,18 @@ export interface UITextViewDelegate {
   menuConfigurationFor?(textView: UITextView, textItem: UITextItem, defaultMenu: UIMenu): UITextItemMenuConfiguration | null;
 }
 
+/**
+ * NSTextContainer (UITextView.textContainer): the region text lays out in. lineFragmentPadding insets every line from
+ * the container's sides, 5 pt by default; set it to 0 to line text up with a label's.
+ */
+export class NSTextContainer {
+  #lineFragmentPadding = 5;
+  constructor(private readonly textView: { requestUpdate(): void }) {}
+  /** NSTextContainer.lineFragmentPadding */
+  get lineFragmentPadding(): number { return this.#lineFragmentPadding; }
+  set lineFragmentPadding(value: number) { this.#lineFragmentPadding = value; this.textView.requestUpdate(); }
+}
+
 export class UITextView extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -66,8 +78,10 @@ export class UITextView extends UIView {
   isEditable = true;
   isSelectable = true;
   isScrollEnabled = true;
-  /** UITextView.textContainerInset (default 8 pt top and bottom, 0 sides; lineFragmentPadding adds 5 pt). */
+  /** UITextView.textContainerInset (default 8 pt top and bottom, 0 sides; textContainer.lineFragmentPadding adds 5 pt). */
   textContainerInset = { top: 8, left: 0, bottom: 8, right: 0 };
+  /** UITextView.textContainer: `textView.textContainer.lineFragmentPadding = 0` lines text up with labels. */
+  readonly textContainer = new NSTextContainer(this);
   autocapitalizationType: 'none' | 'words' | 'sentences' | 'allCharacters' = 'sentences';
   delegate: UITextViewDelegate | null = null;
 
@@ -185,8 +199,9 @@ export class UITextView extends UIView {
 
   protected override render() {
     const inset = this.textContainerInset;
-    // lineFragmentPadding (5 pt) on both sides, as UITextView lays out text.
-    const padding = `padding:${inset.top}px ${inset.right + 5}px ${inset.bottom}px ${inset.left + 5}px`;
+    // textContainer.lineFragmentPadding (5 pt by default) on both sides, as UITextView lays out text.
+    const fragment = this.textContainer.lineFragmentPadding;
+    const padding = `padding:${inset.top}px ${inset.right + fragment}px ${inset.bottom}px ${inset.left + fragment}px`;
     const base = `${fontDeclarations(this.font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}

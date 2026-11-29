@@ -185,6 +185,9 @@ export class UIView extends LitElement {
     if (appearanceChanged) applyTraitVariables(this, tc);
     if (appearanceChanged || (own && own !== 'var(--ui-tint)') || this.tintAdjustmentMode !== 'automatic') {
       this.style.setProperty('--ui-tint', mode === 'dimmed' ? 'var(--ui-color-system-gray)' : (tint ?? 'var(--ui-color-system-blue)'));
+    } else {
+      // Back to inheriting the tint (tintColor cleared or set to the tint itself): drop the value an earlier tintColor set.
+      this.style.removeProperty('--ui-tint');
     }
     this._env = { traitCollection: tc, tintColor: tint, tintAdjustmentMode: mode };
     this._provider.setValue(this._env);

@@ -84,6 +84,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 74 | becomeFirstResponder() in viewDidAppear of a presented editor | Presented controllers got no appearance calls; a presented stack's root 'appeared' before the sheet was up, so the field never focused | viewWillAppear / viewDidAppear around the presentation transition, and the disappear pair around dismissal, as in UIKit |
 | 75 | Typing a space in a text field inside a list cell (the editor's Name field) | The cell took Space and Return as a row activation and prevented them | Keys from an editable view in the cell stay with it, as with UIKit's first responder |
 | 76 | becomeFirstResponder() in the root tab bar controller's viewDidAppear (Swift RootTabBarController, for ⌘Z) | UITabBarController had no appearance methods; nothing told the window's root it appeared | Appearance override points; the root appears once when first on screen, as with window.rootViewController |
+| 77 | A ⌘Z key command on the root (Swift RootTabBarController) while a text field is editing | Every ⌘ key command fired while typing, so ⌘Z undid store changes instead of the typing | The text input keeps ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A unless a command wantsPriorityOverSystemBehavior, as in UIKit |
 
 ## Open gaps
 

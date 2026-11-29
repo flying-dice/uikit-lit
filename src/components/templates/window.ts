@@ -22,6 +22,14 @@ import { UndoManager } from '../../foundation/undo-manager.js';
 import { UIKeyCommand } from '../../foundation/key-command.js';
 import { materialCSS } from '../../tokens/materials.js';
 
+/** A text system shortcut: ⌘Z, ⇧⌘Z, ⌘X, ⌘C, ⌘V or ⌘A with no other modifiers. */
+function isTextEditingShortcut(cmd: UIKeyCommand): boolean {
+  const flags = cmd.modifierFlags.filter((f) => f !== 'command');
+  const key = cmd.input.toLowerCase();
+  if (flags.length === 0) return ['z', 'x', 'c', 'v', 'a'].includes(key);
+  return key === 'z' && flags.length === 1 && flags[0] === 'shift';
+}
+
 export class UIWindow extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -136,7 +144,9 @@ export class UIWindow extends UIView {
     const typing = !!focused && (focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA' || (focused as HTMLElement).isContentEditable);
     for (const cmd of this.responderChainCommands()) {
       if (!cmd.matches(e)) continue;
-      if (typing && !cmd.wantsPriorityOverSystemBehavior && !cmd.modifierFlags.includes('command')) continue;
+      // While typing, the text input keeps plain keys and the standard editing shortcuts (⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A): the
+      // system's text behaviour comes first unless a command wants priority over it, as in UIKit.
+      if (typing && !cmd.wantsPriorityOverSystemBehavior && (!cmd.modifierFlags.includes('command') || isTextEditingShortcut(cmd))) continue;
       e.preventDefault();
       cmd.action(cmd);
       return;

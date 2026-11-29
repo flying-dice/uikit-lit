@@ -30,7 +30,7 @@ DESIGN.md §0.
 
 | UIKit API | Used in | Status | Notes / work |
 |---|---|---|---|
-| `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ✅ | `UIKeyCommand({ title, input, modifierFlags, action })` with `inputEscape` / arrows, `discoverabilityTitle`, `isEnabled`, `wantsPriorityOverSystemBehavior`; `keyCommands` on views and controllers, routed through the key window's responder chain; holding ⌘ shows the shortcuts HUD |
+| `UIKeyCommand` / `UICommand`, discoverability HUD | ALL, PT, editors | ✅ | `UIKeyCommand({ title, input, modifierFlags, action })` with `inputEscape` / arrows, `discoverabilityTitle`, `isEnabled`, `wantsPriorityOverSystemBehavior`; `keyCommands` on views and controllers, routed through the key window's responder chain; while a text input is editing it keeps plain keys and ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A unless a command `wantsPriorityOverSystemBehavior`; holding ⌘ shows the shortcuts HUD |
 | `UndoManager` (responder chain, ⌘Z / ⇧⌘Z) | ALL | ✅ | `UndoManager` per window (`undoManager` on every view and controller): `registerUndo(target, handler)`, `setActionName`, grouping by event or explicit, undo / redo stacks with names, `levelsOfUndo`; ⌘Z / ⇧⌘Z |
 | `registerForTraitChanges(_:handler:)` | BD, PG, ID, IE | ✅ | `view.registerForTraitChanges(['horizontalSizeClass'], (view, previous) => …)` on every view and view controller, `unregisterForTraitChanges` |
 | `UIMenuBuilder` main menu | ALL | ⏸ | §0 |

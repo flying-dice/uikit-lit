@@ -38,6 +38,8 @@ export class UINavigationController extends UIView {
   get viewControllers(): UIViewController[] {
     return Array.from(this.children).filter((c): c is UIViewController => c instanceof UIViewController);
   }
+  /** UINavigationController.viewControllers: assigning replaces the stack without animation (setViewControllers). */
+  set viewControllers(vcs: UIViewController[]) { this.setViewControllers(vcs, false); }
   get topViewController(): UIViewController | null { return this.viewControllers.at(-1) ?? null; }
 
   /** UINavigationController(rootViewController:) */

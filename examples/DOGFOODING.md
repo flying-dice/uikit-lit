@@ -96,6 +96,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 86 | item.primaryAction?.performWithSender(nil, target: nil) on a bar button item (launch route's bar step) | primaryAction was typed as UIAction or any object with a handler, so UIAction's methods weren't reachable | UIControl / UIBarButtonItem.primaryAction is a UIAction, as in UIKit |
 | 87 | textView.adjustsFontForContentSizeCategory = true (Issue Detail description, Issue Editor text view) | Labels and text fields had it; UITextView didn't | UITextView re-scales a UIFontMetrics-scaled font for its content size category, as labels do |
 | 88 | UIButton(configuration:primaryAction:) with baseForegroundColor = .tertiaryLabel (Issue Detail's Add Date and remove buttons) | UIButton took no initializer arguments; base colours were strings only | new UIButton({ configuration, primaryAction }); baseForegroundColor / baseBackgroundColor take a UIColor |
+| 89 | navigationController.viewControllers.removeAll { $0 === self } (Issue Detail leaves the stack after deleting its issue) | viewControllers was read-only | Assigning viewControllers replaces the stack, as setViewControllers(_:animated: false) does |
 
 ## Open gaps
 

@@ -45,6 +45,7 @@ export class UIViewController extends UIView {
     backButtonTitle: { attribute: 'back-button-title' },
     backButtonDisplayMode: { attribute: 'back-button-display-mode' },
     hidesBackButton: { type: Boolean, attribute: 'hides-back-button' },
+    leftItemsSupplementBackButton: { type: Boolean, attribute: 'left-items-supplement-back-button' },
     hidesSearchBarWhenScrolling: { type: Boolean, attribute: 'hides-search-bar-when-scrolling', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     preferredSearchBarPlacement: { attribute: 'preferred-search-bar-placement' },
     itemStyle: { attribute: 'item-style' },
@@ -67,6 +68,8 @@ export class UIViewController extends UIView {
   backButtonTitle: string | null = null;
   backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
   hidesBackButton = false;
+  /** UINavigationItem.leftItemsSupplementBackButton: false (default) lets left bar items replace the back button. */
+  leftItemsSupplementBackButton = false;
   /** UINavigationItem.hidesSearchBarWhenScrolling (false pins the search bar under the navigation bar). */
   hidesSearchBarWhenScrolling = true;
   /** UINavigationItem.preferredSearchBarPlacement (stacked under the bar; the integrated placements fall back to stacked). */
@@ -376,7 +379,7 @@ export class UIViewController extends UIView {
         </div>
       </div>
       ${showBar ? html`<ui-navigation-bar class="bar-layer" part="navigation-bar" .title=${this.title} .prompt=${this.prompt}
-          .backButtonTitle=${this.hidesBackButton ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
+          .backButtonTitle=${this.hidesBackButton || (!this.leftItemsSupplementBackButton && !!this.querySelector(':scope > [slot=leading-items]')) ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
           .largeTitleDisplayMode=${this.largeTitleDisplayMode} .prefersLargeTitles=${this.prefersLargeTitles} item-style=${this.itemStyle}
           .collapseProgress=${progress} ?at-scroll-edge=${this.contentOffsetY <= 0} extends-into-safe-area>
           ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading"

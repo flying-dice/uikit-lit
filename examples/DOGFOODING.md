@@ -132,6 +132,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 138 | paragraph.lineBreakMode = .byCharWrapping (the markdown renderer's code blocks) | NSParagraphStyle had no lineBreakMode | NSParagraphStyle.lineBreakMode; the text view breaks anywhere for byCharWrapping and clips or truncates for the single-line modes |
 | 139 | previewController.loadViewIfNeeded() before reading its preferredContentSize (LinkRouter's issue-link preview) | viewDidLoad ran only on first connect; no loadViewIfNeeded or isViewLoaded | loadViewIfNeeded() runs viewDidLoad now if it hasn't run; isViewLoaded |
 | 140 | systemLayoutSizeFitting in viewDidLoad of a preview loaded before it's shown (loadViewIfNeeded in LinkRouter) | A view outside the document measured as zero | A view not yet in a window is measured offscreen in the window, as UIKit measures without one |
+| 141 | navigationItem.leftItemsSupplementBackButton = true (the page keeps its back button beside the Pages button) | Left bar items always sat beside the back button, and the property didn't exist | leftItemsSupplementBackButton, false by default: left bar items replace the back button unless it's true, as in UIKit |
 
 ## Open gaps
 

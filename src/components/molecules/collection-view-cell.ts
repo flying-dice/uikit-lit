@@ -79,7 +79,7 @@ export class UICollectionViewCell extends UIView {
   }
 
   /** UICollectionViewCell.contentView: subviews of a custom cell go here (the cell's own light DOM). */
-  get contentView(): HTMLElement { return this; }
+  get contentView(): UIView { return this; }
 
   /** UICollectionViewCell.configurationState */
   get configurationState(): UICellConfigurationState { return { isSelected: this.isSelected, isHighlighted: this.isHighlighted, isEditing: false }; }

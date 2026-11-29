@@ -200,7 +200,7 @@ export class UICollectionViewListCell extends UIView {
   };
 
   /** UICollectionViewListCell.contentView: custom subviews go here (the cell's own light DOM). */
-  get contentView(): HTMLElement { return this; }
+  get contentView(): UIView { return this; }
 
   /** contentView.layoutMargins for constraints: the row's leading / trailing padding and the list cell's vertical margin. */
   override autoLayoutMargins() {

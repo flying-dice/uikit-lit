@@ -4,7 +4,7 @@
  * content in viewDidLoad and rebuild it when state changes (UIKit: apply a new snapshot).
  */
 import { html, nothing, render, type TemplateResult } from 'lit';
-import { UIViewController, UISplitViewController, UINavigationController, UICollectionView, contentSizeCategories, define, type UIContentSizeCategory } from 'uikit-lit';
+import { UIViewController, UISplitViewController, UINavigationController, UICollectionView, UICollectionViewListCell, UISlider, UILabel, UIStackView, NSLayoutConstraint, contentSizeCategories, define, type UIContentSizeCategory } from 'uikit-lit';
 import type { SystemSettings, SystemState } from '../../lib/system';
 import { settingsIcon, tint } from './icons';
 
@@ -43,6 +43,25 @@ function list(...sections: TemplateResult[]): TemplateResult {
 function section(cells: Cell[], opts: { header?: string; footer?: string } = {}): TemplateResult {
   return html`<ui-list-section header=${opts.header ?? nothing} footer=${opts.footer ?? nothing}>${cells}</ui-list-section>`;
 }
+
+/** A list cell with a slider pinned to its layout margins (a UICollectionViewListCell subclass, as a UIKit app writes it). */
+class SliderCell extends UICollectionViewListCell {
+  readonly slider = new UISlider();
+  constructor() {
+    super();
+    this.isSelectable = false;
+    this.slider.translatesAutoresizingMaskIntoConstraints = false;
+    this.contentView.addSubview(this.slider);
+    const margins = this.contentView.layoutMarginsGuide;
+    NSLayoutConstraint.activate([
+      this.slider.leadingAnchor.constraint({ equalTo: margins.leadingAnchor }),
+      this.slider.trailingAnchor.constraint({ equalTo: margins.trailingAnchor }),
+      this.slider.topAnchor.constraint({ equalTo: margins.topAnchor }),
+      this.slider.bottomAnchor.constraint({ equalTo: margins.bottomAnchor }),
+    ]);
+  }
+}
+define('settings-slider-cell', SliderCell);
 
 // ── Base class ──────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -218,7 +237,12 @@ class SoftwareUpdateViewController extends SettingsViewController {
 }
 
 class DisplayViewController extends SettingsViewController {
-  constructor(system: SystemSettings) { super(system, 'Display & Brightness'); }
+  private readonly brightnessCell = new SliderCell();
+  constructor(system: SystemSettings) {
+    super(system, 'Display & Brightness');
+    const slider = this.brightnessCell.slider;
+    slider.value = 0.7; slider.minimumValueImage = 'sun.min'; slider.maximumValueImage = 'sun.max';
+  }
 
   protected body(s: Readonly<SystemState>): TemplateResult {
     const sys = this.system;
@@ -232,9 +256,7 @@ class DisplayViewController extends SettingsViewController {
         toggleCell('Bold Text', s.boldText, (on) => sys.update({ boldText: on })),
       ], { header: 'Text' }),
       section([
-        html`<ui-collection-view-list-cell selectable="false">
-          <ui-slider style="flex:1" value="0.7" minimum-value-image="sun.min" maximum-value-image="sun.max"></ui-slider>
-        </ui-collection-view-list-cell>`,
+        html`${this.brightnessCell}`,
       ], { header: 'Brightness' }),
     );
   }
@@ -272,31 +294,45 @@ class DisplayTextSizeViewController extends SettingsViewController {
 /** Text Size (Display & Brightness) and Larger Text (Accessibility): a stepped slider over content size categories. */
 class TextSizeViewController extends SettingsViewController {
   allowsAccessibilitySizes: boolean;
+  private readonly sizeCell = new SliderCell();
+  /** The explanation above the slider: a centred label inside the list's margins (a stack view's layout margins). */
+  private readonly sample = new UIStackView();
 
   constructor(system: SystemSettings, private readonly accessibility: boolean) {
     super(system, accessibility ? 'Larger Text' : 'Text Size');
     this.allowsAccessibilitySizes = accessibility && system.state.contentSizeCategory.startsWith('accessibility');
+    const label = new UILabel();
+    label.text = 'Apps that support Dynamic Type will adjust to your preferred reading size below.';
+    label.font = 'body'; label.textAlignment = 'center'; label.numberOfLines = 0;
+    this.sample.axis = 'vertical';
+    this.sample.isLayoutMarginsRelativeArrangement = true;
+    this.sample.directionalLayoutMargins = { top: 20, leading: 20, bottom: 12, trailing: 20 };
+    this.sample.addArrangedSubview(label);
+    const slider = this.sizeCell.slider;
+    slider.minimumValue = 0; slider.minimumValueImage = 'textformat.size.smaller'; slider.maximumValueImage = 'textformat.size.larger';
+    slider.addEventListener('valueChanged', (e) => {
+      const next = this.steps[Math.round((e as CustomEvent<{ value: number }>).detail.value)];
+      if (next !== this.system.state.contentSizeCategory) this.system.update({ contentSizeCategory: next });
+    });
+  }
+
+  private get steps(): readonly UIContentSizeCategory[] {
+    return (this.allowsAccessibilitySizes ? contentSizeCategories : contentSizeCategories.filter((c) => !c.startsWith('accessibility'))) as readonly UIContentSizeCategory[];
   }
 
   protected body(s: Readonly<SystemState>): TemplateResult {
-    const steps = (this.allowsAccessibilitySizes ? contentSizeCategories : contentSizeCategories.filter((c) => !c.startsWith('accessibility'))) as readonly UIContentSizeCategory[];
-    const index = Math.max(0, steps.indexOf(s.contentSizeCategory));
-    const onSlide = (e: CustomEvent<{ value: number }>) => {
-      const next = steps[Math.round(e.detail.value)];
-      if (next !== s.contentSizeCategory) this.system.update({ contentSizeCategory: next });
-    };
+    const steps = this.steps;
+    const slider = this.sizeCell.slider;
+    slider.maximumValue = steps.length - 1;
+    slider.value = Math.max(0, steps.indexOf(s.contentSizeCategory));
     return html`
       ${this.accessibility ? list(section([toggleCell('Larger Accessibility Sizes', this.allowsAccessibilitySizes, (on) => {
         this.allowsAccessibilitySizes = on;
         if (!on && s.contentSizeCategory.startsWith('accessibility')) this.system.update({ contentSizeCategory: 'extraExtraExtraLarge' });
         else this.reload();
       })])) : nothing}
-      <p class="sample" style="font: var(--ui-font-body); color: var(--ui-color-label); margin: 20px 20px 12px; text-align: center;">
-        Apps that support Dynamic Type will adjust to your preferred reading size below.</p>
-      ${list(section([html`<ui-collection-view-list-cell selectable="false">
-        <ui-slider style="flex:1" minimum-value="0" maximum-value=${steps.length - 1} .value=${index}
-          minimum-value-image="textformat.size.smaller" maximum-value-image="textformat.size.larger" @valueChanged=${onSlide}></ui-slider>
-      </ui-collection-view-list-cell>`]))}`;
+      ${this.sample}
+      ${list(section([html`${this.sizeCell}`]))}`;
   }
 }
 

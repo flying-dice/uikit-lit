@@ -6,3 +6,5 @@ probe/build/
 probe/*.xcodeproj/
 harness/out/
 *.log
+storybook-static/
+stories/fixtures/

@@ -1,0 +1,44 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# uikit-lit
+
+UIKit, ported to the web as Lit web components. The aim is the same developer experience as UIKit — the same classes,
+the same property and method names, delegates and diffable data sources, Auto Layout, the iOS 18 tab API — and the
+same pixels, checked against real UIKit on iOS 18 simulators in CI.
+
+```ts
+class ProjectsListViewController extends UIViewController {
+  override viewDidLoad() {
+    this.title = 'Projects';
+    this.navigationItem.rightBarButtonItem = new UIBarButtonItem({ systemItem: 'add', primaryAction: this.newProject });
+    const layout = UICollectionViewCompositionalLayout.list(new UICollectionLayoutListConfiguration('insetGrouped'));
+    this.collectionView.collectionViewLayout = layout;
+    const cell = new UICollectionView.CellRegistration((cell, indexPath, project) => {
+      const content = cell.defaultContentConfiguration();
+      content.text = project.name;
+      cell.contentConfiguration = content;
+    });
+    this.dataSource = new UICollectionViewDiffableDataSource(this.collectionView,
+      (collectionView, indexPath, id) => collectionView.dequeueConfiguredReusableCell(cell, indexPath, store.project(id)));
+  }
+}
+```
+
+## What's here
+
+- **Simulator** — the local iOS / iPadOS simulator: home screen, app launch, the home gesture, Settings and Projects.
+- **Apps** — each app on its own in the toolbar's device. *Projects* (a local Jira + Confluence) is built twice, in
+  Swift / UIKit (`examples/projects/uikit`) and in TypeScript / uikit-lit (`examples/projects/web`), file for file and
+  with no app CSS, to compare the developer experience.
+- **Components** — controls, lists, navigation and presentation, with controls for their UIKit properties.
+- **Fixtures** — every state the fidelity harness measures against UIKit (`harness/fixtures.json`).
+
+Use the toolbar to switch the **device** (iPhone or iPad), **appearance**, **text size** (Dynamic Type up to the
+accessibility sizes) and **contrast**.
+
+## Repository
+
+- `src/` — the kit. `examples/simulator` — the simulator. `examples/projects` — the parity apps, their design spec and
+  the UIKit API catalog. `examples/DOGFOODING.md` — every gap the apps found in the kit, and how it was closed.

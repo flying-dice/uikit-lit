@@ -9,6 +9,11 @@ A mechanical port of **UIKit for iOS / iPadOS 18** to [Lit](https://lit.dev) web
 
 UIKit's implementation is closed source, so nothing here is a line-by-line translation of Apple's code; what is ported mechanically is the public API surface and the measured output.
 
+**Storybook:** [flying-dice.github.io/uikit-lit](https://flying-dice.github.io/uikit-lit/) — components in a simulated
+iPhone / iPad (switch device, appearance, Dynamic Type and contrast from the toolbar), every UIKit probe fixture, the
+local simulator and its apps, including *Projects*, an app built twice (Swift / UIKit and TypeScript / uikit-lit) to
+compare the two.
+
 ## Install & use
 
 ```bash
@@ -147,7 +152,11 @@ The remaining outliers are bar materials (UIKit's luminance-curve filter is appr
 
 ```bash
 npm install
-npm run gallery        # component gallery (Vite)
+npm run storybook        # Storybook on :6006 — components, probe fixtures, the simulator and its apps
+npm run build-storybook  # static build (deployed to GitHub Pages by .github/workflows/storybook.yml)
+npm run gallery          # component gallery (Vite)
 npm run typecheck
 npm run build
+npm run projects:test    # Projects (web) model and store tests
+npm run projects:check-css  # no app CSS in the Projects web app outside its allowlist
 ```

@@ -41,11 +41,17 @@ async function settle(ms = 600) {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
-export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: 'light' | 'dark'): Promise<{ selector: string; fullScreen: boolean }> {
-  document.body.innerHTML = '';
+/**
+ * Renders a fixture into a fresh window. `host` defaults to the page body (the harness clears it first); Storybook
+ * passes its story element, and `chrome` keeps the status bar and home indicator there.
+ */
+export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: 'light' | 'dark',
+  options: { host?: HTMLElement; chrome?: boolean } = {}): Promise<{ selector: string; fullScreen: boolean }> {
+  const host = options.host ?? document.body;
+  host.innerHTML = '';
   // UIKit snapshots (drawHierarchy on the app window) never contain the status bar or home indicator.
-  const win = el('ui-window', { device: DEVICES[idiom], 'user-interface-style': style, id: 'win', 'draws-system-chrome': 'false' }) as UIWindow;
-  document.body.append(win);
+  const win = el('ui-window', { device: DEVICES[idiom], 'user-interface-style': style, id: 'win', 'draws-system-chrome': options.chrome ? 'true' : 'false' }) as UIWindow;
+  host.append(win);
   await win.updateComplete;
   const screenW = win.screenSize.width;
   const screenH = win.screenSize.height;

@@ -9,7 +9,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import type { NSCollectionLayoutSection, NSCollectionLayoutDimension, NSCollectionLayoutItem, NSCollectionLayoutVisibleItem, NSCollectionLayoutEnvironment } from './compositional-layout.js';
+import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutDimension, type NSCollectionLayoutItem, type NSCollectionLayoutVisibleItem, type NSCollectionLayoutEnvironment } from './compositional-layout.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import '../../foundation/shape.js';
 
@@ -48,11 +48,9 @@ export class UICollectionLayoutSectionView extends UIView {
 
   private get orthogonal() { return !!this.layoutSection && this.layoutSection.orthogonalScrollingBehavior !== 'none'; }
 
-  /** contentInsetsReference: layout margins (16 / 20 pt), or a readable-content column (672 pt, scaled) within them. */
+  /** contentInsetsReference: the collection view's layout margins (8 pt) or its readable content guide. */
   private get edge(): string {
-    const margin = 'var(--ui-m-layout-margin-horizontal, 16px)';
-    const ref = this.layoutSection?.contentInsetsReference;
-    return ref === 'layoutMargins' ? margin : ref === 'readableContent' ? `max(${margin}, (100% - var(--ui-readable-width, 672px)) / 2)` : '0px';
+    return contentInsetsReferenceCSS(this.layoutSection?.contentInsetsReference ?? 'automatic');
   }
 
   protected override updated(changed: PropertyValues) {

@@ -63,6 +63,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 53 | `reorderingHandlers.didReorder = { transaction in for change in transaction.difference.insertions … }` | The transaction had only the two snapshots | `NSDiffableDataSourceTransaction.difference` (a `CollectionDifference` with paired move offsets) |
 | 54 | `UIKeyCommand(input: "\r", modifierFlags: .command)` (⌘↩ saves) | `"\r"` never matched (the kit expected `Enter`) | `"\r"` is Return |
 | 55 | `var button = UIButton.Configuration.filled(); configuration.button = button` (empty states) | `UIButton.Configuration` not nested; the empty state's button took only `{ title, style }` | `UIButton.Configuration`; the empty state takes it |
+| 56 | `section.contentInsetsReference = .readableContent` on every list and grid section (§4.1.1); the editor grids inset by `list(…).contentInsets` from the same reference | Applied to compositional sections only, from the 16 / 20 pt root-view margins: list cards at 20 pt (Swift: 28 pt on iPhone), grids 8–12 pt inside the cards | List sections apply it too; the reference is the collection view's 8 pt margins / readable column (measured against the Swift build) |
 
 ## Open gaps
 

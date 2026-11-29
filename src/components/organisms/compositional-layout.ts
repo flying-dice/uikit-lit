@@ -69,6 +69,20 @@ export class NSCollectionLayoutDecorationItem {
 /** UIContentInsetsReference: what a section's contentInsets are measured from. */
 export type UIContentInsetsReference = 'automatic' | 'none' | 'safeArea' | 'layoutMargins' | 'readableContent';
 
+/**
+ * How far a section's contentInsets reference sits in from the collection view's edge, as CSS (`100%` is the
+ * collection view's width). A collection view's layout margins are UIView's default 8 pt (it isn't a controller's
+ * root view), and its readable content guide is a --ui-readable-width column (672 pt at the default text size)
+ * centred within them. Measured on the Swift Projects build: inset-grouped cards sit 28 pt in on a 402 pt iPhone
+ * (8 + the 20 pt list inset) and the editor's grid background, inset by the list inset from the same reference,
+ * lines up with them.
+ */
+export function contentInsetsReferenceCSS(reference: UIContentInsetsReference): string {
+  if (reference === 'readableContent') return 'max(8px, (100% - var(--ui-readable-width, 672px)) / 2)';
+  if (reference === 'layoutMargins') return '8px';
+  return '0px';
+}
+
 export type UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none' | 'continuous' | 'continuousGroupLeadingBoundary' | 'paging' | 'groupPaging' | 'groupPagingCentered';
 
 /** NSCollectionLayoutSection(group:), or a list section (NSCollectionLayoutSection.list(using:layoutEnvironment:)). */
@@ -83,7 +97,10 @@ export class NSCollectionLayoutSection {
    * Setting an item's alpha or transform applies it, as in UIKit.
    */
   visibleItemsInvalidationHandler: ((visibleItems: NSCollectionLayoutVisibleItem[], contentOffset: { x: number; y: number }, environment: NSCollectionLayoutEnvironment) => void) | null = null;
-  /** NSCollectionLayoutSection.contentInsetsReference: layoutMargins adds the layout margins; readableContent centres a readable-width column. */
+  /**
+   * NSCollectionLayoutSection.contentInsetsReference: contentInsets are measured from the collection view's layout
+   * margins (8 pt) or its readable content guide (contentInsetsReferenceCSS); list sections apply it too.
+   */
   contentInsetsReference: UIContentInsetsReference = 'automatic';
   /** Set for list sections. */
   listConfiguration: UICollectionLayoutListConfiguration | null = null;

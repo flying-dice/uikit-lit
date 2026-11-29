@@ -394,6 +394,7 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
       else {
         // A list section keeps its configuration: appearance, separators, header mode and swipe-action providers.
         (section as UIListSection).listConfiguration = provided ? listConfig : null;
+        (section as UIListSection).layoutSection = provided;
         if (listConfig) (section as UIListSection).headerMode = listConfig.headerMode;
       }
       const after = previousSection ? previousSection.nextElementSibling : cv.firstElementChild;
@@ -458,7 +459,7 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
       const section = this.#sections.get(sid);
       const provided = this.sectionLayout(i);
       if (section?.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = provided;
-      else if (section && provided?.listConfiguration) (section as UIListSection).listConfiguration = provided.listConfiguration;
+      else if (section && provided?.listConfiguration) { (section as UIListSection).listConfiguration = provided.listConfiguration; (section as UIListSection).layoutSection = provided; }
     });
   }
 

@@ -25,7 +25,7 @@ import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
 import { beginDrag, dragHostFor, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
-import type { NSCollectionLayoutSection, NSCollectionLayoutEnvironment, UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
+import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutEnvironment, type UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
 import './context-menu.js';
@@ -404,6 +404,7 @@ export class UIListSection extends UIView {
     isExpanded: { type: Boolean, attribute: 'expanded', reflect: true },
     env: { state: true },
     listConfiguration: { attribute: false },
+    layoutSection: { attribute: false },
   };
   header: string | null = null;
   footer: string | null = null;
@@ -420,6 +421,8 @@ export class UIListSection extends UIView {
    * cells, and its swipe-action providers to their swipes.
    */
   listConfiguration: UICollectionLayoutListConfiguration | null = null;
+  /** The NSCollectionLayoutSection a section provider returned (its contentInsetsReference moves the section in). */
+  layoutSection: NSCollectionLayoutSection | null = null;
   private sectionListProvider = new ContextProvider(this, { context: listContext, initialValue: defaultListEnvironment });
   /** The list environment of this section's cells: the collection view's, with the section configuration applied. */
   get sectionEnvironment(): ListEnvironment {
@@ -436,22 +439,22 @@ export class UIListSection extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: block; }
     .cells { position: relative; }
-    :host([appearance=insetGrouped]) .cells { margin-inline: var(--ui-m-list-inset-grouped-inset); }
+    :host([appearance=insetGrouped]) .cells { margin-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=grouped]) .cells::before, :host([appearance=grouped]) .cells::after {
       content: ''; position: absolute; left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); z-index: 1; }
     :host([appearance=grouped]) .cells::before { top: 0; }
     :host([appearance=grouped]) .cells::after { bottom: 0; }
-    .header, .footer { padding-inline: var(--ui-m-list-inset-grouped-inset); }
-    :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) * 2); }
-    :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) + var(--ui-m-list-prominent-header-leading)); }
+    .header, .footer { padding-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
+    :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
+    :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-prominent-header-leading)); }
     :host([appearance=plain]) .header { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
     :host([appearance=plain]:first-of-type) { padding-top: var(--ui-m-list-plain-header-top-padding); }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
     /* Header and footer views from a supplementary registration sit where the header and footer text would. */
-    ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--ui-m-list-inset-grouped-inset); }
-    :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) * 2); }
+    ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
+    :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=plain]) ::slotted([slot=header]) { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
     :host(:not([expanded])) .cells { display: none; }
   `];
@@ -464,6 +467,10 @@ export class UIListSection extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('appearance', this.sectionEnvironment.appearance);
+    // contentInsetsReference: the section's own inset is the list inset measured from that reference.
+    const reference = this.layoutSection?.contentInsetsReference ?? 'automatic';
+    if (reference === 'automatic' || reference === 'none' || reference === 'safeArea') this.style.removeProperty('--_section-inset');
+    else this.style.setProperty('--_section-inset', `calc(var(--ui-m-list-inset-grouped-inset) + ${contentInsetsReferenceCSS(reference)})`);
     const cells = this.renderRoot.querySelector('.cells') as HTMLElement | null;
     if (cells && this.sectionEnvironment.appearance === 'insetGrouped') {
       if (!this.corners) { this.corners = new ContinuousCorners(cells, 10, 'continuous'); this.corners.attach(); }

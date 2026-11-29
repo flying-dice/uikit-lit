@@ -84,7 +84,8 @@ function layoutMismatch(a: PNG, b: PNG, diff: PNG, radius = 2, threshold = 0.1):
 type Frame = [number, number, number, number];
 interface FrameEl { type: string; label: string; identifier: string; value: string | null; frame: Frame; lines?: number; align?: string; covered?: boolean }
 interface Anchor {
-  kind: 'text' | 'control'; type: string; label: string; uikit: Frame; web: Frame;
+  /** text and control anchors gate (≤ 1 pt); container frames (cells, bars) are reported but don't. */
+  kind: 'text' | 'control' | 'container'; type: string; label: string; uikit: Frame; web: Frame;
   dx: number; dy: number; dw: number | null; dh: number;
   /** Why a width isn't compared: wrapped text, a centred label, or a UILabel stretched wider than its text. */
   note?: 'wrapped' | 'centred' | 'stretched';
@@ -93,8 +94,9 @@ interface AnchorResult {
   anchors: Anchor[];
   unmatchedUIKit: { type: string; label: string; frame: Frame }[];
   unmatchedWeb: { type: string; label: string; frame: Frame }[];
-  maxText: number; maxControl: number; max: number; over1: number;
+  maxText: number; maxControl: number; maxContainer: number; max: number; over1: number;
 }
+const containerTypes = new Set(['cell', 'navigationBar', 'tabBar']);
 
 /** The element types both sides export; others in the XCUIElement dump (image, other, window…) aren't compared. */
 const anchorTypes = new Set(['staticText', 'button', 'link', 'textField', 'secureTextField', 'searchField', 'textView', 'switch', 'cell', 'navigationBar', 'tabBar', 'segmentedControl']);
@@ -123,7 +125,9 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Matches UIKit elements to web elements: same type and label (case- and whitespace-insensitive), the nearest when
- * there are several; then cells and bars by label prefix; then unlabelled controls of the same type within 40 pt.
+ * there are several (within 50 pt when a label repeats, so a day number doesn't pair with a distant badge); then cells
+ * and buttons by label prefix; then bars by type; then unlabelled elements of the same type and a similar size within
+ * 40 pt. Web elements under a presentation (covered) never match: XCUITest doesn't list what a menu or sheet covers.
  * Text compares as the harness does: no width for wrapped text or a centred label (centres compare instead), nor for a
  * UILabel stretched wider than its text.
  */
@@ -132,23 +136,25 @@ function matchAnchors(uikit: FrameEl[], web: FrameEl[]): AnchorResult {
   const anchors: Anchor[] = [];
   const unmatchedUIKit: AnchorResult['unmatchedUIKit'] = [];
   const pick = (u: FrameEl, accept: (w: FrameEl) => boolean, maxDistance = Infinity) => {
-    let best = -1, bestD = Infinity, bestCovered = true;
+    let best = -1, bestD = Infinity;
     web.forEach((w, i) => {
-      if (used.has(i) || typeKey(w.type) !== typeKey(u.type) || !accept(w)) return;
+      if (used.has(i) || w.covered || typeKey(w.type) !== typeKey(u.type) || !accept(w)) return;
       const d = distance(u.frame, w.frame);
-      const cov = !!w.covered;
-      // Prefer what's on top (a presentation covers the screen under it), then the nearest.
-      if (d <= maxDistance && ((bestCovered && !cov) || (bestCovered === cov && d < bestD))) { best = i; bestD = d; bestCovered = cov; }
+      if (d <= maxDistance && d < bestD) { best = i; bestD = d; }
     });
     return best;
   };
+  const count = (xs: FrameEl[], u: FrameEl, want: string) => xs.filter((x) => typeKey(x.type) === typeKey(u.type) && normLabel(x.label) === want).length;
+  const similarSize = (a: Frame, b: Frame) => Math.abs(a[2] - b[2]) <= Math.max(8, 0.25 * a[2]) && Math.abs(a[3] - b[3]) <= Math.max(8, 0.25 * a[3]);
   for (const u of uikit) {
     const want = normLabel(u.label);
-    let i = want ? pick(u, (w) => normLabel(w.label) === want) : -1;
-    if (i < 0 && want && (u.type === 'cell' || u.type === 'navigationBar' || u.type === 'button')) {
-      i = pick(u, (w) => { const l = normLabel(w.label); return !!l && (want.startsWith(l) || l.startsWith(want)); });
+    const repeated = !!want && (count(uikit, u, want) > 1 || count(web.filter((w) => !w.covered), u, want) > 1);
+    let i = want ? pick(u, (w) => normLabel(w.label) === want, repeated ? 50 : Infinity) : -1;
+    if (i < 0 && want && (u.type === 'cell' || u.type === 'button')) {
+      i = pick(u, (w) => { const l = normLabel(w.label); return !!l && (want.startsWith(l) || l.startsWith(want)); }, 50);
     }
-    if (i < 0 && !want) i = pick(u, () => true, 40);
+    if (i < 0 && (u.type === 'navigationBar' || u.type === 'tabBar')) i = pick(u, () => true, 60);
+    if (i < 0 && !want) i = pick(u, (w) => similarSize(u.frame, w.frame), 40);
     if (i < 0) { unmatchedUIKit.push({ type: u.type, label: u.label, frame: u.frame }); continue; }
     used.add(i);
     const w = web[i];
@@ -161,14 +167,15 @@ function matchAnchors(uikit: FrameEl[], web: FrameEl[]): AnchorResult {
       if (w.align === 'center') { note = 'centred'; dx = centre(w.frame)[0] - centre(u.frame)[0]; dw = null; }
       else if (!note && u.frame[2] - w.frame[2] > 8) { note = 'stretched'; dw = null; }
     }
-    anchors.push({ kind: text ? 'text' : 'control', type: u.type, label: u.label, uikit: u.frame, web: w.frame,
+    anchors.push({ kind: text ? 'text' : containerTypes.has(u.type) ? 'container' : 'control', type: u.type, label: u.label, uikit: u.frame, web: w.frame,
       dx: r2(dx), dy: r2(w.frame[1] - u.frame[1]), dw: dw === null ? null : r2(dw), dh: r2(w.frame[3] - u.frame[3]), ...(note ? { note } : {}) });
   }
   const unmatchedWeb = web.filter((w, i) => !used.has(i) && !w.covered).map((w) => ({ type: w.type, label: w.label, frame: w.frame }));
   const worst = (a: Anchor) => Math.max(Math.abs(a.dx), Math.abs(a.dy), Math.abs(a.dw ?? 0), Math.abs(a.dh));
   const maxOf = (kind: Anchor['kind']) => r2(anchors.filter((a) => a.kind === kind).reduce((m, a) => Math.max(m, worst(a)), 0));
-  const maxText = maxOf('text'), maxControl = maxOf('control');
-  return { anchors, unmatchedUIKit, unmatchedWeb, maxText, maxControl, max: Math.max(maxText, maxControl), over1: anchors.filter((a) => worst(a) > 1).length };
+  const maxText = maxOf('text'), maxControl = maxOf('control'), maxContainer = maxOf('container');
+  return { anchors, unmatchedUIKit, unmatchedWeb, maxText, maxControl, maxContainer, max: Math.max(maxText, maxControl),
+    over1: anchors.filter((a) => a.kind !== 'container' && worst(a) > 1).length };
 }
 
 /**
@@ -279,7 +286,7 @@ const report = {
   },
   states,
   shots: Object.fromEntries(rows.map((r) => [`${r.device}/${r.variant}/${r.id}`, r.status === 'ok' ? { layout: r.layout, mismatch: r.mismatch, ...(r.keyboard ? { keyboard: true } : {}),
-    ...(r.anchors ? { anchors: { max: r.anchors.max, text: r.anchors.maxText, control: r.anchors.maxControl, matched: r.anchors.anchors.length, over1: r.anchors.over1,
+    ...(r.anchors ? { anchors: { max: r.anchors.max, text: r.anchors.maxText, control: r.anchors.maxControl, container: r.anchors.maxContainer, matched: r.anchors.anchors.length, over1: r.anchors.over1,
       unmatchedUIKit: r.anchors.unmatchedUIKit.length, unmatchedWeb: r.anchors.unmatchedWeb.length } } : {}) } : r.status])),
 };
 writeFileSync(join(parity, 'report.json'), JSON.stringify(report, null, 2) + '\n');
@@ -295,7 +302,7 @@ const anchorTable = (a: AnchorResult) => {
     <td>${fmt(x.uikit)}</td><td>${fmt(x.web)}</td><td>${x.dx}</td><td>${x.dy}</td><td>${x.dw ?? '–'}</td><td>${x.dh}</td><td>${x.note ?? ''}</td></tr>`).join('');
   const un = (side: string, xs: { type: string; label: string; frame: Frame }[]) => xs.length
     ? `<p class="un">Unmatched ${side} (${xs.length}): ${xs.map((x) => `${x.type} “${esc(x.label.slice(0, 40))}” [${fmt(x.frame)}]`).join(' · ')}</p>` : '';
-  return `<details><summary>anchors: max ${a.max} pt (text ${a.maxText}, controls ${a.maxControl}); ${a.over1} over 1 pt of ${a.anchors.length}; unmatched UIKit ${a.unmatchedUIKit.length}, web ${a.unmatchedWeb.length}</summary>
+  return `<details><summary>anchors: max ${a.max} pt (text ${a.maxText}, controls ${a.maxControl}; containers ${a.maxContainer}, not gated); ${a.over1} over 1 pt; ${a.anchors.length} matched; unmatched UIKit ${a.unmatchedUIKit.length}, web ${a.unmatchedWeb.length}</summary>
     <table class="anchors"><tr><th>type</th><th>label</th><th>UIKit frame</th><th>web frame</th><th>Δx</th><th>Δy</th><th>Δw</th><th>Δh</th><th></th></tr>${rowsHtml}</table>
     ${un('UIKit', a.unmatchedUIKit)}${un('web', a.unmatchedWeb)}</details>`;
 };

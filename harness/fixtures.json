@@ -1,78 +1,1093 @@
 {
   "$comment": "Shared fixture list. The Swift probe builds each fixture with real UIKit; harness/capture-web.ts builds the same fixture with uikit-lit. Property names are UIKit's.",
   "fixtures": [
-    { "id": "button-filled-medium", "kind": "button", "props": { "style": "filled", "title": "Button" } },
-    { "id": "button-tinted-medium", "kind": "button", "props": { "style": "tinted", "title": "Button" } },
-    { "id": "button-gray-medium", "kind": "button", "props": { "style": "gray", "title": "Button" } },
-    { "id": "button-plain-medium", "kind": "button", "props": { "style": "plain", "title": "Button" } },
-    { "id": "button-filled-large", "kind": "button", "props": { "style": "filled", "title": "Button", "buttonSize": "large" } },
-    { "id": "button-filled-small", "kind": "button", "props": { "style": "filled", "title": "Button", "buttonSize": "small" } },
-    { "id": "button-filled-mini", "kind": "button", "props": { "style": "filled", "title": "Button", "buttonSize": "mini" } },
-    { "id": "button-filled-capsule", "kind": "button", "props": { "style": "filled", "title": "Button", "cornerStyle": "capsule" } },
-    { "id": "button-filled-image", "kind": "button", "props": { "style": "filled", "title": "Button", "image": "star.fill" } },
-    { "id": "button-filled-subtitle", "kind": "button", "props": { "style": "filled", "title": "Title", "subtitle": "Subtitle" } },
-    { "id": "button-filled-disabled", "kind": "button", "props": { "style": "filled", "title": "Button", "enabled": false } },
-    { "id": "button-system-legacy", "kind": "legacyButton", "props": { "type": "system", "title": "Button" } },
-    { "id": "button-close", "kind": "legacyButton", "props": { "type": "close" } },
-    { "id": "switch-on", "kind": "switch", "props": { "on": true } },
-    { "id": "switch-off", "kind": "switch", "props": { "on": false } },
-    { "id": "slider", "kind": "slider", "width": 300, "props": { "value": 0.4 } },
-    { "id": "stepper", "kind": "stepper", "props": { "value": 3 } },
-    { "id": "segmented", "kind": "segmented", "width": 360, "props": { "items": ["Day", "Week", "Month", "Year"], "selected": 1 } },
-    { "id": "progress-default", "kind": "progress", "width": 300, "props": { "progress": 0.6, "style": "default" } },
-    { "id": "progress-bar", "kind": "progress", "width": 300, "props": { "progress": 0.6, "style": "bar" } },
-    { "id": "activity-medium", "kind": "activity", "props": { "style": "medium" } },
-    { "id": "activity-large", "kind": "activity", "props": { "style": "large" } },
-    { "id": "page-control", "kind": "pageControl", "props": { "pages": 5, "current": 1 } },
-    { "id": "page-control-prominent", "kind": "pageControl", "props": { "pages": 5, "current": 1, "backgroundStyle": "prominent" } },
-    { "id": "text-field-rounded", "kind": "textField", "width": 260, "props": { "borderStyle": "roundedRect", "placeholder": "Placeholder" } },
-    { "id": "search-text-field", "kind": "searchTextField", "width": 300, "props": { "placeholder": "Search" } },
-    { "id": "search-bar", "kind": "searchBar", "width": 390, "props": { "placeholder": "Search", "showsCancelButton": false } },
-    { "id": "search-bar-cancel", "kind": "searchBar", "width": 390, "props": { "placeholder": "Search", "showsCancelButton": true } },
-    { "id": "label-styles", "kind": "labels", "width": 400, "props": { "styles": ["largeTitle", "title1", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote", "caption1", "caption2"] } },
-    { "id": "list-inset-grouped", "kind": "list", "width": 390, "height": 420, "props": { "appearance": "insetGrouped", "sections": [
-      { "header": "Header", "footer": "Footer text that explains the section.", "cells": [
-        { "config": "cell", "text": "Title", "accessories": ["disclosureIndicator"] },
-        { "config": "valueCell", "text": "Title", "secondaryText": "Value", "accessories": ["disclosureIndicator"] },
-        { "config": "subtitleCell", "text": "Title", "secondaryText": "Subtitle", "image": "star.fill" },
-        { "config": "cell", "text": "Checked", "accessories": ["checkmark"] } ] } ] } },
-    { "id": "list-grouped", "kind": "list", "width": 390, "height": 300, "props": { "appearance": "grouped", "sections": [
-      { "header": "Header", "cells": [ { "config": "cell", "text": "Title" }, { "config": "valueCell", "text": "Title", "secondaryText": "Value" } ] } ] } },
-    { "id": "list-plain", "kind": "list", "width": 390, "height": 300, "props": { "appearance": "plain", "sections": [
-      { "header": "Header", "cells": [ { "config": "cell", "text": "Title" }, { "config": "subtitleCell", "text": "Title", "secondaryText": "Subtitle" } ] } ] } },
-    { "id": "list-prominent-header", "kind": "list", "width": 390, "height": 200, "props": { "appearance": "insetGrouped", "headerStyle": "prominent", "sections": [
-      { "header": "Prominent", "cells": [ { "config": "cell", "text": "Title" } ] } ] } },
-    { "id": "list-sidebar", "kind": "list", "width": 320, "height": 360, "idioms": ["pad"], "props": { "appearance": "sidebar", "sections": [
-      { "header": "Library", "cells": [
-        { "config": "sidebarCell", "text": "Recently Added", "image": "clock", "selected": true },
-        { "config": "sidebarCell", "text": "Artists", "image": "person" },
-        { "config": "sidebarCell", "text": "Albums", "image": "square.grid.2x2" } ] } ] } },
-    { "id": "nav-bar-standard", "kind": "navigationBar", "width": "screen", "height": 160, "props": { "title": "Title", "rightItems": [ { "systemItem": "add" } ], "leftItems": [ { "systemItem": "edit" } ] } },
-    { "id": "nav-bar-back", "kind": "navigationBar", "width": "screen", "height": 160, "props": { "title": "Detail", "backTitle": "Back", "rightItems": [ { "title": "Done", "style": "done" } ] } },
-    { "id": "nav-bar-large", "kind": "navigationBar", "width": "screen", "height": 200, "props": { "title": "Large Title", "largeTitle": true, "rightItems": [ { "systemItem": "add" } ] } },
-    { "id": "toolbar", "kind": "toolbar", "width": "screen", "props": { "items": [ { "systemItem": "trash" }, { "systemItem": "flexibleSpace" }, { "systemItem": "action" }, { "systemItem": "flexibleSpace" }, { "systemItem": "compose" } ] } },
-    { "id": "tab-bar", "kind": "tabBar", "width": "screen", "props": { "items": [ { "title": "Home", "image": "house.fill" }, { "title": "Search", "image": "magnifyingglass" }, { "title": "Library", "image": "folder.fill", "badge": "3" }, { "title": "Settings", "image": "gear" } ], "selected": 0 } },
-    { "id": "tab-bar-controller", "kind": "tabBarController", "width": "screen", "height": "screen", "props": { "tabs": [ { "title": "Home", "image": "house" }, { "title": "Search", "image": "magnifyingglass" }, { "title": "Library", "image": "folder" } ], "mode": "automatic" } },
-    { "id": "tab-bar-controller-sidebar", "kind": "tabBarController", "width": "screen", "height": "screen", "idioms": ["pad"], "props": { "tabs": [ { "title": "Home", "image": "house" }, { "title": "Search", "image": "magnifyingglass" }, { "title": "Library", "image": "folder" } ], "mode": "tabSidebar", "sidebarVisible": true } },
-    { "id": "split-view-double", "kind": "splitView", "width": "screen", "height": "screen", "idioms": ["pad"], "props": { "style": "doubleColumn" } },
-    { "id": "split-view-triple", "kind": "splitView", "width": "screen", "height": "screen", "idioms": ["pad"], "props": { "style": "tripleColumn" } },
-    { "id": "alert-two-actions", "kind": "alert", "width": "screen", "height": "screen", "props": { "title": "Title", "message": "A message should be a short, complete sentence.", "actions": [ { "title": "Cancel", "style": "cancel" }, { "title": "OK", "style": "default" } ] } },
-    { "id": "alert-three-actions", "kind": "alert", "width": "screen", "height": "screen", "props": { "title": "Title", "message": "Message", "actions": [ { "title": "Option", "style": "default" }, { "title": "Delete", "style": "destructive" }, { "title": "Cancel", "style": "cancel" } ] } },
-    { "id": "action-sheet", "kind": "actionSheet", "width": "screen", "height": "screen", "idioms": ["phone"], "props": { "title": "Title", "message": "Message", "actions": [ { "title": "Action", "style": "default" }, { "title": "Delete", "style": "destructive" }, { "title": "Cancel", "style": "cancel" } ] } },
-    { "id": "sheet-medium", "kind": "sheet", "width": "screen", "height": "screen", "props": { "detent": "medium", "grabber": true } },
-    { "id": "menu", "kind": "menu", "width": "screen", "height": "screen", "props": { "items": [ { "title": "Copy", "image": "doc.on.doc" }, { "title": "Share", "image": "square.and.arrow.up" }, { "title": "Delete", "image": "trash", "destructive": true } ] } },
-    { "id": "content-unavailable", "kind": "contentUnavailable", "width": 390, "height": 400, "props": { "image": "star", "text": "No Favorites", "secondaryText": "Items you favorite appear here.", "buttonTitle": "Browse" } }
+    {
+      "id": "button-filled-medium",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button"
+      }
+    },
+    {
+      "id": "button-tinted-medium",
+      "kind": "button",
+      "props": {
+        "style": "tinted",
+        "title": "Button"
+      }
+    },
+    {
+      "id": "button-gray-medium",
+      "kind": "button",
+      "props": {
+        "style": "gray",
+        "title": "Button"
+      }
+    },
+    {
+      "id": "button-plain-medium",
+      "kind": "button",
+      "props": {
+        "style": "plain",
+        "title": "Button"
+      }
+    },
+    {
+      "id": "button-filled-large",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "buttonSize": "large"
+      }
+    },
+    {
+      "id": "button-filled-small",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "buttonSize": "small"
+      }
+    },
+    {
+      "id": "button-filled-mini",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "buttonSize": "mini"
+      }
+    },
+    {
+      "id": "button-filled-capsule",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "cornerStyle": "capsule"
+      }
+    },
+    {
+      "id": "button-filled-image",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "image": "star.fill"
+      }
+    },
+    {
+      "id": "button-filled-subtitle",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Title",
+        "subtitle": "Subtitle"
+      }
+    },
+    {
+      "id": "button-filled-disabled",
+      "kind": "button",
+      "props": {
+        "style": "filled",
+        "title": "Button",
+        "enabled": false
+      }
+    },
+    {
+      "id": "button-system-legacy",
+      "kind": "legacyButton",
+      "props": {
+        "type": "system",
+        "title": "Button"
+      }
+    },
+    {
+      "id": "button-close",
+      "kind": "legacyButton",
+      "props": {
+        "type": "close"
+      }
+    },
+    {
+      "id": "switch-on",
+      "kind": "switch",
+      "props": {
+        "on": true
+      }
+    },
+    {
+      "id": "switch-off",
+      "kind": "switch",
+      "props": {
+        "on": false
+      }
+    },
+    {
+      "id": "slider",
+      "kind": "slider",
+      "width": 300,
+      "props": {
+        "value": 0.4
+      }
+    },
+    {
+      "id": "stepper",
+      "kind": "stepper",
+      "props": {
+        "value": 3
+      }
+    },
+    {
+      "id": "segmented",
+      "kind": "segmented",
+      "width": 360,
+      "props": {
+        "items": [
+          "Day",
+          "Week",
+          "Month",
+          "Year"
+        ],
+        "selected": 1
+      }
+    },
+    {
+      "id": "progress-default",
+      "kind": "progress",
+      "width": 300,
+      "props": {
+        "progress": 0.6,
+        "style": "default"
+      }
+    },
+    {
+      "id": "progress-bar",
+      "kind": "progress",
+      "width": 300,
+      "props": {
+        "progress": 0.6,
+        "style": "bar"
+      }
+    },
+    {
+      "id": "activity-medium",
+      "kind": "activity",
+      "props": {
+        "style": "medium"
+      }
+    },
+    {
+      "id": "activity-large",
+      "kind": "activity",
+      "props": {
+        "style": "large"
+      }
+    },
+    {
+      "id": "page-control",
+      "kind": "pageControl",
+      "props": {
+        "pages": 5,
+        "current": 1
+      }
+    },
+    {
+      "id": "page-control-prominent",
+      "kind": "pageControl",
+      "props": {
+        "pages": 5,
+        "current": 1,
+        "backgroundStyle": "prominent"
+      }
+    },
+    {
+      "id": "text-field-rounded",
+      "kind": "textField",
+      "width": 260,
+      "props": {
+        "borderStyle": "roundedRect",
+        "placeholder": "Placeholder"
+      }
+    },
+    {
+      "id": "search-text-field",
+      "kind": "searchTextField",
+      "width": 300,
+      "props": {
+        "placeholder": "Search"
+      }
+    },
+    {
+      "id": "search-bar",
+      "kind": "searchBar",
+      "width": 390,
+      "props": {
+        "placeholder": "Search",
+        "showsCancelButton": false
+      }
+    },
+    {
+      "id": "search-bar-cancel",
+      "kind": "searchBar",
+      "width": 390,
+      "props": {
+        "placeholder": "Search",
+        "showsCancelButton": true
+      }
+    },
+    {
+      "id": "label-styles",
+      "kind": "labels",
+      "width": 400,
+      "props": {
+        "styles": [
+          "largeTitle",
+          "title1",
+          "title2",
+          "title3",
+          "headline",
+          "body",
+          "callout",
+          "subheadline",
+          "footnote",
+          "caption1",
+          "caption2"
+        ]
+      }
+    },
+    {
+      "id": "list-inset-grouped",
+      "kind": "list",
+      "width": 390,
+      "height": 420,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text that explains the section.",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Title",
+                "secondaryText": "Subtitle",
+                "image": "star.fill"
+              },
+              {
+                "config": "cell",
+                "text": "Checked",
+                "accessories": [
+                  "checkmark"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-grouped",
+      "kind": "list",
+      "width": 390,
+      "height": 300,
+      "props": {
+        "appearance": "grouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title"
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-plain",
+      "kind": "list",
+      "width": 390,
+      "height": 300,
+      "props": {
+        "appearance": "plain",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title"
+              },
+              {
+                "config": "subtitleCell",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-prominent-header",
+      "kind": "list",
+      "width": 390,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "headerStyle": "prominent",
+        "sections": [
+          {
+            "header": "Prominent",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-sidebar",
+      "kind": "list",
+      "width": 320,
+      "height": 360,
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "appearance": "sidebar",
+        "sections": [
+          {
+            "header": "Library",
+            "cells": [
+              {
+                "config": "sidebarCell",
+                "text": "Recently Added",
+                "image": "clock",
+                "selected": true
+              },
+              {
+                "config": "sidebarCell",
+                "text": "Artists",
+                "image": "person"
+              },
+              {
+                "config": "sidebarCell",
+                "text": "Albums",
+                "image": "square.grid.2x2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-standard",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Title",
+        "rightItems": [
+          {
+            "systemItem": "add"
+          }
+        ],
+        "leftItems": [
+          {
+            "systemItem": "edit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-back",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Detail",
+        "backTitle": "Back",
+        "rightItems": [
+          {
+            "title": "Done",
+            "style": "done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-large",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 200,
+      "props": {
+        "title": "Large Title",
+        "largeTitle": true,
+        "rightItems": [
+          {
+            "systemItem": "add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "toolbar",
+      "kind": "toolbar",
+      "width": "screen",
+      "props": {
+        "items": [
+          {
+            "systemItem": "trash"
+          },
+          {
+            "systemItem": "flexibleSpace"
+          },
+          {
+            "systemItem": "action"
+          },
+          {
+            "systemItem": "flexibleSpace"
+          },
+          {
+            "systemItem": "compose"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tab-bar",
+      "kind": "tabBar",
+      "width": "screen",
+      "props": {
+        "items": [
+          {
+            "title": "Home",
+            "image": "house.fill"
+          },
+          {
+            "title": "Search",
+            "image": "magnifyingglass"
+          },
+          {
+            "title": "Library",
+            "image": "folder.fill",
+            "badge": "3"
+          },
+          {
+            "title": "Settings",
+            "image": "gear"
+          }
+        ],
+        "selected": 0
+      }
+    },
+    {
+      "id": "tab-bar-controller",
+      "kind": "tabBarController",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "tabs": [
+          {
+            "title": "Home",
+            "image": "house"
+          },
+          {
+            "title": "Search",
+            "image": "magnifyingglass"
+          },
+          {
+            "title": "Library",
+            "image": "folder"
+          }
+        ],
+        "mode": "automatic"
+      }
+    },
+    {
+      "id": "tab-bar-controller-sidebar",
+      "kind": "tabBarController",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "tabs": [
+          {
+            "title": "Home",
+            "image": "house"
+          },
+          {
+            "title": "Search",
+            "image": "magnifyingglass"
+          },
+          {
+            "title": "Library",
+            "image": "folder"
+          }
+        ],
+        "mode": "tabSidebar",
+        "sidebarVisible": true
+      }
+    },
+    {
+      "id": "split-view-double",
+      "kind": "splitView",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "style": "doubleColumn"
+      }
+    },
+    {
+      "id": "split-view-triple",
+      "kind": "splitView",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "style": "tripleColumn"
+      }
+    },
+    {
+      "id": "alert-two-actions",
+      "kind": "alert",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "title": "Title",
+        "message": "A message should be a short, complete sentence.",
+        "actions": [
+          {
+            "title": "Cancel",
+            "style": "cancel"
+          },
+          {
+            "title": "OK",
+            "style": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alert-three-actions",
+      "kind": "alert",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "title": "Title",
+        "message": "Message",
+        "actions": [
+          {
+            "title": "Option",
+            "style": "default"
+          },
+          {
+            "title": "Delete",
+            "style": "destructive"
+          },
+          {
+            "title": "Cancel",
+            "style": "cancel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "action-sheet",
+      "kind": "actionSheet",
+      "width": "screen",
+      "height": "screen",
+      "idioms": [
+        "phone"
+      ],
+      "props": {
+        "title": "Title",
+        "message": "Message",
+        "actions": [
+          {
+            "title": "Action",
+            "style": "default"
+          },
+          {
+            "title": "Delete",
+            "style": "destructive"
+          },
+          {
+            "title": "Cancel",
+            "style": "cancel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sheet-medium",
+      "kind": "sheet",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "detent": "medium",
+        "grabber": true
+      }
+    },
+    {
+      "id": "menu",
+      "kind": "menu",
+      "width": "screen",
+      "height": "screen",
+      "props": {
+        "items": [
+          {
+            "title": "Copy",
+            "image": "doc.on.doc"
+          },
+          {
+            "title": "Share",
+            "image": "square.and.arrow.up"
+          },
+          {
+            "title": "Delete",
+            "image": "trash",
+            "destructive": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "content-unavailable",
+      "kind": "contentUnavailable",
+      "width": 390,
+      "height": 400,
+      "props": {
+        "image": "star",
+        "text": "No Favorites",
+        "secondaryText": "Items you favorite appear here.",
+        "buttonTitle": "Browse"
+      }
+    },
+    {
+      "id": "list-width-320",
+      "kind": "list",
+      "width": 320,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-375",
+      "kind": "list",
+      "width": 375,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-414",
+      "kind": "list",
+      "width": 414,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-500",
+      "kind": "list",
+      "width": 500,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-600",
+      "kind": "list",
+      "width": 600,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-700",
+      "kind": "list",
+      "width": 700,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-834",
+      "kind": "list",
+      "width": 834,
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-width-screen",
+      "kind": "list",
+      "width": "screen",
+      "height": 200,
+      "props": {
+        "appearance": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "cells": [
+              {
+                "config": "cell",
+                "text": "Title",
+                "accessories": [
+                  "disclosureIndicator"
+                ]
+              },
+              {
+                "config": "valueCell",
+                "text": "Title",
+                "secondaryText": "Value"
+              }
+            ]
+          }
+        ]
+      }
+    }
   ],
   "colorVariants": [
-    { "name": "light", "style": "light", "contrast": "normal", "level": "base" },
-    { "name": "dark", "style": "dark", "contrast": "normal", "level": "base" },
-    { "name": "lightHighContrast", "style": "light", "contrast": "high", "level": "base" },
-    { "name": "darkHighContrast", "style": "dark", "contrast": "high", "level": "base" },
-    { "name": "lightElevated", "style": "light", "contrast": "normal", "level": "elevated" },
-    { "name": "darkElevated", "style": "dark", "contrast": "normal", "level": "elevated" },
-    { "name": "lightElevatedHighContrast", "style": "light", "contrast": "high", "level": "elevated" },
-    { "name": "darkElevatedHighContrast", "style": "dark", "contrast": "high", "level": "elevated" }
+    {
+      "name": "light",
+      "style": "light",
+      "contrast": "normal",
+      "level": "base"
+    },
+    {
+      "name": "dark",
+      "style": "dark",
+      "contrast": "normal",
+      "level": "base"
+    },
+    {
+      "name": "lightHighContrast",
+      "style": "light",
+      "contrast": "high",
+      "level": "base"
+    },
+    {
+      "name": "darkHighContrast",
+      "style": "dark",
+      "contrast": "high",
+      "level": "base"
+    },
+    {
+      "name": "lightElevated",
+      "style": "light",
+      "contrast": "normal",
+      "level": "elevated"
+    },
+    {
+      "name": "darkElevated",
+      "style": "dark",
+      "contrast": "normal",
+      "level": "elevated"
+    },
+    {
+      "name": "lightElevatedHighContrast",
+      "style": "light",
+      "contrast": "high",
+      "level": "elevated"
+    },
+    {
+      "name": "darkElevatedHighContrast",
+      "style": "dark",
+      "contrast": "high",
+      "level": "elevated"
+    }
   ],
-  "symbols": ["chevron.forward", "chevron.backward", "chevron.down", "chevron.up", "chevron.up.chevron.down", "checkmark", "xmark", "xmark.circle.fill", "magnifyingglass", "plus", "minus", "plus.circle", "plus.circle.fill", "minus.circle.fill", "line.3.horizontal", "info.circle", "ellipsis", "ellipsis.circle", "sidebar.left", "mic.fill", "circle", "checkmark.circle.fill", "house", "house.fill", "star", "star.fill", "gear", "gearshape", "folder", "folder.fill", "person", "person.fill", "person.crop.circle", "trash", "heart", "heart.fill", "bell", "bell.fill", "square.and.arrow.up", "square.and.pencil", "clock", "photo", "calendar", "music.note", "list.bullet", "square.grid.2x2", "arrow.clockwise", "arrow.up", "arrow.down", "pencil", "doc.on.doc"],
-  "bezierCases": [[100, 44, 8], [100, 44, 10], [100, 44, 12], [100, 44, 14], [300, 50, 10], [80, 80, 20], [80, 80, 26], [100, 34, 11], [100, 34, 17], [270, 140, 14], [360, 32, 9], [360, 32, 7]]
+  "symbols": [
+    "chevron.forward",
+    "chevron.backward",
+    "chevron.down",
+    "chevron.up",
+    "chevron.up.chevron.down",
+    "checkmark",
+    "xmark",
+    "xmark.circle.fill",
+    "magnifyingglass",
+    "plus",
+    "minus",
+    "plus.circle",
+    "plus.circle.fill",
+    "minus.circle.fill",
+    "line.3.horizontal",
+    "info.circle",
+    "ellipsis",
+    "ellipsis.circle",
+    "sidebar.left",
+    "mic.fill",
+    "circle",
+    "checkmark.circle.fill",
+    "house",
+    "house.fill",
+    "star",
+    "star.fill",
+    "gear",
+    "gearshape",
+    "folder",
+    "folder.fill",
+    "person",
+    "person.fill",
+    "person.crop.circle",
+    "trash",
+    "heart",
+    "heart.fill",
+    "bell",
+    "bell.fill",
+    "square.and.arrow.up",
+    "square.and.pencil",
+    "clock",
+    "photo",
+    "calendar",
+    "music.note",
+    "list.bullet",
+    "square.grid.2x2",
+    "arrow.clockwise",
+    "arrow.up",
+    "arrow.down",
+    "pencil",
+    "doc.on.doc"
+  ],
+  "bezierCases": [
+    [
+      100,
+      44,
+      8
+    ],
+    [
+      100,
+      44,
+      10
+    ],
+    [
+      100,
+      44,
+      12
+    ],
+    [
+      100,
+      44,
+      14
+    ],
+    [
+      300,
+      50,
+      10
+    ],
+    [
+      80,
+      80,
+      20
+    ],
+    [
+      80,
+      80,
+      26
+    ],
+    [
+      100,
+      34,
+      11
+    ],
+    [
+      100,
+      34,
+      17
+    ],
+    [
+      270,
+      140,
+      14
+    ],
+    [
+      360,
+      32,
+      9
+    ],
+    [
+      360,
+      32,
+      7
+    ]
+  ]
 }

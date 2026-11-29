@@ -20,7 +20,18 @@ export const blurEffectStyles = [
 export type UIBlurEffectStyle = (typeof blurEffectStyles)[number];
 
 export interface MaterialOverlay { color: string; blendMode: string }
-export interface MaterialRecipe { blurRadius: number; saturation: number; overlays: MaterialOverlay[]; source: string }
+export interface MaterialRecipe {
+  blurRadius: number;
+  saturation: number;
+  /** colorBrightness.inputAmount (additive) */
+  brightness?: number;
+  /** luminanceCurveMap.inputValues — curve knots at luminance 0, ⅓, ⅔, 1 */
+  luminanceCurve?: number[];
+  /** luminanceCurveMap.inputAmount — blend of the curve with the identity */
+  luminanceAmount?: number;
+  overlays: MaterialOverlay[];
+  source: string;
+}
 interface MaterialPair { light: MaterialRecipe; dark: MaterialRecipe }
 
 const r = (blurRadius: number, saturation: number, ...overlays: [string, string?][]): MaterialRecipe => ({
@@ -58,12 +69,52 @@ export function materialRecipe(style: UIBlurEffectStyle, dark: boolean): Materia
   return (g?.[variant] as MaterialRecipe | undefined) ?? pairFor(style)[variant];
 }
 
+/**
+ * CSS for a material. UIKit's chain is luminanceCurveMap → colorSaturate → colorBrightness →
+ * gaussianBlur. The luminance remap is fitted (least squares over L ∈ [0, 1]) to an affine
+ * map L′ = a·L + b, realised as contrast(c)·brightness(k) with k·c = a, k·(½ − ½c) = b; the
+ * chroma that contrast/brightness scale away is restored by saturate(S / (c·k)), since
+ * luminanceCurveMap preserves chroma. CSS blur σ = inputRadius × BLUR_SIGMA_PER_RADIUS
+ * (EST — calibrated by the pixel harness).
+ */
+export const BLUR_SIGMA_PER_RADIUS = 1;
+
+export function fitLuminanceCurve(curve: number[], amount: number, add = 0): { a: number; b: number } {
+  if (curve.length < 2) return { a: 1, b: add };
+  const knots = curve.map((v, i) => [i / (curve.length - 1), v] as const);
+  const f = (L: number) => {
+    for (let i = 1; i < knots.length; i++) if (L <= knots[i][0]) {
+      const [x0, y0] = knots[i - 1]; const [x1, y1] = knots[i];
+      return y0 + ((y1 - y0) * (L - x0)) / (x1 - x0);
+    }
+    return knots[knots.length - 1][1];
+  };
+  const n = 64; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i <= n; i++) {
+    const L = i / n;
+    const y = (1 - amount) * L + amount * f(L) + add;
+    sx += L; sy += y; sxx += L * L; sxy += L * y;
+  }
+  const N = n + 1;
+  const a = (N * sxy - sx * sy) / (N * sxx - sx * sx);
+  return { a, b: (sy - a * sx) / N };
+}
+
 export function materialCSS(style: UIBlurEffectStyle, dark: boolean): { backdrop: string; background: string } {
   const m = materialRecipe(style, dark);
+  const parts = [`blur(${Math.round(m.blurRadius * BLUR_SIGMA_PER_RADIUS * 10) / 10}px)`];
+  if (m.luminanceCurve && m.luminanceCurve.length >= 2) {
+    const { a, b } = fitLuminanceCurve(m.luminanceCurve, m.luminanceAmount ?? 1, m.brightness ?? 0);
+    const k = Math.max(0.01, 2 * b + a);
+    const c = Math.max(0.01, a / k);
+    const sat = Math.min(12, m.saturation / (c * k));
+    const f = (x: number) => Math.round(x * 1000) / 1000;
+    parts.push(`contrast(${f(c)})`, `brightness(${f(k)})`, `saturate(${f(sat)})`);
+  } else {
+    parts.push(`saturate(${m.saturation})`);
+    if (m.brightness) parts.push(`brightness(${1 + m.brightness})`);
+  }
   const normal = m.overlays.filter((o) => o.blendMode === 'normal').map((o) => o.color);
-  // Stack normal-blend overlays as layered gradients (CSS paints the first on top).
-  const background = normal.length
-    ? normal.reverse().map((c) => `linear-gradient(${c}, ${c})`).join(', ')
-    : 'transparent';
-  return { backdrop: `blur(${m.blurRadius}px) saturate(${m.saturation})`, background };
+  const background = normal.length ? normal.reverse().map((c) => `linear-gradient(${c}, ${c})`).join(', ') : 'transparent';
+  return { backdrop: parts.join(' '), background };
 }

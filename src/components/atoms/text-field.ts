@@ -106,7 +106,7 @@ export class UITextField extends UIControl {
   protected renderBorder() {
     switch (this.borderStyle) {
       case 'roundedRect':
-        return html`<ui-shape part="border" radius=${5} curve="circular" fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray4)" stroke-width="0.5"></ui-shape>`;
+        return html`<ui-shape part="border" .radius=${5} curve="continuous" fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray4)" stroke-width="0.5"></ui-shape>`;
       case 'line': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-label)" stroke-width="1"></ui-shape>`;
       case 'bezel': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray)" stroke-width="1"></ui-shape>`;
       default: return nothing;

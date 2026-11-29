@@ -90,6 +90,9 @@ export const provisionalTracking: Record<number, number> = {
   68: 0.2, 69: 0.21, 70: 0.21, 72: 0.2, 76: 0.19, 80: 0.18, 88: 0.16, 96: 0.14,
 };
 
+/** UILabel sizes itself to the font's lineHeight rounded up to whole device pixels. */
+export const pixelCeil = (v: number, scale: number) => Math.ceil(v * scale - 1e-6) / scale;
+
 export interface FontMetrics {
   pointSize: number;
   weight: UIFontWeightName;
@@ -130,8 +133,10 @@ export function preferredFontMetrics(style: UIFontTextStyle, category: UIContent
     tracking: trackingFor(size),
     source: 'HIG17 (provisional)',
   };
-  const g = gen.styles?.[category]?.[style];
-  return g ? { ...base, ...g, weight: emphasized ? weight : (g.weight ?? weight) } : base;
+  const g = gen.styles?.[category]?.[style] as (Partial<FontMetrics> & { emphasizedWeight?: UIFontWeightName }) | undefined;
+  if (!g) return base;
+  const w = emphasized ? (g.emphasizedWeight ?? weight) : (g.weight ?? weight);
+  return { ...base, ...g, weight: w, tracking: trackingFor(g.pointSize ?? size), source: g.source ?? base.source };
 }
 
 /** UIFont.systemFont(ofSize:weight:) metrics. */

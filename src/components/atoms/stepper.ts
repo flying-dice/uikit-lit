@@ -7,6 +7,7 @@ import { html, css, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
 import '../../foundation/shape.js';
+import { metric } from '../../tokens/metrics.js';
 import './image-view.js';
 
 export class UIStepper extends UIControl {
@@ -37,7 +38,7 @@ export class UIStepper extends UIControl {
     button { all: unset; flex: 1; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
     button[disabled] { opacity: 0.3; }
     .hl { position: absolute; inset: 0; background: var(--ui-color-tertiary-system-fill); }
-    .divider { width: 1px; align-self: center; height: var(--ui-m-stepper-divider-height); background: var(--ui-color-opaque-separator); position: relative; z-index: 1; }
+    .divider { width: 1px; align-self: center; height: 16px; background: var(--ui-color-opaque-separator); position: relative; z-index: 1; }
   `];
 
   private step(dir: 1 | -1) {
@@ -70,7 +71,7 @@ export class UIStepper extends UIControl {
     const atMin = !this.wraps && this.value <= this.minimumValue;
     const atMax = !this.wraps && this.value >= this.maximumValue;
     const glyph = (name: string) => html`<ui-image-view image=${name} point-size="17" symbol-weight="medium" tint-color="label"></ui-image-view>`;
-    return html`<ui-shape part="background" radius="8" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
+    return html`<ui-shape part="background" .radius=${metric('stepperCornerRadius', this.traitCollection.metricIdiom)} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
       <button part="decrement" aria-label="Decrement" ?disabled=${atMin || !this.effectivelyEnabled} @pointerdown=${() => this.press('minus')}>
         ${this.pressedSide === 'minus' ? html`<ui-shape radius="8" corners="9" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>` : null}${glyph('minus')}</button>
       <span class="divider"></span>

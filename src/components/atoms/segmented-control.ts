@@ -13,6 +13,7 @@ import { define } from '../../foundation/view.js';
 import { cssColor } from '../../foundation/color.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { sysFont } from '../shared.js';
+import { metric } from '../../tokens/metrics.js';
 import '../../foundation/shape.js';
 import './image-view.js';
 
@@ -36,6 +37,8 @@ export class UISegmentedControl extends UIControl {
   pressedIndex = -1;
 
   get numberOfSegments() { return this.items.length; }
+  /** probe: UISegmentedControl.layer.cornerRadius (continuous) */
+  get cornerRadiusMetric() { return metric('segmentedControlCornerRadius', this.traitCollection.metricIdiom); }
   protected override get handlesOwnTracking() { return true; }
 
   static override styles = [UIControl.baseStyles, css`
@@ -92,9 +95,9 @@ export class UISegmentedControl extends UIControl {
     const t = transitionCSS('segmentSelection', 'inset-inline-start, width, transform');
     const thumb = sel >= 0 && n > 0 && !this.apportionsSegmentWidthsByContent
       ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc((100% - 2 * var(--ui-m-segmented-control-inset)) / ${n});inset-inline-start:calc(var(--ui-m-segmented-control-inset) + (100% - 2 * var(--ui-m-segmented-control-inset)) * ${sel / n});transition:${t}">
-          <ui-shape radius="7" fill=${thumbFill} stroke="rgba(0,0,0,0.04)" stroke-width="0.5"></ui-shape></div>`
+          <ui-shape .radius=${this.cornerRadiusMetric - 2} fill=${thumbFill} stroke="rgba(0,0,0,0.04)" stroke-width="0.5"></ui-shape></div>`
       : nothing;
-    return html`<ui-shape part="background" radius="9" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
+    return html`<ui-shape part="background" .radius=${this.cornerRadiusMetric} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
       <div class="track">${thumb}${this.items.map((item, i) => {
         const selected = i === sel;
         const hideDivider = i === 0 || i === sel || i - 1 === sel;

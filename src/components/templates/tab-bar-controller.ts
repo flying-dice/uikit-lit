@@ -110,7 +110,7 @@ export class UITabBarController extends UIView {
       border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px); }
     .sidebar ui-collection-view { height: 100%; background: transparent !important; }
     .sidebar .top { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; padding-inline: 16px; }
-    ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-safe-area-top, 0px) + (var(--ui-m-navigation-bar-height) - var(--ui-m-floating-tab-bar-platter-height)) / 2); }
+    ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-safe-area-top, 0px) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
   `];
 

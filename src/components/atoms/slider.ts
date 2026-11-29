@@ -43,9 +43,9 @@ export class UISlider extends UIControl {
   static override styles = [UIControl.baseStyles, css`
     :host { display: flex; align-items: center; gap: 12px; height: var(--ui-m-slider-height); min-width: 60px; touch-action: none; outline: none; }
     .track-area { position: relative; flex: 1; height: 100%; }
-    .track { position: absolute; left: 0; right: 0; top: 50%; height: var(--ui-m-slider-track-height); transform: translateY(-50%); border-radius: 999px; overflow: hidden; }
+    .track { position: absolute; left: 3px; right: 3px; top: 50%; height: var(--ui-m-slider-track-height); transform: translateY(-50%); border-radius: 999px; overflow: hidden; }
     .min { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; }
-    .thumb { position: absolute; top: 50%; width: var(--ui-m-slider-thumb-size); height: var(--ui-m-slider-thumb-size); border-radius: 50%;
+    .thumb { position: absolute; top: 50%; width: calc(var(--ui-m-slider-thumb-size) - 4px); height: calc(var(--ui-m-slider-thumb-size) - 4px); border-radius: 50%;
       transform: translate(-50%, -50%); box-shadow: 0 0.5px 4px rgba(0,0,0,0.12), 0 6px 13px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04); }
     :host([dir=rtl]) .thumb, :host(:dir(rtl)) .thumb { transform: translate(50%, -50%); }
     :host([disabled]) { opacity: 0.5; }
@@ -66,7 +66,7 @@ export class UISlider extends UIControl {
     if (!this.effectivelyEnabled) return;
     const area = this.renderRoot.querySelector('.track-area') as HTMLElement;
     const rect = area.getBoundingClientRect();
-    const thumbSize = 28;
+    const thumbSize = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-slider-thumb-size')) || 31;
     const rtl = getComputedStyle(this).direction === 'rtl';
     const setFrom = (x: number) => {
       let f = (x - rect.left - thumbSize / 2) / (rect.width - thumbSize);
@@ -100,11 +100,12 @@ export class UISlider extends UIControl {
   protected override render() {
     const f = this.fraction;
     const thumbPos = `calc(var(--ui-m-slider-thumb-size) / 2 + (100% - var(--ui-m-slider-thumb-size)) * ${f})`;
+    const minWidth = `calc(${thumbPos} - 3px)`;
     return html`
       ${this.minimumValueImage ? html`<ui-image-view .image=${this.minimumValueImage} tint-color="secondaryLabel"></ui-image-view>` : nothing}
       <div class="track-area">
         <div class="track" part="track" style="background:${cssColor(this.maximumTrackTintColor, 'var(--ui-color-system-fill)')}">
-          <div class="min" part="minimum-track" style="width:${thumbPos};background:${cssColor(this.minimumTrackTintColor, 'var(--ui-tint)')}"></div>
+          <div class="min" part="minimum-track" style="width:${minWidth};background:${cssColor(this.minimumTrackTintColor, 'var(--ui-tint)')}"></div>
         </div>
         <div class="thumb" part="thumb" style="inset-inline-start:${thumbPos};background:${cssColor(this.thumbTintColor, '#FFFFFF')}"></div>
       </div>

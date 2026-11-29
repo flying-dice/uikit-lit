@@ -6,7 +6,7 @@
  *   --ui-hairline           1 physical pixel
  */
 import { colors, colorNames, colorVar, resolveColorSpec } from '../tokens/colors.js';
-import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar } from '../tokens/typography.js';
+import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar, pixelCeil } from '../tokens/typography.js';
 import { metricNames, metricVar, metricsFor } from '../tokens/metrics.js';
 import type { UITraitCollection } from './trait-collection.js';
 
@@ -22,10 +22,11 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
     const m = preferredFontMetrics(s, tc.preferredContentSizeCategory, bold);
     const e = preferredFontMetrics(s, tc.preferredContentSizeCategory, true);
     const v = textStyleVar(s);
-    out[`--ui-font-${v}`] = `${cssWeight[m.weight]} ${m.pointSize}px/${r(m.lineHeight)}px ${SYSTEM_FONT_STACK}`;
-    out[`--ui-font-${v}-emphasized`] = `${cssWeight[e.weight]} ${e.pointSize}px/${r(e.lineHeight)}px ${SYSTEM_FONT_STACK}`;
+    const lh = pixelCeil(m.lineHeight, tc.displayScale);
+    out[`--ui-font-${v}`] = `${cssWeight[m.weight]} ${m.pointSize}px/${r(lh)}px ${SYSTEM_FONT_STACK}`;
+    out[`--ui-font-${v}-emphasized`] = `${cssWeight[e.weight]} ${e.pointSize}px/${r(pixelCeil(e.lineHeight, tc.displayScale))}px ${SYSTEM_FONT_STACK}`;
     out[`--ui-font-size-${v}`] = `${m.pointSize}px`;
-    out[`--ui-line-height-${v}`] = `${r(m.lineHeight)}px`;
+    out[`--ui-line-height-${v}`] = `${r(lh)}px`;
     out[`--ui-tracking-${v}`] = `${r(m.tracking)}px`;
   }
   const metrics = metricsFor(tc.metricIdiom);

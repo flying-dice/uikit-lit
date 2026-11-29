@@ -1,3 +1,4 @@
+export * from './view.js';
 export * from './label.js';
 export * from './image-view.js';
 export * from './visual-effect-view.js';

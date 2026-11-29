@@ -94,16 +94,17 @@ export class UIListSection extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: block; }
     .cells { position: relative; }
-    :host([appearance=insetGrouped]) .cells { margin-inline: var(--ui-m-layout-margin-horizontal); }
+    :host([appearance=insetGrouped]) .cells { margin-inline: var(--ui-m-list-inset-grouped-inset); }
     :host([appearance=grouped]) .cells::before, :host([appearance=grouped]) .cells::after {
       content: ''; position: absolute; left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); z-index: 1; }
     :host([appearance=grouped]) .cells::before { top: 0; }
     :host([appearance=grouped]) .cells::after { bottom: 0; }
-    .header, .footer { padding-inline: var(--ui-m-layout-margin-horizontal); }
-    :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--ui-m-layout-margin-horizontal) * 2); }
-    :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--ui-m-layout-margin-horizontal) + 4px); }
+    .header, .footer { padding-inline: var(--ui-m-list-inset-grouped-inset); }
+    :host([appearance=insetGrouped]) .header, :host([appearance=insetGrouped]) .footer { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) * 2); }
+    :host([appearance=insetGrouped]) .header.prominent { padding-inline: calc(var(--ui-m-list-inset-grouped-inset) + var(--ui-m-list-prominent-header-leading)); }
     :host([appearance=plain]) .header { position: sticky; top: 0; z-index: 2; background: var(--ui-color-system-background); }
-    :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
+    :host([appearance=plain]:first-of-type) { padding-top: var(--ui-m-list-plain-header-top-padding); }
+    :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
     :host(:not([expanded])) .cells { display: none; }

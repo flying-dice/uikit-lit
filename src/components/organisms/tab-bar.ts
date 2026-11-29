@@ -72,14 +72,16 @@ export class UITabBar extends UIView {
     .items { display: flex; height: var(--ui-m-tab-bar-height); justify-content: center; }
     :host([inline]) .items { height: var(--ui-m-tab-bar-compact-height); }
     :host([idiom=pad]) .items { height: var(--ui-m-tab-bar-height); }
+    /* probe: image view minY 4.67, label minY 35.33 (phone, stacked) */
     .item { all: unset; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: var(--ui-m-tab-bar-item-image-top);
-      gap: 2px; cursor: default; position: relative; }
+      cursor: default; position: relative; }
+    :host(:not([inline])) .title { position: absolute; top: var(--ui-m-tab-bar-item-title-top); left: 0; right: 0; text-align: center; }
     :host([inline]) .item { flex-direction: row; justify-content: center; padding-top: 0; gap: 6px; align-items: center; }
     .title { ${sysFont(10, 'medium')}; white-space: nowrap; }
     :host([inline]) .title { ${sysFont(13, 'medium')}; }
-    .img { position: relative; display: flex; height: 26px; align-items: center; justify-content: center; }
+    .img { position: relative; display: flex; height: 28px; align-items: center; justify-content: center; }
     :host([inline]) .img { height: auto; }
-    .badge { position: absolute; top: -2px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
+    .badge { position: absolute; top: calc(3px - var(--ui-m-tab-bar-item-image-top)); inset-inline-start: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
       ${sysFont(13)}; line-height: 18px; text-align: center; }
     .item[disabled] { opacity: 0.4; }
   `];
@@ -139,10 +141,11 @@ export class UIFloatingTabBar extends UIView {
     .platter, .sidebar { pointer-events: auto; position: relative; display: flex; align-items: center; height: var(--ui-m-floating-tab-bar-platter-height); }
     .platter { padding: 0 var(--ui-m-floating-tab-bar-platter-padding); gap: 0; }
     .sidebar { all: unset; pointer-events: auto; position: relative; width: var(--ui-m-floating-tab-bar-sidebar-button-size); height: var(--ui-m-floating-tab-bar-sidebar-button-size); display: flex; align-items: center; justify-content: center; }
+    /* probe: 17 pt items — selected semibold in tint, others medium in label; selection pill = systemBackground + shadow 0 2 16 @ 8% */
     .tab { all: unset; position: relative; height: var(--ui-m-floating-tab-bar-item-height); padding: 0 var(--ui-m-floating-tab-bar-item-padding-h); display: flex; align-items: center; gap: 6px;
-      ${sysFont(15, 'semibold')}; color: var(--ui-color-label); cursor: default; white-space: nowrap; }
-    .tab.selected { color: var(--ui-tint); }
-    .sel { filter: drop-shadow(0 1px 3px rgba(0,0,0,0.12)); }
+      ${sysFont(17, 'medium')}; color: var(--ui-color-label); cursor: default; white-space: nowrap; }
+    .tab.selected { color: var(--ui-tint); ${sysFont(17, 'semibold')}; }
+    .sel { filter: drop-shadow(0 var(--ui-m-floating-tab-bar-selection-shadow-offset-y) calc(var(--ui-m-floating-tab-bar-selection-shadow-radius) / 2) rgba(0,0,0,var(--ui-m-floating-tab-bar-selection-shadow-opacity-n, 0.08))); }
     .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ui-color-system-red); color: #fff; ${sysFont(13)}; line-height: 18px; text-align: center; }
   `];
 
@@ -150,7 +153,8 @@ export class UIFloatingTabBar extends UIView {
 
   protected override render() {
     const m = materialCSS('systemThinMaterial', this.traitCollection.isDark);
-    const platterFill = 'var(--ui-color-tertiary-system-fill)';
+    // probe: platter = material backdrop + rgba(0,0,64,0.06) overlay (light)
+    const platterFill = this.traitCollection.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,64,0.059)';
     const selFill = this.traitCollection.isDark ? 'var(--ui-color-system-gray3)' : 'var(--ui-color-system-background)';
     return html`
       ${this.showsSidebarButton ? html`<button class="sidebar" part="sidebar-button" aria-label="Show Sidebar"
@@ -158,7 +162,7 @@ export class UIFloatingTabBar extends UIView {
           <ui-shape radius="capsule" fill=${platterFill} style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop}"></ui-shape>
           <ui-image-view image="sidebar.left" point-size="17" symbol-weight="medium"></ui-image-view></button>` : nothing}
       <div class="platter" part="platter" role="tablist">
-        <ui-shape radius="capsule" fill=${platterFill}></ui-shape>
+        <ui-shape radius="capsule" fill=${platterFill} style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};border-radius:999px"></ui-shape>
         ${this.tabs.map((t) => {
           const selected = t.identifier === this.selectedIdentifier;
           return html`<button class="tab ${selected ? 'selected' : ''}" role="tab" aria-selected=${selected}

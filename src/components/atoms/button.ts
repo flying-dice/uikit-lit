@@ -192,7 +192,8 @@ export class UIButton extends UIControl {
       insetV: metric(`button${k}InsetV` as never, idiom),
       insetH: metric(`button${k}InsetH` as never, idiom),
       radius: metric(`button${k}CornerRadius` as never, idiom),
-      font: ({ mini: 'footnote', small: 'subheadline', medium: 'body', large: 'body' } as const)[size],
+      // probe: mini & small titles are 15 pt (subheadline), medium & large 17 pt (body)
+      font: ({ mini: 'subheadline', small: 'subheadline', medium: 'body', large: 'body' } as const)[size],
       subtitleFont: ({ mini: 'caption2', small: 'caption2', medium: 'footnote', large: 'subheadline' } as const)[size],
     };
   }

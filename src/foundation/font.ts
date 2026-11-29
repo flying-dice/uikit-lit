@@ -69,7 +69,8 @@ export class UIFont {
 
   /** CSS `font` shorthand (static values). */
   get css(): string {
-    return `${cssWeight[this.weight]} ${this.pointSize}px/${round(this.lineHeight)}px ${stackFor(this.design)}`;
+    // UILabel heights are lineHeight rounded up to whole device pixels.
+    return `${cssWeight[this.weight]} ${this.pointSize}px/round(up, ${round(this.lineHeight)}px, calc(1px / var(--ui-display-scale, 2))) ${stackFor(this.design)}`;
   }
   /** CSS `letter-spacing` honoring --ui-tracking-scale. */
   get cssLetterSpacing(): string {

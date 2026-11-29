@@ -20,11 +20,11 @@ export class UISearchTextField extends UITextField {
   static override styles = [UITextField.styles, css`
     :host { height: var(--ui-m-search-field-height); padding-inline: var(--ui-m-search-field-icon-leading) 8px; }
     .glass { display: flex; align-items: center; margin-inline-end: var(--ui-m-search-field-icon-text-spacing); }
-    input::placeholder { color: var(--ui-color-secondary-label); }
+    /* probe: UISearchBarTextFieldLabel color = placeholderText */
   `];
 
   protected override renderBorder() {
-    return html`<ui-shape part="background" radius="10" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>`;
+    return html`<ui-shape part="background" .radius=${10} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>`;
   }
 
   protected override renderLeading() {

@@ -40,19 +40,22 @@ const T = (font: string, color: string, transform: UIListContentTextTransform = 
 
 export const listContentDefaults: Record<Exclude<UIListContentConfigurationName, 'header' | 'footer'>, ConfigDefaults> = {
   cell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
-  subtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  // probe: secondary text caption1 in label color, no vertical padding between text and secondary text
+  subtitleCell: { text: T('body', 'label'), secondary: T('caption1', 'label'), imageTint: 'tint', sideBySide: false, margins: [4.5, 4.5], source: 'probe iOS 18.6' },
   valueCell: { text: T('body', 'label'), secondary: T('body', 'secondaryLabel'), imageTint: 'tint', sideBySide: true, margins: [11, 11], source: 'EST' },
-  sidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  sidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'probe iOS 18.6' },
   sidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
   accompaniedSidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
   accompaniedSidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
-  plainHeader: { text: T('headline', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'EST' },
+  // probe: 15 pt semibold secondaryLabel, 26 pt tall
+  plainHeader: { text: T('subheadline.emphasized', 'secondaryLabel'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'probe iOS 18.6' },
   plainFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'EST' },
-  groupedHeader: { text: T('footnote', 'secondaryLabel', 'uppercase'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [17, 6], source: 'EST' },
-  groupedFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [6, 17], source: 'EST' },
-  prominentInsetGroupedHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [21, 10], source: 'EST' },
+  groupedHeader: { text: T('footnote', 'secondaryLabel', 'uppercase'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [17, 6], source: 'probe iOS 18.6' },
+  groupedFooter: { text: T('footnote', 'secondaryLabel'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'secondaryLabel', sideBySide: false, margins: [6, 12], source: 'probe iOS 18.6' },
+  prominentInsetGroupedHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 11], source: 'probe iOS 18.6' },
   extraProminentInsetGroupedHeader: { text: T('title2.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [21, 10], source: 'EST' },
-  sidebarHeader: { text: T('title3.emphasized', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
+  // probe: 17 pt medium secondaryLabel, 44 pt row
+  sidebarHeader: { text: T('system:17:medium', 'secondaryLabel'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11.75, 11.75], source: 'probe iOS 18.6' },
 };
 
 export class UIListContentView extends UIView {
@@ -122,28 +125,33 @@ export class UIListContentView extends UIView {
   protected override render() {
     const d = this.defaults;
     const sel = this.selectedForeground;
-    const textColor = sel ? '#FFFFFF' : cssColor(this.textColor ?? d.text.color);
-    const secColor = sel ? 'rgba(255,255,255,0.75)' : cssColor(this.secondaryTextColor ?? d.secondary.color);
+    // probe (iPadOS 18 sidebar, unfocused selection): label at 80% alpha, medium weight
+    const selColor = 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)';
+    const textColor = sel ? selColor : cssColor(this.textColor ?? d.text.color);
+    const secColor = sel ? selColor : cssColor(this.secondaryTextColor ?? d.secondary.color);
     const transform = this.textTransform ?? d.text.transform;
     const lines = this.numberOfLines ?? d.text.numberOfLines;
     const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
-    const imgPad = this.imageToTextPadding ?? (this.configuration.startsWith('sidebar') || this.configuration.startsWith('accompanied') ? 12 : 16);
-    const reserved = this.imageReservedWidth ?? (this.configuration.includes('idebar') ? 26 : 0);
-    const vPad = this.textToSecondaryTextVerticalPadding ?? 3;
+    // probe: image slot is 24 pt with the glyph centred; text follows 16 pt later (12 pt in sidebars)
+    const sidebarish = this.configuration.startsWith('sidebar') || this.configuration.startsWith('accompanied');
+    const imgPad = this.imageToTextPadding ?? (sidebarish ? 12 : 16);
+    const reserved = this.imageReservedWidth ?? 24;
+    const vPad = this.textToSecondaryTextVerticalPadding ?? 0;
     const hPad = this.textToSecondaryTextHorizontalPadding ?? 8;
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
     this.style.paddingBlock = `${mt}px ${mb}px`;
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
+    const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
-    const imgTint = sel ? '#FFFFFF' : cssColor(this.imageTintColor ?? d.imageTint);
-    const image = this.image ? html`<span class="image" part="image" style="margin-inline-end:${imgPad}px;${reserved ? `min-width:${reserved}px;` : ''}">
+    const imgTint = sel ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
+    const image = this.image ? html`<span class="image" part="image" style="margin-inline-end:${imgPad}px;width:${reserved}px;">
         ${/^(https?:|data:|\/|\.)/.test(this.image)
           ? html`<img src=${this.image} alt="" style="width:${this.imageMaximumSize ?? 29}px;height:${this.imageMaximumSize ?? 29}px;border-radius:${this.imageCornerRadius}px" />`
           : html`<ui-image-view .image=${this.image} text-style=${this.configuration.includes('idebar') ? 'body' : 'body'} tint-color=${imgTint}></ui-image-view>`}
       </span>` : nothing;
     const hasSecondary = !!this.secondaryText;
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(this.textFont ?? d.text.font)};color:${textColor};text-transform:${textTransform};${clamp}">${this.text ?? nothing}<slot></slot></span>
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};${clamp}">${this.text ?? nothing}<slot></slot></span>
       ${hasSecondary ? html`<span class="secondary" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor}">${this.secondaryText}</span>` : nothing}
     </span>`;
   }

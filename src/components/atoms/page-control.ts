@@ -38,7 +38,8 @@ export class UIPageControl extends UIControl {
     .dots { display: flex; gap: var(--ui-m-page-control-spacing); position: relative; }
     :host([vertical]) { height: auto; padding: var(--ui-m-page-control-prominent-padding-h) 0; width: var(--ui-m-page-control-height); }
     :host([vertical]) .dots { flex-direction: column; }
-    .dot { width: var(--ui-m-page-control-dot); height: var(--ui-m-page-control-dot); border-radius: 50%; transition: background-color 0.2s; }
+    .dot { width: var(--ui-m-page-control-dot); height: var(--ui-m-page-control-dot); display: flex; align-items: center; justify-content: center; }
+    .dot i { width: 70%; height: 70%; border-radius: 50%; transition: background-color 0.2s; }
   `];
 
   constructor() {
@@ -59,12 +60,13 @@ export class UIPageControl extends UIControl {
     const vertical = this.direction === 'topToBottom' || this.direction === 'bottomToTop';
     this.toggleAttribute('vertical', vertical);
     const prominent = this.backgroundStyle === 'prominent';
-    const off = cssColor(this.pageIndicatorTintColor, prominent ? 'rgba(255,255,255,0.3)' : 'var(--ui-color-tertiary-label)');
-    const on = cssColor(this.currentPageIndicatorTintColor, prominent ? '#FFFFFF' : 'var(--ui-color-label)');
+    // probe: default pageIndicatorTintColor = white 45%, currentPageIndicatorTintColor = white (both styles)
+    const off = cssColor(this.pageIndicatorTintColor, 'rgba(255,255,255,0.45)');
+    const on = cssColor(this.currentPageIndicatorTintColor, '#FFFFFF');
     const reversed = this.direction === 'rightToLeft' || this.direction === 'bottomToTop';
-    const dots = Array.from({ length: this.numberOfPages }, (_, i) => html`<span class="dot" style="background:${i === this.currentPage ? on : off}"></span>`);
+    const dots = Array.from({ length: this.numberOfPages }, (_, i) => html`<span class="dot"><i style="background:${i === this.currentPage ? on : off}"></i></span>`);
     if (reversed) dots.reverse();
-    return html`${prominent ? html`<ui-shape radius="capsule" fill="rgba(0,0,0,0.3)"></ui-shape>` : null}<div class="dots" part="indicators">${dots}</div>`;
+    return html`${prominent ? html`<ui-shape radius="capsule" fill="var(--ui-color-tertiary-system-fill)"></ui-shape>` : null}<div class="dots" part="indicators">${dots}</div>`;
   }
 }
 define('ui-page-control', UIPageControl);

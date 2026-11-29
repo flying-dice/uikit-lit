@@ -17,6 +17,7 @@ import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { styleFont, sysFont } from '../shared.js';
 import { UIPresentedView } from './presentation.js';
+import { metric } from '../../tokens/metrics.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 
 export type UIAlertActionStyle = 'default' | 'cancel' | 'destructive';
@@ -115,7 +116,7 @@ export class UIAlertController extends UIPresentedView {
     this.setAttribute('role', 'alertdialog');
     this.corners.forEach((c) => c.detach());
     this.corners = [];
-    const radius = this.preferredStyle === 'alert' ? 14 : 13;
+    const radius = this.preferredStyle === 'alert' ? metric('alertCornerRadius', this.traitCollection.metricIdiom) : metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
     this.renderRoot.querySelectorAll<HTMLElement>('.card, .group').forEach((el) => {
       const cc = new ContinuousCorners(el, radius, 'continuous');
       cc.attach();

@@ -72,7 +72,7 @@ export class UICollectionViewListCell extends UIView {
     :host { display: block; position: relative; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
     .bg { position: absolute; inset: 0; z-index: -1; transition: background-color 0.3s; }
     :host([highlighted]) .bg { transition: none; }
-    .row { display: flex; align-items: center; min-height: var(--ui-m-list-cell-min-height); padding-inline: var(--_margin) var(--_margin); gap: 0; }
+    .row { display: flex; align-items: center; min-height: var(--ui-m-list-cell-min-height); padding-inline: var(--_margin) var(--ui-m-list-inset-grouped-inset); gap: 0; }
     .content { flex: 1; min-width: 0; display: flex; align-items: center; }
     .accessory { display: flex; align-items: center; flex: none; }
     .leading .accessory { margin-inline-end: 12px; }
@@ -82,7 +82,9 @@ export class UICollectionViewListCell extends UIView {
     :host(:last-child) .separator { display: none; }
     :host([sidebar]) { padding-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
     :host([sidebar]) .bg { inset: 0 var(--ui-m-sidebar-cell-horizontal-inset); border-radius: var(--ui-m-sidebar-cell-corner-radius); }
-    :host([sidebar]) .row { min-height: var(--ui-m-sidebar-cell-min-height); padding-inline: 12px 12px; }
+    :host([sidebar]) .bg.selected { box-shadow: 0 var(--ui-m-sidebar-selection-shadow-offset-y) var(--ui-m-sidebar-selection-shadow-radius) rgba(0,0,0,var(--_sel-shadow-opacity, 0.08)); }
+    /* probe: glyph centred 22 pt in, text at 46 pt */
+    :host([sidebar]) .row { min-height: var(--ui-m-sidebar-cell-min-height); padding-inline: calc(var(--ui-m-sidebar-image-center-x) - 12px) 12px; }
     :host([sidebar]) .separator { display: none; }
     :host(:focus-visible) .bg { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: -3px; }
   `];
@@ -146,15 +148,17 @@ export class UICollectionViewListCell extends UIView {
     const leading = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'leading');
     const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing');
     const sidebarSelected = sidebar && this.isSelected && !editing;
-    const fg = sidebarSelected ? '#FFFFFF' : undefined;
+    const fg = sidebarSelected ? 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)' : undefined;
     let bg = cssColor(this.cellBackgroundColor, cellBackgroundColor(this.env.appearance));
-    if (sidebarSelected) bg = 'var(--ui-tint)';
+    // probe (iPadOS 18): an unfocused sidebar selection is a raised systemBackground pill, not a tint fill
+    if (sidebarSelected) bg = this.traitCollection.isDark ? 'var(--ui-color-tertiary-system-background)' : 'var(--ui-color-system-background)';
     else if (this.isHighlighted || (this.isSelected && !editing)) bg = behaviors.cellHighlightColor;
     const state = { selected: this.isSelected, expanded: this.isExpanded, foreground: fg };
     const indent = this.indentationLevel * this.indentationWidth;
-    const margin = `calc(var(--ui-m-layout-margin-horizontal) + ${indent}px)`;
+    // probe: list cells inset their content by the list's layout margin (same value as the inset-grouped inset)
+    const margin = `calc(var(--ui-m-list-inset-grouped-inset) + ${indent}px)`;
     const hasContent = this.text != null || this.image != null || this.secondaryText != null;
-    return html`<div class="bg" part="background" style="background:${bg}"></div>
+    return html`<div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
       <div class="row" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(a, state))}</span>
         <span class="content" part="content">${hasContent

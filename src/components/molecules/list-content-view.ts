@@ -186,10 +186,12 @@ export class UIListContentView extends UIView {
     .image.symbol { margin-block: calc(8.5px - var(--ui-m-list-cell-vertical-margin)); }
     .image img { display: block; object-fit: cover; }
     .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .texts.side { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    /* prefersSideBySideTextAndSecondaryText: side by side when both fit unbroken, else the secondary text wraps under the
+       text, leading-aligned (UIKit stacks them, as at accessibility sizes). */
+    .texts.side { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
     .text, .secondary { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
-    .texts.side .text { flex: 1 1 auto; }
+    .texts.side .text { flex: 1 0 auto; max-width: 100%; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     .attachment { display: inline-flex; vertical-align: -0.12em; }
   `];
@@ -261,7 +263,7 @@ export class UIListContentView extends UIView {
     const hasSecondary = !!this.secondaryText || !!this.secondaryAttributedText?.length;
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
-    return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
+    return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
       <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
       ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;

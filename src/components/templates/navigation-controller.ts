@@ -36,6 +36,25 @@ export class UINavigationController extends UIView {
   }
   get topViewController(): UIViewController | null { return this.viewControllers.at(-1) ?? null; }
 
+  /** UINavigationController(rootViewController:) */
+  constructor(rootViewController?: UIViewController) {
+    super();
+    if (rootViewController) this.append(rootViewController);
+  }
+
+  /**
+   * UINavigationController.navigationBar: the bar's settings shared by the stack (prefersLargeTitles). Each
+   * controller draws its own bar from them.
+   */
+  readonly navigationBar = ((nav: UINavigationController) => ({
+    get prefersLargeTitles() { return nav.prefersLargeTitles; },
+    set prefersLargeTitles(v: boolean) { nav.prefersLargeTitles = v; },
+  }))(this);
+
+  #didLoadView = false;
+  /** -[UIViewController viewDidLoad]: called once, the first time the navigation controller is connected. */
+  viewDidLoad(): void {}
+
   // ── Presentation (UIViewController.h) ──
   /** UIViewController.modalPresentationStyle */
   modalPresentationStyle: UIViewControllerPresentationStyle = 'automatic';
@@ -64,6 +83,7 @@ export class UINavigationController extends UIView {
 
   override connectedCallback() {
     super.connectedCallback();
+    if (!this.#didLoadView) { this.#didLoadView = true; this.viewDidLoad(); }
     this.mo = new MutationObserver(() => { if (!this.transitioning) this.configureChildren(); });
     this.mo.observe(this, { childList: true });
     this.addEventListener('backButtonTapped', this.onBack);

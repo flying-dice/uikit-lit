@@ -119,6 +119,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 109 | A segmented control as navigationItem.titleView on iPhone (the compact board) | The centred title was capped at half the bar, so the segments truncated ("In Pro…"), and the back button kept its full title over the control | The title gets the room between the bar's items; a back button that would overlap it drops to "Back", then to the chevron, as in UIKit |
 | 110 | UserDefaults.standard.stringArray(forKey:) (Search's recent queries) | Only array(forKey:), untyped | stringArray(forKey:) returns the array when every element is a string, as Foundation does |
 | 111 | field.selectAll(nil) when ⌘F focuses the search field (Search) | UITextField had no text selection action | selectAll(_:) selects the field's whole text |
+| 112 | collectionView.indexPath(forSupplementaryView: header) (Search updates its section headers' counts in place) | Supplementary views could be found by index path, but not the other way round | indexPathForSupplementaryView(view) returns a header or footer's section |
 
 ## Open gaps
 

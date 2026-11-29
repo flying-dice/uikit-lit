@@ -202,6 +202,15 @@ export class UICollectionView extends UIView {
   visibleSupplementaryViews(ofKind: string): HTMLElement[] {
     return this.sectionViews.map((_, section) => this.supplementaryView(ofKind, new IndexPath(section, 0))).filter((v): v is HTMLElement => !!v);
   }
+  /**
+   * indexPath(forSupplementaryView:) — `collectionView.indexPathForSupplementaryView(header)`: the section of a header
+   * or footer view (item 0), or null when the view isn't one of this collection view's supplementary views.
+   */
+  indexPathForSupplementaryView(view: HTMLElement): IndexPath | null {
+    const section = this.sectionViews.indexOf(view.parentElement as HTMLElement);
+    const slot = view.getAttribute('slot');
+    return section >= 0 && (slot === 'header' || slot === 'footer') ? new IndexPath(section, 0) : null;
+  }
   /** -[UICollectionView indexPathForCell:] */
   indexPathForCell(cell: HTMLElement): IndexPath | null {
     const id = this.dataSource?.itemForCell(cell);

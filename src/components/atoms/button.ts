@@ -77,6 +77,8 @@ export class UIButtonConfiguration {
 interface Resolved { fg: string; bg: string; stroke: string | null; strokeWidth: number }
 
 export class UIButton extends UIControl {
+  /** UIButton.Configuration */
+  static Configuration = UIButtonConfiguration;
   static override properties = {
     ...UIControl.properties,
     configuration: { converter: { fromAttribute: (v: string | null) => (v ? new UIButtonConfiguration(v as UIButtonConfigurationStyle) : null) } },

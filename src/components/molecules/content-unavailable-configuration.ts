@@ -10,6 +10,7 @@
  *   this.contentUnavailableConfiguration = config;
  */
 import type { UIAction } from '../../foundation/menu.js';
+import type { UIButtonConfigurationStyle } from '../atoms/button.js';
 
 export type UIContentUnavailableButtonStyle = 'plain' | 'filled' | 'tinted' | 'gray';
 
@@ -17,8 +18,8 @@ export class UIContentUnavailableConfiguration {
   image: string | null = null;
   text: string | null = null;
   secondaryText: string | null = null;
-  /** button: a UIButton.Configuration; set a title to show it. */
-  button: { title: string | null; style: UIContentUnavailableButtonStyle } = { title: null, style: 'filled' };
+  /** button: a UIButton.Configuration (e.g. `UIButton.Configuration.filled()` with a title); set a title to show it. */
+  button: { title: string | null; style: UIContentUnavailableButtonStyle | UIButtonConfigurationStyle } = { title: null, style: 'filled' };
   buttonProperties: { primaryAction: UIAction | null } = { primaryAction: null };
   /** Which system configuration this started from (loading shows a spinner). */
   readonly kind: 'empty' | 'loading' | 'search';

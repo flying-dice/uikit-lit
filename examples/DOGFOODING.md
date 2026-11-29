@@ -62,6 +62,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 52 | `textField.addTarget(self, action: #selector(nameChanged(_:)), for: .editingChanged)`, `removeTarget(nil, action: nil, for: .allEvents)`, `addAction(_:for:)`, `textFieldShouldReturn(_:)` | DOM events only (`@editingChanged`); no text field delegate | Target–action and `addAction(_:for:)` on every control; `UITextFieldDelegate`; `spellCheckingType` |
 | 53 | `reorderingHandlers.didReorder = { transaction in for change in transaction.difference.insertions … }` | The transaction had only the two snapshots | `NSDiffableDataSourceTransaction.difference` (a `CollectionDifference` with paired move offsets) |
 | 54 | `UIKeyCommand(input: "\r", modifierFlags: .command)` (⌘↩ saves) | `"\r"` never matched (the kit expected `Enter`) | `"\r"` is Return |
+| 55 | `var button = UIButton.Configuration.filled(); configuration.button = button` (empty states) | `UIButton.Configuration` not nested; the empty state's button took only `{ title, style }` | `UIButton.Configuration`; the empty state takes it |
 
 ## Open gaps
 

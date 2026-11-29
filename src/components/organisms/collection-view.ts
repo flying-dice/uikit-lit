@@ -461,6 +461,9 @@ export class UIListSection extends UIView {
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
+    /* A compositional (in)set-grouped list has no gap above its first section when it has no header: the Swift build's
+       first card sits at the content top (152.3 pt under a large title on iPhone 16 Pro), with 35 pt between sections. */
+    :host(:first-child) .spacer { display: none; }
     /* Header and footer views from a supplementary registration sit where the header and footer text would. */
     ::slotted([slot=header]), ::slotted([slot=footer]) { display: block; padding-inline: var(--_section-inset, var(--ui-m-list-inset-grouped-inset)); }
     :host([appearance=insetGrouped]) ::slotted([slot=header]), :host([appearance=insetGrouped]) ::slotted([slot=footer]) { padding-inline: calc(var(--_section-inset, var(--ui-m-list-inset-grouped-inset)) + var(--ui-m-list-inset-grouped-inset)); }

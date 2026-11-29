@@ -187,7 +187,6 @@ export class UIViewController extends UIView {
   /** UIViewController.contentUnavailableConfiguration: an empty state over the content; null hides it. */
   get contentUnavailableConfiguration() { return this.contentUnavailable; }
   set contentUnavailableConfiguration(c: UIContentUnavailableConfiguration | null) { this.contentUnavailable = c; }
-
   #contentUnavailableUpdatePending = false;
   /**
    * updateContentUnavailableConfiguration(using:) (iOS 17): override to set contentUnavailableConfiguration from the

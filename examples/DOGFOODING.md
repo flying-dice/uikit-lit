@@ -86,6 +86,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 76 | becomeFirstResponder() in the root tab bar controller's viewDidAppear (Swift RootTabBarController, for ⌘Z) | UITabBarController had no appearance methods; nothing told the window's root it appeared | Appearance override points; the root appears once when first on screen, as with window.rootViewController |
 | 77 | A ⌘Z key command on the root (Swift RootTabBarController) while a text field is editing | Every ⌘ key command fired while typing, so ⌘Z undid store changes instead of the typing | The text input keeps ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A unless a command wantsPriorityOverSystemBehavior, as in UIKit |
 | 78 | UIApplication.shared.sendAction(#selector(undo(_:)), to: nil, …) (the launch route's undo step) | No sendAction: actions reached the responder chain only from ⌘Z | sendAction(action, { to, from, for }) to a target or up the key window's responder chain |
+| 79 | Swift M4 (page reader, markdown renderer): `NSTextAttachment`, ranged `addAttribute(_:value:range:)`, `NSMutableParagraphStyle.tabStops`, `UIFontDescriptor` traits, `UIImage.SymbolConfiguration(font:)`, `UITextItem` content and link menus, `updateContentUnavailableConfiguration(using:)`, `UIPasteboard` | Attributes applied to whole strings only; no attachments, tab stops, italic fonts or link menus; image views ignored `withTintColor`; menus ignored Esc | All added with UIKit names; Esc dismisses menus and context menus |
 
 ## Open gaps
 

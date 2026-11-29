@@ -254,7 +254,8 @@ export class UIWindow extends UIView {
     :host { display: block; position: relative; overflow: hidden; contain: layout; background: var(--ui-color-system-background); }
     :host([bezel]) { box-shadow: 0 0 0 10px #1a1a1c, 0 0 0 11px #3a3a3c, 0 20px 60px rgba(0,0,0,0.35); }
     .content { position: absolute; inset: 0; }
-    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 900; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+    /* System UI: the status bar and home indicator stay sharp above presentations, their dimming and context-menu blur. */
+    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 1060; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
       padding: 0 var(--_sb-pad); ${sysFont(15, 'semibold')}; }
     :host([idiom=pad]) .status { ${sysFont(13, 'semibold')}; }
     .status .right { display: flex; gap: 5px; align-items: center; }
@@ -264,7 +265,7 @@ export class UIWindow extends UIView {
     .hud-row { display: flex; justify-content: space-between; gap: 32px; }
     .hud-key { color: var(--ui-color-secondary-label); font-variant-numeric: tabular-nums; }
     .home { position: absolute; bottom: var(--ui-m-home-indicator-bottom); left: 50%; transform: translateX(-50%); width: var(--ui-m-home-indicator-width);
-      height: var(--ui-m-home-indicator-height); border-radius: 100px; z-index: 900; pointer-events: none; }
+      height: var(--ui-m-home-indicator-height); border-radius: 100px; z-index: 1060; pointer-events: none; }
   `];
 
   protected override render() {

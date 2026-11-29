@@ -9,6 +9,9 @@ enum IssueRow {
         case projectHome
         /// As Project Home, plus `.reorder` and a leading `.multiselect` while editing (§4.8)
         case backlog
+        /// Title matches in bold; key · status (always) · due · labels, or a snippet when the
+        /// match is in the description (§4.16)
+        case search(words: [String], snippet: String?)
         /// key · project · status, plus a `.label` accessory with when it was viewed (§4.6)
         case recent(viewedAt: Date)
     }
@@ -24,6 +27,10 @@ enum IssueRow {
         content.imageProperties.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
         content.text = issue.title
         content.textProperties.font = .preferredFont(forTextStyle: .body)
+        if case .search(let words, _) = context {
+            content.attributedText = SearchEngine.highlighted(issue.title, words: words, font: .preferredFont(forTextStyle: .body),
+                                                              color: issue.status == .done ? .secondaryLabel : .label)
+        }
         content.textProperties.color = issue.status == .done ? .secondaryLabel : .label
         content.textProperties.numberOfLines = isAccessibilitySize ? 0 : 2
         content.secondaryAttributedText = secondaryText(for: issue, key: key, context: context, store: store, traits: traits)
@@ -68,6 +75,18 @@ enum IssueRow {
                 parts.append(NSAttributedString(string: project.name))
             }
             parts.append(NSAttributedString(string: issue.status.title))
+        case .search(let words, let snippet):
+            if let snippet {
+                return SearchEngine.highlighted(snippet, words: words, font: font, color: .secondaryLabel)
+            }
+            parts.append(NSAttributedString(string: issue.status.title))
+            if let dueDate = issue.dueDate {
+                parts.append(dueText(dueDate, isDone: issue.status == .done, font: font))
+            }
+            let labels = issue.labelIds.compactMap(store.label).map(\.displayName).sorted()
+            if !labels.isEmpty {
+                parts.append(NSAttributedString(string: labels.joined(separator: " ")))
+            }
         case .projectHome, .backlog:
             if issue.status == .inProgress {
                 parts.append(NSAttributedString(string: issue.status.title, attributes: [.foregroundColor: UIColor.systemBlue]))

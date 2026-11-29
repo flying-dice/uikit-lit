@@ -9,6 +9,11 @@ A mechanical port of **UIKit for iOS / iPadOS 18** to [Lit](https://lit.dev) web
 
 UIKit's implementation is closed source, so nothing here is a line-by-line translation of Apple's code; what is ported mechanically is the public API surface and the measured output.
 
+**Storybook:** [flying-dice.github.io/uikit-lit](https://flying-dice.github.io/uikit-lit/) — components in a simulated
+iPhone / iPad (switch device, appearance, Dynamic Type and contrast from the toolbar), every UIKit probe fixture, the
+local simulator and its apps, including *Projects*, an app built twice (Swift / UIKit and TypeScript / uikit-lit) to
+compare the two.
+
 ## Install & use
 
 ```bash
@@ -143,11 +148,33 @@ The remaining outliers are bar materials (UIKit's luminance-curve filter is appr
 * Values still marked `EST` in `metricsProvenance()` have not been measured yet. The fixture list in `harness/fixtures.json` is the place to add coverage.
 * Interaction physics (springs, rubber-banding) use UIKit's documented spring model, but the exact system transition parameters are not yet probed.
 
+## Symbols
+
+Use Apple's official SF Symbol names, as the HIG lists them for standard actions
+([Icons → Standard icons](https://developer.apple.com/design/human-interface-guidelines/icons)): Copy is
+`document.on.document`, Share `square.and.arrow.up`, Filter `line.3.horizontal.decrease`, Archive `archivebox`, and so
+on. Renamed symbols resolve both ways (`doc.on.doc` ⇄ `document.on.document`).
+
+SF Symbols' licence limits the glyphs to software for Apple platforms, so the kit can't ship them. It draws stand-ins
+for the symbols its components use, sized to UIKit's measured boxes, and apps register glyphs for the rest with
+`UIImage.registerSymbolProvider()`. The simulator and Storybook map every HIG standard name, and every symbol the Projects
+app uses, to [Lucide](https://lucide.dev) icons (ISC).
+
+**Real SF Symbols, locally.** On a Mac with the [SF Symbols app](https://developer.apple.com/sf-symbols/), export
+templates (File → Export Template…, one file per symbol, named `<symbol name>.svg`) into
+`examples/simulator/sf-symbols/`. That folder is git-ignored, and the simulator and Storybook dev servers load it, never
+a build. `UIImage.registerSymbolTemplate(name, svg)` keeps every weight and scale in the template, so a symbol matches
+the weight of the text next to it, as the HIG recommends.
+
 ## Development
 
 ```bash
 npm install
-npm run gallery        # component gallery (Vite)
+npm run storybook        # Storybook on :6006 — components, probe fixtures, the simulator and its apps
+npm run build-storybook  # static build (deployed to GitHub Pages by .github/workflows/storybook.yml)
+npm run gallery          # component gallery (Vite)
 npm run typecheck
 npm run build
+npm run projects:test    # Projects (web) model and store tests
+npm run projects:check-css  # no app CSS in the Projects web app outside its allowlist
 ```

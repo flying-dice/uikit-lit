@@ -118,6 +118,32 @@ const map: Record<string, string> = {
   'xmark.circle': 'circle-x',
 };
 
+
+/**
+ * The HIG's standard icons (developer.apple.com/design/human-interface-guidelines/icons → Standard icons), by their
+ * official SF Symbol names, and the remaining symbols the Projects app uses. Renamed symbols resolve both ways in the
+ * kit (doc.on.doc ⇄ document.on.document), so only the official name is listed.
+ */
+const standard: Record<string, string> = {
+  scissors: 'scissors', 'document.on.document': 'copy', 'document.on.clipboard': 'clipboard-paste', checkmark: 'check',
+  xmark: 'x', trash: 'trash-2', 'arrow.uturn.backward': 'undo-2', 'arrow.uturn.forward': 'redo-2', 'square.and.pencil': 'square-pen',
+  'plus.square.on.square': 'copy-plus', pencil: 'pencil', folder: 'folder', paperclip: 'paperclip', plus: 'plus', ellipsis: 'ellipsis',
+  'checkmark.circle': 'circle-check', 'textformat.superscript': 'superscript', 'textformat.subscript': 'subscript', bold: 'bold',
+  italic: 'italic', underline: 'underline', 'text.alignleft': 'text-align-start', 'text.aligncenter': 'text-align-center',
+  'text.justify': 'text-align-justify', 'text.alignright': 'text-align-end', magnifyingglass: 'search',
+  'text.page.badge.magnifyingglass': 'file-search', 'line.3.horizontal.decrease': 'list-filter', 'square.and.arrow.up': 'share',
+  printer: 'printer', 'person.crop.circle': 'circle-user-round', 'hand.thumbsdown': 'thumbs-down', 'hand.thumbsup': 'thumbs-up',
+  'square.3.layers.3d.top.filled': 'layers-3', 'square.3.layers.3d.bottom.filled': 'layers-3',
+  'square.2.layers.3d.top.filled': 'layers-2', 'square.2.layers.3d.bottom.filled': 'layers-2', alarm: 'alarm-clock',
+  archivebox: 'archive', calendar: 'calendar',
+  // Projects (Swift sources)
+  'arrow.down.to.line': 'arrow-down-to-line', 'arrow.up.to.line': 'arrow-up-to-line', 'text.document': 'file-text',
+  'doc.plaintext': 'file-text', 'line.3.horizontal.decrease.circle.fill': 'list-filter', 'list.bullet.indent': 'list-indent-increase',
+  'square.on.circle': 'shapes',
+};
+// Names the kit draws keep its stand-ins (drawn to UIKit's measured geometry); the rest come from Lucide.
+for (const [name, icon] of Object.entries(standard)) if (!UIImage.hasBuiltinSymbol(name)) map[name] ??= icon;
+
 /** Glyphs Lucide doesn't draw (filled shapes, SF's priority marks), as 24 × 24 path data. */
 const drawn: Record<string, string> = {
   'circle.fill': '<circle cx="12" cy="12" r="10" fill="currentColor"/>',
@@ -141,8 +167,22 @@ function glyph(svg: string) {
 
 const glyphs = new Map<string, ReturnType<typeof glyph>>();
 
+/**
+ * Real SF Symbols for local development: export templates from the SF Symbols app (File → Export Template…, one file
+ * per symbol named `<symbol name>.svg`) into examples/simulator/sf-symbols/, which git ignores. They replace the
+ * stand-ins by name, with every weight and scale. SF Symbols' licence keeps them to software for Apple platforms, so
+ * they load in the dev servers only and never reach a build (the glob is dropped when DEV is false).
+ */
+const templates: Record<string, () => Promise<string>> = import.meta.env.DEV
+  ? import.meta.glob('../../sf-symbols/*.svg', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
+  : {};
+
 /** Fetch every mapped icon and register the provider. Call before the first render. */
 export async function loadSymbols() {
+  await Promise.all(Object.entries(templates).map(async ([path, load]) => {
+    const name = path.split('/').pop()!.replace(/\.svg$/, '');
+    try { UIImage.registerSymbolTemplate(name, await load()); } catch (e) { console.warn(`[symbols] ${name}: ${(e as Error).message}`); }
+  }));
   const names = [...new Set(Object.values(map))];
   await Promise.all(names.map(async (n) => {
     const load = loaders[`/node_modules/lucide-static/icons/${n}.svg`];

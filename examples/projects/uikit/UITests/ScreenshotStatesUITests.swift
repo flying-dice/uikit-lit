@@ -79,4 +79,13 @@ final class ScreenshotStatesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Type"].waitForExistence(timeout: 3))
         hold("board-filter-menu")
     }
+
+    func testPagesContextMenu() {
+        open("Pages")
+        let row = app.collectionViews.cells.matching(NSPredicate(format: "label == %@", "Architecture")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 3))
+        row.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Move…"].waitForExistence(timeout: 3))
+        hold("pages-context-menu")
+    }
 }

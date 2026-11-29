@@ -79,7 +79,15 @@ final class RootTabBarController: UITabBarController, UITabBarControllerDelegate
                                 input: "z", modifierFlags: .command)
         let redo = UIKeyCommand(title: undoManager?.redoMenuItemTitle ?? "Redo", action: #selector(redo(_:)),
                                 input: "z", modifierFlags: [.shift, .command])
-        return [undo, redo]
+        let search = UIKeyCommand(title: "Search", action: #selector(searchCommand), input: "f", modifierFlags: .command)
+        return [undo, redo, search]
+    }
+
+    @objc private func searchCommand() {
+        showSearch()
+        let navigationController = selectedViewController as? UINavigationController
+        navigationController?.popToRootViewController(animated: false)
+        (navigationController?.viewControllers.first as? SearchViewController)?.focusSearchField()
     }
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {

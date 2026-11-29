@@ -23,7 +23,18 @@ export type UIViewControllerPresentationStyle = UIModalPresentationStyle | 'popo
 /** UISheetPresentationController's configuration. Detents are identifiers: 'medium', 'large'. */
 export class UISheetPresentationController {
   detents: string[] = ['large'];
-  selectedDetentIdentifier: string | null = null;
+  #selectedDetentIdentifier: string | null = null;
+  /** selectedDetentIdentifier: while the sheet is up, setting it moves the sheet to that detent. */
+  get selectedDetentIdentifier(): string | null { return this.#selectedDetentIdentifier; }
+  set selectedDetentIdentifier(identifier: string | null) {
+    this.#selectedDetentIdentifier = identifier;
+    if (this.#sheet) this.#sheet.selectedDetentIdentifier = identifier;
+  }
+  /** @internal The presented sheet this configuration drives. */
+  set presentedSheet(sheet: { selectedDetentIdentifier: string | null } | null) { this.#sheet = sheet; }
+  #sheet: { selectedDetentIdentifier: string | null } | null = null;
+  /** animateChanges(_:) — runs `changes`; the sheet animates to the new detent. */
+  animateChanges(changes: () => void) { changes(); }
   prefersGrabberVisible = false;
   largestUndimmedDetentIdentifier: string | null = null;
   preferredCornerRadius: number | null = null;
@@ -169,6 +180,8 @@ export async function presentController(asker: HTMLElement, vc: UIPresentableCon
     sheet.prefersScrollingExpandsWhenScrolledToEdge = cfg.prefersScrollingExpandsWhenScrolledToEdge;
     sheet.detents = [...cfg.detents];
     sheet.selectedDetentIdentifier = cfg.selectedDetentIdentifier;
+    cfg.presentedSheet = sheet;
+    sheet.addEventListener('didDismiss', () => { cfg.presentedSheet = null; }, { once: true });
     sheet.prefersGrabberVisible = cfg.prefersGrabberVisible;
     sheet.largestUndimmedDetentIdentifier = cfg.largestUndimmedDetentIdentifier;
     sheet.preferredCornerRadius = cfg.preferredCornerRadius;

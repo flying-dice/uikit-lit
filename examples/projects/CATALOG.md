@@ -18,9 +18,9 @@ SR Search · SB sidebar · ALL app-wide.
 | App, scenes, state | 2 | 1 | 0 | 3 |
 | Containers and presentation | 12 | 2 | 1 | 1 |
 | Bars and menus | 10 | 2 | 0 | 3 |
-| Collection views and cells | 10 | 6 | 4 | 1 |
+| Collection views and cells | 15 | 4 | 1 | 1 |
 | Controls, text and services | 12 | 2 | 0 | 1 |
-| **Total** | **46** | **13** | **5** | **9** |
+| **Total** | **51** | **11** | **2** | **9** |
 
 The ❌ rows cluster in four areas, roughly in build order:
 1. **Data source and layout:** diffable data source, cell registrations, compositional layout with orthogonal
@@ -91,20 +91,20 @@ The ❌ rows cluster in four areas, roughly in build order:
 | `UICollectionViewDiffableDataSource` + `NSDiffableDataSourceSnapshot` (`reconfigureItems`, `reorderingHandlers`) | all | 🟡 | Data source, snapshots (append / insert / move / delete, `reconfigureItems`, `reloadItems`) and an ID-keyed apply that keeps the cells of unchanged items. `reorderingHandlers` come with drag and drop; differences don't animate yet |
 | `UICollectionView.CellRegistration` / `SupplementaryRegistration` | all | ✅ | `new UICollectionView.CellRegistration(handler)`, `dequeueConfiguredReusableCell`, header and footer registrations (rendered as section header / footer text) |
 | `NSDiffableDataSourceSectionSnapshot` (hierarchical, expand / collapse) | PT, MP | 🟡 | Outline-disclosure cells expand and collapse; no hierarchical snapshot or expansion handlers |
-| `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ❌ | Lists exist as a fixed list layout. The board needs sections of column cells with orthogonal scrolling (`.groupPagingCentered` on iPhone, side by side on iPad) and inner collection views |
+| `UICollectionViewCompositionalLayout(sectionProvider:)` | all, BD | ✅ | `new UICollectionViewCompositionalLayout((index, environment) => section)`, re-evaluated on resize; list sections (`NSCollectionLayoutSection.list`) and grid / column / orthogonal sections mixed per section |
 | `UICollectionLayoutListConfiguration` `.insetGrouped` / `.plain`, header and footer modes, separators | lists | ✅ | `collectionView.collectionViewLayout = UICollectionViewCompositionalLayout.list(config)`; `headerMode` / `footerMode` drive the supplementary provider. `delegate.didSelectItemAt` / `shouldSelectItemAt` / `didDeselectItemAt`, `indexPathForCell`, `selectItemAt` |
 | `leadingSwipeActionsConfigurationProvider` / `trailing…` + `UISwipeActionsConfiguration` / `UIContextualAction` | PL, PH, RC, BL, SR, PT, ST | ✅ | Providers on `UICollectionLayoutListConfiguration`; drag to reveal, snap open, full swipe performs the first action, tap outside closes; `UIContextualAction` style, image, background colour, completion handler |
-| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | Inset tracks list width; `.readableContent` and orthogonal scrolling missing |
-| `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ❌ | With the compositional layout |
-| `NSCollectionLayoutDecorationItem.background` | PE grids | ❌ | |
+| `NSCollectionLayoutSection` readable-content insets, `interGroupSpacing`, orthogonal scrolling | inset-grouped screens, BD | 🟡 | `orthogonalScrollingBehavior` (continuous, paging, groupPaging, groupPagingCentered with snap), `interGroupSpacing`, `contentInsets` ✅; `.readableContent` insets and `visibleItemsInvalidationHandler` missing |
+| `NSCollectionLayoutItem` / `Group` / `Size` | BD, PE | ✅ | Fractional / absolute / estimated dimensions; horizontal groups (grid rows, `count`), vertical groups; `interItemSpacing`, `interGroupSpacing`, `contentInsets` |
+| `NSCollectionLayoutDecorationItem.background` | PE grids | ✅ | A grouped rounded background behind the section, with insets |
 | `UICollectionViewListCell` accessories, `indentationLevel` | lists | ✅ | |
 | `UICellAccessory` disclosure, outline, delete, multiselect, checkmark, label, detail, popUpMenu, customView | lists | ✅ | `UICellAccessory.disclosureIndicator()`, `.label(text)`, `.popUpMenu(menu)`, … factories. Interactions are separate rows (reorder, delete-when-editing) |
 | `.reorder` accessory + reordering interaction | PL, BL, PT | 🟡 | Accessory renders; no reordering |
 | `allowsMultipleSelectionDuringEditing`, multiselect batch actions | BL | ✅ | `allowsSelection`, `allowsSelectionDuringEditing`, `allowsMultipleSelectionDuringEditing` with UIKit's defaults; multiselect accessories; the batch-action toolbar is `setToolbarItems` + `setEditing` |
-| `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | 🟡 | Custom content goes in through slots; no `UIContentConfiguration` / `UIContentView` API |
+| `UICollectionViewCell` + custom `UIContentConfiguration` | BD cards, PE | ✅ | `<ui-collection-view-cell>` (subclassable) with `contentConfiguration` (`UIContentConfiguration.makeContentView()` → `UIContentView`, reused per configuration type) or subviews in `contentView`; tap selection and context menus |
 | `UIListContentConfiguration` styles, image properties, `textProperties` overrides | lists | ✅ | `cell.defaultContentConfiguration()` / `cell.contentConfiguration`: text, secondary text and image properties (font, colour, lines, transform; tint, corner radius, maximum and reserved size), paddings, side by side |
 | `UIListContentView` standalone | PH | ✅ | |
-| `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | 🟡 | `cell-background-color` only |
+| `UIBackgroundConfiguration` (`cornerRadius`, `.clear()`) | BD cards | ✅ | `UIBackgroundConfiguration.listCell()` / `.clear()` with `backgroundColor`, `cornerRadius`, stroke, insets |
 | `UICollectionViewDragDelegate` / `DropDelegate`, `UIDragItem`, `localContext`, drop proposals | BL, BD, PT | ❌ | In-app drag and drop between and within collection views, with insertion indicators and lift previews |
 | `collectionView(_:performPrimaryActionForItemAt:)` | lists, BD | ✅ | Fires on tap outside editing, also with `allowsSelection = false` |
 | Single selection by default | lists | ✅ | Added during dogfooding |

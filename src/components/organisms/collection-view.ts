@@ -24,6 +24,7 @@ import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
+import type { NSCollectionLayoutSection, NSCollectionLayoutEnvironment, UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
 import './context-menu.js';
@@ -48,6 +49,10 @@ export class UICollectionLayoutListConfiguration {
 /** UICollectionViewCompositionalLayout (list layouts; section providers come with the board's custom layout). */
 export class UICollectionViewCompositionalLayout {
   listConfiguration: UICollectionLayoutListConfiguration | null = null;
+  /** init(sectionProvider:): the layout of each section, evaluated again when the collection view resizes. */
+  constructor(public sectionProvider: UICollectionViewCompositionalLayoutSectionProvider | null = null) {}
+  /** init(section:): one section layout for every section. */
+  static withSection(section: NSCollectionLayoutSection) { return new UICollectionViewCompositionalLayout(() => section); }
   /** +[UICollectionViewCompositionalLayout layoutWithListConfiguration:] */
   static list(configuration: UICollectionLayoutListConfiguration): UICollectionViewCompositionalLayout {
     const layout = new UICollectionViewCompositionalLayout();
@@ -112,6 +117,7 @@ export class UICollectionView extends UIView {
   get collectionViewLayout(): UICollectionViewCompositionalLayout | null { return this.#layout; }
   set collectionViewLayout(layout: UICollectionViewCompositionalLayout | null) {
     this.#layout = layout;
+    this.requestUpdate();
     const c = layout?.listConfiguration;
     if (c) { this.listAppearance = c.appearance; this.showsSeparators = c.showsSeparators; this.listBackgroundColor = c.backgroundColor; }
   }
@@ -228,6 +234,9 @@ export class UICollectionView extends UIView {
     this.widthObserver ??= new ResizeObserver(([entry]) => {
       this.observedWidth = entry.contentRect.width;
       this.applyWidthInset();
+      // Compositional sections size groups against the collection view's height (fractionalHeight).
+      this.style.setProperty('--_cv-h', `${entry.contentRect.height}px`);
+      this.dataSource?.invalidateLayout?.();
     });
     this.widthObserver.observe(this);
   }
@@ -260,7 +269,10 @@ export class UICollectionView extends UIView {
   }
 
   protected override render() {
-    this.style.background = cssColor(this.listBackgroundColor, listBackgroundColor(this.listAppearance));
+    // UIView.backgroundColor wins; list layouts use the list's background; other layouts default to systemBackground.
+    const compositional = !!this.#layout?.sectionProvider && !this.#layout.listConfiguration;
+    this.style.background = this.backgroundColor ? cssColor(this.backgroundColor)
+      : compositional ? 'var(--ui-color-system-background)' : cssColor(this.listBackgroundColor, listBackgroundColor(this.listAppearance));
     this.setAttribute('role', 'list');
     const grouped = this.listAppearance === 'grouped' || this.listAppearance === 'insetGrouped';
     return html`<div class="content" part="content" style="--_top:${grouped ? '0px' : '0px'};--_bottom:${grouped ? 'var(--ui-m-list-grouped-section-spacing)' : '0px'}"><slot></slot></div>`;

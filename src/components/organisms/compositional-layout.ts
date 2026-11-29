@@ -1,0 +1,93 @@
+/**
+ * UICollectionViewCompositionalLayout's model (UICollectionViewCompositionalLayout.h): sizes, items, groups and
+ * sections, provided per section by a section provider. Lists keep UICollectionLayoutListConfiguration; other
+ * sections are rendered by <ui-collection-layout-section> with CSS grid / flex:
+ *
+ *   const layout = new UICollectionViewCompositionalLayout((sectionIndex, environment) => {
+ *     const item = new NSCollectionLayoutItem(NSCollectionLayoutSize.of(NSCollectionLayoutDimension.fractionalWidth(1), NSCollectionLayoutDimension.fractionalHeight(1)));
+ *     const width = environment.traitCollection.horizontalSizeClass === 'compact' ? 0.88 : 1 / 3;
+ *     const group = NSCollectionLayoutGroup.horizontal(NSCollectionLayoutSize.of(NSCollectionLayoutDimension.fractionalWidth(width), NSCollectionLayoutDimension.fractionalHeight(1)), [item]);
+ *     const section = new NSCollectionLayoutSection(group);
+ *     section.orthogonalScrollingBehavior = environment.traitCollection.horizontalSizeClass === 'compact' ? 'groupPagingCentered' : 'none';
+ *     return section;
+ *   });
+ *
+ * Supported: fractional / absolute / estimated dimensions; horizontal groups (a row of items, repeated to fill the
+ * section like a grid) and vertical groups (a column); interItemSpacing, interGroupSpacing, contentInsets;
+ * orthogonalScrollingBehavior (continuous, paging, groupPaging, groupPagingCentered); a background decoration.
+ */
+import type { UITraitCollection } from '../../foundation/trait-collection.js';
+import type { NSDirectionalEdgeInsets } from '../../foundation/geometry.js';
+import type { UICollectionLayoutListConfiguration } from './collection-view.js';
+
+/** NSCollectionLayoutDimension */
+export class NSCollectionLayoutDimension {
+  private constructor(readonly kind: 'fractionalWidth' | 'fractionalHeight' | 'absolute' | 'estimated', readonly value: number) {}
+  static fractionalWidth(v: number) { return new NSCollectionLayoutDimension('fractionalWidth', v); }
+  static fractionalHeight(v: number) { return new NSCollectionLayoutDimension('fractionalHeight', v); }
+  static absolute(v: number) { return new NSCollectionLayoutDimension('absolute', v); }
+  static estimated(v: number) { return new NSCollectionLayoutDimension('estimated', v); }
+}
+
+/** NSCollectionLayoutSize(widthDimension:heightDimension:) */
+export class NSCollectionLayoutSize {
+  constructor(readonly widthDimension: NSCollectionLayoutDimension, readonly heightDimension: NSCollectionLayoutDimension) {}
+  static of(width: NSCollectionLayoutDimension, height: NSCollectionLayoutDimension) { return new NSCollectionLayoutSize(width, height); }
+}
+
+export const zeroInsets = (): NSDirectionalEdgeInsets => ({ top: 0, leading: 0, bottom: 0, trailing: 0 });
+
+/** NSCollectionLayoutItem(layoutSize:) */
+export class NSCollectionLayoutItem {
+  contentInsets: NSDirectionalEdgeInsets = zeroInsets();
+  constructor(readonly layoutSize: NSCollectionLayoutSize) {}
+}
+
+/** NSCollectionLayoutGroup.horizontal / .vertical */
+export class NSCollectionLayoutGroup extends NSCollectionLayoutItem {
+  /** Fixed spacing between the group's items (NSCollectionLayoutSpacing.fixed). */
+  interItemSpacing = 0;
+  private constructor(readonly axis: 'horizontal' | 'vertical', layoutSize: NSCollectionLayoutSize, readonly subitems: NSCollectionLayoutItem[], readonly count: number | null) {
+    super(layoutSize);
+  }
+  /** horizontal(layoutSize:subitems:) */
+  static horizontal(layoutSize: NSCollectionLayoutSize, subitems: NSCollectionLayoutItem[]) { return new NSCollectionLayoutGroup('horizontal', layoutSize, subitems, null); }
+  /** horizontal(layoutSize:repeatingSubitem:count:) */
+  static horizontalRepeating(layoutSize: NSCollectionLayoutSize, subitem: NSCollectionLayoutItem, count: number) { return new NSCollectionLayoutGroup('horizontal', layoutSize, [subitem], count); }
+  static vertical(layoutSize: NSCollectionLayoutSize, subitems: NSCollectionLayoutItem[]) { return new NSCollectionLayoutGroup('vertical', layoutSize, subitems, null); }
+  static verticalRepeating(layoutSize: NSCollectionLayoutSize, subitem: NSCollectionLayoutItem, count: number) { return new NSCollectionLayoutGroup('vertical', layoutSize, [subitem], count); }
+}
+
+/** NSCollectionLayoutDecorationItem.background(elementKind:) — a rounded grouped background behind the section. */
+export class NSCollectionLayoutDecorationItem {
+  contentInsets: NSDirectionalEdgeInsets = zeroInsets();
+  private constructor(readonly elementKind: string) {}
+  static background(elementKind: string) { return new NSCollectionLayoutDecorationItem(elementKind); }
+}
+
+export type UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none' | 'continuous' | 'continuousGroupLeadingBoundary' | 'paging' | 'groupPaging' | 'groupPagingCentered';
+
+/** NSCollectionLayoutSection(group:), or a list section (NSCollectionLayoutSection.list(using:layoutEnvironment:)). */
+export class NSCollectionLayoutSection {
+  contentInsets: NSDirectionalEdgeInsets = zeroInsets();
+  interGroupSpacing = 0;
+  orthogonalScrollingBehavior: UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none';
+  decorationItems: NSCollectionLayoutDecorationItem[] = [];
+  /** Set for list sections. */
+  listConfiguration: UICollectionLayoutListConfiguration | null = null;
+  constructor(readonly group: NSCollectionLayoutGroup | null) {}
+  /** NSCollectionLayoutSection.list(using:layoutEnvironment:) */
+  static list(configuration: UICollectionLayoutListConfiguration, _environment?: NSCollectionLayoutEnvironment) {
+    const s = new NSCollectionLayoutSection(null);
+    s.listConfiguration = configuration;
+    return s;
+  }
+}
+
+/** NSCollectionLayoutEnvironment */
+export interface NSCollectionLayoutEnvironment {
+  container: { contentSize: { width: number; height: number } };
+  traitCollection: UITraitCollection;
+}
+
+export type UICollectionViewCompositionalLayoutSectionProvider = (sectionIndex: number, environment: NSCollectionLayoutEnvironment) => NSCollectionLayoutSection | null;

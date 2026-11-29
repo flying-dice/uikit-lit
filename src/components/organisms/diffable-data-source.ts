@@ -22,6 +22,9 @@
 import type { UICollectionView, UIListSection } from './collection-view.js';
 import type { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
 import type { UIListContentConfiguration } from '../molecules/list-content-configuration.js';
+import type { NSCollectionLayoutSection, NSCollectionLayoutEnvironment } from './compositional-layout.js';
+import type { UICollectionLayoutSectionView } from './collection-layout-section.js';
+import './collection-layout-section.js';
 
 export type ItemIdentifier = string | number;
 
@@ -145,6 +148,8 @@ export interface UICollectionViewDataSource {
   indexPath(item: ItemIdentifier): IndexPath | null;
   itemForCell(cell: HTMLElement): ItemIdentifier | null;
   cellForItem(item: ItemIdentifier): HTMLElement | null;
+  /** Re-evaluate section layouts (the collection view resized). */
+  invalidateLayout?(): void;
 }
 
 /** UICollectionViewDiffableDataSource<SectionIdentifierType, ItemIdentifierType> */
@@ -153,7 +158,7 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
   #snapshot = new NSDiffableDataSourceSnapshot<S, I>();
   #cells = new Map<I, HTMLElement>();
   #items = new WeakMap<HTMLElement, I>();
-  #sections = new Map<S, UIListSection>();
+  #sections = new Map<S, UIListSection | UICollectionLayoutSectionView>();
 
   constructor(readonly collectionView: UICollectionView, readonly cellProvider: UICollectionViewCellProvider<I>) {
     collectionView.dataSource = this;
@@ -184,24 +189,29 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
   /** -[UICollectionViewDiffableDataSource applySnapshot:animatingDifferences:] */
   apply(snapshot: NSDiffableDataSourceSnapshot<S, I>, _animatingDifferences = true) {
     const cv = this.collectionView;
-    const listConfig = cv.collectionViewLayout?.listConfiguration ?? null;
     const sections = snapshot.sectionIdentifiers;
     const live = new Set<I>();
     let previousSection: Element | null = null;
     sections.forEach((sid, sIndex) => {
+      // A section provider decides each section's layout; list layouts (and no provider) render as list sections.
+      const provided = this.sectionLayout(sIndex);
+      const listConfig = provided ? provided.listConfiguration : cv.collectionViewLayout?.listConfiguration ?? null;
+      const tag = provided && !provided.listConfiguration ? 'ui-collection-layout-section' : 'ui-list-section';
       let section = this.#sections.get(sid);
+      if (section && section.localName !== tag) { section.remove(); section = undefined; }
       if (!section) {
-        section = document.createElement('ui-list-section') as UIListSection;
+        section = document.createElement(tag) as UIListSection | UICollectionLayoutSectionView;
         this.#sections.set(sid, section);
       }
-      if (listConfig) section.headerMode = listConfig.headerMode;
+      if (section.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = provided;
+      else if (listConfig) (section as UIListSection).headerMode = listConfig.headerMode;
       const after = previousSection ? previousSection.nextElementSibling : cv.firstElementChild;
       if (section !== after) cv.insertBefore(section, after);
       previousSection = section;
       // Section header / footer from the supplementary view provider, for the modes the list configuration asks for.
-      if (this.supplementaryViewProvider) {
-        if ((listConfig?.headerMode ?? 'supplementary') === 'supplementary') section.header = this.supplementaryText(elementKindSectionHeader, sIndex);
-        if (listConfig?.footerMode === 'supplementary') section.footer = this.supplementaryText(elementKindSectionFooter, sIndex);
+      if (this.supplementaryViewProvider && section.localName === 'ui-list-section') {
+        if ((listConfig?.headerMode ?? 'supplementary') === 'supplementary') (section as UIListSection).header = this.supplementaryText(elementKindSectionHeader, sIndex);
+        if (listConfig?.footerMode === 'supplementary') (section as UIListSection).footer = this.supplementaryText(elementKindSectionFooter, sIndex);
       }
       let previousCell: Element | null = null;
       const placed = new Set<Element>();
@@ -231,6 +241,27 @@ export class UICollectionViewDiffableDataSource<S extends ItemIdentifier, I exte
     for (const [sid, section] of this.#sections) if (!sections.includes(sid)) { section.remove(); this.#sections.delete(sid); }
     for (const [id, cell] of this.#cells) if (!live.has(id)) { cell.remove(); this.#cells.delete(id); }
     this.#snapshot = snapshot.copy();
+  }
+
+  /** The section provider's layout for a section index, if the layout has a provider. */
+  private sectionLayout(index: number): NSCollectionLayoutSection | null {
+    const cv = this.collectionView;
+    const provider = cv.collectionViewLayout?.sectionProvider;
+    if (!provider) return null;
+    const env: NSCollectionLayoutEnvironment = {
+      container: { contentSize: { width: cv.clientWidth, height: cv.clientHeight } },
+      traitCollection: cv.traitCollection,
+    };
+    return provider(index, env);
+  }
+
+  /** Re-run the section provider (size or trait change) and update the layout sections in place. */
+  invalidateLayout() {
+    if (!this.collectionView.collectionViewLayout?.sectionProvider) return;
+    this.#snapshot.sectionIdentifiers.forEach((sid, i) => {
+      const section = this.#sections.get(sid);
+      if (section?.localName === 'ui-collection-layout-section') (section as UICollectionLayoutSectionView).layoutSection = this.sectionLayout(i);
+    });
   }
 
   /** Lists render headers and footers as text: run the provider and read the configured content's text. */

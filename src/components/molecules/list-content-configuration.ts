@@ -21,7 +21,12 @@ export interface UIListContentTextProperties {
   /** 0 = unlimited */
   numberOfLines: number | null;
   transform: UIListContentTextTransform | null;
+  /** UIListContentConfiguration.TextProperties.alignment: natural (default), center or justified. */
+  alignment: UIListContentTextAlignment | null;
 }
+
+/** UIListContentConfiguration.TextProperties.TextAlignment */
+export type UIListContentTextAlignment = 'natural' | 'center' | 'justified';
 
 /** UIListContentConfiguration.ImageProperties */
 export interface UIListContentImageProperties {
@@ -35,7 +40,7 @@ export interface UIListContentImageProperties {
   reservedLayoutWidth: number | null;
 }
 
-const textProps = (): UIListContentTextProperties => ({ font: null, color: null, numberOfLines: null, transform: null });
+const textProps = (): UIListContentTextProperties => ({ font: null, color: null, numberOfLines: null, transform: null, alignment: null });
 
 export class UIListContentConfiguration {
   text: string | null = null;

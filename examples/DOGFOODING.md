@@ -98,6 +98,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 88 | UIButton(configuration:primaryAction:) with baseForegroundColor = .tertiaryLabel (Issue Detail's Add Date and remove buttons) | UIButton took no initializer arguments; base colours were strings only | new UIButton({ configuration, primaryAction }); baseForegroundColor / baseBackgroundColor take a UIColor |
 | 89 | navigationController.viewControllers.removeAll { $0 === self } (Issue Detail leaves the stack after deleting its issue) | viewControllers was read-only | Assigning viewControllers replaces the stack, as setViewControllers(_:animated: false) does |
 | 90 | UIKeyCommand(input: "\u{8}", modifierFlags: .command) — ⌘⌫ Delete in the Backlog and Issue Detail | Only "\r" was translated to a DOM key; "\u{8}" never matched | "\u{8}" matches Backspace (and shows ⌫ in the shortcuts HUD), as "\r" matches Return |
+| 91 | content.textProperties.alignment = .center (the Backlog's centred "6 issues · 2 in progress" footer) | UIListContentConfiguration text properties had no alignment | textProperties / secondaryTextProperties.alignment: natural, center or justified |
 
 ## Open gaps
 

@@ -19,7 +19,7 @@ import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import type { UIFont } from '../../foundation/font.js';
 import '../atoms/image-view.js';
 import { toImage, type UIImage } from '../../foundation/image.js';
-import type { UIListContentConfiguration } from './list-content-configuration.js';
+import type { UIListContentConfiguration, UIListContentTextAlignment } from './list-content-configuration.js';
 import { ContextConsumer } from '@lit/context';
 import { listContext, type ListEnvironment } from './list-context.js';
 
@@ -82,6 +82,8 @@ export class UIListContentView extends UIView {
     secondaryTextColor: { attribute: 'secondary-text-color' },
     textTransform: { attribute: 'text-transform' },
     numberOfLines: { type: Number, attribute: 'number-of-lines' },
+    textAlignment: { attribute: 'text-alignment' },
+    secondaryTextAlignment: { attribute: 'secondary-text-alignment' },
     prefersSideBySideTextAndSecondaryText: { type: Boolean, attribute: 'prefers-side-by-side-text-and-secondary-text' },
     imageToTextPadding: { type: Number, attribute: 'image-to-text-padding' },
     textToSecondaryTextHorizontalPadding: { type: Number, attribute: 'text-to-secondary-text-horizontal-padding' },
@@ -125,6 +127,10 @@ export class UIListContentView extends UIView {
   secondaryTextColor: string | UIColor | null = null;
   textTransform: UIListContentTextTransform | null = null;
   numberOfLines: number | null = null;
+  /** textProperties.alignment */
+  textAlignment: UIListContentTextAlignment | null = null;
+  /** secondaryTextProperties.alignment */
+  secondaryTextAlignment: UIListContentTextAlignment | null = null;
   prefersSideBySideTextAndSecondaryText: boolean | null = null;
   attributedText: NSAttributedString | null = null;
   secondaryAttributedText: NSAttributedString | null = null;
@@ -150,6 +156,8 @@ export class UIListContentView extends UIView {
     this.textColor = c.textProperties.color;
     this.numberOfLines = c.textProperties.numberOfLines;
     this.textTransform = c.textProperties.transform;
+    this.textAlignment = c.textProperties.alignment;
+    this.secondaryTextAlignment = c.secondaryTextProperties.alignment;
     this.secondaryTextFont = c.secondaryTextProperties.font;
     this.secondaryTextColor = c.secondaryTextProperties.color;
     this.secondaryNumberOfLines = c.secondaryTextProperties.numberOfLines;
@@ -244,10 +252,15 @@ export class UIListContentView extends UIView {
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="gap:${hasSecondary ? (side ? hPad : vPad) : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(this.secondaryTextFont ?? d.secondary.font)};color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }
+/** TextProperties.alignment as CSS (natural follows the writing direction). */
+function align(alignment: UIListContentTextAlignment | null): string {
+  return alignment === 'center' ? 'center' : alignment === 'justified' ? 'justify' : 'start';
+}
+
 define('ui-list-content-view', UIListContentView);
 declare global { interface HTMLElementTagNameMap { 'ui-list-content-view': UIListContentView } }

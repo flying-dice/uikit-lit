@@ -126,8 +126,10 @@ export class UIAlertController extends UIPresentedView {
     .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; text-wrap: pretty; }
     .title { ${styleFont('headline')}; color: var(--ui-color-label); }
     .message { ${styleFont('footnote')}; color: var(--ui-color-label); margin-top: var(--ui-m-alert-title-message-spacing); }
-    .fields { padding: 0 var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); display: flex; flex-direction: column; gap: 0; }
-    ::slotted(ui-text-field) { background: var(--ui-color-system-background); }
+    .fields { padding: 0 var(--ui-m-alert-content-inset-h) 11.867px; margin-top: -1px; display: flex; flex-direction: column; gap: 0; }
+    /* _UIAlertControllerTextFieldView: a 30.67 pt box across the content width; the field inside it is inset 6.33 pt and 17.33 pt tall. */
+    .field-box { background: var(--ui-color-system-background); padding: 6.667px 6.333px; }
+    ::slotted(ui-text-field) { height: 17.333px; }
     .actions { display: flex; flex-direction: column; }
     .actions.row { flex-direction: row; }
     .action { all: unset; flex: 1; min-height: var(--ui-m-alert-button-height); display: flex; align-items: center; justify-content: center; position: relative;
@@ -214,7 +216,7 @@ export class UIAlertController extends UIPresentedView {
         <div class="center"><div class="card" part="alert" style="transition:${t}">
           <div class="material" style=${this.materialBg()}></div>
           <div class="body">${header}
-          ${this.textFields.length ? html`<div class="fields"><slot></slot></div>` : html`<slot hidden></slot>`}
+          ${this.textFields.length ? html`<div class="fields"><div class="field-box"><slot></slot></div></div>` : html`<slot hidden></slot>`}
           <div class="actions ${row ? 'row' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div></div>
         </div></div>`;
     }

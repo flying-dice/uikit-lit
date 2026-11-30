@@ -29,11 +29,25 @@ export class UIToolbar extends UIView {
     .bg { position: absolute; inset: 0; z-index: -1; }
     .shadow { position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
     :host([bar-position=top]) .shadow, :host([bar-position=topAttached]) .shadow { top: auto; bottom: 0; }
-    .items { height: var(--ui-m-toolbar-height); display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); padding-inline: var(--ui-m-toolbar-edge-inset); }
+    .items { height: var(--ui-m-toolbar-height); display: flex; align-items: center; }
+    /* XCUITest frames (Projects parity, Backlog edit toolbar): item frames include the item's own padding (about 7.75 pt a side
+       on a title, so Priority is its label + 15.5), flexible spaces share what is left, and the outermost items reach the bar's
+       edge, their frame running from x = 0 / to the right edge with the edge inset inside it. */
+    ::slotted(:not([space])) { padding-inline: 7.75px; }
+    ::slotted([toolbar-edge=leading]) { padding-inline-start: var(--ui-m-toolbar-edge-inset); padding-inline-end: 9.75px; }
+    ::slotted([toolbar-edge=trailing]) { padding-inline-start: 5px; padding-inline-end: var(--ui-m-toolbar-edge-inset); }
     :host([bar-position=bottom]) { padding-bottom: var(--ui-safe-area-bottom, 0px); }
   `];
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  /** The outermost real items (not spaces) know they sit at the bar's edges. */
+  private markEdgeItems = (e: Event) => {
+    const items = (e.target as HTMLSlotElement).assignedElements({ flatten: true }).filter((el) => !el.hasAttribute('space') && (el as HTMLElement).style.display !== 'none');
+    for (const el of (e.target as HTMLSlotElement).assignedElements({ flatten: true })) el.removeAttribute('toolbar-edge');
+    items[0]?.setAttribute('toolbar-edge', 'leading');
+    if (items.length > 1) items[items.length - 1].setAttribute('toolbar-edge', 'trailing');
+  };
 
   protected override render() {
     let bg = 'background: transparent;';
@@ -46,7 +60,7 @@ export class UIToolbar extends UIView {
     this.setAttribute('role', 'toolbar');
     return html`<div class="bg" part="background" style=${bg}></div>
       ${kind !== 'transparent' ? html`<div class="shadow" part="shadow"></div>` : null}
-      <div class="items" part="items"><slot></slot></div>`;
+      <div class="items" part="items"><slot @slotchange=${this.markEdgeItems}></slot></div>`;
   }
 }
 define('ui-toolbar', UIToolbar);

@@ -285,7 +285,9 @@ function measure(el: HTMLElement, width?: number): { w: number; h: number } {
   const saved = [st.position, st.left, st.top, st.width, st.height, st.maxWidth, st.minWidth];
   st.position = 'absolute'; st.left = '0px'; st.top = '0px'; st.height = 'auto'; st.maxWidth = 'none'; st.minWidth = '0px';
   st.width = width !== undefined ? `${width}px` : 'max-content';
-  const r = { w: el.offsetWidth, h: el.offsetHeight };
+  // offsetHeight rounds to a whole pixel (84.5 → 85); the fractional height is what UIKit's fitting size reports.
+  const box = el.getBoundingClientRect(), k = box.width > 0 && el.offsetWidth > 0 ? box.width / el.offsetWidth : 1;
+  const r = { w: el.offsetWidth, h: Math.abs(k - 1) < 0.02 ? box.height : el.offsetHeight };
   [st.position, st.left, st.top, st.width, st.height, st.maxWidth, st.minWidth] = saved;
   return r;
 }

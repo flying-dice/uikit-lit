@@ -290,6 +290,16 @@ function measure(el: HTMLElement, width?: number): { w: number; h: number } {
   return r;
 }
 
+/** UIView.alignmentRectInsets: the frame extends past the rect Auto Layout aligns (a segmented control's 1 pt below). */
+function alignInsets(el: HTMLElement): NSDirectionalEdgeInsets {
+  return (el as HTMLElement & { alignmentRectInsets?: NSDirectionalEdgeInsets }).alignmentRectInsets ?? zero;
+}
+/** Intrinsic size of the alignment rect. */
+function measureAligned(el: HTMLElement, width?: number): { w: number; h: number } {
+  const m = measure(el, width), i = alignInsets(el);
+  return { w: m.w > 0 ? m.w - i.leading - i.trailing : m.w, h: m.h > 0 ? m.h - i.top - i.bottom : m.h };
+}
+
 const zero: NSDirectionalEdgeInsets = { top: 0, leading: 0, bottom: 0, trailing: 0 };
 
 function layoutHost(host: LayoutHost) {
@@ -328,7 +338,7 @@ function layoutHost(host: LayoutHost) {
   const safe = host.autoLayoutSafeArea?.() ?? zero;
 
   let intrinsic = new Map<HTMLElement, { w: number; h: number }>();
-  for (const p of participants) intrinsic.set(p, measure(p));
+  for (const p of participants) intrinsic.set(p, measureAligned(p));
 
   const solveOnce = () => {
     const s = new LinearSolver();
@@ -421,7 +431,7 @@ function layoutHost(host: LayoutHost) {
   for (const p of participants) {
     const size = intrinsic.get(p)!;
     if (!size.h) continue;
-    const at = measure(p, Math.max(0, result.frames.get(p)!.w));
+    const at = measureAligned(p, Math.max(0, result.frames.get(p)!.w + alignInsets(p).leading + alignInsets(p).trailing));
     if (Math.abs(at.h - size.h) > 0.5) { next.set(p, { w: size.w, h: at.h }); changed = true; }
   }
   if (changed) { intrinsic = next; result = solveOnce(); }
@@ -441,9 +451,11 @@ function layoutHost(host: LayoutHost) {
     st.left = '0px'; st.top = '0px'; st.right = 'auto'; st.bottom = 'auto';
     const r = p.getBoundingClientRect();
     const dx = (r.left - hostRect.left) / s, dy = (r.top - hostRect.top) / s;
-    const x = rtl ? W - f.x - f.w : f.x;
-    st.left = `${round(x - dx)}px`; st.top = `${round(f.y - dy)}px`;
-    st.width = `${round(f.w)}px`; st.height = `${round(f.h)}px`;
+    const ai = alignInsets(p);
+    const fw = f.w + ai.leading + ai.trailing, fh = f.h + ai.top + ai.bottom;
+    const x = rtl ? W - (f.x - ai.trailing) - fw : f.x - ai.leading;
+    st.left = `${round(x - dx)}px`; st.top = `${round(f.y - ai.top - dy)}px`;
+    st.width = `${round(fw)}px`; st.height = `${round(fh)}px`;
     // A scroll view under the host's safe area (its controller's bars) adjusts its content inset, as UIKit's do.
     const adjusting = p as HTMLElement & { adjustContentInsetForSafeArea?: (o: { top: number; bottom: number }) => void };
     adjusting.adjustContentInsetForSafeArea?.({ top: Math.max(0, safe.top - f.y), bottom: Math.max(0, f.y + f.h - (H - safe.bottom)) });

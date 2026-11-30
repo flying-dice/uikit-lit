@@ -78,6 +78,8 @@ export class UISegmentedControl extends UIControl {
   actionForSegment(at: number) { return this.items[at]?.action ?? null; }
   /** probe: UISegmentedControl.layer.cornerRadius (continuous) */
   get cornerRadiusMetric() { return metric('segmentedControlCornerRadius', this.traitCollection.metricIdiom); }
+  /** probe: a segmented control in a self-sizing cell is 32 pt tall but its cell is 47 pt (8 + 31 + 8): the frame extends 1 pt below the alignment rect. */
+  get alignmentRectInsets() { return { top: 0, leading: 0, bottom: 1, trailing: 0 }; }
   protected override get handlesOwnTracking() { return true; }
 
   static override styles = [UIControl.baseStyles, css`

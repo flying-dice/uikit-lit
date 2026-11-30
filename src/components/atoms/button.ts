@@ -284,7 +284,11 @@ export class UIButton extends UIControl {
     // probe (button-filled-image): beside a title the image view (27 pt) overflows the 7 pt insets — it is centred
     // on the title and does not grow the button, so its slot takes no height of its own.
     const image = rawImage !== nothing && (c.title || c.subtitle) && !vertical
-      ? html`<span class="image-slot">${rawImage}</span>` : rawImage;
+      ? html`<span class="image-slot">${rawImage}</span>`
+      // An image-only button is no taller than its text style's line (the plus of a plain "Add Issue" button is 34.33 pt
+      // in UIKit, 7 + 20.33 + 7, though the large-scale symbol box is 21.5); the image is centred on that line.
+      : rawImage !== nothing && !hasTitle && c.image
+        ? html`<span class="image-slot" style="${fontDeclarations(sm.font)};height:1lh">${rawImage}</span>` : rawImage;
     const titles = hasTitle ? html`<span class="titles" style="text-align:${align};align-items:${align === 'center' ? 'center' : align === 'start' ? 'flex-start' : 'flex-end'};gap:${c.titlePadding ?? (c.subtitle ? metric('buttonTitlePadding', idiom) : 0)}px">
         ${c.title ? html`<span class="title" part="title" style=${titleFont}>${c.title}</span>` : nothing}
         ${c.subtitle ? html`<span class="subtitle" part="subtitle" style=${fontDeclarations(sm.subtitleFont)}>${c.subtitle}</span>` : nothing}

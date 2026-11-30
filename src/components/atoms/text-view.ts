@@ -22,7 +22,7 @@ import { UIPasteboard } from '../../foundation/pasteboard.js';
 import { snapCaretToWordBoundary } from './text-field.js';
 import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
-import { fontDeclarations, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
+import { fontDeclarations, lineMetrics, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
@@ -414,7 +414,10 @@ export class UITextView extends UIView {
     const padding = `padding:${inset.top + adjusted.top}px ${inset.right + fragment}px ${inset.bottom + adjusted.bottom}px ${inset.left + fragment}px;`
       + `scroll-padding-top:${adjusted.top}px;scroll-padding-bottom:${adjusted.bottom}px`;
     const font = this.font;
-    const base = `${fontDeclarations(font)};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
+    // A text view's line fragment is lineHeight + font.leading (body 22), the last line included.
+    const { lineHeight, leading } = lineMetrics(font, this.traitCollection);
+    const pitch = leading ? `;line-height:${Math.round((lineHeight + leading) * 1000) / 1000}px` : '';
+    const base = `${fontDeclarations(font)}${pitch};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}

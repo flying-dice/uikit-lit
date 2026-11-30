@@ -236,7 +236,7 @@ export class UIListContentView extends UIView {
     // font leading between them (unlike a cell's label).
     const noLeading = d === listContentDefaults.groupedFooter || d === listContentDefaults.groupedHeader;
     const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
-    // probe: image slot is 24 pt with the glyph centred; text follows 16 pt later (12 pt in sidebars)
+    // probe: a symbol slot is 24 pt, glyph centred, text 16 pt later (12 in sidebars); a bitmap takes its own width unless reservedLayoutWidth is set
     const sidebarish = this.styleName.startsWith('sidebar') || this.styleName.startsWith('accompanied') || d === listContentDefaults.sidebarCell;
     const imgPad = this.imageToTextPadding ?? (sidebarish ? 12 : 16);
     const reserved = this.imageReservedWidth ?? 24;
@@ -264,7 +264,7 @@ export class UIListContentView extends UIView {
     const max = this.imageMaximumSize;
     const w = natural?.width ? (max ? Math.min(max, natural.width) : natural.width) : (max ?? 29);
     const h = natural?.height ? (max ? Math.min(max, natural.height) : natural.height) : (max ?? 29);
-    const image = img ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${Math.max(reserved, isSymbol ? 0 : w)}px;">
+    const image = img ? html`<span class="image ${isSymbol ? 'symbol' : ''}" part="image" style="margin-inline-end:${imgPad}px;width:${isSymbol || this.imageReservedWidth != null ? Math.max(reserved, isSymbol ? 0 : w) : w}px;">
         ${isSymbol
           ? html`<ui-image-view .image=${img} text-style=${pref ? nothing : 'body'} symbol-scale=${pref ? nothing : 'large'} .preferredSymbolConfiguration=${pref} tint-color=${imgTint}></ui-image-view>`
           : html`<ui-image-view .image=${img} style="width:${w}px;height:${h}px;border-radius:${this.imageCornerRadius}px;overflow:hidden;display:block"></ui-image-view>`}

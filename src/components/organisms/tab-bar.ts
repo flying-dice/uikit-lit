@@ -82,6 +82,10 @@ export class UITabBar extends UIView {
     .item { all: unset; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: var(--ui-m-tab-bar-item-image-top);
       cursor: default; position: relative; }
     :host(:not([inline])) .title { position: absolute; top: var(--ui-m-tab-bar-item-title-top); left: 0; right: 0; text-align: center; }
+    /* XCUITest frames (Projects parity, iPhone): each stacked button is inset 2 pt at the sides and 1 pt at the top
+       (130 × 48 in a 134 × 49 slot); the image and title stay where they were. */
+    :host(:not([idiom=pad]):not([inline])) .item { margin: 1px 2px 0; padding-top: calc(var(--ui-m-tab-bar-item-image-top) - 1px); }
+    :host(:not([idiom=pad]):not([inline])) .title { top: calc(var(--ui-m-tab-bar-item-title-top) - 1px); }
     :host([inline]) .item { flex-direction: row; justify-content: center; padding-top: 0; gap: var(--ui-m-tab-bar-item-image-title-spacing, 6px); align-items: center; }
     :host([idiom=pad][inline]) .item { padding-top: max(0px, calc(2 * var(--ui-m-tab-bar-inline-center-y) - var(--ui-m-tab-bar-height))); }
     .title { ${sysFont(10, 'medium')}; white-space: nowrap; }

@@ -81,6 +81,10 @@ export class UIPopover extends UIPresentedView {
     // A bar button (44 pt frame) at regular width keeps its arrow: it points at the source rect, the frame inset 11.5 pt top and
     // bottom (the arrow overlaps the button), 19 pt screen margins, centred 3.7 pt leading of the source (XCUIElement frames).
     const barButton = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44 && !!this.resolveSource()?.closest?.('ui-bar-button-item');
+    // A cell-height source (44 pt, e.g. the Labels cell) at regular width keeps its arrow too, and the body sits exactly
+    // arrow-height (13 pt) below the source: no extra 4 pt gap (XCUIElement frames: cell bottom 489 -> popover top 502).
+    const tallSource = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44 && !barButton;
+    const gap = barButton || tallSource ? 0 : 4;
     const inset = barButton ? 11.5 : 0;
     const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
     let dir: 'up' | 'down' = 'up';
@@ -89,7 +93,7 @@ export class UIPopover extends UIPresentedView {
       ax = src.left - host.left + src.width / 2;
       const spaceBelow = host.bottom - src.bottom;
       dir = this.permittedArrowDirections === 'down' || (this.permittedArrowDirections !== 'up' && spaceBelow < h + 40) ? 'down' : 'up';
-      top = dir === 'up' ? src.bottom - host.top - inset + arrowH + (barButton ? 0 : 4) : src.top - host.top + inset - arrowH - (barButton ? 0 : 4) - h;
+      top = dir === 'up' ? src.bottom - host.top - inset + arrowH + gap : src.top - host.top + inset - arrowH - gap - h;
     }
     // UIKit keeps a 16 pt screen margin; a popover that can't centre on its source within it sits on the leading margin.
     const margin = barButton ? 19 : 16 - 6.25; // the popover layer sits 6.25 pt right of the window origin (measured against XCUIElement frames)

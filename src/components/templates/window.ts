@@ -220,6 +220,7 @@ export class UIWindow extends UIView {
     this.ro.observe(this);
     this.addEventListener('pointerdown', this.makeKey, true);
     this.addEventListener('focusin', this.makeKey);
+    this.addEventListener('mousedown', this.keepFirstResponder);
     this.addEventListener('focusin', this.syncKeyboard);
     this.addEventListener('focusout', this.syncKeyboard);
     document.addEventListener('keydown', this.onKeyDown);
@@ -234,6 +235,13 @@ export class UIWindow extends UIView {
    * the home indicator's safe area); iPad Pro 13" portrait 405.5 pt; landscape reserves nothing yet.
    */
   keyboardHeight = 0;
+  /** A tap on a button or empty space never resigns UIKit's first responder; the browser would blur the field, so it is kept. */
+  private keepFirstResponder = (e: MouseEvent) => {
+    if (!this.keyboardHeight) return;
+    const t = e.composedPath()[0];
+    if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+    e.preventDefault();
+  };
   private syncKeyboard = () => queueMicrotask(() => {
     let el: Element | null = document.activeElement;
     while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
@@ -244,6 +252,8 @@ export class UIWindow extends UIView {
     for (let n: Node | null = el; n && !inside; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) { inside = n === this; if ((n as Element).localName === 'ui-popover') inPopover = true; }
     const typing = !!el && inside && !inPopover
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
+    // Tapping a button never resigns the first responder in UIKit: browser focus moving to a non-text control keeps the keyboard.
+    if (!typing && inside && this.keyboardHeight && el instanceof HTMLElement && el.tagName !== 'BODY' && !(el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) return;
     const h = typing && this.orientation === 'portrait' ? (this.idiom === 'phone' ? 336 : this.idiom === 'pad' ? 405.5 : 0) : 0;
     if (h === this.keyboardHeight) return;
     const was = this.keyboardHeight;
@@ -264,6 +274,7 @@ export class UIWindow extends UIView {
     this.ro?.disconnect();
     this.removeEventListener('pointerdown', this.makeKey, true);
     this.removeEventListener('focusin', this.makeKey);
+    this.removeEventListener('mousedown', this.keepFirstResponder);
     this.removeEventListener('focusin', this.syncKeyboard);
     this.removeEventListener('focusout', this.syncKeyboard);
     document.removeEventListener('keydown', this.onKeyDown);

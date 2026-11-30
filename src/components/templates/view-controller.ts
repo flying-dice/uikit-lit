@@ -381,7 +381,7 @@ export class UIViewController extends UIView {
     // sits in the navigation bar.
     const search = this.renderRoot.querySelector('.search.pinned') as HTMLElement | null;
     if (search && !this.#searchObserver && typeof ResizeObserver !== 'undefined') {
-      this.#searchObserver = new ResizeObserver(() => this.style.setProperty('--_vc-search-height', `${search.isConnected ? search.offsetHeight + (parseFloat(getComputedStyle(search).marginBottom) || 0) : 0}px`));
+      this.#searchObserver = new ResizeObserver(() => this.style.setProperty('--_vc-search-height', `${search.isConnected ? search.offsetHeight + (search.classList.contains('in-popover') ? 35 : parseFloat(getComputedStyle(search).marginBottom) || 0) : 0}px`));
     }
     if (search !== this.#observedSearch) {
       if (this.#observedSearch) this.#searchObserver?.unobserve(this.#observedSearch);

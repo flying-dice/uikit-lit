@@ -81,7 +81,9 @@ export class UISegmentedControl extends UIControl {
   protected override get handlesOwnTracking() { return true; }
 
   static override styles = [UIControl.baseStyles, css`
-    :host { display: inline-flex; height: var(--ui-m-segmented-control-height); position: relative; user-select: none; -webkit-user-select: none; min-width: 0; }
+    /* min-height too: Auto Layout measures a view with an inline height of auto, which overrides this :host height but
+       not a min-height (a segmented control in a self-sizing cell is 32 pt in UIKit, not its text's 16). */
+    :host { display: inline-flex; height: var(--ui-m-segmented-control-height); min-height: var(--ui-m-segmented-control-height); position: relative; user-select: none; -webkit-user-select: none; min-width: 0; }
     /* probe: segments sit edge to edge, 1 pt apart (the divider column); only the selection is inset. A grid of
        minmax(0, 1fr) columns sizes every segment to the widest at intrinsic size (UIKit's equal widths) and still
        shrinks below that when the control is given a width. */

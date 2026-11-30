@@ -33,6 +33,7 @@ export class UINavigationBar extends UIView {
     title: {},
     prompt: {},
     backButtonTitle: { attribute: 'back-button-title' },
+    pushed: { type: Boolean },
     backButtonDisplayMode: { attribute: 'back-button-display-mode' },
     hidesBackButton: { type: Boolean, attribute: 'hides-back-button' },
     largeTitleDisplayMode: { attribute: 'large-title-display-mode' },
@@ -52,6 +53,8 @@ export class UINavigationBar extends UIView {
   edgeImage = { leading: false, trailing: false };
   prompt: string | null = null;
   backButtonTitle: string | null = null;
+  /** The screen is pushed on a navigation stack (not its root): under the iPad floating tab bar its title takes its own row. */
+  pushed = false;
   backButtonDisplayMode: UINavigationItemBackButtonDisplayMode = 'default';
   hidesBackButton = false;
   largeTitleDisplayMode: UINavigationItemLargeTitleDisplayMode = 'automatic';
@@ -224,11 +227,11 @@ export class UINavigationBar extends UIView {
               ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}
           ${!showBack || hasLeadingSlot ? html`<slot name="leading"></slot>` : nothing}
         </div>
-        <div class="title ${showBack ? 'with-back' : ''}" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
+        <div class="title ${this.pushed ? 'with-back' : ''}" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
         <div class="trailing ${this.edgeImage.trailing ? 'edge-item' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>
-      ${showBack ? html`<div class="title-row"></div>` : nothing}
+      ${this.pushed ? html`<div class="title-row"></div>` : nothing}
       ${large ? html`<div class="large" part="large-title" style="height:${largeHeight};opacity:${1 - p}"><span>${this.title}</span></div>` : nothing}
       <div class="search"><slot name="search"></slot></div>
       <div class="bottom"><slot name="bottom"></slot></div>

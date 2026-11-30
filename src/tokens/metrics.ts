@@ -50,6 +50,8 @@ const shared = {
 
   // ── UIToolbar ──────────────────────────────────────────────────────────────
   toolbarHeight: { phone: v(44, 'RT'), pad: v(50, 'RT') },
+  /** XCUITest frames (Projects parity, iPad Pro 13", Backlog edit toolbar): the bar sits 5 pt lower than the 25 pt home-indicator inset (its bottom edge 20 pt above the screen's). */
+  toolbarSafeAreaDelta: { phone: v(0, 'RT'), pad: v(5, 'RT') },
   toolbarEdgeInset: { phone: v(16, 'EST'), pad: v(20, 'EST') },
 
   // ── UITabBar (bottom, phone) ──────────────────────────────────────────────

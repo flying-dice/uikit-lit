@@ -34,9 +34,11 @@ export class UIToolbar extends UIView {
        on a title, so Priority is its label + 15.5), flexible spaces share what is left, and the outermost items reach the bar's
        edge, their frame running from x = 0 / to the right edge with the edge inset inside it. */
     ::slotted(:not([space])) { padding-inline: 7.75px; }
+    /* XCUITest frames (iPad): a toolbar button is 44 pt tall in the 50 pt bar, not as tall as the bar. */
+    ::slotted(*) { height: min(100%, 44px); }
     ::slotted([toolbar-edge=leading]) { padding-inline-start: var(--ui-m-toolbar-edge-inset); padding-inline-end: 9.75px; }
     ::slotted([toolbar-edge=trailing]) { padding-inline-start: 5px; padding-inline-end: var(--ui-m-toolbar-edge-inset); }
-    :host([bar-position=bottom]) { padding-bottom: var(--ui-safe-area-bottom, 0px); }
+    :host([bar-position=bottom]) { padding-bottom: max(0px, calc(var(--ui-safe-area-bottom, 0px) - var(--ui-m-toolbar-safe-area-delta, 0px))); }
   `];
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }

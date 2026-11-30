@@ -381,7 +381,7 @@ export class UIViewController extends UIView {
     // sits in the navigation bar.
     const search = this.renderRoot.querySelector('.search.pinned') as HTMLElement | null;
     if (search && !this.#searchObserver && typeof ResizeObserver !== 'undefined') {
-      this.#searchObserver = new ResizeObserver(() => this.style.setProperty('--_vc-search-height', `${search.isConnected ? search.offsetHeight : 0}px`));
+      this.#searchObserver = new ResizeObserver(() => this.style.setProperty('--_vc-search-height', `${search.isConnected ? search.offsetHeight + (parseFloat(getComputedStyle(search).marginBottom) || 0) : 0}px`));
     }
     if (search !== this.#observedSearch) {
       if (this.#observedSearch) this.#searchObserver?.unobserve(this.#observedSearch);
@@ -402,6 +402,10 @@ export class UIViewController extends UIView {
     // A popover keeps its own navigation bar (UIKit does not replace it while searching), so only full-screen content integrates.
     let inPopover = false;
     for (let n: Node | null = this; n && !inPopover; n = n.parentNode ?? (n.getRootNode() instanceof ShadowRoot ? (n.getRootNode() as ShadowRoot).host : null)) inPopover = (n as Element).localName === 'ui-popover';
+    // probe (iPhone): a search field under a sheet's navigation bar sits 9 pt higher (1 pt below the bar's title row) than under a full-screen bar's.
+    let inSheet = false;
+    for (let n: Node | null = this; n && !inSheet; n = n.parentNode ?? (n.getRootNode() instanceof ShadowRoot ? (n.getRootNode() as ShadowRoot).host : null)) inSheet = (n as Element).localName === 'ui-sheet';
+    const searchLift = inSheet && compactWidth;
     const searchIntegrated = !!sc?.isActive && !compactWidth && !inPopover && this.inNavigationController && !this.isNavigationBarHidden;
     sc?.searchBar.toggleAttribute('integrated', searchIntegrated);
     const searchPresented = searchIntegrated || (!!sc?.isActive && sc.hidesNavigationBarDuringPresentation && compactWidth);
@@ -429,7 +433,7 @@ export class UIViewController extends UIView {
     return html`
       <div class="scroller" part="content" @scroll=${this.onScroll}>
         <div class="inset" style="padding-top:${top};padding-bottom:${bottom}${child ? '' : `;--_parent-content-top:${top};--_parent-content-bottom:${bottom}`}">
-          ${hasSearch && hasBar ? html`<div class="search ${inPopover ? 'in-popover ' : ''}${!this.hidesSearchBarWhenScrolling || searchPresented ? 'pinned' : ''}" style="top:${top}"><slot name="search"></slot></div>` : nothing}
+          ${hasSearch && hasBar ? html`<div class="search ${inPopover ? 'in-popover ' : ''}${!this.hidesSearchBarWhenScrolling || searchPresented ? 'pinned' : ''}" style="top:${top}${searchLift ? ';transform:translateY(-9px);margin-bottom:-4px' : ''}"><slot name="search"></slot></div>` : nothing}
           ${sc ? html`<div class="body">
               <slot></slot>
               ${sc.isObscuringBackground ? html`<div class="search-dim" part="search-dimming" @click=${() => { sc.isActive = false; }}></div>` : nothing}

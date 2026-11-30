@@ -74,8 +74,9 @@ export class UILabel extends UIView {
         }
         return html`<span class=${a.link && !a.foregroundColor ? 'link' : nothing} style=${attributedRunStyle(a)}>${lineSeparated(r.text)}</span>`;
       });
+      // Spacing before is padding: UILabel adds it to the spacing after, margins between block siblings would collapse.
       // On one line, paragraphs run on with a space, as UILabel draws a single line.
-      return html`<div class="p" style=${paragraphStyleCSS(p.paragraphStyle)}>${this.numberOfLines === 1 && n > 0 ? ' ' : nothing}${runs}</div>`;
+      return html`<div class="p" style=${paragraphStyleCSS(p.paragraphStyle).replace('margin-top:', 'padding-top:')}>${this.numberOfLines === 1 && n > 0 ? ' ' : nothing}${runs}</div>`;
     });
   }
 

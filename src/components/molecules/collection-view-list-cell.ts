@@ -144,6 +144,8 @@ export class UICollectionViewListCell extends UIView {
     .leading .accessory { margin-inline-end: 12px; }
     /* probe (backlog-editing): the selection circle is a 25.7 pt box 3.2 pt inside the margin, 7.1 pt before the content */
     .leading .accessory.multiselect { min-width: 25.7px; justify-content: center; margin-inline: -0.8px 14.8px; }
+    /* XCUITest frames (pages-editing): the remove control is a 25.67 pt box 0.8 pt inside the margin, text starts 128 pt in at level 0 */
+    .leading .accessory[data-accessory=delete] { min-width: 25.7px; justify-content: center; margin-inline: -0.8px 14.8px; }
     /* probe (backlog-editing): the reorder control sits in its own 40 pt region 8.5 pt after the content, behind a hairline, 12 pt from the edge */
     .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.5px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
     .row.has-reorder { padding-inline-end: 12px; }

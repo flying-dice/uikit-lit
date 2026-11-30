@@ -83,7 +83,9 @@ export class UINavigationBar extends UIView {
     .trailing { margin-inline-start: auto; flex-direction: row-reverse; }
     /* image items are padded on both sides; at the bar edge the glyph still sits at the edge inset */
     .leading.edge-image { margin-inline-start: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
-    .trailing.edge-image { margin-inline-end: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
+    /* XCUITest frames (Projects parity): the outermost trailing image item's box ends 8 pt into the edge inset (its
+       edge-side padding is 8 pt, see bar-button-item), so its glyph stays at the edge inset. */
+    .trailing.edge-image { margin-inline-end: -8px; }
     /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
     .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
@@ -181,6 +183,10 @@ export class UINavigationBar extends UIView {
       return items[0] as (HTMLElement & { displaysImageOnly?: boolean }) | undefined;
     };
     const next = { leading: !!outermost('leading')?.displaysImageOnly, trailing: !!outermost('trailing')?.displaysImageOnly };
+    // The outermost trailing item knows it's at the edge (its edge-side padding is narrower).
+    const trailingSlot = this.renderRoot.querySelector<HTMLSlotElement>('slot[name=trailing]');
+    const edgeItem = outermost('trailing');
+    for (const el of trailingSlot?.assignedElements({ flatten: true }) ?? []) el.toggleAttribute('bar-edge', el === edgeItem);
     if (next.leading !== this.edgeImage.leading || next.trailing !== this.edgeImage.trailing) this.edgeImage = next;
   }
 

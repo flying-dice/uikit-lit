@@ -99,6 +99,9 @@ export class UIBarButtonItem extends UIControl {
     /* probe (nav-bar-items): in navigation bars an image item pads its glyph on both sides; text items don't */
     :host([image-only][slot=leading]), :host([image-only][slot=trailing]),
     :host([image-only][slot=leading-items]), :host([image-only][slot=trailing-items]) { padding-inline: var(--ui-m-bar-button-item-image-padding-h); }
+    /* XCUITest frames (Projects parity): at the bar's trailing edge, an image item's edge-side padding is 8 pt
+       ("New Project": 352…394 in UIKit). */
+    :host([image-only][slot=trailing-items][bar-edge]) { padding-inline-end: 8px; }
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
     /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
     .item.image::after { content: ''; position: absolute; inset: 0 -10px; }

@@ -352,7 +352,11 @@ export class UICollectionViewListCell extends UIView {
     const popUp = this.editing ? undefined : this.accessories.find((a) => a.type === 'popUpMenu' && a.menu && !a.isHidden && (a.displayed ?? 'always') !== 'whenEditing');
     if (popUp?.menu) {
       const anchor = this.shadowRoot?.querySelector('[data-accessory=popUpMenu]') as HTMLElement | null;
-      const menuEl = presentMenu(popUp.menu, anchor ?? this, { preferredEdge: 'auto' });
+      // Regular width (iPad): the pull-down hangs off the whole row, trailing edges flush, 1 pt below it (XCUIElement frames).
+      const regular = this.traitCollection.horizontalSizeClass === 'regular';
+      const menuEl = regular
+        ? presentMenu(popUp.menu, this, { preferredEdge: 'auto', alignment: 'trailing', spacing: 1 })
+        : presentMenu(popUp.menu, anchor ?? this, { preferredEdge: 'auto' });
       menuEl?.addEventListener('menuActionTriggered', () => {
         this.requestUpdate();
         popUp.selectedElementDidChangeHandler?.(popUp.menu!);

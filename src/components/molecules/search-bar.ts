@@ -73,6 +73,13 @@ export class UISearchBar extends UIView {
     ui-search-text-field { flex: 1; --ui-m-search-field-height: calc(var(--ui-m-search-bar-height) - 2 * var(--ui-m-search-bar-field-inset-v)); }
     .cancel { all: unset; color: var(--ui-tint); ${sysFont(17)}; white-space: nowrap; cursor: default; }
     .cancel:active { opacity: 0.2; }
+    /* Integrated in a regular-width navigation bar: a 664 pt field centred in the bar, Cancel at the trailing edge. */
+    :host([integrated]) { padding-top: 7px; padding-bottom: 8px; }
+    :host([integrated]) .row { position: relative; justify-content: center; }
+    :host([integrated]) ui-search-text-field { flex: none; width: 664px; max-width: 100%; }
+    :host([integrated]) .cancel { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; margin-block: auto; height: 30px; display: flex; align-items: center; }
+    :host([integrated]) .scope { margin-top: 11px; justify-content: center; }
+    :host([integrated]) .scope ui-segmented-control { flex: none; width: 410px; max-width: 100%; }
     .prompt { text-align: center; ${sysFont(13)}; color: var(--ui-color-secondary-label); padding-bottom: 8px; }
     .scope { margin-top: 10px; display: flex; }
     .scope ui-segmented-control { flex: 1; }

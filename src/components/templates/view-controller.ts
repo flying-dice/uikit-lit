@@ -392,7 +392,12 @@ export class UIViewController extends UIView {
   protected override render() {
     const sc = this.#searchController;
     // UISearchController.hidesNavigationBarDuringPresentation: on iPhone the bar slides away and the search bar moves up.
-    const searchPresented = !!sc?.isActive && sc.hidesNavigationBarDuringPresentation && this.traitCollection.horizontalSizeClass === 'compact';
+    const compactWidth = this.traitCollection.horizontalSizeClass === 'compact';
+    // In regular width (iPad) the navigation bar is replaced, at its own position, by a bar holding the centred search
+    // field, the Cancel button and the scope bar (no title).
+    const searchIntegrated = !!sc?.isActive && !compactWidth && this.inNavigationController && !this.isNavigationBarHidden;
+    sc?.searchBar.toggleAttribute('integrated', searchIntegrated);
+    const searchPresented = searchIntegrated || (!!sc?.isActive && sc.hidesNavigationBarDuringPresentation && compactWidth);
     const hasBar = this.inNavigationController && !this.isNavigationBarHidden;
     const showBar = hasBar && !searchPresented;
     const showToolbar = this.inNavigationController && !this.isToolbarHidden;
@@ -402,7 +407,7 @@ export class UIViewController extends UIView {
     const hasSearch = !!this.querySelector(':scope > [slot=search]');
     // A child view controller's safe area includes its parent's bars (UIKit propagates safeAreaInsets to children).
     const child = this.hasAttribute('child-view-controller');
-    const top = searchPresented ? 'var(--ui-safe-area-top, 0px)' : showBar
+    const top = searchIntegrated ? 'var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px))' : searchPresented ? 'var(--ui-safe-area-top, 0px)' : showBar
       ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
       : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
     // The keyboard (reserved by the window while a text input is first responder) covers the bottom bars: the scroll view

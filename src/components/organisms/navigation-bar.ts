@@ -79,7 +79,7 @@ export class UINavigationBar extends UIView {
     .bg { position: absolute; inset: 0; z-index: -1; transition: opacity 0.2s; }
     :host([extends-into-safe-area]) .bg { top: calc(-1 * var(--ui-safe-area-top-bar, var(--ui-safe-area-top, 0px))); }
     .shadow { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ui-hairline); transition: opacity 0.2s; }
-    .prompt { height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
+    .prompt { height: 34px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8.5px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
     .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }
     /* Items sit in a 44 pt row, centred in a taller bar (a sheet's 56 pt bar) as in UIKit. */
     .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: min(100%, 44px); position: relative; z-index: 1; min-width: 0; }

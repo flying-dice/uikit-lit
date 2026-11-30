@@ -642,9 +642,9 @@ export class UIListSection extends UIView {
     this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
     const prev = this.previousElementSibling as (UIListSection | null);
     this.toggleAttribute('after-footer', !!prev && (prev.localName !== 'ui-list-section' || !!prev.footer || !!prev.querySelector(':scope > [slot=footer]')));
-    const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean }) | null;
-    // In a popover the first header-less grouped section sits flush under the bar too (Pages popover: first cell at the bar's bottom).
-    this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle || !!closestComposed(this, 'ui-popover'));
+    const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean; navigationSearchController?: unknown }) | null;
+    // In a popover the first header-less grouped section sits flush under the bar too (Pages popover), except under a stacked search bar (Labels picker), which keeps the 35 pt overlap.
+    this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle || (!!closestComposed(this, 'ui-popover') && !controller?.navigationSearchController));
     // contentInsetsReference: the section's own inset is the list inset measured from that reference.
     const reference = this.layoutSection?.contentInsetsReference ?? 'automatic';
     if (reference === 'automatic' || reference === 'none' || reference === 'safeArea') this.style.removeProperty('--_section-inset');

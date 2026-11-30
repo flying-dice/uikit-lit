@@ -80,7 +80,7 @@ export class UIPopover extends UIPresentedView {
     const regular = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height < 44 && this.permittedArrowDirections !== 'down';
     // A bar button (44 pt frame) at regular width keeps its arrow: it points at the source rect, the frame inset 11.5 pt top and
     // bottom (the arrow overlaps the button), 19 pt screen margins, centred 3.7 pt leading of the source (XCUIElement frames).
-    const barButton = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44;
+    const barButton = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44 && !!this.resolveSource()?.closest?.('ui-bar-button-item');
     const inset = barButton ? 11.5 : 0;
     const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
     let dir: 'up' | 'down' = 'up';

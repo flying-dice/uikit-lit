@@ -13,7 +13,7 @@ const config: StorybookConfig = {
   framework: '@storybook/web-components-vite',
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.ts'],
   addons: ['@storybook/addon-docs'],
-  staticDirs: [{ from: '../stories/framework7', to: '/framework7' }],
+  staticDirs: [],
   core: { disableTelemetry: true },
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');

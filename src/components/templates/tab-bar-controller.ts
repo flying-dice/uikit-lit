@@ -590,7 +590,7 @@ export class UITabBarController extends UIView {
     const contentInset = showSidebar && tile ? `${sidebarW}px` : '0px';
     const footer = this.sidebar.footerContentConfiguration;
     return html`
-      <div class="content ${!floating && !this.isTabBarHidden ? 'bottom-bar' : ''}" part="content" style="inset-inline-start:${contentInset};transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && !showSidebar ? '--ui-nav-inline-title-display:none;--ui-nav-title-row:var(--ui-m-floating-tab-bar-title-row);--ui-nav-back-title-display:flex;--ui-nav-back-title-top:100%;--ui-nav-back-title-bottom:auto;' : ''}">
+      <div class="content ${!floating && !this.isTabBarHidden ? 'bottom-bar' : ''}" part="content" style="inset-inline-start:${contentInset};${showSidebar && !tile ? '--ui-nav-back-label-display:none;--ui-nav-back-min-width:44px;' : ''}transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && (!showSidebar || !tile) ? '--ui-nav-inline-title-display:none;--ui-nav-title-row:var(--ui-m-floating-tab-bar-title-row);--ui-nav-back-title-display:flex;--ui-nav-back-title-top:100%;--ui-nav-back-title-bottom:auto;' : ''}">
         <slot></slot>
       </div>
       ${floating && !this.isTabBarHidden && !showSidebar ? html`<ui-floating-tab-bar part="tab-bar" .tabs=${barTabs} .selectedIdentifier=${selectedBarId}

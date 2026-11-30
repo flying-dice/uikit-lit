@@ -105,8 +105,10 @@ export class UINavigationBar extends UIView {
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
       padding-inline-start: var(--ui-m-back-indicator-leading); transition: opacity 0.15s linear; }
     .back.icon-only { min-width: 44px; box-sizing: border-box; }
+    /* probe (iPad, sidebar over the content): the back button collapses to its 44 pt chevron */
+    .back { min-width: var(--ui-nav-back-min-width, 0px); box-sizing: border-box; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
-    .back span { ${sysFont(17)}; margin-inline-start: var(--ui-m-back-indicator-title-spacing); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+    .back span { display: var(--ui-nav-back-label-display, inline); ${sysFont(17)}; margin-inline-start: var(--ui-m-back-indicator-title-spacing); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
     :host(:dir(rtl)) .back ui-image-view { transform: scaleX(-1); }
     .large { overflow: hidden; padding-inline: var(--ui-m-layout-margin-horizontal); display: flex; align-items: flex-end; }
     .large span { ${styleFont('largeTitle', true)}; color: var(--ui-color-label); padding-bottom: var(--ui-m-navigation-bar-large-title-bottom-inset); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: left bottom; }

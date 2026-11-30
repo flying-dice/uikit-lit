@@ -142,6 +142,11 @@ export class UICollectionViewListCell extends UIView {
     .content { flex: 1; min-width: 0; display: flex; align-items: center; }
     .accessory { display: flex; align-items: center; flex: none; }
     .leading .accessory { margin-inline-end: 12px; }
+    /* probe (backlog-editing): the selection circle is a 25.7 pt box 3.2 pt inside the margin, 7.1 pt before the content */
+    .leading .accessory.multiselect { min-width: 25.7px; justify-content: center; margin-inline: -0.8px 14.8px; }
+    /* probe (backlog-editing): the reorder control sits in its own 40 pt region 8.5 pt after the content, behind a hairline, 12 pt from the edge */
+    .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.5px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
+    .row.has-reorder { padding-inline-end: 12px; }
     .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
     .leading { display: flex; align-items: center; }
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
@@ -400,7 +405,8 @@ export class UICollectionViewListCell extends UIView {
     // UICellAccessory.Placement.trailing()'s default position puts custom views at the start of the trailing
     // accessories, before the system ones (the Swift issue row reads "!!! AS 13:15 >" for [label, priority, avatar,
     // disclosure]); system accessories keep their order.
-    const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing')
+    const reorder = visible.find((a) => a.type === 'reorder');
+    const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing' && a.type !== 'reorder')
       .sort((a, b) => Number(b.type === 'customView') - Number(a.type === 'customView'));
     const sidebarSelected = sidebar && this.isSelected && !editing;
     const fg = sidebarSelected ? 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)' : undefined;
@@ -421,7 +427,7 @@ export class UICollectionViewListCell extends UIView {
     return html`${this.renderSwipeActions(swipeTransition)}
       <div class="slide" style="transform:translateX(${this.swipeOffset}px);transition:${swipeTransition}">
       <div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
-      <div class="row" style="--_margin:${margin}">
+      <div class="row ${reorder ? 'has-reorder' : ''}" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>
         <span class="content" part="content">${cfg
           ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
@@ -432,6 +438,7 @@ export class UICollectionViewListCell extends UIView {
               .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
           : nothing}<slot></slot></span>
         ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>` : nothing}
+        ${reorder ? html`<span class="reorder-region">${renderAccessory(reorder, state)}</span>` : nothing}
         <slot name="accessory"></slot>
       </div>
       ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}

@@ -102,10 +102,10 @@ export function renderAccessory(a: UICellAccessory, state: { selected: boolean; 
     case 'detail': return wrap(sym('info.circle', 22, 'regular', tint('tint')));
     case 'delete': return wrap(sym('minus.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'systemRed')));
     case 'insert': return wrap(sym('plus.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'systemGreen')));
-    case 'reorder': return wrap(sym('line.3.horizontal', 17, 'regular', tint('tertiaryLabel')));
+    case 'reorder': return wrap(sym('line.3.horizontal', 17, 'regular', tint('tertiaryLabel')), 'reorder');
     case 'multiselect': return wrap(state.selected
       ? sym('checkmark.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'tint'))
-      : sym('circle', 22, 'regular', tint('tertiaryLabel')));
+      : sym('circle', 22, 'regular', tint('tertiaryLabel')), 'multiselect');
     // iOS 18: the pop-up accessory draws only its chevrons; the app shows the selection (e.g. as secondaryText).
     case 'popUpMenu': return wrap(sym('chevron.up.chevron.down', 13, 'medium', tint('secondaryLabel')));
     case 'label': return wrap(html`<span style="${fontDeclarations(a.font ?? 'body')};color:${fg ?? cssColor(a.tintColor ?? 'secondaryLabel')}">${a.text}</span>`);

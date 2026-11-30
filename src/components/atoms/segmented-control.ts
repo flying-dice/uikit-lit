@@ -96,10 +96,12 @@ export class UISegmentedControl extends UIControl {
     .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* UIKit sizes the equal segments from the labels at one fixed weight (a 269 pt "Board" control is 269 pt with any
        segment selected): an in-flow ghost at medium sets the width, the label sits over it at its own weight. */
-    .seg .t { position: relative; ${sysFont(13, 'medium')} }
-    .seg .t::before { content: attr(data-t); visibility: hidden; }
-    .seg .t > span { position: absolute; inset: 0; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} }
-    .seg.selected .t > span { ${sysFont(13, 'semibold')} }
+    :host(:not([apportions])) .seg .t { position: relative; ${sysFont(13, 'regular')} }
+    /* a navigation bar's title view is sized by UIKit from the labels at a heavier weight (board: 89 pt segments, 87.5 at regular) */
+    :host(:not([apportions])[in-bar]) .seg .t { ${sysFont(13, 'medium')} }
+    :host(:not([apportions])) .seg .t::before { content: attr(data-t); visibility: hidden; }
+    :host(:not([apportions])) .seg .t > span { position: absolute; inset: 0; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} }
+    :host(:not([apportions])) .seg.selected .t > span { ${sysFont(13, 'semibold')} }
     .seg.pressed:not(.selected) span, .seg.pressed:not(.selected) ui-image-view { opacity: 0.2; transition: none; }
     .seg span, .seg ui-image-view { transition: opacity 0.2s; }
     .divider { position: absolute; inset-inline-start: -1px; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translateY(-50%);
@@ -135,6 +137,9 @@ export class UISegmentedControl extends UIControl {
     super.updated(changed);
     this.setAttribute('role', 'tablist');
     this.toggleAttribute('apportions', this.apportionsSegmentWidthsByContent);
+    let inBar = false;
+    for (let n: Node | null = this; n && !inBar; n = n.parentNode instanceof ShadowRoot ? n.parentNode.host : (n as Element).assignedSlot ?? n.parentNode) inBar = (n as Element).localName === 'ui-navigation-bar';
+    this.toggleAttribute('in-bar', inBar);
   }
 
   protected override render() {

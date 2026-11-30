@@ -116,6 +116,10 @@ export class UIViewController extends UIView {
     .inset { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
     /* In a navigation item the search field lines up with the large title (the layout margin), not UISearchBar's own 8 pt. */
     .search { --ui-m-search-bar-field-inset-h: var(--ui-m-layout-margin-horizontal, 16px); }
+    /* A search bar stacked in a popover's navigation bar (XCUIElement frames): the 36 pt field 1 pt under the title row, 15 pt above the content, 16 pt in. */
+    .search.in-popover ::slotted(*) { padding: 1px 16px 15px; }
+    /* ...and the inset-grouped list starts at the bar bottom: its 35 pt first-section spacing is absorbed by the bar. */
+    .search.in-popover { margin-bottom: -35px; }
     .search.pinned { position: sticky; z-index: 3; background: var(--_vc-bg, var(--ui-color-system-background)); }
     .body { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
     .search-dim { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.2); }
@@ -425,7 +429,7 @@ export class UIViewController extends UIView {
     return html`
       <div class="scroller" part="content" @scroll=${this.onScroll}>
         <div class="inset" style="padding-top:${top};padding-bottom:${bottom}${child ? '' : `;--_parent-content-top:${top};--_parent-content-bottom:${bottom}`}">
-          ${hasSearch && hasBar ? html`<div class="search ${!this.hidesSearchBarWhenScrolling || searchPresented ? 'pinned' : ''}" style="top:${top}"><slot name="search"></slot></div>` : nothing}
+          ${hasSearch && hasBar ? html`<div class="search ${inPopover ? 'in-popover ' : ''}${!this.hidesSearchBarWhenScrolling || searchPresented ? 'pinned' : ''}" style="top:${top}"><slot name="search"></slot></div>` : nothing}
           ${sc ? html`<div class="body">
               <slot></slot>
               ${sc.isObscuringBackground ? html`<div class="search-dim" part="search-dimming" @click=${() => { sc.isActive = false; }}></div>` : nothing}

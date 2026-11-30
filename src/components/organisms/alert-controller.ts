@@ -115,7 +115,7 @@ export class UIAlertController extends UIPresentedView {
   protected override get dimsPresentingTint() { return true; }
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
-    .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ui-safe-area-top, 0) 0 var(--ui-safe-area-bottom, 0); }
+    .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ui-safe-area-top, 0) 0 max(var(--ui-safe-area-bottom, 0px), var(--ui-keyboard-height, 0px)); }
     /* clip-path and opacity create a CSS Backdrop Root, so they live on the material/body layers, never on an ancestor of the backdrop-filter. */
     .card { width: var(--ui-m-alert-width); position: relative; transform: scale(1.2); }
     :host([phase=shown]) .card, :host([phase=leaving]) .card { transform: scale(1); }

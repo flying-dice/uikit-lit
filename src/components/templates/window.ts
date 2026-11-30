@@ -20,6 +20,8 @@ import { UndoManager } from '../../foundation/undo-manager.js';
 import { UIKeyCommand } from '../../foundation/key-command.js';
 import { registerFirstResponderLookup } from '../../foundation/application.js';
 import { materialCSS } from '../../tokens/materials.js';
+import { NotificationCenter, UIResponder } from '../../foundation/notification-center.js';
+import { invalidateKeyboardGuides } from '../../foundation/auto-layout.js';
 import type { CGRect } from '../../foundation/geometry.js';
 
 /** A text system shortcut: ⌘Z, ⇧⌘Z, ⌘X, ⌘C, ⌘V or ⌘A with no other modifiers. */
@@ -218,18 +220,49 @@ export class UIWindow extends UIView {
     this.ro.observe(this);
     this.addEventListener('pointerdown', this.makeKey, true);
     this.addEventListener('focusin', this.makeKey);
+    this.addEventListener('focusin', this.syncKeyboard);
+    this.addEventListener('focusout', this.syncKeyboard);
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     UIWindow.keyWindow ??= this;
     // The status bar clock follows the device time.
     this.#clockTimer = setInterval(() => this.requestUpdate(), 15_000);
   }
+  /**
+   * The on-screen keyboard's height while a text input is first responder. The space is reserved, never drawn: it drives
+   * keyboardLayoutGuide (--ui-keyboard-height) and where alerts centre. iPhone 16 Pro portrait measures 336 pt (keys plus
+   * the home indicator's safe area); other devices reserve nothing yet.
+   */
+  keyboardHeight = 0;
+  private syncKeyboard = () => queueMicrotask(() => {
+    let el: Element | null = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    const root = el?.getRootNode();
+    const owner = root instanceof ShadowRoot ? root.host : el;
+    const typing = !!el && !!owner && this.contains(owner)
+      && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
+    const h = typing && this.idiom === 'phone' && this.orientation === 'portrait' ? 336 : 0;
+    if (h === this.keyboardHeight) return;
+    const was = this.keyboardHeight;
+    this.keyboardHeight = h;
+    this.style.setProperty('--ui-keyboard-height', `${h}px`);
+    invalidateKeyboardGuides();
+    const frame = { x: 0, y: this.screenSize.height - (h || was), width: this.screenSize.width, height: h || was };
+    const userInfo = { [UIResponder.keyboardFrameEndUserInfoKey]: frame };
+    const center = NotificationCenter.default;
+    const [will, did] = h ? [UIResponder.keyboardWillShowNotification, UIResponder.keyboardDidShowNotification] : [UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidHideNotification];
+    center.post({ name: will, object: null, userInfo });
+    // Layout runs before the next frame; "did" follows it, as UIKit's does after the keyboard settles.
+    requestAnimationFrame(() => requestAnimationFrame(() => center.post({ name: did, object: null, userInfo })));
+  });
   #clockTimer: ReturnType<typeof setInterval> | undefined;
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.ro?.disconnect();
     this.removeEventListener('pointerdown', this.makeKey, true);
     this.removeEventListener('focusin', this.makeKey);
+    this.removeEventListener('focusin', this.syncKeyboard);
+    this.removeEventListener('focusout', this.syncKeyboard);
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
     if (UIWindow.keyWindow === this) UIWindow.keyWindow = null;

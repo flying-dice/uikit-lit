@@ -198,6 +198,15 @@ export function setNeedsLayout(view: HTMLElement) {
   if (hostConstraints(view).length) { dirtyHosts.add(view); schedule(); }
   invalidateView(view);
 }
+/** The keyboard frame changed: lay out every host that pins to a keyboardLayoutGuide. */
+export function invalidateKeyboardGuides() {
+  for (const c of active) {
+    const guides = [c.firstItem, c.secondItem].filter((i) => i instanceof UILayoutGuide && i.kind === 'keyboard');
+    const host = hostOf.get(c);
+    if (guides.length && host) dirtyHosts.add(host);
+  }
+  if (dirtyHosts.size) schedule();
+}
 /** layoutIfNeeded(): run pending layout now. */
 export function layoutIfNeeded() { flush(); }
 
@@ -338,7 +347,12 @@ function layoutHost(host: LayoutHost) {
         const side = Math.max(0, (W - readable) / 2);
         return inset({ top: m.top, bottom: m.bottom, leading: Math.max(m.leading, side), trailing: Math.max(m.trailing, side) });
       }
-      if (g.kind === 'keyboard') return { x: base.x, y: add(base.y, add(base.h, k(-safe.bottom))), w: base.w, h: k(safe.bottom) };
+      if (g.kind === 'keyboard') {
+        // The window's keyboard frame (reserved, never drawn) while a text input is active; the safe area's bottom edge otherwise.
+        const kb = parseFloat(getComputedStyle(host).getPropertyValue('--ui-keyboard-height')) || 0;
+        const h = Math.max(kb, safe.bottom);
+        return { x: base.x, y: add(base.y, add(base.h, k(-h))), w: base.w, h: k(h) };
+      }
       const f: Frame = { x: v(s.addVariable()), y: v(s.addVariable()), w: v(s.addVariable()), h: v(s.addVariable()) };
       return f;
     };
@@ -361,7 +375,9 @@ function layoutHost(host: LayoutHost) {
         req(add(f.w, k(-size.w)), 'ge', contentCompressionResistancePriority(p, 'horizontal'));
         req(add(f.w, k(-size.w)), 'le', contentHuggingPriority(p, 'horizontal'));
       }
-      if (size.h > 0) {
+      // A scroll view has no intrinsic height: a short container (a keyboard frame) shrinks it and it scrolls.
+      const scrolls = ['auto', 'scroll'].includes(getComputedStyle(p).overflowY);
+      if (size.h > 0 && !scrolls) {
         req(add(f.h, k(-size.h)), 'ge', contentCompressionResistancePriority(p, 'vertical'));
         req(add(f.h, k(-size.h)), 'le', contentHuggingPriority(p, 'vertical'));
       }

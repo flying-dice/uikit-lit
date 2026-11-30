@@ -2,7 +2,7 @@ import {
   NSCollectionLayoutSection, NSDiffableDataSourceSnapshot, NSItemProvider, NSLayoutConstraint, NotificationCenter, UIAccessibility,
   UIAccessibilityCustomAction, UIAction, UIBarButtonItem, UIButton, UICellAccessory, UICollectionLayoutListConfiguration, UICollectionView,
   UICollectionViewCompositionalLayout, UICollectionViewDiffableDataSource, UICollectionViewDropProposal, UIColor,
-  UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIDragItem, UIKeyCommand, UIListContentConfiguration, UIMenu, UIViewController, define,
+  UIContentUnavailableConfiguration, UIContextMenuConfiguration, UIDragItem, UIKeyCommand, UIListContentConfiguration, UIMenu, UIResponder, UIViewController, define,
   type IndexPath, type NSNotification, type NSRange, type UICollectionViewDelegate, type UICollectionViewDragDelegate,
   type UICollectionViewDropCoordinator, type UICollectionViewDropDelegate, type UICollectionViewListCell,
   type UIContentUnavailableConfigurationState, type UIContextMenuInteractionCommitAnimator, type UIDragSession,
@@ -108,6 +108,7 @@ export class BacklogViewController extends UIViewController
     this.configureDataSource();
     this.applySnapshot(false);
     NotificationCenter.default.addObserver(this, { selector: this.storeDidChange, name: Store.didChangeNotification, object: this.store });
+    NotificationCenter.default.addObserver(this, { selector: this.keyboardDidShow, name: UIResponder.keyboardDidShowNotification });
   }
 
   override viewWillDisappear(animated: boolean) {
@@ -414,6 +415,10 @@ export class BacklogViewController extends UIViewController
     if (!indexPath) return;
     this.collectionView.layoutIfNeeded();
     this.collectionView.scrollToItem(indexPath, { at: 'bottom', animated });
+  }
+
+  private keyboardDidShow(_notification: NSNotification) {
+    this.scrollToQuickAdd(true);
   }
 
   private endQuickAdd() {

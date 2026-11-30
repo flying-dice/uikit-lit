@@ -92,3 +92,12 @@ export class NotificationCenter {
     if (collected) this.#observations = this.#observations.filter((o) => !o.observer || o.observer.deref());
   }
 }
+
+/** UIResponder's keyboard notification names. userInfo carries `UIResponder.keyboardFrameEndUserInfoKey` as a CGRect. */
+export const UIResponder = {
+  keyboardWillShowNotification: NSNotification.Name('UIKeyboardWillShowNotification'),
+  keyboardDidShowNotification: NSNotification.Name('UIKeyboardDidShowNotification'),
+  keyboardWillHideNotification: NSNotification.Name('UIKeyboardWillHideNotification'),
+  keyboardDidHideNotification: NSNotification.Name('UIKeyboardDidHideNotification'),
+  keyboardFrameEndUserInfoKey: 'UIKeyboardFrameEndUserInfoKey',
+} as const;

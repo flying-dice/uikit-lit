@@ -149,6 +149,8 @@ export class UICollectionViewListCell extends UIView {
     /* probe (backlog-editing): the reorder control sits in its own 40 pt region 8.5 pt after the content, behind a hairline, 12 pt from the edge */
     .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.5px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
     .row.has-reorder { padding-inline-end: 12px; }
+    /* XCUITest frames (iPad projects-list-editing): at regular width the reorder button ends 14.5 pt from the cell edge, 4 pt closer than at compact (18.5) */
+    .row.has-reorder.regular { padding-inline-end: 8px; }
     .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
     /* Swift app (backlog, iPhone): custom-view accessories sit 8 pt from the next accessory; the 7.166 token is the probe's detail-to-disclosure gap */
     .trailing .accessory[data-accessory="customView"]:not(:last-child) { margin-inline-end: calc(8px - var(--ui-m-list-accessory-spacing)); }
@@ -448,7 +450,7 @@ export class UICollectionViewListCell extends UIView {
     return html`${this.renderSwipeActions(swipeTransition)}
       <div class="slide" style="transform:translateX(${this.swipeOffset}px);transition:${swipeTransition}">
       <div class="bg ${sidebarSelected ? 'selected' : ''}" part="background" style="background:${bg}"></div>
-      <div class="row ${reorder ? 'has-reorder' : ''}" style="--_margin:${margin}">
+      <div class="row ${reorder ? 'has-reorder' : ''} ${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>
         <span class="content" part="content">${cfg
           ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`

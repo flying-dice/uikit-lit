@@ -243,6 +243,11 @@ export class UIListContentView extends UIView {
     const hPad = this.textToSecondaryTextHorizontalPadding ?? 8;
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
     this.style.paddingBlock = `${mt}px ${mb}px`;
+    // A standalone content view hosted in a list cell's contentView (light DOM) carries the cell's own horizontal layout
+    // margins (UIListContentView.directionalLayoutMargins: the row's leading / trailing inset), as UIKit's does.
+    const hostCell = this.parentElement as (HTMLElement & { autoLayoutMargins?(): { leading: number; trailing: number } }) | null;
+    const hm = hostCell?.shadowRoot?.querySelector('.row') ? hostCell.autoLayoutMargins?.() : undefined;
+    this.style.paddingInline = hm ? `${hm.leading}px ${hm.trailing}px` : '';
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const secondaryFont = this.secondaryTextFont ?? d.secondary.font;

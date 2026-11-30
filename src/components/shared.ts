@@ -36,7 +36,11 @@ export function paragraphStrutCSS(runs: readonly { attributes: NSAttributes }[])
     const f = r.attributes.font;
     if (f instanceof UIFont && (!largest || f.pointSize > largest.pointSize)) largest = f;
   }
-  return largest ? fontDeclarations(largest) : '';
+  if (!largest) return '';
+  // TextKit's line fragment is lineHeight + font.leading tall, last line included (a footnote line is 18, body 22, title2 28):
+  // the HIG leading. UILabel drops the leading above the first and below the last line; a text view doesn't.
+  const pitch = largest.leading ? `;line-height:${Math.round((largest.lineHeight + largest.leading) * 1000) / 1000}px` : '';
+  return fontDeclarations(largest) + pitch;
 }
 
 /** A run's text with U+2028 LINE SEPARATOR as a line break (a break inside a paragraph, which CSS doesn't honour). */

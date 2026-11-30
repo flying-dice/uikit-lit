@@ -140,7 +140,8 @@ export class NSAttributedString {
       const parts = run.text.split('\n');
       parts.forEach((part, i) => {
         if (part) current.push({ text: part, attributes: run.attributes });
-        if (i < parts.length - 1) flush();
+        // An empty paragraph is still a line, in the font of its own newline.
+        if (i < parts.length - 1) { if (!current.length) current.push({ text: '', attributes: run.attributes }); flush(); }
       });
     }
     if (current.length) flush();

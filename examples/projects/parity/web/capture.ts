@@ -363,7 +363,9 @@ function collectFrames(): FrameElement[] {
     if (!live.length) continue;
     const left = Math.min(...live.map((r) => r.left)), top = Math.min(...live.map((r) => r.top));
     const right = Math.max(...live.map((r) => r.right)), bottom = Math.max(...live.map((r) => r.bottom));
-    const box = new DOMRect(left, top, right - left, bottom - top);
+    // A text view's paragraph is its line fragments (XCUITest lists those, lineHeight + leading tall), not the glyph boxes.
+    const para = group instanceof Element && group.classList.contains('p') ? group.getBoundingClientRect() : null;
+    const box = para ? new DOMRect(Math.min(left, para.left + (parseFloat(getComputedStyle(group).paddingInlineStart) || 0) + (parseFloat(getComputedStyle(group).textIndent) || 0)), para.top, right - left, para.height) : new DOMRect(left, top, right - left, bottom - top);
     if (!onScreen(box)) continue;
     const lines = new Set(live.map((r) => Math.round(r.top))).size;
     const alignEl = (nodes[0].parentNode instanceof Element ? nodes[0].parentNode : group) as Element;

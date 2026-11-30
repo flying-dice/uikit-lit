@@ -62,15 +62,17 @@ export class UIMenuView extends UIPresentedView {
     .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; }
     .material { position: absolute; inset: 0; }
     .title { padding: 10px var(--ui-m-menu-row-inset-h) 8px; ${styleFont('footnote')}; color: var(--ui-color-secondary-label); text-align: center; }
-    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--ui-m-menu-row-min-height);
-      padding: 11px var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
+    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 43.67px;
+      padding: 0 var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
+    .row:has(.subtitle) { padding-block: 8px; }
     .row:hover, .row:active { background: var(--ui-color-quaternary-system-fill); }
     .row.destructive { color: var(--ui-color-system-red); }
     .row[disabled] { color: var(--ui-color-tertiary-label); }
     .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .row .subtitle { ${styleFont('footnote')}; color: var(--ui-color-secondary-label); }
     .row .check { width: 16px; flex: none; margin-inline-start: -4px; }
-    .row + .row::before, .row.after-title::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
+    .row + .row { margin-top: var(--ui-hairline); }
+    .row + .row::before, .row.after-title::before { content: ''; position: absolute; top: calc(-1 * var(--ui-hairline)); left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
     .gap { height: var(--ui-m-menu-group-separator-height); background: var(--ui-color-quaternary-system-fill); }
     .sub { padding-inline-start: 12px; background: var(--ui-color-quaternary-system-fill); }
   `];

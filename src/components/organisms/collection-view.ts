@@ -612,6 +612,8 @@ export class UIListSection extends UIView {
     /* A header directly after a footer adds no spacing of its own (Issue editor: footer ends 498, "Details" header at 498). */
     :host([appearance=grouped][has-header][after-footer]:not(:first-of-type)),
     :host([appearance=insetGrouped][has-header][after-footer]:not(:first-of-type)) { padding-top: 0; }
+    /* probe (iPad sidebar): a header after another section starts 10 pt below it. */
+    :host([appearance^=sidebar][has-header]:not(:first-of-type)) { padding-top: 10px; }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }

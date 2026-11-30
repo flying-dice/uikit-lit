@@ -52,7 +52,7 @@ export const listContentDefaults: Record<Exclude<UIListContentConfigurationName,
   // caption1 secondary); 46.33 pt with a subheadline secondary, 68.33 pt when the title wraps to two lines.
   subtitleCell: { text: T('body', 'label'), secondary: T('caption1', 'label'), imageTint: 'tint', sideBySide: false, margins: [4, 4], source: 'probe iOS 18.2' },
   valueCell: { text: T('body', 'label'), secondary: T('body', 'secondaryLabel'), imageTint: 'tint', sideBySide: true, margins: [11, 11], source: 'EST' },
-  sidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'probe iOS 18.6' },
+  sidebarCell: { text: T('body', 'label'), secondary: T('footnote', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'probe iOS 18.6' },
   sidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
   accompaniedSidebarCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [11, 11], source: 'EST' },
   accompaniedSidebarSubtitleCell: { text: T('body', 'label'), secondary: T('subheadline', 'secondaryLabel'), imageTint: 'tint', sideBySide: false, margins: [8, 8], source: 'EST' },
@@ -218,7 +218,8 @@ export class UIListContentView extends UIView {
     const a = this.listEnvironment?.appearance;
     const grouped = a === 'grouped' || a === 'insetGrouped';
     const name = style === 'header' ? (grouped ? 'groupedHeader' : a === 'sidebar' || a === 'sidebarPlain' ? 'sidebarHeader' : 'plainHeader')
-      : style === 'footer' ? (grouped ? 'groupedFooter' : 'plainFooter') : style;
+      : style === 'footer' ? (grouped ? 'groupedFooter' : 'plainFooter')
+      : style === 'cell' && (a === 'sidebar' || a === 'sidebarPlain') ? 'sidebarCell' : style; // .cell() adapts to a sidebar list
     return listContentDefaults[name] ?? listContentDefaults.cell;
   }
 
@@ -236,10 +237,10 @@ export class UIListContentView extends UIView {
     const noLeading = d === listContentDefaults.groupedFooter || d === listContentDefaults.groupedHeader;
     const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
     // probe: image slot is 24 pt with the glyph centred; text follows 16 pt later (12 pt in sidebars)
-    const sidebarish = this.styleName.startsWith('sidebar') || this.styleName.startsWith('accompanied');
+    const sidebarish = this.styleName.startsWith('sidebar') || this.styleName.startsWith('accompanied') || d === listContentDefaults.sidebarCell;
     const imgPad = this.imageToTextPadding ?? (sidebarish ? 12 : 16);
     const reserved = this.imageReservedWidth ?? 24;
-    const vPad = this.textToSecondaryTextVerticalPadding ?? 0;
+    const vPad = this.textToSecondaryTextVerticalPadding ?? (sidebarish ? 3 : 0);
     const hPad = this.textToSecondaryTextHorizontalPadding ?? 8;
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
     this.style.paddingBlock = `${mt}px ${mb}px`;

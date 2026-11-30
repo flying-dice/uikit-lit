@@ -435,7 +435,9 @@ export class UITabBarController extends UIView {
       border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px);
       display: flex; flex-direction: column; }
     .sidebar ui-collection-view { flex: 1; min-height: 0; background: transparent !important; }
-    .sidebar .top { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; padding-inline: 16px; }
+    .sidebar .top { height: 64px; display: flex; align-items: flex-start; padding-inline: 12px; }
+    /* probe (iPad sidebar): the bar buttons are 44 pt tall, 3 pt below the safe area */
+    .sidebar .top ui-bar-button-item { height: 44px; margin-top: 3px; }
     ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
   `];

@@ -154,7 +154,7 @@ export class UICollectionViewListCell extends UIView {
     /* A plain list draws a separator above its first row too (UIKit's topSeparatorVisibility .automatic). */
     .separator.top { top: 0; bottom: auto; display: none; }
     :host([first-in-section]) .separator.top { display: block; }
-    :host([sidebar]) { padding-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
+    :host([sidebar]) { margin-inline: var(--ui-m-sidebar-cell-horizontal-inset); }
     /* probe: the selection pill spans the row inside the host's 16 pt inset (the .slide box), not a second inset */
     :host([sidebar]) .bg { inset: 0; border-radius: var(--ui-m-sidebar-cell-corner-radius); }
     :host([sidebar]) .bg.selected { box-shadow: 0 var(--ui-m-sidebar-selection-shadow-offset-y) var(--ui-m-sidebar-selection-shadow-radius) rgba(0,0,0,var(--_sel-shadow-opacity, 0.08)); }

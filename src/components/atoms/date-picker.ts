@@ -50,7 +50,7 @@ export class UIDatePicker extends UIControl {
     /* UIKit's inline calendar, measured from XCUIElement frames: the header is 37.67 pt tall 16 pt below the top, the first week
        row starts 70.33 pt under the header's top; embedded in a list row the weeks are 43.67 pt tall, in a popover 45.67 pt. */
     :host { --cal-row: 43.67px; --cal-head-start: 8px; --cal-nav-end: -6px; --cal-grid-inset: 2.5px; }
-    :host([inline]) { display: block; container-type: inline-size; }
+    :host([inline]:not([popover])) { display: block; container-type: inline-size; }
     /* UICalendarView is at most 391 pt wide and centred (regular width); its day rows are as tall as its columns are wide. */
     @container (min-width: 391px) { .cal { max-width: 391px; margin-inline: auto; --cal-row: 55.5px; } }
     :host([popover]) { display: block; --cal-row: 45.67px; --cal-head-start: 16px; --cal-nav-end: 2px; --cal-grid-inset: 10.67px; }

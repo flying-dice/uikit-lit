@@ -89,8 +89,9 @@ export class UIContextMenuView extends UIPresentedView {
     requestAnimationFrame(() => requestAnimationFrame(() => this.showMenu()));
   }
 
-  /** Regular width and a row or card source; an inline link keeps the compact placement until its own iPad rule is derived. */
-  private get regular() { return this.traitCollection.horizontalSizeClass === 'regular' && (this.source?.getBoundingClientRect().height ?? 99) >= 44; }
+  /** Regular width (iPad): rows, cards and inline links each have their own rule. */
+  private get regular() { return this.traitCollection.horizontalSizeClass === 'regular'; }
+  private get inlineLink() { return (this.source?.getBoundingClientRect().height ?? 99) < 44; }
 
   private showMenu() {
     const srcHeight = this.source?.getBoundingClientRect().height ?? 99;
@@ -134,6 +135,17 @@ export class UIContextMenuView extends UIPresentedView {
   private regularMenuFrame() {
     const f = this.previewFrame!;
     const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
+    if (this.inlineLink && this.previewBox) {
+      // An inline link (XCUITest, iPad Pro 13": issue detail and page link previews): the preview is centred on the link;
+      // the menu's bottom is flush with the preview's bottom (a 3-item menu: first item 130 pt above it) and it is
+      // 250 pt wide, reaching 170 pt from the link's centre toward the nearer window edge and 80 pt
+      // the other way. Two states: the link left of the window's centre extends left, right of it extends right.
+      const src = this.source!.getBoundingClientRect();
+      const cx = src.left + src.width / 2 - win.left;
+      const left = cx < win.width / 2 ? cx - 170 : cx - 80;
+      const bottom = f.top + (f.height + this.previewBox.height) / 2;
+      return { left: win.left + left, top: win.top + bottom - 130, width: 250 };
+    }
     const rtl = getComputedStyle(this).direction === 'rtl';
     const w = 262, edge = rtl ? f.left : f.left + f.width;
     return { left: win.left + edge - w / 2 + 1, top: win.top + f.top + 150, width: w };

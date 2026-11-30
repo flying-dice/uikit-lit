@@ -98,6 +98,7 @@ export class UINavigationBar extends UIView {
        backIndicatorLeading in, so the button is as wide as its content plus that inset. */
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
       padding-inline-start: var(--ui-m-back-indicator-leading); transition: opacity 0.15s linear; }
+    .back.icon-only { min-width: 44px; box-sizing: border-box; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
     .back span { ${sysFont(17)}; margin-inline-start: var(--ui-m-back-indicator-title-spacing); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
     :host(:dir(rtl)) .back ui-image-view { transform: scaleX(-1); }
@@ -165,7 +166,7 @@ export class UINavigationBar extends UIView {
     title.style.maxWidth = `${Math.max(0, width - 2 * side - 12)}px`;
     if (!back || this.#backTitleStage === 2) return;
     const titleLeft = (width - title.offsetWidth) / 2;
-    if (back.offsetLeft + back.offsetWidth > titleLeft - 6) {
+    if ((back.getBoundingClientRect().right - barRect.left) / scale > titleLeft - 6) {
       this.#backTitleStage = (this.#backTitleStage + 1) as 1 | 2;
       this.requestUpdate();
     }
@@ -214,7 +215,7 @@ export class UINavigationBar extends UIView {
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="bar" part="bar">
         <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-item' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
-          ${showBack ? html`<button class="back" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
+          ${showBack ? html`<button class="back ${backTitle ? '' : 'icon-only'}" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
               <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>
               ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}

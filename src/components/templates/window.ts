@@ -231,7 +231,7 @@ export class UIWindow extends UIView {
   /**
    * The on-screen keyboard's height while a text input is first responder. The space is reserved, never drawn: it drives
    * keyboardLayoutGuide (--ui-keyboard-height) and where alerts centre. iPhone 16 Pro portrait measures 336 pt (keys plus
-   * the home indicator's safe area); other devices reserve nothing yet.
+   * the home indicator's safe area); iPad Pro 13" portrait 405.5 pt; landscape reserves nothing yet.
    */
   keyboardHeight = 0;
   private syncKeyboard = () => queueMicrotask(() => {
@@ -242,7 +242,7 @@ export class UIWindow extends UIView {
     for (let n: Node | null = el; n && !inside; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) inside = n === this;
     const typing = !!el && inside
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
-    const h = typing && this.idiom === 'phone' && this.orientation === 'portrait' ? 336 : 0;
+    const h = typing && this.orientation === 'portrait' ? (this.idiom === 'phone' ? 336 : this.idiom === 'pad' ? 405.5 : 0) : 0;
     if (h === this.keyboardHeight) return;
     const was = this.keyboardHeight;
     this.keyboardHeight = h;

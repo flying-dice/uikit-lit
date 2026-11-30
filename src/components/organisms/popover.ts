@@ -84,7 +84,10 @@ export class UIPopover extends UIPresentedView {
       dir = this.permittedArrowDirections === 'down' || (this.permittedArrowDirections !== 'up' && spaceBelow < h + 40) ? 'down' : 'up';
       top = dir === 'up' ? src.bottom - host.top + arrowH + 4 : src.top - host.top - arrowH - 4 - h;
     }
-    const left = Math.min(Math.max(8, ax - w / 2), host.width - w - 8);
+    // UIKit keeps a 16 pt screen margin; a popover that can't centre on its source within it sits on the leading margin.
+    const margin = 16 - 6.25; // the popover layer sits 6.25 pt right of the window origin (measured against XCUIElement frames)
+    const centred = ax - w / 2;
+    const left = centred + w > host.width - margin ? margin : Math.max(margin, centred);
     const localAx = Math.min(Math.max(r + arrowW / 2, ax - left), w - r - arrowW / 2);
     const body = continuousRoundedRectPath(0, 0, w, h, r);
     // Arrow: a smooth triangle merged with the body (EST shape; probe snapshot calibrates).

@@ -78,6 +78,10 @@ export class UIPopover extends UIPresentedView {
     // Regular width (iPad): no arrow; the body hangs 4 pt below the source, its trailing edge 4 pt inside the source's
     // (XCUIElement frames: a 320 pt calendar under the Due Date button). Compact keeps the arrow and sheet-like margins.
     const regular = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height < 44 && this.permittedArrowDirections !== 'down';
+    // A bar button (44 pt frame) at regular width keeps its arrow: it points at the source rect, the frame inset 11.5 pt top and
+    // bottom (the arrow overlaps the button), 19 pt screen margins, centred 3.7 pt leading of the source (XCUIElement frames).
+    const barButton = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44;
+    const inset = barButton ? 11.5 : 0;
     const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
     let dir: 'up' | 'down' = 'up';
     let ax = host.width / 2; let top = 80;
@@ -85,11 +89,11 @@ export class UIPopover extends UIPresentedView {
       ax = src.left - host.left + src.width / 2;
       const spaceBelow = host.bottom - src.bottom;
       dir = this.permittedArrowDirections === 'down' || (this.permittedArrowDirections !== 'up' && spaceBelow < h + 40) ? 'down' : 'up';
-      top = dir === 'up' ? src.bottom - host.top + arrowH + 4 : src.top - host.top - arrowH - 4 - h;
+      top = dir === 'up' ? src.bottom - host.top - inset + arrowH + (barButton ? 0 : 4) : src.top - host.top + inset - arrowH - (barButton ? 0 : 4) - h;
     }
     // UIKit keeps a 16 pt screen margin; a popover that can't centre on its source within it sits on the leading margin.
-    const margin = 16 - 6.25; // the popover layer sits 6.25 pt right of the window origin (measured against XCUIElement frames)
-    const centred = ax - w / 2;
+    const margin = barButton ? 19 : 16 - 6.25; // the popover layer sits 6.25 pt right of the window origin (measured against XCUIElement frames)
+    const centred = ax - w / 2 + (barButton ? 3.7 : 0);
     let left = centred + w > host.width - margin ? margin : Math.max(margin, centred);
     if (regular && src) {
       left = Math.min(Math.max(margin, src.right - host.left - 4 - w), host.width - margin - w);

@@ -64,6 +64,8 @@ export class UIMenuView extends UIPresentedView {
     .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; }
     .material { position: absolute; inset: 0; }
     .title { padding: 10px var(--ui-m-menu-row-inset-h) 8px; ${styleFont('footnote')}; color: var(--ui-color-secondary-label); text-align: center; }
+    /* Regular width (XCUIElement frames): the title box sits 32 pt from the leading and 16 pt from the trailing edge, 1 pt less below. */
+    .title.regular { padding: 10px 16px 7px 32px; }
     .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 43.67px;
       padding: 0 var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
     .row:has(.subtitle) { padding-block: 8px; }
@@ -175,7 +177,7 @@ export class UIMenuView extends UIPresentedView {
       <div class="panel" part="menu" role="menu" style="left:${left}px;${this.panelFrame ? `width:${this.panelFrame.width}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
         <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
         <div class="clip">
-          ${this.menu.title ? html`<div class="title">${this.menu.title}</div>` : nothing}
+          ${this.menu.title ? html`<div class="title ${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}">${this.menu.title}</div>` : nothing}
           ${this.renderElements(this.menu.children, this.menu)}
         </div></div>`;
   }

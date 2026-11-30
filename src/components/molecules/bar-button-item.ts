@@ -99,10 +99,16 @@ export class UIBarButtonItem extends UIControl {
     /* probe (nav-bar-items): in navigation bars an image item pads its glyph on both sides; text items don't */
     :host([image-only][slot=leading]), :host([image-only][slot=trailing]),
     :host([image-only][slot=leading-items]), :host([image-only][slot=trailing-items]) { padding-inline: var(--ui-m-bar-button-item-image-padding-h); }
-    /* XCUITest frames (Projects parity): the outermost item at a navigation bar's edge has an 8 pt edge-side padding,
-       image or text ("New Project": 352…394, "Done": 344…394, "Cancel": 8… in UIKit). */
-    :host([bar-edge=trailing]), :host([image-only][bar-edge=trailing]) { padding-inline-end: 8px; }
-    :host([bar-edge=leading]), :host([image-only][bar-edge=leading]) { padding-inline-start: 8px; }
+    /* XCUITest frames (Projects, Pages parity): a title item in a navigation bar is its title plus 1.5 pt each side
+       ("Edit" 29.33 → 32.33, "Done" 41.67 → 44.67). The outermost item at a bar's edge has an 8 pt edge-side padding,
+       image or text ("New Project": 352…394 in UIKit); a title item there has no padding on its inner side when trailing ("Edit" 37.33,
+       "Done" 49.67) and 3 pt when leading ("Cancel": 8…71.67). */
+    :host(:not([image-only])[slot=leading-items]), :host(:not([image-only])[slot=trailing-items]),
+    :host(:not([image-only])[slot=leading]), :host(:not([image-only])[slot=trailing]) { padding-inline: 1.5px; }
+    :host([image-only][bar-edge=trailing]) { padding-inline-end: 8px; }
+    :host([bar-edge=trailing]:not([image-only])) { padding-inline: 0 8px; }
+    :host([image-only][bar-edge=leading]) { padding-inline-start: 8px; }
+    :host([bar-edge=leading]:not([image-only])) { padding-inline: 8px 3px; margin-inline-end: -1.5px; }
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
     /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
     .item.image::after { content: ''; position: absolute; inset: 0 -10px; }
@@ -111,6 +117,9 @@ export class UIBarButtonItem extends UIControl {
        ("Edit" 29.5 → 32.5), so switching styles doesn't move it; the title sits at the leading edge */
     .title { ${sysFont(17)} display: inline-flex; flex-direction: column; }
     .title::after { content: attr(data-title); ${sysFont(17, 'semibold')} height: 0; overflow: hidden; visibility: hidden; }
+    /* in a navigation bar a title item is its own title's width plus the padding above, with no semibold reserve */
+    :host([slot=leading-items]) .title::after, :host([slot=trailing-items]) .title::after,
+    :host([slot=leading]) .title::after, :host([slot=trailing]) .title::after { display: none; }
     .title.done { ${sysFont(17, 'semibold')} }
     /* XCUITest frames (projects-list-editing): a Done next to another item is 44.67 pt wide, 3.04 pt wider than its title */
     :host(:not([bar-edge])) .title.done { padding-inline: 1.52px; }

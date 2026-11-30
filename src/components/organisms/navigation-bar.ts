@@ -89,6 +89,8 @@ export class UINavigationBar extends UIView {
     /* XCUITest frames (Projects parity): the outermost bar button item at each edge reaches 8 pt into the edge inset
        (its edge-side padding is 8 pt, see bar-button-item), so its glyph or title stays at the edge inset. */
     .leading.edge-item { margin-inline-start: -8px; }
+    /* XCUITest frames (Pages parity, iPad): a left bar button item sits 6 pt after the back button, not the 8 pt between items. */
+    .leading.has-items .back { margin-inline-end: -2px; }
     .trailing.edge-item { margin-inline-end: -8px; }
     /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
     .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
@@ -222,7 +224,7 @@ export class UINavigationBar extends UIView {
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="bar" part="bar">
-        <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-item' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
+        <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-item' : ''} ${showBack && hasLeadingSlot ? 'has-items' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
           ${showBack ? html`<button class="back ${backTitle ? '' : 'icon-only'}" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
               <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>

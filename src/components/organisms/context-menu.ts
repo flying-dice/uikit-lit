@@ -137,13 +137,13 @@ export class UIContextMenuView extends UIPresentedView {
     const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
     if (this.inlineLink && this.previewBox) {
       // An inline link (XCUITest, iPad Pro 13": issue detail and page link previews): the preview is centred on the link;
-      // the menu's bottom is flush with the preview's bottom (a 3-item menu: first item 130 pt above it) and it is
+      // the menu's bottom is flush with the 640 x (h + 300) container's bottom, as the XCUITest image frame shows (first item 130 pt above it) and it is
       // 250 pt wide, reaching 170 pt from the link's centre toward the nearer window edge and 80 pt
       // the other way. Two states: the link left of the window's centre extends left, right of it extends right.
       const src = this.source!.getBoundingClientRect();
       const cx = src.left + src.width / 2 - win.left;
       const left = cx < win.width / 2 ? cx - 170 : cx - 80;
-      const bottom = f.top + (f.height + this.previewBox.height) / 2;
+      const bottom = f.top + f.height;
       return { left: win.left + left, top: win.top + bottom - 130, width: 250 };
     }
     const rtl = getComputedStyle(this).direction === 'rtl';

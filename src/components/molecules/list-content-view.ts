@@ -182,8 +182,8 @@ export class UIListContentView extends UIView {
     :host { display: flex; align-items: center; min-width: 0; flex: 1; }
     .image { flex: none; display: flex; align-items: center; justify-content: center; }
     /* probe (list-sidebar, list-inset-grouped): a large-scale symbol (26–26.7 pt) sits centred in a 44 pt row,
-       8.7–9 pt from its edges — inside the 11 pt text margins — without growing the row. */
-    .image.symbol { margin-block: calc(8.5px - var(--ui-m-list-cell-vertical-margin)); }
+       8.7–9 pt from its edges — inside the 11 pt text margins — without growing the row (a zero-height slot: the glyph overflows it, centred). */
+    .image.symbol { height: 0; overflow: visible; }
     .image img { display: block; object-fit: cover; }
     .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     /* prefersSideBySideTextAndSecondaryText: side by side when both fit unbroken, else the secondary text wraps under the

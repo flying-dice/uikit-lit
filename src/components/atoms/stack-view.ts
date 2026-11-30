@@ -12,6 +12,14 @@
  */
 import { html, css, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
+import { contentHuggingPriority } from '../../foundation/auto-layout.js';
+
+const NO_INTRINSIC_SIZE = new Set(['ui-view', 'ui-scroll-view', 'ui-collection-view', 'ui-table-view']);
+/** A view with no intrinsic content size, or a nested stack whose stretch comes from one. */
+function hasNoIntrinsicSize(v: HTMLElement): boolean {
+  if (NO_INTRINSIC_SIZE.has(v.localName)) return v.localName !== 'ui-view' || v.childElementCount === 0;
+  return v.localName === 'ui-stack-view' && [...v.children].some((c) => c instanceof HTMLElement && !c.hidden && hasNoIntrinsicSize(c));
+}
 
 export type UIStackViewAxis = 'horizontal' | 'vertical';
 export type UIStackViewAlignment = 'fill' | 'leading' | 'top' | 'center' | 'trailing' | 'bottom' | 'firstBaseline' | 'lastBaseline';
@@ -80,12 +88,35 @@ export class UIStackView extends UIView {
       if (view.parentElement !== this) { this.#customSpacing.delete(view); continue; }
       view.style[side] = `${spacing - this.spacing}px`;
     }
+    this.#distributeFill();
     this.style.alignItems = align[this.alignment] ?? 'stretch';
     const m = this.directionalLayoutMargins;
     this.style.padding = this.isLayoutMarginsRelativeArrangement ? `${m.top}px ${m.trailing}px ${m.bottom}px ${m.leading}px` : '';
   }
 
-  protected override render() { return html`<slot></slot>`; }
+  /**
+   * Distribution `.fill`: the space left over goes to the arranged subview without an intrinsic content size (a plain
+   * view, scroll, collection or table view, or a stack holding one) with the lowest content-hugging priority along the
+   * axis (the last of equals); with none, nothing grows. So a bare `UIView()` spacer pushes its neighbours apart. Subviews that
+   * set their own `flex-grow` are left alone.
+   */
+  #grown?: HTMLElement;
+  #distributeFill() {
+    if (this.#grown) { this.#grown.style.removeProperty('flex-grow'); this.#grown = undefined; }
+    if (this.distribution !== 'fill') return;
+    const axis = this.axis === 'vertical' ? 'vertical' : 'horizontal';
+    const views = this.arrangedSubviews.filter((v) => !v.hidden);
+    if (views.some((v) => getComputedStyle(v).flexGrow !== '0')) return;
+    let best: HTMLElement | undefined, lowest = 1000;
+    for (const v of views) {
+      if (!hasNoIntrinsicSize(v)) continue;
+      const priority = contentHuggingPriority(v, axis);
+      if (priority < 1000 && priority <= lowest) { lowest = priority; best = v; }
+    }
+    if (best) { best.style.flexGrow = '1'; this.#grown = best; }
+  }
+
+  protected override render() { return html`<slot @slotchange=${() => this.#distributeFill()}></slot>`; }
 }
 define('ui-stack-view', UIStackView);
 declare global { interface HTMLElementTagNameMap { 'ui-stack-view': UIStackView } }

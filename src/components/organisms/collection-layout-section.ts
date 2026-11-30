@@ -64,6 +64,9 @@ export class UICollectionLayoutSectionView extends UIView {
     // Groups sized to the collection view's height (board columns) make the section that tall.
     const gh = s.group?.layoutSize.heightDimension;
     this.style.height = gh?.kind === 'fractionalHeight' ? `calc(var(--_cv-h, 100vh) * ${gh.value})` : '';
+    // probe (iPad board): a non-orthogonal section's fractionalHeight group is the full collection view height, its vertical
+    // contentInsets overflow it (column cells 1222.5 tall in a 1222.5 collection view); an orthogonal section's insets are inside it.
+    this.style.boxSizing = gh?.kind === 'fractionalHeight' && !this.orthogonal ? 'content-box' : '';
     requestAnimationFrame(() => this.notifyVisibleItems());
   }
 

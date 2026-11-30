@@ -6,8 +6,11 @@
  */
 import { html, css, nothing } from 'lit';
 import { define, closestComposed } from '../../foundation/view.js';
-import { presentMenu, UIContextMenuInteractionCommitAnimator, type UIContextMenuConfiguration } from '../../foundation/menu.js';
+import { presentMenu, UIContextMenuInteractionCommitAnimator, type UIContextMenuConfiguration, type UIMenu } from '../../foundation/menu.js';
 import { UIPresentedView } from './presentation.js';
+
+/** Whether a menu has a submenu row (looking through inline groups). */
+const hasSubmenu = (m: UIMenu): boolean => m.children.some((c) => c.kind === 'menu' && (c.displaysInline ? hasSubmenu(c) : true));
 
 export class UIContextMenuView extends UIPresentedView {
   protected override get dismissesOnEscape() { return true; }
@@ -151,8 +154,11 @@ export class UIContextMenuView extends UIPresentedView {
       return { left: win.left + left, top: win.top + bottom - 130, width: 250 };
     }
     const rtl = getComputedStyle(this).direction === 'rtl';
-    const w = 262, edge = rtl ? f.left : f.left + f.width;
-    return { left: win.left + edge - w / 2 + 1, top: win.top + f.top + 150, width: w };
+    // XCUITest: 262 pt wide with submenu rows (Status, Priority), 250 pt without (the pages menu); the leading edge is
+    // 130 pt inside the container's trailing edge either way.
+    const menu = this.configuration?.actionProvider?.([]) ?? null;
+    const w = menu && hasSubmenu(menu) ? 262 : 250, edge = rtl ? f.left : f.left + f.width;
+    return { left: win.left + edge - 130, top: win.top + f.top + 150, width: w };
   }
 
   private async fitPreviewAndMenu(menuEl: HTMLElement) {

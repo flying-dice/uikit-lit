@@ -52,8 +52,13 @@ export class UIDatePicker extends UIControl {
     :host { --cal-row: 43.67px; --cal-head-start: 8px; --cal-nav-end: -6px; --cal-grid-inset: 2.5px; }
     :host([inline]:not([popover])) { display: block; container-type: inline-size; }
     /* UICalendarView is at most 391 pt wide and centred (regular width); its day rows are as tall as its columns are wide. */
-    @container (min-width: 391px) { .cal { max-width: 391px; margin-inline: auto; --cal-row: 55.5px; } }
+    @container (min-width: 391px) { .cal { max-width: 391px; margin-inline: auto; --cal-row: 55.5px; }
+      /* Seven 55.5 pt columns flush with the leading edge (XCUIElement frames), the first week row 71 pt under the header's top. */
+      .cal .grid { padding: 11.35px 2.5px 0 0; } }
     :host([popover]) { display: block; --cal-row: 45.67px; --cal-head-start: 16px; --cal-nav-end: 2px; --cal-grid-inset: 10.67px; }
+    /* Regular-width popover (XCUIElement frames): seven 42.5 pt columns starting 11.75 pt in, the first week row 11.33 pt under the weekday row. */
+    :host([popover=regular]) { --cal-row: 45.5px; --cal-head-start: 17.25px; --cal-nav-end: 0.75px; }
+    :host([popover=regular]) .grid { padding: 11.33px 10.75px 0 11.75px; }
     .cal { width: 100%; min-width: 280px; padding: 16px 0 9.33px; box-sizing: border-box; position: relative; }
     :host([popover]) .cal { width: 320px; }
     .head { position: relative; height: 37.67px; }
@@ -62,6 +67,8 @@ export class UIDatePicker extends UIControl {
     .month ui-image-view { margin-top: 1px; }
     .nav { position: absolute; inset-inline-end: var(--cal-nav-end); top: 0; display: flex; }
     .nav button { all: unset; display: flex; align-items: center; justify-content: center; width: 43.33px; height: 37.67px; cursor: default; }
+    :host([popover=regular]) .nav button { width: 43.5px; }
+    @container (min-width: 391px) { .nav button { width: 43.5px; } }
     .nav button[disabled] { opacity: 0.3; }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10.66px var(--cal-grid-inset) 0; text-align: center; }
     .wd { ${sysFont(13, 'semibold')}; color: var(--ui-color-tertiary-label); text-transform: uppercase; height: 22px; line-height: 22px; }
@@ -96,7 +103,7 @@ export class UIDatePicker extends UIControl {
     const pop = document.createElement('ui-popover') as UIPopover;
     const cal = document.createElement('ui-date-picker') as UIDatePicker;
     cal.preferredDatePickerStyle = 'inline';
-    cal.setAttribute('popover', '');
+    cal.setAttribute('popover', this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : '');
     cal.date = this.date;
     cal.minimumDate = this.minimumDate;
     cal.maximumDate = this.maximumDate;

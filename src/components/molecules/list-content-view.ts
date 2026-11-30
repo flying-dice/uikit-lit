@@ -228,6 +228,9 @@ export class UIListContentView extends UIView {
     const secColor = sel ? selColor : cssColor(this.secondaryTextColor ?? d.secondary.color);
     const transform = this.textTransform ?? d.text.transform;
     const lines = this.numberOfLines ?? d.text.numberOfLines;
+    // probe (Settings footer, 2 lines = 31.67 pt): a grouped header/footer's wrapped lines sit lineHeight apart, with no
+    // font leading between them (unlike a cell's label).
+    const noLeading = d === listContentDefaults.groupedFooter || d === listContentDefaults.groupedHeader;
     const side = this.prefersSideBySideTextAndSecondaryText ?? d.sideBySide;
     // probe: image slot is 24 pt with the glyph centred; text follows 16 pt later (12 pt in sidebars)
     const sidebarish = this.styleName.startsWith('sidebar') || this.styleName.startsWith('accompanied');
@@ -261,7 +264,7 @@ export class UIListContentView extends UIView {
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
       ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }

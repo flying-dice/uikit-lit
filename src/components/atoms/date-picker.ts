@@ -97,7 +97,7 @@ export class UIDatePicker extends UIControl {
     cal.date = this.date;
     cal.minimumDate = this.minimumDate;
     cal.maximumDate = this.maximumDate;
-    cal.addEventListener('valueChanged', (e) => { e.stopPropagation(); this.pick((e as CustomEvent<{ date: Date }>).detail.date); });
+    cal.addEventListener('valueChanged', (e) => { e.stopPropagation(); this.pick((e as CustomEvent<{ date: Date }>).detail.date); pop.dismiss(); }); // a day tap picks and dismisses, as UIKit's compact calendar does
     pop.source = this.renderRoot.querySelector('.pill') as HTMLElement;
     pop.preferredContentWidth = 320;
     pop.preferredContentHeight = 331;

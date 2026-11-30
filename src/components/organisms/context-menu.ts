@@ -56,7 +56,14 @@ export class UIContextMenuView extends UIPresentedView {
       const frame = (width: number, height: number) => {
         // Regular width (iPad): the preview is centred on the source both ways, with no clamping to the window
         // (XCUITest, iPad Pro 13": a backlog row's preview top is -98.5, a board card's left is -130).
-        if (this.regular) return { left: src.left - winRect.left + src.width / 2 - width / 2, top: src.top - winRect.top + src.height / 2 - height / 2, width, height };
+        if (this.regular) {
+          const centred = src.top - winRect.top + src.height / 2 - height / 2;
+          // The menu starts 150 pt below the container's top and stays 20 pt below the top safe area (XCUITest, iPad Pro 13":
+          // search row menu at 44 = 24 + 20, the whole preview shifted down to keep it); inline links hang the menu off the bottom.
+          const safeTop = parseFloat(getComputedStyle(this).getPropertyValue('--ui-safe-area-top')) || 0;
+          const top = src.height < 44 ? centred : Math.max(centred, safeTop + 20 - 150);
+          return { left: src.left - winRect.left + src.width / 2 - width / 2, top, width, height };
+        }
         const left = (winRect.width - width) / 2;
         // Centred vertically on the source, whether a row, a card or an inline text link (XCUITest: search row 234.5 vs
         // preview centre 234.67; board card 203 vs 202.8; page link 355.3 vs 355.2); fitPreviewAndMenu lifts it

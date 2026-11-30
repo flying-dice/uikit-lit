@@ -63,9 +63,8 @@ export class UIMenuView extends UIPresentedView {
     .shadow { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.18), 0 0 1px rgba(0,0,0,0.12); }
     .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; }
     .material { position: absolute; inset: 0; }
-    .title { padding: 10px var(--ui-m-menu-row-inset-h) 8px; ${styleFont('footnote')}; color: var(--ui-color-secondary-label); text-align: center; }
-    /* Regular width (XCUIElement frames): the title box sits 32 pt from the leading and 16 pt from the trailing edge, 1 pt less below. */
-    .title.regular { padding: 10px 16px 7px 32px; }
+    .title { padding: 11.333px 16px 7.333px 32px; ${styleFont('footnote')}; line-height: 14.333px; color: var(--ui-color-secondary-label); text-align: start; }
+    /* probe: the title is a 202 pt label leading at the rows' text edge (a 32 pt inset), 10.67 pt below the panel's top */
     .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 43.67px;
       padding: 0 var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
     .row:has(.subtitle) { padding-block: 8px; }

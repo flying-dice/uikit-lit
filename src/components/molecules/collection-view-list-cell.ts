@@ -346,6 +346,17 @@ export class UICollectionViewListCell extends UIView {
     return a.type === 'outlineDisclosure' && !a.actionHandler ? { ...a, actionHandler: () => this.setExpanded(!this.isExpanded) } : a;
   }
 
+  /**
+   * Compact width (XCUIElement frames, iPhone): the pull-down hangs off the whole row like regular width, but its trailing
+   * edge sits 4 pt inside the row's and it starts 0.35 pt below the row's bottom edge.
+   */
+  private compactMenuFrame() {
+    const r = this.getBoundingClientRect();
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const w = 250;
+    return { left: rtl ? r.left + 4 : r.right - 4 - w, top: r.bottom + 0.35, width: w };
+  }
+
   private activate() {
     if (!this.isSelectable) return;
     // UICellAccessory.popUpMenu: the cell acts as a pop-up button, showing the menu from the accessory.
@@ -356,7 +367,7 @@ export class UICollectionViewListCell extends UIView {
       const regular = this.traitCollection.horizontalSizeClass === 'regular';
       const menuEl = regular
         ? presentMenu(popUp.menu, this, { preferredEdge: 'auto', alignment: 'trailing', spacing: 1 })
-        : presentMenu(popUp.menu, anchor ?? this, { preferredEdge: 'auto' });
+        : presentMenu(popUp.menu, this, { preferredEdge: 'auto', alignment: 'trailing', spacing: 0.35, frame: this.compactMenuFrame() });
       menuEl?.addEventListener('menuActionTriggered', () => {
         this.requestUpdate();
         popUp.selectedElementDidChangeHandler?.(popUp.menu!);

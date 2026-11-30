@@ -82,10 +82,10 @@ export class UINavigationBar extends UIView {
     /* rightBarButtonItems[0] is the outermost item */
     .trailing { margin-inline-start: auto; flex-direction: row-reverse; }
     /* image items are padded on both sides; at the bar edge the glyph still sits at the edge inset */
-    .leading.edge-image { margin-inline-start: calc(-1 * var(--ui-m-bar-button-item-image-padding-h)); }
-    /* XCUITest frames (Projects parity): the outermost trailing image item's box ends 8 pt into the edge inset (its
-       edge-side padding is 8 pt, see bar-button-item), so its glyph stays at the edge inset. */
-    .trailing.edge-image { margin-inline-end: -8px; }
+    /* XCUITest frames (Projects parity): the outermost bar button item at each edge reaches 8 pt into the edge inset
+       (its edge-side padding is 8 pt, see bar-button-item), so its glyph or title stays at the edge inset. */
+    .leading.edge-item { margin-inline-start: -8px; }
+    .trailing.edge-item { margin-inline-end: -8px; }
     /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
     .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
@@ -182,11 +182,16 @@ export class UINavigationBar extends UIView {
       const items = (slot?.assignedElements({ flatten: true }) ?? []).filter((el) => (el as HTMLElement).style.display !== 'none');
       return items[0] as (HTMLElement & { displaysImageOnly?: boolean }) | undefined;
     };
-    const next = { leading: !!outermost('leading')?.displaysImageOnly, trailing: !!outermost('trailing')?.displaysImageOnly };
-    // The outermost trailing item knows it's at the edge (its edge-side padding is narrower).
-    const trailingSlot = this.renderRoot.querySelector<HTMLSlotElement>('slot[name=trailing]');
-    const edgeItem = outermost('trailing');
-    for (const el of trailingSlot?.assignedElements({ flatten: true }) ?? []) el.toggleAttribute('bar-edge', el === edgeItem);
+    // The outermost bar button item at each edge knows it's there (its edge-side padding is 8 pt).
+    const isItem = (el: HTMLElement | undefined) => el?.localName === 'ui-bar-button-item';
+    const next = { leading: isItem(outermost('leading')), trailing: isItem(outermost('trailing')) };
+    for (const name of ['leading', 'trailing'] as const) {
+      const slot = this.renderRoot.querySelector<HTMLSlotElement>(`slot[name=${name}]`);
+      const edge = outermost(name);
+      for (const el of slot?.assignedElements({ flatten: true }) ?? []) {
+        if (el === edge && isItem(edge)) el.setAttribute('bar-edge', name); else el.removeAttribute('bar-edge');
+      }
+    }
     if (next.leading !== this.edgeImage.leading || next.trailing !== this.edgeImage.trailing) this.edgeImage = next;
   }
 
@@ -207,7 +212,7 @@ export class UINavigationBar extends UIView {
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
       <div class="bar" part="bar">
-        <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-image' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
+        <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-item' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
           ${showBack ? html`<button class="back" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
               <ui-image-view image="chevron.backward" point-size="17" symbol-weight="semibold" symbol-scale="large"></ui-image-view>
@@ -216,7 +221,7 @@ export class UINavigationBar extends UIView {
         </div>
         <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
-        <div class="trailing ${this.edgeImage.trailing ? 'edge-image' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
+        <div class="trailing ${this.edgeImage.trailing ? 'edge-item' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>
       ${large ? html`<div class="large" part="large-title" style="height:${largeHeight};opacity:${1 - p}"><span>${this.title}</span></div>` : nothing}
       <div class="search"><slot name="search"></slot></div>

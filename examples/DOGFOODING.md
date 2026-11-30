@@ -180,6 +180,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 186 | The back button on every pushed screen (Projects parity anchors) | The back button's box started at the chevron (x 8) and was 8 pt narrower than UIKit's, whose frame starts at the bar's leading edge | The back button's box starts at the bar's leading edge with the chevron backIndicatorLeading inside it; nothing visible moves |
 | 187 | The iPhone tab bar's buttons (Projects parity anchors) | Each tab button filled its 134 × 49 slot; UIKit's buttons are inset 2 pt at the sides and 1 pt at the top (130 × 48) | Stacked iPhone tab buttons are inset 2 pt at the sides and 1 pt at the top, with their image and title kept in place |
 | 188 | Image bar button items at the navigation bar's trailing edge (New Project, New Issue, More) | The outermost image item's box reached 11 pt into the edge inset (352…397); UIKit's reaches 8 pt (352…394) | The outermost trailing image item has an 8 pt edge-side padding and an 8 pt negative margin; its glyph stays at the edge inset |
+| 189 | Text and image bar button items at either edge of a navigation bar (Cancel, Done, Settings back-to items) | Only the outermost trailing image item reached into the edge inset; text items and leading items stopped at the inset (Done 344…386, Cancel 16… where UIKit has 344…394 and 8…) | The outermost bar button item at each edge, text or image, has an 8 pt edge-side padding and reaches 8 pt into the edge inset |
 
 ## Open gaps
 

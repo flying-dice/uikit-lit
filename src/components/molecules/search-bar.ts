@@ -71,7 +71,8 @@ export class UISearchBar extends UIView {
     :host { display: block; padding: var(--ui-m-search-bar-field-inset-v) var(--ui-m-search-bar-field-inset-h); }
     .row { display: flex; align-items: center; gap: 12px; }
     ui-search-text-field { flex: 1; --ui-m-search-field-height: calc(var(--ui-m-search-bar-height) - 2 * var(--ui-m-search-bar-field-inset-v)); }
-    .cancel { all: unset; color: var(--ui-tint); ${sysFont(17)}; white-space: nowrap; cursor: default; }
+    /* Measured from UIKit: a 30 pt button 2 pt below the field's top edge (the field is 36 pt), its title centred. */
+    .cancel { all: unset; color: var(--ui-tint); ${sysFont(17)}; white-space: nowrap; cursor: default; height: 30px; display: flex; align-items: center; align-self: flex-start; margin-top: 2px; }
     .cancel:active { opacity: 0.2; }
     /* Integrated in a regular-width navigation bar: a 664 pt field centred in the bar, Cancel at the trailing edge. */
     :host([integrated]) { padding-top: 7px; padding-bottom: 8px; }

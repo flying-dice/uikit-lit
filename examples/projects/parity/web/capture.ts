@@ -358,18 +358,52 @@ function collectFrames(): FrameElement[] {
     if (!visible(group)) continue;
     const range = document.createRange();
     const rects: DOMRect[] = [];
+    // A clamped or truncated label (numberOfLines: -webkit-line-clamp, nowrap with overflow: hidden) still lays out the
+    // text it hides; only the runs inside the clipping boxes between the text and the label show, as a truncated
+    // UILabel's one line does, cut where the box ends.
+    const clips: { box: DOMRect; x: boolean; y: boolean }[] = [];
+    for (const a of ancestors(nodes[0])) {
+      if (!(a instanceof Element)) continue;
+      const cs = getComputedStyle(a);
+      const clamp = ((cs as CSSStyleDeclaration & { webkitLineClamp?: string }).webkitLineClamp ?? 'none') !== 'none';
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || clamp) clips.push({ box: a.getBoundingClientRect(), x: cs.overflowX !== 'visible', y: cs.overflowY !== 'visible' || clamp });
+      if (a === group) break;
+    }
+    const clip = (r: DOMRect): DOMRect | null => {
+      let left = r.left, right = r.right;
+      for (const c of clips) {
+        if (c.y && (r.top + r.height / 2 < c.box.top || r.top + r.height / 2 > c.box.bottom)) return null;
+        if (c.x) { left = Math.max(left, c.box.left); right = Math.min(right, c.box.right); }
+      }
+      return right > left ? new DOMRect(left, r.top, right - left, r.height) : null;
+    };
     for (const t of nodes) { range.selectNodeContents(t); rects.push(...range.getClientRects()); }
-    const live = rects.filter((r) => r.width > 0 && r.height > 0);
+    const live = rects.filter((r) => r.width > 0 && r.height > 0).map(clip).filter((r): r is DOMRect => !!r);
     if (!live.length) continue;
     const left = Math.min(...live.map((r) => r.left)), top = Math.min(...live.map((r) => r.top));
     const right = Math.max(...live.map((r) => r.right)), bottom = Math.max(...live.map((r) => r.bottom));
     // A text view's paragraph is its line fragments (XCUITest lists those, lineHeight + leading tall), not the glyph boxes.
     const para = group instanceof Element && group.classList.contains('p') ? group.getBoundingClientRect() : null;
-    const box = para ? new DOMRect(Math.min(left, para.left + (parseFloat(getComputedStyle(group).paddingInlineStart) || 0) + (parseFloat(getComputedStyle(group).textIndent) || 0)), para.top, right - left, para.height) : new DOMRect(left, top, right - left, bottom - top);
-    if (!onScreen(box)) continue;
+    const runs = para ? new DOMRect(Math.min(left, para.left + (parseFloat(getComputedStyle(group).paddingInlineStart) || 0) + (parseFloat(getComputedStyle(group).textIndent) || 0)), para.top, right - left, para.height) : new DOMRect(left, top, right - left, bottom - top);
+    if (!onScreen(runs)) continue;
     const lines = new Set(live.map((r) => Math.round(r.top))).size;
     const alignEl = (nodes[0].parentNode instanceof Element ? nodes[0].parentNode : group) as Element;
     const ta = getComputedStyle(alignEl).textAlign;
+    // UIKit reports a label's frame: its line boxes (UIFont.lineHeight rounded up to device pixels), not its glyphs.
+    // The label element's own box is that frame, as the kit sets the line height: its content box less the negative
+    // margins wrappingLineCSS uses to keep a paragraph's outer leading out of its layout. The x and width stay the
+    // runs': UIKit's label width is its intrinsic text width (the comparison only uses it for unwrapped, left-aligned
+    // text). A box that reaches more than half a line past the runs isn't a label's (a padded or stretched
+    // container), so the runs stand.
+    let box = runs;
+    if (!para && (group.localName === 'ui-label' || group.part?.contains('text') || group.part?.contains('secondary-text'))) {
+      const gr = group.getBoundingClientRect(), gs = getComputedStyle(group);
+      const px = (v: string) => parseFloat(v) || 0;
+      const y = gr.top + px(gs.paddingTop) + px(gs.borderTopWidth) - Math.min(0, px(gs.marginTop));
+      const h = gr.bottom - px(gs.paddingBottom) - px(gs.borderBottomWidth) + Math.min(0, px(gs.marginBottom)) - y;
+      const half = (parseFloat(getComputedStyle(alignEl).lineHeight) || 0) / 2;
+      if (h > 0 && Math.abs(runs.top - y) <= half && Math.abs(y + h - runs.bottom) <= half) box = new DOMRect(runs.left, y, runs.width, h);
+    }
     const entry: FrameElement = { type: 'staticText', label: norm(nodes.map((t) => t.textContent).join('')), identifier: '', value: null, frame: rel(box),
       lines, align: ta === 'center' ? 'center' : ta === 'right' || ta === 'end' ? 'right' : 'natural', covered: covered(group, box) };
     out.push(entry);

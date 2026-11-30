@@ -192,6 +192,8 @@ const shared = {
   contentUnavailableImageToText: v(14.5, 'probe:content-unavailable:text.minY − image.maxY'),
   contentUnavailableTextToSecondary: v(2.5, 'probe:content-unavailable:secondary.minY − text.maxY'),
   contentUnavailableTextToButton: v(12.5, 'probe:content-unavailable:button.minY − secondary.maxY'),
+  /** a filled / tinted / gray button: UIKit leaves 20 pt above it (app empty states), against 12.5 for a plain one */
+  contentUnavailableTextToFilledButton: v(20, 'app:backlog-empty,projects-list-empty:button.minY − secondary.maxY'),
 } as const;
 
 type Shared = typeof shared;

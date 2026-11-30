@@ -72,7 +72,7 @@ export class UIContentUnavailableView extends UIView {
       ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} point-size="48" tint-color="secondaryLabel"></ui-image-view>` : nothing}
       ${text ? html`<div part="text" style="${fontDeclarations(cfg?.textProperties.font ?? (isLoading ? 'body' : 'title2.emphasized'))};color:${cssColor(cfg?.textProperties.color, `var(--ui-color-${isLoading ? 'secondary-label' : 'label'})`)}">${text}</div>` : nothing}
       ${secondaryText ? html`<div class="sec" part="secondary-text" style="${fontDeclarations(cfg?.secondaryTextProperties.font ?? 'subheadline')};color:${cssColor(cfg?.secondaryTextProperties.color, 'var(--ui-color-secondary-label)')}">${secondaryText}</div>` : nothing}
-      ${buttonTitle || this.secondaryButtonTitle ? html`<div class="btn">
+      ${buttonTitle || this.secondaryButtonTitle ? html`<div class="btn" style=${buttonTitle && buttonStyle !== 'plain' ? 'margin-top:var(--ui-m-content-unavailable-text-to-filled-button)' : nothing}>
         ${buttonTitle ? html`<ui-button configuration=${buttonStyle} .title=${buttonTitle} @primaryActionTriggered=${tapped}></ui-button>` : nothing}
         ${this.secondaryButtonTitle ? html`<ui-button configuration="plain" button-size="small" .title=${this.secondaryButtonTitle}></ui-button>` : nothing}</div>` : nothing}
       <slot></slot>`;

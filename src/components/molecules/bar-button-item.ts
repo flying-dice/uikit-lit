@@ -112,6 +112,8 @@ export class UIBarButtonItem extends UIControl {
     .title { ${sysFont(17)} display: inline-flex; flex-direction: column; }
     .title::after { content: attr(data-title); ${sysFont(17, 'semibold')} height: 0; overflow: hidden; visibility: hidden; }
     .title.done { ${sysFont(17, 'semibold')} }
+    /* XCUITest frames (projects-list-editing): a Done next to another item is 44.67 pt wide, 3.04 pt wider than its title */
+    :host(:not([bar-edge])) .title.done { padding-inline: 1.52px; }
     :host([selected]) .item { --_fg: #fff; }
     .sel { position: absolute; inset: 7px -6px; }
     :host(:focus-visible) .item { outline: 2px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); border-radius: 8px; }

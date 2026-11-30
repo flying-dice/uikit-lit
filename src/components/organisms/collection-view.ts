@@ -460,6 +460,9 @@ export class UICollectionView extends UIView {
     .background ::slotted(*) { flex: 1; }
   `];
 
+  /** A scroll view has no intrinsic size (UIScrollView.intrinsicContentSize is noIntrinsicMetric on both axes). */
+  override get intrinsicContentSize() { return { width: -1, height: -1 }; }
+
   private widthObserver?: ResizeObserver;
   private observedWidth = 0;
 

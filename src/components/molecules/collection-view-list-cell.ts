@@ -252,9 +252,11 @@ export class UICollectionViewListCell extends UIView {
     const vertical = 8;
     // The accessories sit outside contentView: its constraints end where the leading / trailing accessories begin.
     const width = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? e.getBoundingClientRect().width / (this.getBoundingClientRect().width / (this.offsetWidth || 1) || 1) : 0; };
+    // probe (backlog-quick-add): contentView ends one accessory-spacing before the first trailing accessory
+    const gap = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? parseFloat(getComputedStyle(e).marginInlineStart) || 0 : 0; };
     const inset = (a: number, b: number) => (cs ? a || b : b);
     return { top: vertical, leading: inset(parseFloat(cs?.paddingInlineStart ?? ''), 16) + width('.leading'),
-      bottom: vertical, trailing: inset(parseFloat(cs?.paddingInlineEnd ?? ''), 16) + width('.trailing') };
+      bottom: vertical, trailing: inset(parseFloat(cs?.paddingInlineEnd ?? ''), 16) + width('.trailing') + gap('.trailing') };
   }
 
   /** Asks the containing collection view to show this cell's context menu. */

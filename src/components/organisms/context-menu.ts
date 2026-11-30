@@ -82,7 +82,8 @@ export class UIContextMenuView extends UIPresentedView {
     requestAnimationFrame(() => requestAnimationFrame(() => this.showMenu()));
   }
 
-  private get regular() { return this.traitCollection.horizontalSizeClass === 'regular'; }
+  /** Regular width and a row or card source; an inline link keeps the compact placement until its own iPad rule is derived. */
+  private get regular() { return this.traitCollection.horizontalSizeClass === 'regular' && (this.source?.getBoundingClientRect().height ?? 99) >= 44; }
 
   private showMenu() {
     const srcHeight = this.source?.getBoundingClientRect().height ?? 99;

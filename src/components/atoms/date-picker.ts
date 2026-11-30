@@ -47,16 +47,22 @@ export class UIDatePicker extends UIControl {
     :host { display: inline-block; }
     .pill { all: unset; padding: 6px 11px; border-radius: 6px; background: var(--ui-color-tertiary-system-fill); color: var(--ui-tint); ${styleFont('body')}; cursor: default; }
     .pill.open { color: var(--ui-color-label); }
-    .cal { width: 320px; padding: 8px 12px 12px; box-sizing: border-box; }
-    .head { display: flex; align-items: center; height: 44px; padding-inline: 4px; }
-    .month { all: unset; ${sysFont(17, 'semibold')}; display: flex; align-items: center; gap: 6px; }
+    /* UIKit's inline calendar, measured from XCUIElement frames: the header is 37.67 pt tall 16 pt below the top, the first week
+       row starts 70.33 pt under the header's top; embedded in a list row the weeks are 43.67 pt tall, in a popover 45.67 pt. */
+    :host { --cal-row: 43.67px; --cal-head-start: 8px; --cal-nav-end: -6px; --cal-grid-inset: 2.5px; }
+    :host([popover]) { display: block; --cal-row: 45.67px; --cal-head-start: 16px; --cal-nav-end: 2px; --cal-grid-inset: 10.67px; }
+    .cal { width: 100%; min-width: 280px; padding: 16px 0 9.33px; box-sizing: border-box; position: relative; }
+    :host([popover]) .cal { width: 320px; }
+    .head { position: relative; height: 37.67px; }
+    .month { all: unset; position: absolute; inset-inline-start: var(--cal-head-start); top: 0; width: 151.33px; height: 37.67px; display: flex; align-items: center; padding-inline-start: 4px; box-sizing: border-box; cursor: default; }
+    .month .t { ${sysFont(17, 'semibold')}; display: flex; align-items: center; gap: 6px; height: 29.67px; width: 129px; }
     .month ui-image-view { margin-top: 1px; }
-    .nav { margin-inline-start: auto; display: flex; gap: 24px; }
-    .nav button { all: unset; display: flex; padding: 4px; cursor: default; }
+    .nav { position: absolute; inset-inline-end: var(--cal-nav-end); top: 0; display: flex; }
+    .nav button { all: unset; display: flex; align-items: center; justify-content: center; width: 43.33px; height: 37.67px; cursor: default; }
     .nav button[disabled] { opacity: 0.3; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10.66px var(--cal-grid-inset) 0; text-align: center; }
     .wd { ${sysFont(13, 'semibold')}; color: var(--ui-color-tertiary-label); text-transform: uppercase; height: 22px; line-height: 22px; }
-    .day { all: unset; height: 44px; display: flex; align-items: center; justify-content: center; position: relative; ${sysFont(20)}; color: var(--ui-color-label); cursor: default; }
+    .day { all: unset; height: var(--cal-row); display: flex; align-items: center; justify-content: center; position: relative; ${sysFont(20)}; color: var(--ui-color-label); cursor: default; }
     .day .c { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .day.today { color: var(--ui-tint); }
     .day.selected .c { background: color-mix(in srgb, var(--ui-tint) 14%, transparent); color: var(--ui-tint); ${sysFont(20, 'semibold')}; }
@@ -87,13 +93,14 @@ export class UIDatePicker extends UIControl {
     const pop = document.createElement('ui-popover') as UIPopover;
     const cal = document.createElement('ui-date-picker') as UIDatePicker;
     cal.preferredDatePickerStyle = 'inline';
+    cal.setAttribute('popover', '');
     cal.date = this.date;
     cal.minimumDate = this.minimumDate;
     cal.maximumDate = this.maximumDate;
     cal.addEventListener('valueChanged', (e) => { e.stopPropagation(); this.pick((e as CustomEvent<{ date: Date }>).detail.date); });
     pop.source = this.renderRoot.querySelector('.pill') as HTMLElement;
     pop.preferredContentWidth = 320;
-    pop.preferredContentHeight = 370;
+    pop.preferredContentHeight = 331;
     pop.append(cal);
     pop.addEventListener('didDismiss', () => { this.calendarPopover = null; this.requestUpdate(); setTimeout(() => pop.remove(), 300); }, { once: true });
     win.append(pop);
@@ -111,6 +118,7 @@ export class UIDatePicker extends UIControl {
     const lead = (first.getDay() - firstWeekday + 7) % 7;
     const today = dayStart(new Date());
     const fmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+    const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
     const symbols = Array.from({ length: 7 }, (_, i) => wd.format(new Date(2023, 0, 1 + firstWeekday + i)).slice(0, 3));
     const prev = new Date(m.getFullYear(), m.getMonth() - 1, 1);
@@ -118,7 +126,7 @@ export class UIDatePicker extends UIControl {
     const prevDisabled = !!this.minimumDate && new Date(m.getFullYear(), m.getMonth(), 0) < dayStart(this.minimumDate);
     const nextDisabled = !!this.maximumDate && next > dayStart(this.maximumDate);
     return html`<div class="cal" part="calendar">
-      <div class="head"><span class="month">${fmt.format(m)}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint"></ui-image-view></span>
+      <div class="head"><button class="month" aria-label="Show year picker"><span class="t">${fmt.format(m)}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>
         <span class="nav">
           <button aria-label="Previous Month" ?disabled=${prevDisabled} @click=${() => { this.shownMonth = prev; }}><ui-image-view image="chevron.backward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
           <button aria-label="Next Month" ?disabled=${nextDisabled} @click=${() => { this.shownMonth = next; }}><ui-image-view image="chevron.forward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
@@ -129,7 +137,7 @@ export class UIDatePicker extends UIControl {
         ${Array.from({ length: days }, (_, i) => {
           const d = new Date(m.getFullYear(), m.getMonth(), i + 1);
           const cls = `day ${sameDay(d, today) ? 'today' : ''} ${sameDay(d, this.date) ? 'selected' : ''}`;
-          return html`<button class=${cls} role="gridcell" aria-selected=${sameDay(d, this.date)} ?disabled=${!this.inRange(d)} @click=${() => this.pick(d)}><span class="c">${i + 1}</span></button>`;
+          return html`<button class=${cls} role="gridcell" aria-label=${dayLabel.format(d)} aria-selected=${sameDay(d, this.date)} ?disabled=${!this.inRange(d)} @click=${() => this.pick(d)}><span class="c">${i + 1}</span></button>`;
         })}
       </div></div>`;
   }

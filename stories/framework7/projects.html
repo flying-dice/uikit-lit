@@ -66,7 +66,27 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
   #sidebar .item-link.active { background: var(--f7-theme-color); color: #fff; }
   #sidebar .list ul { background: transparent; }
   #sidebar .list { margin-top: 0; }
-  .f7p-pad .tabbar-bar-hide { display: none; }</style>
+  .f7p-pad .tabbar-bar-hide { display: none; }
+  /* ---- UIKit tuning: variables ---- */
+  :root { --f7-page-bg-color: #f2f2f7; --f7-bars-bg-color: #f2f2f7; --f7-navbar-height: 32px; --f7-navbar-large-title-height: 59px;
+    --f7-navbar-large-title-font-size: 34px;  --f7-list-inset-side-margin: 28px; --f7-list-inset-border-radius: 10px;
+    --f7-list-item-padding-horizontal: 20px; --f7-list-item-media-margin: 17px; --f7-list-media-item-padding-vertical: 3.5px; --f7-list-media-item-title-font-weight: 400;
+    --f7-list-item-title-font-weight: 400; --f7-list-item-subtitle-font-size: 15px; --f7-list-item-subtitle-line-height: 18px; --f7-list-item-title-line-height: 21.7px;
+    --f7-list-item-title-font-size: 17px; --f7-list-margin-vertical: 0px; --f7-block-footer-font-size: 13px; --f7-block-footer-margin: 8px; --f7-list-chevron-icon-color: #c4c4c7; --f7-list-item-subtitle-text-color: #8e8e93; --f7-navbar-large-title-padding-vertical: 10px; }
+  /* ---- UIKit tuning: custom rules ---- */
+  .row2 .item-inner { display: flex; align-items: center; }
+  .row2:not(.bl) .item-media { margin-left: 3.5px; }
+  .row2 .item-after { margin-right: 6px; }
+  .row2 .txt { flex: 1; min-width: 0; }
+  .row2 .item-title { display: block; line-height: 20.33px; }
+  .bl .item-title { line-height: 21.67px; }
+  .row2 .item-subtitle { line-height: 18px; font-weight: 400; }
+  .bl .item-media { width: 28px; justify-content: center; }
+  .bl .acc { display: flex; align-items: center; gap: 8px; margin-left: 8px; flex: none; }
+  .bl .bang { font-size: 20px; letter-spacing: -2px; line-height: 1; }
+  .avatar { width: 22px; height: 22px; background: #e5e5ea; color: #000; font-size: 12px; font-weight: 600; }
+  .foot2 { text-align: center; font-size: 15px; font-weight: 600; color: var(--f7-block-header-text-color); padding: 6px 16px; }
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -184,7 +204,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
         ${o.sub || ''}
       </div></div>`;
   const barBtn = (n, label) => `<a class="link icon-only" aria-label="${label}">${ic(n, 'font-size:24px')}</a>`;
-  const shell = (n, body, o = {}) => `<div class="page${o.large ? ' page-with-navbar-large' : ''}">${nav(n)}<div class="page-content${o.cls ? ' ' + o.cls : ''}">${body}</div></div>`;
+  const shell = (n, body, o = {}) => `<div class="page${o.large ? ' page-with-navbar-large' : ''}"${o.white ? ' style="--f7-page-bg-color:#fff"' : ''}>${nav(n)}<div class="page-content${o.cls ? ' ' + o.cls : ''}">${body}</div></div>`;
   const back = (t) => (pad ? null : t);
 
   const issueRow = (i, extra) => {
@@ -200,18 +220,18 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
   const pageRow = (p, sub) => `<li><a href="/page/${p.id}/" class="item-link item-content">
       <div class="item-media">${ic('doc_text', 'color:' + COLORS[proj(p.project).color])}</div>
       <div class="item-inner"><div class="item-title-row"><div class="item-title">${esc(p.title)}</div></div>${sub ? `<div class="item-subtitle" style="font-size:13px">${sub}</div>` : ''}</div></a></li>`;
-  const list = (rows, hdr) => `${hdr ? `<div class="block-title">${hdr}</div>` : ''}<div class="list media-list inset list-strong-ios list-dividers-ios" style="margin-top:${hdr ? 0 : 16}px"><ul>${rows}</ul></div>`;
+  const list = (rows, hdr) => `${hdr ? `<div class="block-title">${hdr}</div>` : ''}<div class="list media-list chevron-center inset list-strong-ios list-dividers-ios" style="margin-top:${hdr ? 0 : 16}px"><ul>${rows}</ul></div>`;
   const empty = (icon, title, text) => `<div class="empty">${ic(icon)}<h3>${title}</h3><div>${text}</div></div>`;
 
   // ---------- Screens ----------
   const screens = {
     projects() {
-      const rows = PROJECTS.map((p) => `<li><a href="/project/${p.key}/" class="item-link item-content">
+      const rows = PROJECTS.map((p) => `<li><a href="/project/${p.key}/" class="item-link item-content row2">
         <div class="item-media">${tile(p)}</div>
-        <div class="item-inner"><div class="item-title-row"><div class="item-title">${p.name}</div><div class="item-after">${open(issuesOf(p.key)).length}</div></div>
-        <div class="item-subtitle mono" style="font-size:13px">${p.key}</div></div></a></li>`).join('');
+        <div class="item-inner"><div class="txt"><div class="item-title">${p.name}</div>
+        <div class="item-subtitle mono">${p.key}</div></div><div class="item-after">${open(issuesOf(p.key)).length}</div></div></a></li>`).join('');
       return shell({ large: 'Projects', title: 'Projects', right: barBtn('ellipsis_circle', 'More') + barBtn('plus', 'New Project') },
-        list(rows) + `<div class="foot">3 projects · On this iPhone</div>`, { large: 1 });
+        list(rows).replace('margin-top:16px', 'margin-top:0px;--f7-list-media-item-padding-vertical:4px') + `<div class="block-footer" style="margin-left:48px;margin-top:8px">3 projects · On this iPhone</div>`, { large: 1 });
     },
     project(k) {
       const p = proj(k); const all = issuesOf(k); const done = all.filter((i) => i.status === 'done').length;
@@ -233,11 +253,15 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
       return shell({ back: back('Projects'), large: p.name, title: p.name, right: barBtn('plus', 'Add') + barBtn('ellipsis_circle', 'More') }, body, { large: 1 });
     },
     backlog(k) {
-      const items = open(issuesOf(k)).map((i) => issueRow(i)).join('');
       const n = open(issuesOf(k)); const ip = n.filter((i) => i.status === 'inProgress').length;
-      const body = list(items) + `<div class="foot">${n.length} issues · ${ip} in progress</div>`;
+      const bang = { high: ['!!!', '#ff3b30'], medium: ['!!', '#ff9500'], low: ['!', '#8e8e93'] };
+      const rows = n.map((i) => { const t = TYPE[i.type]; const meta = [i.key, STATUS[i.status] !== 'To Do' ? STATUS[i.status] : null, i.due !== null ? 'Due ' + fmtDay(i.due) : null, ...i.labels.map((l) => '#' + l)].filter(Boolean);
+        return `<li><a href="/issue/${i.key}/" class="item-link item-content row2 bl"><div class="item-media">${ic(t[1], 'color:' + t[2])}</div>
+          <div class="item-inner"><div class="txt"><div class="item-title" style="white-space:normal">${esc(i.title)}</div><div class="item-subtitle">${meta.join(' · ')}</div></div>
+          <div class="acc"><span class="bang" style="color:${bang[i.priority][1]}">${bang[i.priority][0]}</span>${i.assignee ? `<span class="avatar">${initials(i.assignee)}</span>` : ''}</div></div></a></li>`; }).join('');
+      const body = `<div class="list media-list chevron-center list-strong-ios list-dividers-ios" style="margin-top:0"><ul>${rows}</ul></div><div class="foot2">${n.length} issues · ${ip} in progress</div>`;
       return shell({ back: back(proj(k).name), large: 'Backlog', title: 'Backlog',
-        right: `<a class="link">Select</a>` + barBtn('line_horizontal_3_decrease_circle', 'Filter') + barBtn('plus', 'Add') }, body, { large: 1 });
+        right: `<a class="link">Select</a>` + barBtn('line_horizontal_3_decrease_circle', 'Filter') + barBtn('plus', 'Add') }, body, { large: 1, white: 1 });
     },
     board(k) {
       const all = issuesOf(k);

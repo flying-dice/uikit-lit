@@ -191,6 +191,9 @@ export abstract class LaunchRoute {
         const scope = parts.length > 1 ? SearchScope.allCases.find((s) => SearchScope.title(s).toLowerCase() === parts[1]) : undefined;
         if (scope !== undefined) controller.searchBar.selectedScopeButtonIndex = SearchScope.rawValue(scope);
         controller.searchResultsUpdater?.updateSearchResults(controller);
+        // UIKit's results screen takes over and the field has resigned by the capture; the tab's own focus (set before the query
+        // arrived) would otherwise keep the reserved keyboard up and centre the empty state above it.
+        if (parts[0]) controller.searchBar.searchTextField?.resignFirstResponder();
         break;
       }
       case 'recent-searches':

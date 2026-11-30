@@ -423,7 +423,7 @@ export class UIViewController extends UIView {
     // Compact search presentation (measured from UIKit): the search bar's top edge sits 5.67 pt above the status bar's bottom, its field 8 pt in; the
     // search bar's 10 pt field inset is 2 pt over that, hence 7.67 pt in all.
     const top = searchIntegrated ? 'var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px))' : searchPresented ? 'calc(var(--ui-safe-area-top, 0px) - 7.67px)' : showBar
-      ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''}${backShown ? ' + var(--ui-nav-title-row, 0px)' : ''})`
+      ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? `(var(--ui-m-navigation-bar-large-title-height)${backShown ? '' : ' + var(--ui-nav-large-extra, 0px)'})` : '0px'}${this.prompt ? ' + 30px' : ''}${backShown ? ' + var(--ui-nav-title-row, 0px)' : ''})`
       : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
     // The keyboard (reserved by the window while a text input is first responder) covers the bottom bars: the scroll view
     // insets its content by the keyboard's frame, as UIScrollView does when the keyboard appears.

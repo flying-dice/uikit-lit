@@ -217,7 +217,7 @@ export class UINavigationBar extends UIView {
     const showBack = this.backButtonTitle !== null && !this.hidesBackButton;
     const hasLeadingSlot = !!this.querySelector(':scope > [slot=leading]');
     const inlineTitleOpacity = large ? (p >= 1 ? 1 : 0) : 1;
-    const largeHeight = large ? `calc(var(--ui-m-navigation-bar-large-title-height) * ${1 - p})` : '0px';
+    const largeHeight = large ? `calc((var(--ui-m-navigation-bar-large-title-height)${this.pushed ? '' : ' + var(--ui-nav-large-extra, 0px)'}) * ${1 - p})` : '0px';
     return html`
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}

@@ -28,8 +28,13 @@ export const withDevice: Decorator = (story, ctx) => {
   const g = ctx.globals as DeviceGlobals;
   const device = deviceFor(g.device);
   const zoom = g.zoom === 'fit' ? fitZoom(device) : Number(g.zoom) || 1;
-  return html`<div style="zoom:${zoom};display:inline-block">
-    <ui-window device=${device} user-interface-style=${g.appearance} bezel>${story()}</ui-window></div>`;
+  // Scale with a transform, not CSS `zoom`: iOS WebKit applies its minimum font size to zoomed text (but not to the
+  // zoomed line heights), so lines collide. The wrapper is sized to the scaled box so layout space matches.
+  const d = devices[device];
+  const w = d.width + 40, h = d.height + 40;
+  return html`<div style="width:${w * zoom}px;height:${h * zoom}px">
+    <div style="width:${w}px;height:${h}px;transform:scale(${zoom});transform-origin:top left">
+      <ui-window device=${device} user-interface-style=${g.appearance} bezel>${story()}</ui-window></div></div>`;
 };
 
 /** A zoom that fits the device in the canvas. */

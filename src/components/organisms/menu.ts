@@ -125,7 +125,9 @@ export class UIMenuView extends UIPresentedView {
     if (!src) return { left: (host.width - w) / 2, top: host.height / 3, origin: 'center' };
     // probe: a pull-down menu opens flush under its button, leading edge aligned with the button content (+12.5 pt)
     let left = src.left - host.left + 12.5;
-    if (left + w > host.width - 8) left = src.right - host.left - w;
+    // XCUITest frames (Projects parity): a right-aligned menu ends 5 pt past its button (16 pt past an image item's
+    // glyph), never closer than 8 pt to the screen's edge: 99…349 under "More" at 296…344, 144…394 at the bar's edge.
+    if (left + w > host.width - 8) left = Math.min(src.right - host.left + 5, host.width - 8) - w;
     left = Math.max(8, left);
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
     const top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;

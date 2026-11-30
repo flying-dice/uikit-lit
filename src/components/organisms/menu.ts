@@ -65,7 +65,7 @@ export class UIMenuView extends UIPresentedView {
     .material { position: absolute; inset: 0; }
     .title { padding: 11.333px 16px 7.333px 32px; ${styleFont('footnote')}; line-height: 14.333px; color: var(--ui-color-secondary-label); text-align: start; }
     /* probe: the title is a 202 pt label leading at the rows' text edge (a 32 pt inset), 10.67 pt below the panel's top */
-    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 43.67px;
+    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--menu-row-height, 43.67px);
       padding: 0 var(--ui-m-menu-row-inset-h); ${styleFont('body')}; color: color-mix(in srgb, var(--ui-color-label) 96%, transparent); position: relative; cursor: default; }
     .row:has(.subtitle) { padding-block: 8px; }
     .row:hover, .row:active { background: var(--ui-color-quaternary-system-fill); }
@@ -179,7 +179,7 @@ export class UIMenuView extends UIPresentedView {
     const t = transitionCSS('menu', 'opacity, transform');
     const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
     return html`${this.dismissesOnOutsideTap ? html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>` : nothing}
-      <div class="panel" part="menu" role="menu" style="left:${left}px;${this.panelFrame ? `width:${this.panelFrame.width}px;` : this.pullDownWidth !== 250 ? `width:${this.pullDownWidth}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
+      <div class="panel" part="menu" role="menu" style="left:${left}px;${this.traitCollection.horizontalSizeClass === 'regular' ? '--menu-row-height:43.5px;' : ''}${this.panelFrame ? `width:${this.panelFrame.width}px;` : this.pullDownWidth !== 250 ? `width:${this.pullDownWidth}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
         <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
         <div class="clip">
           ${this.menu.title ? html`<div class="title ${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}">${this.menu.title}</div>` : nothing}

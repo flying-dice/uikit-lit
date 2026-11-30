@@ -9,7 +9,7 @@
  */
 import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { fontDeclarations } from '../shared.js';
+import { fontDeclarations, wrappingLineCSS } from '../shared.js';
 import { cssColor } from '../../foundation/color.js';
 import '../atoms/image-view.js';
 import '../atoms/button.js';
@@ -71,7 +71,7 @@ export class UIContentUnavailableView extends UIView {
       ${isLoading ? html`<ui-activity-indicator-view class="img" indicator-style="medium"></ui-activity-indicator-view>` : nothing}
       ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} point-size="48" tint-color="secondaryLabel"></ui-image-view>` : nothing}
       ${text ? html`<div part="text" style="${fontDeclarations(cfg?.textProperties.font ?? (isLoading ? 'body' : 'title2.emphasized'))};color:${cssColor(cfg?.textProperties.color, `var(--ui-color-${isLoading ? 'secondary-label' : 'label'})`)}">${text}</div>` : nothing}
-      ${secondaryText ? html`<div class="sec" part="secondary-text" style="${this.traitCollection.horizontalSizeClass === 'regular' ? '' : 'max-width:342px;'}${fontDeclarations(cfg?.secondaryTextProperties.font ?? 'subheadline')};color:${cssColor(cfg?.secondaryTextProperties.color, 'var(--ui-color-secondary-label)')}">${secondaryText}</div>` : nothing}
+      ${secondaryText ? html`<div class="sec" part="secondary-text" style="${this.traitCollection.horizontalSizeClass === 'regular' ? '' : 'max-width:342px;'}${fontDeclarations(cfg?.secondaryTextProperties.font ?? 'subheadline')};color:${cssColor(cfg?.secondaryTextProperties.color, 'var(--ui-color-secondary-label)')}"><div style="${wrappingLineCSS(cfg?.secondaryTextProperties.font ?? 'subheadline', this.traitCollection)}">${secondaryText}</div></div>` : nothing}
       ${buttonTitle || this.secondaryButtonTitle ? html`<div class="btn" style=${buttonTitle && buttonStyle !== 'plain' ? 'margin-top:var(--ui-m-content-unavailable-text-to-filled-button)' : nothing}>
         ${buttonTitle ? html`<ui-button configuration=${buttonStyle} .title=${buttonTitle} @primaryActionTriggered=${tapped}></ui-button>` : nothing}
         ${this.secondaryButtonTitle ? html`<ui-button configuration="plain" button-size="small" .title=${this.secondaryButtonTitle}></ui-button>` : nothing}</div>` : nothing}

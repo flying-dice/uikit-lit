@@ -152,8 +152,8 @@ export class UICollectionViewListCell extends UIView {
     /* XCUITest frames (iPad projects-list-editing): at regular width the reorder button ends 14.5 pt from the cell edge, 4 pt closer than at compact (18.5) */
     .row.has-reorder.regular { padding-inline-end: 8px; }
     .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
-    /* Swift app (backlog, iPhone): custom-view accessories sit 8 pt from the next accessory; the 7.166 token is the probe's detail-to-disclosure gap */
-    .trailing .accessory[data-accessory="customView"]:not(:last-child) { margin-inline-end: calc(8px - var(--ui-m-list-accessory-spacing)); }
+    /* Swift app (backlog, projects-list, recent): custom-view and label accessories sit 8 pt from the next accessory; the 7.166 token is the probe's detail-to-disclosure gap */
+    .trailing .accessory:is([data-accessory="customView"], [data-accessory="label"]):not(:last-child) { margin-inline-end: calc(8px - var(--ui-m-list-accessory-spacing)); }
     .leading { display: flex; align-items: center; }
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
     :host(:last-child) .separator:not(.top) { display: none; }

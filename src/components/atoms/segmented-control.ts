@@ -94,6 +94,12 @@ export class UISegmentedControl extends UIControl {
     .seg.selected { ${sysFont(13, 'semibold')} }
     .seg[disabled] { color: var(--ui-color-tertiary-label); }
     .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* UIKit sizes the equal segments from the labels at one fixed weight (a 269 pt "Board" control is 269 pt with any
+       segment selected): an in-flow ghost at medium sets the width, the label sits over it at its own weight. */
+    .seg .t { position: relative; ${sysFont(13, 'medium')} }
+    .seg .t::before { content: attr(data-t); visibility: hidden; }
+    .seg .t > span { position: absolute; inset: 0; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} }
+    .seg.selected .t > span { ${sysFont(13, 'semibold')} }
     .seg.pressed:not(.selected) span, .seg.pressed:not(.selected) ui-image-view { opacity: 0.2; transition: none; }
     .seg span, .seg ui-image-view { transition: opacity 0.2s; }
     .divider { position: absolute; inset-inline-start: -1px; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translateY(-50%);
@@ -155,7 +161,7 @@ export class UISegmentedControl extends UIControl {
             ?disabled=${item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}>
           ${apportionedThumb}<span class="divider ${hideDivider ? 'hidden' : ''}"></span>
           ${item.image ? html`<ui-image-view .image=${item.image} point-size="13" symbol-weight=${selected ? 'semibold' : 'regular'} tint-color="label"></ui-image-view>` : nothing}
-          ${item.title ? html`<span>${item.title}</span>` : nothing}</button>`;
+          ${item.title ? html`<span class="t" data-t=${item.title}><span>${item.title}</span></span>` : nothing}</button>`;
       })}</div>`;
   }
 }

@@ -148,6 +148,8 @@ export class UICollectionViewListCell extends UIView {
     .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.5px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
     .row.has-reorder { padding-inline-end: 12px; }
     .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: var(--ui-m-list-accessory-spacing); }
+    /* Swift app (backlog, iPhone): custom-view accessories sit 8 pt from the next accessory; the 7.166 token is the probe's detail-to-disclosure gap */
+    .trailing .accessory[data-accessory="customView"]:not(:last-child) { margin-inline-end: calc(8px - var(--ui-m-list-accessory-spacing)); }
     .leading { display: flex; align-items: center; }
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
     :host(:last-child) .separator:not(.top) { display: none; }

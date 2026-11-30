@@ -154,6 +154,9 @@ export class UIAlertController extends UIPresentedView {
     .group .message { margin-top: 6.333px; }
     .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
     .group .message { ${sysFont(13)}; color: var(--ui-color-secondary-label); }
+    /* probe: a title with no message sets as a single regular 13 pt line (15.67 pt) with 14 pt below it */
+    .group .header.title-only { padding-bottom: 14px; }
+    .group .header.title-only .title { ${sysFont(13)}; line-height: 15.667px; }
     .cancel-group .action { font-weight: ${unsafeCSS(String(cssWeight.semibold))}; }
     .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); filter: drop-shadow(0 4px 24px rgba(0,0,0,0.18)); opacity: 0; transition: opacity 0.2s; }
     :host([phase=shown]) .popover { opacity: 1; }
@@ -202,7 +205,7 @@ export class UIAlertController extends UIPresentedView {
     const hasPreferred = actions.some((a) => a.preferred);
     const bold = (a: UIAlertAction) => a.preferred || (!hasPreferred && a.actionStyle === 'cancel');
     const t = transitionCSS('alert', 'opacity, transform');
-    const header = (this.title || this.message) ? html`<div class="header" part="header">
+    const header = (this.title || this.message) ? html`<div class="header ${this.title && !this.message ? 'title-only' : ''}" part="header">
         ${this.title ? html`<div class="title" part="title">${this.title}</div>` : nothing}
         ${this.message ? html`<div class="message" part="message">${this.message}</div>` : nothing}</div>` : nothing;
 

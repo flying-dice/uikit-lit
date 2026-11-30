@@ -118,7 +118,7 @@ function loadElements(path: string): FrameEl[] | null {
   }).filter((e) => anchorTypes.has(e.type) && e.frame.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5) && e.frame[2] > 0 && e.frame[3] > 0);
 }
 
-const normLabel = (s: string) => s.toLowerCase().replace(/[\s\u00a0\u2028]+/g, ' ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
+const normLabel = (s: string) => s.replace(/^\s*[•◦▪]\s*|^\s*-\s+/, '').toLowerCase().replace(/[\s\u00a0\u2028]+/g, ' ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
 const centre = (f: Frame) => [f[0] + f[2] / 2, f[1] + f[3] / 2];
 const distance = (a: Frame, b: Frame) => { const [ax, ay] = centre(a), [bx, by] = centre(b); return Math.hypot(ax - bx, ay - by); };
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -135,10 +135,10 @@ function matchAnchors(uikit: FrameEl[], web: FrameEl[]): AnchorResult {
   const used = new Set<number>();
   const anchors: Anchor[] = [];
   const unmatchedUIKit: AnchorResult['unmatchedUIKit'] = [];
-  const pick = (u: FrameEl, accept: (w: FrameEl) => boolean, maxDistance = Infinity) => {
+  const pick = (u: FrameEl, accept: (w: FrameEl) => boolean, maxDistance = Infinity, as = typeKey(u.type)) => {
     let best = -1, bestD = Infinity;
     web.forEach((w, i) => {
-      if (used.has(i) || w.covered || typeKey(w.type) !== typeKey(u.type) || !accept(w)) return;
+      if (used.has(i) || w.covered || typeKey(w.type) !== as || !accept(w)) return;
       const d = distance(u.frame, w.frame);
       if (d <= maxDistance && d < bestD) { best = i; bestD = d; }
     });
@@ -153,12 +153,19 @@ function matchAnchors(uikit: FrameEl[], web: FrameEl[]): AnchorResult {
     if (i < 0 && want && (u.type === 'cell' || u.type === 'button')) {
       i = pick(u, (w) => { const l = normLabel(w.label); return !!l && (want.startsWith(l) || l.startsWith(want)); }, 50);
     }
-    if (i < 0 && (u.type === 'navigationBar' || u.type === 'tabBar')) i = pick(u, () => true, 60);
+    if (i < 0 && (u.type === 'navigationBar' || u.type === 'tabBar' || u.type === 'segmentedControl')) i = pick(u, () => true, 60);
+    // A non-editable UITextView lists each paragraph as a labelled textView; the web exports those as static texts.
+    if (i < 0 && want && u.type === 'textView') i = pick(u, (w) => normLabel(w.label) === want, 50, 'staticText');
     if (i < 0 && !want) i = pick(u, (w) => similarSize(u.frame, w.frame), 40);
-    if (i < 0) { unmatchedUIKit.push({ type: u.type, label: u.label, frame: u.frame }); continue; }
+    if (i < 0) {
+      // Unlabelled containers (a menu row's cell, a text view's frame) aren't anchors on their own.
+      if (!want && (u.type === 'cell' || u.type === 'textView' || u.type === 'navigationBar')) continue;
+      unmatchedUIKit.push({ type: u.type, label: u.label, frame: u.frame });
+      continue;
+    }
     used.add(i);
     const w = web[i];
-    const text = u.type === 'staticText';
+    const text = u.type === 'staticText' || w.type === 'staticText';
     let note: Anchor['note'];
     let dx = w.frame[0] - u.frame[0], dw: number | null = w.frame[2] - u.frame[2];
     if (text) {
@@ -320,6 +327,8 @@ ${sorted.map((r) => `<div class="row"><h2>${esc(r.id)} · ${r.device} · ${r.var
 ${r.mismatch !== null ? `<figure><img loading="lazy" src="diff/${r.device}/${r.variant}/${r.id}.png"><figcaption>diff</figcaption></figure>` : ''}</div>
 ${r.anchors ? anchorTable(r.anchors) : ''}</div>`).join('\n')}`;
 writeFileSync(join(reportDir, 'index.html'), html);
+// anchors.json (local): every shot's matched anchors and unmatched elements, for analysis.
+writeFileSync(join(reportDir, 'anchors.json'), JSON.stringify(Object.fromEntries(rows.filter((r) => r.anchors).map((r) => [`${r.device}/${r.variant}/${r.id}`, r.anchors])), null, 1));
 console.log(`compared ${compared.length}/${rows.length}; mean layout mismatch ${report.overall.meanLayoutMismatch}%, pixel mismatch ${report.overall.meanMismatch}%`);
 console.log('worst states (layout):', ranked.slice(0, 20).map((s) => `${s.id} ${s.meanLayoutMismatch}%`).join(', '));
 console.log('keyboard-limited:', states.filter((s) => s.keyboardLimited).map((s) => s.id).join(', '));

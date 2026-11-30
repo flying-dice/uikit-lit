@@ -246,17 +246,20 @@ function collectFrames(): FrameElement[] {
     while (e?.shadowRoot) { const inner = e.shadowRoot.elementFromPoint(x, y); if (!inner || inner === e) break; e = inner; }
     return e;
   };
-  const covered = (el: Element, r: DOMRect) => {
-    const hit = topAt(Math.min(Math.max(r.left + r.width / 2, wr.left + 1), wr.right - 1), Math.min(Math.max(r.top + r.height / 2, wr.top + 1), wr.bottom - 1));
-    if (!hit) return true;
-    for (const a of ancestors(hit)) if (a === el) return false;
-    for (const a of ancestors(el)) if (a === hit) return false;
+  // Covered: outside the topmost presentation (a sheet, alert, popover or menu), as XCUITest doesn't list what a
+  // modal presentation covers. Bars and other overlaps don't count: UIKit lists rows under a tab bar.
+  const presentations = [...win.children].filter((c) => /^ui-(sheet|alert-controller|popover|menu|context-menu)$/.test(c.localName));
+  const modal = presentations.at(-1) ?? null;
+  const covered = (el: Element, _r: DOMRect) => {
+    if (!modal) return false;
+    for (const a of ancestors(el)) if (a === modal) return false;
     return true;
   };
   const visible = (el: Element) => (el as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false;
   const label = (el: Element) => norm((el as HTMLElement & { accessibilityLabel?: string | null }).accessibilityLabel ?? el.getAttribute('aria-label'));
 
   // Elements that XCUITest lists as one control: their text isn't a separate static text.
+  const CellClass = customElements.get('ui-collection-view-cell') as (new () => HTMLElement) | undefined;
   const controlType = (el: Element): FrameElement['type'] | null => {
     const tag = el.localName, role = el.getAttribute('role');
     if (tag === 'ui-navigation-bar') return 'navigationBar';
@@ -266,15 +269,21 @@ function collectFrames(): FrameElement[] {
     if (tag === 'ui-search-text-field') return 'searchField';
     if (tag === 'ui-text-field') return 'textField';
     if (tag === 'ui-text-view' && el.shadowRoot?.querySelector('textarea')) return 'textView';
-    if (tag === 'ui-collection-view-list-cell' || (tag.endsWith('-cell') && role === 'listitem')) return 'cell';
+    // Every collection-view cell, whatever its class (list rows, colour swatches, board cards), is a cell to XCUITest.
+    if (tag === 'ui-collection-view-list-cell' || (tag.endsWith('-cell') && role === 'listitem') || (CellClass && el instanceof CellClass)) return 'cell';
     if (tag === 'a') return 'link';
     if (tag === 'button' || tag === 'ui-bar-button-item' || tag === 'ui-button' || role === 'button' || role === 'menuitem' || role === 'tab') return 'button';
     return null;
   };
   // Controls whose text belongs to them (leaf elements in XCUITest).
-  const leafControl = (t: FrameElement['type']) => t === 'button' || t === 'link' || t === 'switch' || t === 'textField' || t === 'searchField' || t === 'textView';
+  const leafControl = (t: FrameElement['type']) => t === 'button' || t === 'switch' || t === 'textField' || t === 'searchField' || t === 'textView';
+  // XCUITest lists a UIButton's title as a static text too (configuration buttons, swipe actions, the search bar's
+  // Cancel); bar items, menu rows, segments and tabs are leaves.
+  const titledButton = (el: Element) => el.localName === 'ui-button' || el.classList.contains('swipe-action') || el.classList.contains('cancel');
 
   const out: FrameElement[] = [];
+  // The DOM element behind each exported element (a cell's texts are its descendants, not whatever overlaps it).
+  const domOf = new Map<FrameElement, Element>();
   const texts = new Map<Element, { nodes: Text[] }>();
   const seen = new Set<Element>();
   const walk = (n: Node, insideLeaf: boolean) => {
@@ -283,8 +292,18 @@ function collectFrames(): FrameElement[] {
       const parent = parentOf(n) as Element | null;
       if (!parent) return;
       // A label's runs group under the label (a <ui-label> host), else under their parent element.
+      // A label's runs group under the label (a <ui-label> host), else under their nearest block-level ancestor, so the
+      // runs of one attributed line ("MOB-5 · In Progress · Due Thu") stay one static text, as a UILabel is.
       let group: Element = parent;
       for (const a of ancestors(parent)) { if (a instanceof Element && a.localName === 'ui-label') { group = a; break; } }
+      if (group === parent) {
+        for (const a of ancestors(parent)) {
+          if (!(a instanceof Element)) continue;
+          group = a;
+          const d = getComputedStyle(a).display;
+          if (d !== 'inline' && d !== 'contents') break;
+        }
+      }
       const g = texts.get(group) ?? { nodes: [] };
       g.nodes.push(n as Text);
       texts.set(group, g);
@@ -293,6 +312,9 @@ function collectFrames(): FrameElement[] {
     if (!(n instanceof Element) || seen.has(n)) return;
     seen.add(n);
     if (n.localName === 'style' || n.localName === 'script') return;
+    // XCUITest lists neither a context menu's preview content nor the iPad's floating tab bar.
+    if (n.getAttribute('slot') === 'preview' && (parentOf(n) as Element | null)?.localName === 'ui-context-menu') return;
+    if (n.localName === 'ui-floating-tab-bar') return;
     const cs = getComputedStyle(n);
     if (cs.display === 'none' || cs.visibility === 'hidden') return;
     let leaf = insideLeaf;
@@ -313,10 +335,12 @@ function collectFrames(): FrameElement[] {
         if (!text && type === 'cell') text = norm((n as HTMLElement & { contentConfiguration?: { text?: string } }).contentConfiguration?.text);
         const symbol = (n as HTMLElement & { image?: unknown }).image;
         if (!text && typeof symbol === 'string') text = symbol;
-        out.push({ type: input && (input as HTMLInputElement).type === 'password' ? 'secureTextField' : type, label: text,
-          identifier: n.id ?? '', value: input ? input.value : null, frame: rel(r), covered: covered(n, r) });
+        const entry: FrameElement = { type: input && (input as HTMLInputElement).type === 'password' ? 'secureTextField' : type, label: text,
+          identifier: n.id ?? '', value: input ? input.value : null, frame: rel(r), covered: covered(n, r) };
+        out.push(entry);
+        domOf.set(entry, n);
       }
-      if (leafControl(type)) leaf = true;
+      if (leafControl(type) && !(type === 'button' && titledButton(n))) leaf = true;
     }
     if (n.shadowRoot) n.shadowRoot.childNodes.forEach((c) => walk(c, leaf));
     if (n.localName === 'slot') (n as HTMLSlotElement).assignedNodes({ flatten: true }).forEach((c) => walk(c, leaf));
@@ -344,8 +368,18 @@ function collectFrames(): FrameElement[] {
     const lines = new Set(live.map((r) => Math.round(r.top))).size;
     const alignEl = (nodes[0].parentNode instanceof Element ? nodes[0].parentNode : group) as Element;
     const ta = getComputedStyle(alignEl).textAlign;
-    out.push({ type: 'staticText', label: norm(nodes.map((t) => t.textContent).join('')), identifier: '', value: null, frame: rel(box),
-      lines, align: ta === 'center' ? 'center' : ta === 'right' || ta === 'end' ? 'right' : 'natural', covered: covered(group, box) });
+    const entry: FrameElement = { type: 'staticText', label: norm(nodes.map((t) => t.textContent).join('')), identifier: '', value: null, frame: rel(box),
+      lines, align: ta === 'center' ? 'center' : ta === 'right' || ta === 'end' ? 'right' : 'natural', covered: covered(group, box) };
+    out.push(entry);
+    domOf.set(entry, group);
+  }
+  // A cell without an accessibility label is labelled by its texts, joined with ", " (XCUITest's combined label).
+  for (const cell of out) {
+    if (cell.type !== 'cell' || cell.label) continue;
+    const cellEl = domOf.get(cell)!;
+    const inside = (t: FrameElement) => { const el = domOf.get(t); if (!el) return false; for (const a of ancestors(el)) if (a === cellEl) return true; return false; };
+    cell.label = out.filter((t) => t.type === 'staticText' && inside(t))
+      .sort((a, b) => a.frame[1] - b.frame[1] || a.frame[0] - b.frame[0]).map((t) => t.label).join(', ');
   }
   return out;
 }

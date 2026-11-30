@@ -109,8 +109,9 @@ export class UIContextMenuView extends UIPresentedView {
     if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
     // The preview (or the source, without one) stays opaque: only menu buttons dim their control.
     // simulator shots (iPhone): the menu sits 16 pt below the preview. Without one, UIKit lifts a row to the preview
-    // scale (about 1.07: a 346 x 46.33 row lifts to 370 x 49.67) and the menu sits 16 pt below the lifted row.
-    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : inlineSource ? 0.5 : 16 + srcHeight * 0.035,
+    // scale (about 1.07: a 346 x 46.33 row lifts to 370 x 49.67) and the menu sits 16 pt below the lifted row. iPad Pro 13" (XCUITest):
+    // the gap below a row is 20.97 under a 46.52 pt row and 22.95 under a 61.53 pt one, about 16 + 0.11 x height.
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : inlineSource ? 0.5 : 16 + srcHeight * (this.regular ? 0.11 : 0.035),
       alignment: this.menuAlignment(), frame: this.preview && this.regular ? this.regularMenuFrame() : undefined });
     if (!el) return;
     this.menuEl = el;

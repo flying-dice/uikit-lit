@@ -143,7 +143,9 @@ export class UIMenuView extends UIPresentedView {
       const rtl = getComputedStyle(this).direction === 'rtl';
       const edge = this.alignment === 'center' ? 'center' : (this.alignment === 'leading') !== rtl ? 'left' : 'right';
       left = edge === 'left' ? src.left - host.left : edge === 'right' ? src.right - host.left - w : src.left - host.left + (src.width - w) / 2;
-      left = Math.min(Math.max(8, left), host.width - 8 - w);
+      // XCUITest (iPad Pro 13", a sidebar row's menu): regular width keeps a context menu 20 pt from the window's edge, not 8.
+      const inset = this.traitCollection.horizontalSizeClass === 'regular' ? 20 : 8;
+      left = Math.min(Math.max(inset, left), host.width - inset - w);
     } else {
       // probe: a pull-down menu opens flush under its button, leading edge aligned with the button content (+12.5 pt)
       left = src.left - host.left + 12.5;

@@ -196,7 +196,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   higher than UIKit's on a root screen, and about 50 pt higher on a pushed screen. With the floating tab bar
   showing, UIKit puts the back button and the bar on one row and the large title below them. Needs probe geometry
   for the floating-bar navigation bar.
-- **Compact sheet navigation bar** sits about 10 pt higher than UIKit's (Settings and editor sheets on iPhone).
 - **Sheet dimming in dark appearance**: behind a form sheet UIKit dims about 0.48 black in dark (a white title drops to
   133) and about 0.24 in light (13-inch iPad). The kit has one estimated value per idiom for both appearances
   (`sheetDimmingAlpha`: 0.2 iPad, 0.12 iPhone, marked EST). Needs probe measurements in light and dark (probe/ and
@@ -224,8 +223,17 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, light and
   dark): the kit has no counterpart, so the web M6 checks the VoiceOver twins and announcements by
   hand. An axe-core pass over the same screens would be the web equivalent; it isn't wired up.
-- **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
-  button keeps "Back" where UIKit shows only the chevron.
+- **Segmented control width in a navigation bar title** (the compact board): each segment is 87.5 pt where UIKit's is
+  89 (269 pt overall, against 264.5), so the back button keeps "Back" where UIKit shows only the chevron (68 pt
+  against 44). Sizing by the semibold title overshoots (90.8 pt), so it isn't the selected font. Needs a probe
+  measurement of segment and label widths in a title view.
+- **List rows with a leading symbol** (Settings' Labels and Export Data… rows): 45.33 and 46.66 pt where UIKit's
+  stay 44, so the rows below drift down.
+- **Gap below a section footer** (Settings: the footer to the Version section): 35 pt where UIKit's is 17.67.
+- **Label frame heights** (every static text): UIKit's label frames are UIFont.lineHeight rounded up to device pixels
+  (20.33 at 17 pt, 40.67 for a large title). The web's text boxes measure 20 and 40: Chrome rounds glyph boxes to whole
+  points, while the kit's line box is the unrounded lineHeight (20.29). These are within the 1 pt bar. Rounding the
+  kit's label boxes up would shift every stacked layout by up to 0.33 pt, so it waits for the harness.
 - **Dimmed tint behind sheets and alerts**: UIKit sets tintAdjustmentMode = .dimmed behind a modal presentation,
   so bar buttons behind a sheet or alert turn grey. The kit keeps the tint colour. Sampling the shots doesn't settle
   the colour: it reads about 147 grey behind a sheet and about 171 behind an alert in light, once the dimming is

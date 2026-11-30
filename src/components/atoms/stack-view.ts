@@ -113,6 +113,14 @@ export class UIStackView extends UIView {
       const priority = contentHuggingPriority(v, axis);
       if (priority < 1000 && priority <= lowest) { lowest = priority; best = v; }
     }
+    // With every view sized intrinsically, the one with the lowest hugging priority (below required) stretches, as
+    // UIKit's `.fill` does: a text field beside an icon fills the row.
+    if (!best) {
+      for (const v of views) {
+        const priority = contentHuggingPriority(v, axis);
+        if (priority < lowest) { lowest = priority; best = v; }
+      }
+    }
     if (best) { best.style.flexGrow = '1'; this.#grown = best; }
   }
 

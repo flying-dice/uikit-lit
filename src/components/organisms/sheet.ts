@@ -51,7 +51,7 @@ export class UISheet extends UIPresentedView {
        above and below a 44 pt row): Settings' Done at y 78 in a sheet whose top is 72. */
     .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); --ui-m-navigation-bar-height: 56px; }
     :host([phase=shown]) .card.bottom { transform: translateY(var(--_drag, 0px)); }
-    .card.center { left: 50%; transform: translate(-50%, 100vh); --ui-safe-area-bottom: 0px; }
+    .card.center { --ui-m-navigation-bar-height: 56px; left: 50%; transform: translate(-50%, 100vh); --ui-safe-area-bottom: 0px; }
     :host([phase=shown]) .card.center { transform: translate(-50%, 0); }
     .grabber { position: absolute; top: var(--ui-m-sheet-grabber-top); left: 50%; transform: translateX(-50%); width: var(--ui-m-sheet-grabber-width);
       height: var(--ui-m-sheet-grabber-height); border-radius: 999px; background: var(--ui-color-tertiary-label); z-index: 5; touch-action: none; }
@@ -215,7 +215,7 @@ export class UISheet extends UIPresentedView {
     const height = this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000));
     const bottom = metric('sheetBottomInset', idiom) + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
     return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
-      <div class="card center" part="sheet" style="width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:${bottom}px;transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}">${grabber}
+      <div class="card center" part="sheet" style="width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}">${grabber}
         <div class="content" part="content"><slot></slot></div></div>`;
   }
 }

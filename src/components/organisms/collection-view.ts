@@ -344,8 +344,18 @@ export class UICollectionView extends UIView {
         : (this.closest('ui-view-controller') as (HTMLElement & { contentScrollView?: HTMLElement | null }) | null)?.contentScrollView) ?? null;
       if (scroller) {
         const k = scale(scroller), sr = scroller.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-        const y = (cr.top - sr.top) / k + scroller.scrollTop, h = cr.height / k;
-        const top = vertical === 'top' ? y : vertical === 'bottom' ? y + h - scroller.clientHeight : y + h / 2 - scroller.clientHeight / 2;
+        // The last item of a section scrolls its trailing footer into view with it (the section's frame ends there).
+        let next = cell.nextElementSibling;
+        while (next && next.getAttribute('slot') === 'footer') next = next.nextElementSibling;
+        const last = section && !next;
+        const bottomEdge = last && section ? Math.max(cr.bottom, section.getBoundingClientRect().bottom) : cr.bottom;
+        const y = (cr.top - sr.top) / k + scroller.scrollTop, h = (bottomEdge - cr.top) / k;
+        // The visible area is the scroller less its content inset (the bars, or the keyboard's frame over the bottom).
+        const pad = scroller.querySelector('.inset') ?? scroller.firstElementChild;
+        const ps = pad ? getComputedStyle(pad) : null;
+        const insetTop = ps ? parseFloat(ps.paddingTop) || 0 : 0, insetBottom = ps ? parseFloat(ps.paddingBottom) || 0 : 0;
+        const visible = scroller.clientHeight - insetTop - insetBottom;
+        const top = vertical === 'top' ? y - insetTop : vertical === 'bottom' ? y + h - insetTop - visible : y + h / 2 - insetTop - visible / 2;
         scroller.scrollTo({ top: Math.max(0, top), behavior });
       }
     }

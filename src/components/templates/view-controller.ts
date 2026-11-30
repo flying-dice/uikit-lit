@@ -166,7 +166,12 @@ export class UIViewController extends UIView {
     // The role attribute the containers' slot rules match (a subclass has its own tag name).
     this.toggleAttribute('view-controller', true);
     super.connectedCallback();
+    this.addEventListener('scroll', this.onContentScroll, true);
     this.loadViewIfNeeded();
+  }
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.removeEventListener('scroll', this.onContentScroll, true);
   }
 
   /** loadViewIfNeeded(): runs viewDidLoad now if it hasn't run (it runs on first connect otherwise). */
@@ -348,6 +353,14 @@ export class UIViewController extends UIView {
     return this.inNavigationController && !this.isNavigationBarHidden && (m === 'always' || (m === 'automatic' && this.prefersLargeTitles));
   }
 
+  /**
+   * A collection view that scrolls itself (Auto Layout bounded it, e.g. above the keyboard) is the controller's content
+   * scroll view: the navigation bar's large title collapses with its offset, as UIKit's does.
+   */
+  private onContentScroll = (e: Event) => {
+    const t = e.target as HTMLElement;
+    if (t instanceof HTMLElement && t.tagName === 'UI-COLLECTION-VIEW' && t.closest('[view-controller]') === this) this.contentOffsetY = t.scrollTop;
+  };
   private onScroll = (e: Event) => { this.contentOffsetY = (e.target as HTMLElement).scrollTop; };
 
   /** The scroll container (UIViewController.contentScrollView). */
@@ -392,8 +405,11 @@ export class UIViewController extends UIView {
     const top = searchPresented ? 'var(--ui-safe-area-top, 0px)' : showBar
       ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
       : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
-    const bottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))'
+    // The keyboard (reserved by the window while a text input is first responder) covers the bottom bars: the scroll view
+    // insets its content by the keyboard's frame, as UIScrollView does when the keyboard appears.
+    const barBottom = showToolbar ? 'calc(var(--ui-m-toolbar-height) + var(--ui-safe-area-bottom, 0px))'
       : child ? 'var(--_parent-content-bottom, var(--ui-safe-area-bottom, 0px))' : 'var(--ui-safe-area-bottom, 0px)';
+    const bottom = child ? barBottom : `max(${barBottom}, var(--ui-keyboard-height, 0px))`;
     return html`
       <div class="scroller" part="content" @scroll=${this.onScroll}>
         <div class="inset" style="padding-top:${top};padding-bottom:${bottom}${child ? '' : `;--_parent-content-top:${top};--_parent-content-bottom:${bottom}`}">

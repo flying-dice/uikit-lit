@@ -4,6 +4,31 @@
   "app": "examples/projects/uikit",
   "capture": "python3 examples/projects/parity/uikit/capture.py",
   "path": "<device>/<variant>/<id>.png",
+  "frames": {
+    "path": "<device>/<variant>/<id>.json",
+    "contents": "Every visible element of the types below, in accessibility-hierarchy order: type, label, identifier, value, and frame as [x, y, width, height] in points in screen coordinates. Taken from one XCUIApplication.snapshot() just before the screenshot; \"visible\" means a non-empty frame that intersects the screen. The status bar belongs to SpringBoard and is never included.",
+    "types": [
+      "staticText",
+      "button",
+      "textField",
+      "secureTextField",
+      "textView",
+      "image",
+      "switch",
+      "slider",
+      "segmentedControl",
+      "cell",
+      "navigationBar",
+      "tabBar",
+      "searchField"
+    ],
+    "notes": [
+      "Frames are the accessibility frames of views (a label's bounds, not its glyphs).",
+      "A UITextView reports itself, then one textView element per paragraph with that paragraph's frame.",
+      "Rows expose their children (image, title, secondary text, accessories) as well as the cell.",
+      "board-drag: frames from just before the lift; XCUITest can't take a snapshot while a gesture is held."
+    ]
+  },
   "devices": {
     "iphone": {
       "simulator": "iPhone 16 Pro",
@@ -28,23 +53,21 @@
     }
   },
   "statusBar": {
-    "time": "9:41",
+    "time": "2026-11-29T09:41:00.000Z",
     "batteryState": "charged",
     "batteryLevel": 100,
     "wifiBars": 3,
     "cellularBars": 4,
-    "command": "xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4"
+    "command": "xcrun simctl status_bar <udid> override --time 2026-11-29T09:41:00.000Z --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4",
+    "note": "The time is the clock below as an ISO date, so the iPad status bar's date (\"Sun 29 Nov\") is pinned too. simctl only accepts it with fractional seconds and a Z."
   },
+  "settings": "Every variant runs at iOS's default settings: the Large text size, with Increase Contrast and Bold Text off. The web kit has none of those settings, so parity is light and dark only.",
   "variants": {
     "light-default": {
-      "appearance": "light",
-      "contentSize": "large",
-      "increaseContrast": false
+      "appearance": "light"
     },
     "dark-default": {
-      "appearance": "dark",
-      "contentSize": "large",
-      "increaseContrast": false
+      "appearance": "dark"
     }
   },
   "launch": {

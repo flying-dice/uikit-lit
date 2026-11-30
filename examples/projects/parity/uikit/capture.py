@@ -4,14 +4,17 @@
     python3 examples/projects/parity/uikit/capture.py [--devices iphone,ipad] [--variants light-default,...]
                                                       [--states id,id] [--skip-build]
 
-For each device (in parallel) and variant (in turn), it sets the simulator's appearance, text size and Increase
-Contrast with `xcrun simctl ui`, then runs UITests/ParityCaptureUITests.swift. That test launches the app once per
+For each device (in parallel) and variant (in turn), it sets the simulator's appearance with `xcrun simctl ui`, holding
+the text size and Increase Contrast at iOS's defaults (the web kit has neither), then runs UITests/ParityCaptureUITests.swift. That test launches the app once per
 state with the state's route, performs its actions, and signals through a sync directory; this script takes each
 screenshot with `xcrun simctl io <udid> screenshot` into <device>/<variant>/<id>.png and records anything it
-couldn't reach in report.json.
+couldn't reach in report.json. Next to each PNG goes <id>.json, the test's export of every visible element's
+frame (for the 1 pt anchor comparison). A PNG is only rewritten when its pixels change above the home indicator,
+which dims and brightens on its own between captures.
 
 Simulators are found by name ("Projects iPhone", "Projects iPad"; see --iphone / --ipad). The status bar is
-overridden to 9:41 with full bars, as the probe does.
+overridden to Sunday 29 November 2026, 09:41 with full bars: the web capture's clock. The time is passed as an ISO
+date so the iPad status bar's date is pinned too, rather than following the day the capture runs.
 """
 import argparse
 import json
@@ -30,7 +33,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent.parent / 'uikit'
 MANIFEST = json.loads((HERE / 'manifest.json').read_text())
-STATUS_BAR = ['--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3',
+# simctl only takes the time as an ISO date with fractional seconds and a Z; anything else is rejected.
+STATUS_BAR = ['--time', '2026-11-29T09:41:00.000Z', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3',
               '--cellularBars', '4']
 DEFAULT_VARIANTS = list(MANIFEST['variants'])
 lock = threading.Lock()
@@ -69,6 +73,45 @@ def recompress(path):
     path.write_bytes(bytes(output))
 
 
+def pixels(path):
+    """The PNG's header and decompressed image data, to tell whether two screenshots differ."""
+    data = path.read_bytes()
+    header, image, position = b'', b'', 8
+    while position < len(data):
+        length, kind = struct.unpack('>I4s', data[position:position + 8])
+        body = data[position + 8:position + 8 + length]
+        if kind == b'IHDR':
+            header = body
+        elif kind == b'IDAT':
+            image += body
+        position += 12 + length
+    return header, zlib.decompress(image)
+
+
+HOME_INDICATOR_BAND = 21  # points at the bottom of the screen
+
+
+def same_screenshot(old, new, scale):
+    """True when the screenshots match everywhere above the home indicator band.
+
+    PNG filters make a scanline's bytes depend on the row above, so once one row differs the rest may too; but the
+    first differing row is exact. If it lies in the bottom band, so does every difference.
+    """
+    old_header, old_image = pixels(old)
+    new_header, new_image = pixels(new)
+    if old_header != new_header:
+        return False
+    width, height, depth, colour = struct.unpack('>IIBB', old_header[:10])
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[colour]
+    stride = 1 + (width * channels * depth + 7) // 8
+    band_start = height - round(HOME_INDICATOR_BAND * scale)
+    for row in range(height):
+        start = row * stride
+        if old_image[start:start + stride] != new_image[start:start + stride]:
+            return row >= band_start
+    return True
+
+
 def find_udid(name):
     devices = json.loads(simctl('list', 'devices', '-j', check=True).stdout)['devices']
     for runtime, entries in devices.items():
@@ -80,10 +123,9 @@ def find_udid(name):
 
 def states_for(device, variant):
     """The manifest's states for one device and variant, with that device's overrides applied."""
-    contrast_only = MANIFEST['variants'][variant].get('increaseContrast', False)
     result = []
     for state in MANIFEST['states']:
-        if device not in state['devices'] or (contrast_only and not state.get('contrast')):
+        if device not in state['devices']:
             continue
         merged = {key: state[key] for key in ('id', 'route', 'sidebar', 'wait', 'actions') if key in state}
         merged.update({key: value for key, value in state.get(device, {}).items() if key != 'description'})
@@ -105,10 +147,11 @@ def build(device):
 def capture_variant(device, udid, derived, variant, states, out_dir):
     settings = MANIFEST['variants'][variant]
     simctl('ui', udid, 'appearance', settings['appearance'])
-    simctl('ui', udid, 'content_size', settings['contentSize'])
-    simctl('ui', udid, 'increase_contrast', 'enabled' if settings['increaseContrast'] else 'disabled')
+    simctl('ui', udid, 'content_size', 'large')
+    simctl('ui', udid, 'increase_contrast', 'disabled')
     target = out_dir / device / variant
     target.mkdir(parents=True, exist_ok=True)
+    scale = MANIFEST['devices'][device]['scale']
     sync = Path(tempfile.mkdtemp(prefix=f'parity-{device}-'))
     states_file = sync / 'states.json'
     states_file.write_text(json.dumps(states))
@@ -121,7 +164,7 @@ def capture_variant(device, udid, derived, variant, states, out_dir):
                                     '-only-testing:ProjectsUITests/ParityCaptureUITests/testCaptureStates',
                                     'test-without-building'], cwd=APP, env=environment, stdout=output,
                                    stderr=subprocess.STDOUT)
-    captured, failed, handled = [], {}, set()
+    captured, failed, handled, changed = [], {}, set(), []
     while True:
         running = process.poll() is None
         for marker in sorted(sync.glob('*.ready')) + sorted(sync.glob('*.failed')):
@@ -136,32 +179,49 @@ def capture_variant(device, udid, derived, variant, states, out_dir):
             delay = float(marker.read_text() or 0)
             if delay:
                 time.sleep(delay)
-            shot = simctl('io', udid, 'screenshot', str(target / f'{state_id}.png'))
+            fresh, existing = sync / f'{state_id}.png', target / f'{state_id}.png'
+            shot = simctl('io', udid, 'screenshot', str(fresh))
             if shot.returncode == 0:
                 captured.append(state_id)
-                recompress(target / f'{state_id}.png')
+                if existing.exists() and same_screenshot(existing, fresh, scale):
+                    fresh.unlink()
+                else:
+                    if existing.exists():
+                        changed.append(state_id)
+                    recompress(fresh)
+                    shutil.move(str(fresh), str(existing))
             else:
                 failed[state_id] = 'screenshot failed'
             (sync / f'{state_id}.done').touch()
+            frames = sync / f'{state_id}.json'
+            for _ in range(50):  # written before .ready; allow for a slow file system
+                if frames.exists():
+                    break
+                time.sleep(0.1)
+            if frames.exists():
+                shutil.move(str(frames), str(target / f'{state_id}.json'))
+            else:  # never leave the previous run's frames next to a new screenshot
+                (target / f'{state_id}.json').unlink(missing_ok=True)
         if not running:
             break
         time.sleep(0.2)
     for state in states:
         if state['id'] not in captured and state['id'] not in failed:
             failed[state['id']] = 'test runner ended before the state'
-    log(device, f'{variant}: {len(captured)} captured, {len(failed)} not captured')
+    log(device, f'{variant}: {len(captured)} captured, {len(failed)} not captured, '
+                f'{len(changed)} screenshots changed' + (f' ({", ".join(changed)})' if changed else ''))
     if any(reason.startswith('test runner ended') for reason in failed.values()):
         log(device, f'{variant}: the test runner ended early; its log is {sync / "xcodebuild.log"}')
     else:
         shutil.rmtree(sync, ignore_errors=True)
-    return {'captured': len(captured), 'notCaptured': failed}
+    return {'captured': len(captured), 'notCaptured': failed, 'changedScreenshots': changed}
 
 
 def run_device(device, name, variants, only, out_dir, skip_build, report):
     udid = find_udid(name)
     simctl('boot', udid)
     simctl('bootstatus', udid, '-b')
-    simctl('status_bar', udid, 'override', *STATUS_BAR)
+    simctl('status_bar', udid, 'override', *STATUS_BAR, check=True)
     derived = APP / 'build' / f'parity-{device}' if skip_build else build(device)
     for variant in variants:
         states = [state for state in states_for(device, variant) if not only or state['id'] in only]
@@ -205,8 +265,10 @@ def main():
         thread.start()
     for thread in threads:
         thread.join()
-    # Merge into the previous report, so partial runs (one device, some states) update it in place.
-    devices = previous.get('devices', {})
+    # Merge into the previous report, so partial runs (one device, some states) update it in place. Variants that
+    # have left the manifest are dropped.
+    devices = {device: {variant: entry for variant, entry in variants_result.items() if variant in MANIFEST['variants']}
+               for device, variants_result in previous.get('devices', {}).items()}
     for device, variants_result in report.items():
         for variant, result in variants_result.items():
             entry = devices.setdefault(device, {}).setdefault(variant, {'captured': 0, 'notCaptured': {}})
@@ -217,6 +279,7 @@ def main():
                 entry.update(result)
             folder = out_dir / device / variant
             entry['captured'] = len(list(folder.glob('*.png'))) if folder.exists() else 0
+            entry['frames'] = len(list(folder.glob('*.json'))) if folder.exists() else 0
     total = sum(entry['captured'] for variants_result in devices.values() for entry in variants_result.values())
     report_path.write_text(json.dumps({'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                                        'total': total, 'devices': devices}, indent=2) + '\n')

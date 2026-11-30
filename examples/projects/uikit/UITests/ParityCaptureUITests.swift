@@ -7,7 +7,8 @@ import XCTest
 /// - `PARITY_STATES`: a JSON file with the states for this device, each `{id, route, sidebar, wait, actions}`.
 /// - `PARITY_ARGUMENTS`: launch arguments every state gets (a JSON array): the pinned clock, time zone and locale.
 /// - `PARITY_SYNC_DIR`: the test writes `<id>.ready` (its content is a capture delay in seconds) and waits for
-///   `<id>.done`; when a state can't be reached it writes `<id>.failed` with the reason instead.
+///   `<id>.done`; when a state can't be reached it writes `<id>.failed` with the reason instead. Before `.ready`
+///   it writes `<id>.json`: the frames of the visible elements, for the 1 pt anchor comparison with the web build.
 ///
 /// Actions are a small vocabulary over XCUITest: `tap`, `press` (long press), `swipe`, `type`, `wait`, and
 /// `dragHold` (lift, drag, and hold over the target while the host captures).
@@ -70,6 +71,7 @@ final class ParityCaptureUITests: XCTestCase {
                 }
                 if captureDelay == 0 {
                     settle(1.2)
+                    exportFrames(of: app, stateID: state.id)
                     signal(state.id, "ready", contents: "0")
                 }
                 waitForHost(state.id)
@@ -77,6 +79,70 @@ final class ParityCaptureUITests: XCTestCase {
                 signal(state.id, "failed", contents: failure.reason)
             }
             app.terminate()
+        }
+    }
+
+    // MARK: - Frames
+
+    /// The element types the anchor comparison uses, by the names the JSON gives them.
+    private static let exportedTypes: [XCUIElement.ElementType: String] = [
+        .staticText: "staticText", .button: "button", .textField: "textField", .secureTextField: "secureTextField",
+        .textView: "textView", .image: "image", .switch: "switch", .slider: "slider",
+        .segmentedControl: "segmentedControl", .cell: "cell", .navigationBar: "navigationBar", .tabBar: "tabBar",
+        .searchField: "searchField",
+    ]
+
+    /// Writes `<id>.json`: every visible element of the exported types, in hierarchy order, with its frame in
+    /// points in screen coordinates. One accessibility snapshot of the app, walked in memory. The status bar
+    /// belongs to SpringBoard, not the app; any status bar element in the snapshot is skipped with its subtree.
+    private func exportFrames(of app: XCUIApplication, stateID: String, note: String? = nil) {
+        let started = Date()
+        guard let root = try? app.snapshot() else {
+            signal(stateID, "json", contents: #"{"error": "snapshot failed"}"#)
+            return
+        }
+        let screen = root.frame
+        var elements: [[String: Any]] = []
+        func visit(_ node: XCUIElementSnapshot) {
+            if node.elementType == .statusBar { return }
+            if let type = Self.exportedTypes[node.elementType] {
+                let frame = node.frame
+                if frame.width > 0, frame.height > 0, frame.intersects(screen) {
+                    elements.append([
+                        "type": type,
+                        "label": node.label,
+                        "identifier": node.identifier,
+                        "value": Self.text(node.value) as Any,
+                        "frame": [Self.round(frame.minX), Self.round(frame.minY), Self.round(frame.width), Self.round(frame.height)],
+                    ])
+                }
+            }
+            node.children.forEach(visit)
+        }
+        visit(root)
+        var document: [String: Any] = [
+            "id": stateID,
+            "screen": ["width": Self.round(screen.width), "height": Self.round(screen.height)],
+            "frameFormat": "[x, y, width, height] in points, screen coordinates",
+            "snapshotSeconds": Self.round(Date().timeIntervalSince(started)),
+            "elements": elements,
+        ]
+        if let note { document["note"] = note }
+        if let data = try? JSONSerialization.data(withJSONObject: document, options: [.prettyPrinted, .sortedKeys]) {
+            FileManager.default.createFile(atPath: syncDirectory.appendingPathComponent("\(stateID).json").path, contents: data)
+        }
+    }
+
+    private static func round(_ value: CGFloat) -> Double {
+        (Double(value) * 100).rounded() / 100
+    }
+
+    private static func text(_ value: Any?) -> String? {
+        switch value {
+        case let string as String: return string.isEmpty ? nil : string
+        case let number as NSNumber: return number.stringValue
+        case nil: return nil
+        default: return String(describing: value!)
         }
     }
 
@@ -122,6 +188,9 @@ final class ParityCaptureUITests: XCTestCase {
             let destination = try element(action.target, in: app)
             let offset = action.offset ?? [0.5, 0.5]
             let hold = action.seconds ?? 2.5
+            // The test thread is blocked while the gesture holds, so the frames come from just before the lift.
+            exportFrames(of: app, stateID: stateID, note: "Frames from before the drag: XCUITest can't take a snapshot "
+                + "while a gesture is held, so the lifted item isn't in them.")
             signal(stateID, "ready", contents: String((action.duration ?? 1.2) + 1.0 + hold * 0.5))
             source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                 .press(forDuration: action.duration ?? 1.2,

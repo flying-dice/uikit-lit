@@ -34,8 +34,8 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
      with UIKit semantics.
    - Every item on the design's iOS baseline UX checklist is covered or explicitly deferred with a reason.
 4. **Same behaviour.** The parity checklist below passes in both apps on iPhone 16 Pro and iPad Pro 13", in light and
-   dark, at the default text size. The kit has no Dynamic Type (removed by the user's decision, 2026-11-29), so text
-   sizes aren't part of parity.
+   dark, at iOS's default settings. The kit has no Dynamic Type, Bold Text or Increase Contrast (removed by the user's
+   decision), so those aren't part of parity.
 5. **Measured parity.**
    - The same documented states are captured from both apps (`xcrun simctl io screenshot` / Playwright) and shown
      side by side.
@@ -100,8 +100,7 @@ Expected work, confirmed against the catalog in phase 0:
 **Exit:** check passes; mapping complete; every feature works in the simulator.
 
 ### 4. Parity verification
-- [x] Capture both apps in the same states (iPhone and iPad × light and dark, plus Increase Contrast, at the default
-      text size)
+- [x] Capture both apps in the same states (iPhone and iPad × light and dark, at iOS's default settings)
 - [ ] Run the parity checklist in both apps
 - [ ] DX write-up: lines of code per screen, API name mismatches, friction log, what's still awkward
 
@@ -113,7 +112,8 @@ Expected work, confirmed against the catalog in phase 0:
 
 ## Parity checklist
 
-Dynamic Type is out of scope: the kit has none, so text sizes aren't compared.
+Parity is at iOS's default settings, in light and dark. Dynamic Type, Bold Text and Increase Contrast are out of scope:
+the kit has none of them (removed by the user's decision, 2026-11-29/30).
 
 | Behaviour | Swift | Web |
 |---|---|---|
@@ -130,7 +130,6 @@ Dynamic Type is out of scope: the kit has none, so text sizes aren't compared.
 | Pages: tree, read ↔ edit, markdown rendering | ✅ | ✅ The tree with menu moves and drops, read ↔ edit surviving a relaunch, links, and subtree delete with undo |
 | Keyboard shortcuts and discoverability overlay (iPad) | ⚠️ Shortcuts ✅ (UI-tested on iPhone). The HUD is a flat list, because the main menu is deferred, and can't be shown here: no hardware ⌘ in these simulators, and XCUITest drops ⌘ on iPad | ⚠️ Shortcuts ✅ on both devices (⌘, ⇧⌘R ⌃⌘N ⌘1–3 ⌘[ ⌘0 ⌘N), following the screen. The HUD shows while ⌘ is held but isn't checked |
 | Undo / redo | ✅ ⌘Z / ⇧⌘Z on iPhone, and the `undo:` route on iPad. Shake and three-finger gestures can't be driven | ✅ ⌘Z / ⇧⌘Z through the responder chain on both devices, and the undo: route step. While typing, ⌘Z belongs to the field |
-| Dark mode, Increase Contrast, Bold Text | ⚠️ Dark and Increase Contrast ✅ (audit plus screenshots). Bold Text isn't checked: simctl has no switch for it | ⚠️ Every suite runs light and dark ✅, and Increase Contrast is in the screenshot set. Bold Text is wired (legibility weight) but not checked |
 | VoiceOver labels and actions on custom views | ✅ Labels, values and custom actions pass the audit. Spoken output isn't verified | ⚠️ Custom actions and announcements ✅ (Move Down / Move to Top). Labels come from the UIKit accessibility properties as ARIA. No screen-reader audit, and spoken output isn't checked |
 
 ## Status

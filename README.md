@@ -132,7 +132,7 @@ On the 58 iPad / 48 iPhone fixtures of the previous run, the median text-anchor 
 
 The remaining outliers are bar materials (UIKit's luminance-curve filter is approximated with CSS filter functions), the large activity indicator's spoke shading, and symbols (stand-in glyphs, see Known limits).
 
-* All 54 UIColors × 8 trait variants (light/dark × normal/high contrast × base/elevated).
+* All 54 UIColors × 4 trait variants (light/dark × base/elevated). The kit has no Increase Contrast or Bold Text: it renders iOS at its default settings.
 * The 11 text styles at UIKit's default text size (point size, weight, `lineHeight`, ascender, descender, leading, emphasized weight). The kit has no Dynamic Type: text doesn't scale with a text-size setting. SF tracking comes from the font's `trak` table.
 * Materials: UIKit's iOS 13+ materials are a `luminanceCurveMap → colorSaturate → colorBrightness → gaussianBlur` filter chain with no tint layer. The parameters are probed and fitted to CSS `backdrop-filter`.
 * `UIBezierPath(roundedRect:cornerRadius:)`: the continuous-corner geometry matches UIKit's path elements in all 12 test cases (Hausdorff ≤ 0.006 pt). Non-clamped cases use UIKit's exact control-point table. The clamped (near-capsule) regime is interpolated bilinearly from a probed per-corner grid of 91 samples.

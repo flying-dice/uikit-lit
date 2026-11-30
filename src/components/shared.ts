@@ -87,7 +87,7 @@ export function lineMetrics(value: string | UIFont | null | undefined, traits: U
     return { lineHeight: systemFontMetrics(Number(a) || 17, (b as UIFontWeightName) || 'regular').lineHeight, leading: 0 };
   }
   const style = (textStyles as readonly string[]).includes(head) ? (head as UIFontTextStyle) : fallback;
-  const m = preferredFontMetrics(style, a === 'emphasized' || traits.legibilityWeight === 'bold');
+  const m = preferredFontMetrics(style, a === 'emphasized');
   return { lineHeight: m.lineHeight, leading: m.leading };
 }
 

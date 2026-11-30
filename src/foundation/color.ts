@@ -38,7 +38,7 @@ class UIColorClass {
   resolvedColor(traits: UITraitCollection = UITraitCollection.current): string {
     let value: string;
     if (this.systemName) {
-      value = resolveColorSpec(colors[this.systemName], traits.isDark, traits.isHighContrast, traits.isElevated);
+      value = resolveColorSpec(colors[this.systemName], traits.isDark, traits.isElevated);
     } else if (this.provider) {
       const prev = UITraitCollection.current;
       UITraitCollection.current = traits;

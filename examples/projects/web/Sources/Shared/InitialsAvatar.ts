@@ -5,7 +5,7 @@ import {
 
 /**
  * The initials avatar (§4.1.2, custom code allowed by §1.6 #3): a 22 pt circle in `tertiarySystemFill`, carrying initials in `.caption2` semibold
- * `label`. One `UIImageAsset` holds the light, dark and high-contrast variants.
+ * `label`. One `UIImageAsset` holds the light and dark variants.
  */
 export abstract class InitialsAvatar {
   static readonly baseSize = 22;
@@ -18,14 +18,11 @@ export abstract class InitialsAvatar {
     if (cached) return cached;
     const asset = new UIImageAsset();
     for (const style of ['light', 'dark'] as const) {
-      for (const contrast of ['normal', 'high'] as const) {
-        const traits = new UITraitCollection((traits) => {
-          traits.userInterfaceStyle = style;
-          traits.accessibilityContrast = contrast;
-          traits.displayScale = UITraitCollection.current.displayScale;
-        });
-        asset.register(InitialsAvatar.render(initials, size, traits), traits);
-      }
+      const traits = new UITraitCollection((traits) => {
+        traits.userInterfaceStyle = style;
+        traits.displayScale = UITraitCollection.current.displayScale;
+      });
+      asset.register(InitialsAvatar.render(initials, size, traits), traits);
     }
     const image = asset.image(UITraitCollection.current);
     InitialsAvatar.cache.set(key, image);

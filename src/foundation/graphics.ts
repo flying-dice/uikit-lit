@@ -63,7 +63,7 @@ function traitDiff(traits: UITraitCollection | Partial<UITraitValues>): Partial<
   if (!(traits instanceof UITraitCollection)) return { ...traits };
   const base = new UITraitCollection();
   const out: Partial<Record<keyof UITraitValues, unknown>> = {};
-  for (const k of ['userInterfaceStyle', 'accessibilityContrast', 'userInterfaceLevel', 'layoutDirection', 'displayScale'] as const) {
+  for (const k of ['userInterfaceStyle', 'userInterfaceLevel', 'layoutDirection', 'displayScale'] as const) {
     if (k === 'userInterfaceStyle' || traits[k] !== base[k]) out[k] = traits[k];
   }
   return out as Partial<UITraitValues>;

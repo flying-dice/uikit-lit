@@ -176,6 +176,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 182 | Context menus with a preview on iPhone (issue rows in project home, backlog, search) | The menu hung flush under the preview, measured while the preview was still scaling in, and the pair could reach 8 pt from the bottom safe area | The menu sits 16 pt below the preview's final frame, and a preview that doesn't fit lifts so the menu ends 20 pt above the bottom safe area (simulator shots: 445–820 pt for the issue menu); MenuPresentationOptions.spacing |
 | 183 | The Due Date calendar in en-GB (issue detail, issue editor) | The calendar always started its week on Sunday; UIKit follows the region (Monday in en-GB), and the kit's Calendar had no firstWeekday | Calendar.firstWeekday from the locale's week info (1 = Sunday … 7 = Saturday); the date picker's weekday header and leading days start there |
 | 184 | Dynamic Type removed (the user's decision: no false promises) | The kit scaled text styles across 12 content size categories (UIFontMetrics, adjustsFontForContentSizeCategory, preferredContentSizeCategory), and the Projects web app switched layouts at accessibility sizes, but only the default size was ever measured against UIKit | The kit has no Dynamic Type. Text styles are fixed at UIKit's default size (.large). Removed: UIContentSizeCategory and the per-category tables, the trait, UIFontMetrics, adjustsFontForContentSizeCategory, list re-scaling and AX hyphenation (rows 161, 162, 165), Storybook's text-size toolbar, the simulator's Text Size and Larger Text settings, the web app's AX5 layout branches, and the AX5 parity variants. UIFont.preferredFont, text styles, Bold Text and Increase Contrast stay |
+| 185 | Increase Contrast and Bold Text removed (the user's decision: vanilla iOS only) | The kit resolved colours for high contrast (accessibilityContrast) and emphasised text styles for Bold Text (legibilityWeight); neither was measured against UIKit in parity | Removed: the accessibilityContrast and legibilityWeight traits, the high-contrast colour variants (tokens and generator), bold-text weights, the window's accessibility-contrast / legibility-weight attributes, the contrast variants of the web app's image assets, the simulator's Bold Text / Increase Contrast settings (and its Accessibility pane), Storybook's contrast toolbar, and the contrast parity variants. The kit renders iOS at its default settings, in light and dark |
 
 ## Open gaps
 
@@ -213,8 +214,8 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 - **The horizontal edit-menu bar after a touch long-press** (the editors' Insert Issue Link ▸ on iPhone): UIKit shows
   the edit menu as a horizontal bar above the selection for touch; the kit's `UIEditMenuInteraction` shows the vertical
   menu at the pointer for both pointer and touch (the iPadOS / Mac secondary-click style).
-- **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, light and dark
-  with Increase Contrast): the kit has no counterpart, so the web M6 checks the VoiceOver twins and announcements by
+- **No accessibility audit** (the Swift M6 runs Xcode's `performAccessibilityAudit` on 13 screens, light and
+  dark): the kit has no counterpart, so the web M6 checks the VoiceOver twins and announcements by
   hand. An axe-core pass over the same screens would be the web equivalent; it isn't wired up.
 - **Segmented control intrinsic width** (the compact board's title): about 20 pt narrower than UIKit's, so the back
   button keeps "Back" where UIKit shows only the chevron.

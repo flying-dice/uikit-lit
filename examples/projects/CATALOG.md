@@ -19,12 +19,12 @@ SR Search · SB sidebar · ALL app-wide.
 | Containers and presentation | 15 | 0 | 0 | 1 | 0 |
 | Bars and menus | 12 | 0 | 0 | 3 | 0 |
 | Collection views and cells | 20 | 0 | 0 | 1 | 0 |
-| Controls, text and services | 18 | 0 | 0 | 1 | 1 |
-| **Total** | **68** | **0** | **0** | **9** | **1** |
+| Controls, text and services | 18 | 0 | 0 | 1 | 2 |
+| **Total** | **68** | **0** | **0** | **9** | **2** |
 
-No ❌ or 🟡 rows remain. ⏸ rows are deferred on both platforms by DESIGN.md §0. The 🚫 row is Dynamic Type: the kit
-leaves it out by decision (text styles are fixed at the default size), so the Swift app's accessibility-size layouts
-have no web counterpart.
+No ❌ or 🟡 rows remain. ⏸ rows are deferred on both platforms by DESIGN.md §0. The 🚫 rows are Dynamic Type, Bold Text and
+Increase Contrast: the kit leaves them out by decision and renders iOS at its default settings, so the Swift app's
+handling of those settings has no web counterpart.
 
 
 ## App, scenes and state (§7.1)
@@ -124,9 +124,10 @@ have no web counterpart.
 | Semantic and system colours, text styles (at the default size) | ALL | ✅ | |
 | `UIFont.preferredFont`, monospaced digits | ALL | ✅ | `UIFont.preferredFont(forTextStyle:)`, `systemFont`, `monospacedSystemFont`, `monospacedDigitSystemFont` / `withMonospacedDigits()` (tabular figures), `withWeight` / `withDesign` / `withSize`; labels, text fields, text views, buttons and list content take a `UIFont` or a font name. Apple's iOS 18 fonts locally (apple-assets/), at CoreText's wght / opsz / trak; a measured open fallback (Inter, Nunito, Roboto Mono, Source Serif 4) elsewhere |
 | Dynamic Type: `preferredContentSizeCategory`, `UIFontMetrics`, `adjustsFontForContentSizeCategory` | — | 🚫 | Not supported, by decision: text styles are fixed at UIKit's default size. The Swift app's accessibility-size layouts have no web counterpart |
+| Increase Contrast and Bold Text: `accessibilityContrast`, `legibilityWeight`, high-contrast colour variants | — | 🚫 | Not supported, by decision: the kit renders iOS at its default settings, in light and dark |
 | Auto Layout: `NSLayoutConstraint.activate`, layout anchors, `layoutMarginsGuide` / `safeAreaLayoutGuide` / `keyboardLayoutGuide`, priorities, hugging / compression, `intrinsicContentSize` | PE cells, PH summary, QuickAdd | ✅ | Cassowary (kiwi.js) per layout host, priorities as exponential strengths; intrinsic sizes measured (or declared); self-sizing cells; constant sizes inside stack views size in place; `addSubview` / `superview`. Cells are built with `new`, so their initializers can add subviews; `CellRegistration` takes the cell class; `systemLayoutSizeFitting(_:withHorizontalFittingPriority:verticalFittingPriority:)` with `UIView.layoutFittingCompressedSize` / `ExpandedSize`; a collection view constrained under its controller's bars gets them as its `adjustedContentInset` (`contentInsetAdjustmentBehavior`) |
 | `UIGraphicsImageRenderer`, `UIBezierPath`, `UIColor.setFill()`, `UIImage.draw(in:)` / `withTintColor` / `size` | project tiles, avatars | ✅ | Records vector drawing into an SVG image (symbols draw synchronously); colours resolve against the format's traits; `UITraitCollection { traits in … }` mutations closure |
-| `UIImageAsset` (variants per appearance and contrast) | project tiles, avatars | ✅ | `register(_:with:)`, `image(with:)`; image views and list content switch variants when their appearance changes |
+| `UIImageAsset` (variants per appearance) | project tiles, avatars | ✅ | `register(_:with:)`, `image(with:)`; image views and list content switch variants when their appearance changes |
 | `NSCollectionLayoutSection.list(using:layoutEnvironment:).contentInsets` | PE grids | ✅ | Inset-grouped sections report the width-stepped layout-margin inset (probe: list-width-* fixtures) |
 | Accessibility API: `accessibilityLabel` / `Value` / `Traits`, `UIAccessibilityCustomAction`, announcements | ALL | ✅ | `accessibilityLabel` / `Value` / `Hint` / `Traits`, `isAccessibilityElement`, `accessibilityCustomActions` (menu from the ContextMenu key or ⇧F10), `UIAccessibility.post('announcement', …)`, reduce-motion / transparency / contrast queries |
 | `NSAttributedString` markdown rendering (text styles, links, code background) | ID, PG | ✅ | `NSAttributedString` / `NSMutableAttributedString` / `NSParagraphStyle` with font, colours, link, underline / strikethrough, paragraph indents and spacing, heading level. Both apps build it from markdown; `UITextView` renders it. Ranged edits (`addAttribute(_:value:range:)`, `setAttributes`, `replaceCharacters`, `attributedSubstring`, `enumerateAttribute`), `NSTextAttachment` (`new NSAttributedString({ attachment })`), `NSMutableParagraphStyle` with `tabStops` (hanging indents), `UIFontDescriptor.withSymbolicTraits` (bold, italic, monospace) |

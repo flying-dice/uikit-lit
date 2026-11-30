@@ -72,7 +72,7 @@ export class UIFont {
 
   /** +[UIFont preferredFontForTextStyle:compatibleWithTraitCollection:] */
   static preferredFont(textStyle: UIFontTextStyle, traits: UITraitCollection = UITraitCollection.current): UIFont {
-    const m = preferredFontMetrics(textStyle, traits.legibilityWeight === 'bold');
+    const m = preferredFontMetrics(textStyle);
     const f = new UIFont(m.pointSize, m.weight, textStyle, false, 'default', m.lineHeight, m.ascender, m.descender, m.tracking);
     f.leading = m.leading;
     return f;
@@ -132,7 +132,7 @@ export class UIFont {
     const d = fallbackTrackingDelta(this.pointSize, this.design);
     return d ? `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1) + ${d}px * var(--ui-font-fallback, 1))` : `calc(${round(this.tracking)}px * var(--ui-tracking-scale, 1))`;
   }
-  /** Declarations for this font; a text-style font uses its text style's CSS variable (which follows Bold Text). */
+  /** Declarations for this font; a text-style font uses its text style's CSS variable. */
   get cssDeclarations(): string {
     const v = this.variation;
     const settings = ` font-variation-settings: ${fontVariationSettings(v)};`;

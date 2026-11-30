@@ -45,18 +45,6 @@
       "appearance": "dark",
       "contentSize": "large",
       "increaseContrast": false
-    },
-    "light-contrast-default": {
-      "appearance": "light",
-      "contentSize": "large",
-      "increaseContrast": true,
-      "states": "only states with \"contrast\": true"
-    },
-    "dark-contrast-default": {
-      "appearance": "dark",
-      "contentSize": "large",
-      "increaseContrast": true,
-      "states": "only states with \"contrast\": true"
     }
   },
   "launch": {
@@ -93,8 +81,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "projects",
-      "contrast": true
+      "route": "projects"
     },
     {
       "id": "projects-list-empty",
@@ -184,8 +171,7 @@
         "ipad"
       ],
       "route": "project=MOB",
-      "sidebar": true,
-      "contrast": true
+      "sidebar": true
     },
     {
       "id": "sidebar-context-menu",
@@ -235,8 +221,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB",
-      "contrast": true
+      "route": "project=MOB"
     },
     {
       "id": "project-home-new-project",
@@ -377,8 +362,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "settings",
-      "contrast": true
+      "route": "settings"
     },
     {
       "id": "settings-erase-confirm",
@@ -467,8 +451,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,push=backlog",
-      "contrast": true
+      "route": "project=MOB,push=backlog"
     },
     {
       "id": "backlog-quick-add",
@@ -560,8 +543,7 @@
           },
           "duration": 1.2
         }
-      ],
-      "contrast": true
+      ]
     },
     {
       "id": "backlog-swipe-leading",
@@ -643,8 +625,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,push=board",
-      "contrast": true
+      "route": "project=MOB,push=board"
     },
     {
       "id": "board-in-progress",
@@ -713,8 +694,7 @@
           },
           "duration": 1.2
         }
-      ],
-      "contrast": true
+      ]
     },
     {
       "id": "board-drag",
@@ -813,8 +793,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,issue=MOB-4",
-      "contrast": true
+      "route": "project=MOB,issue=MOB-4"
     },
     {
       "id": "issue-detail-more-menu",
@@ -922,8 +901,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,edit-issue=MOB-4",
-      "contrast": true
+      "route": "project=MOB,edit-issue=MOB-4"
     },
     {
       "id": "issue-editor-due-date",
@@ -1002,8 +980,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,push=pages",
-      "contrast": true
+      "route": "project=MOB,push=pages"
     },
     {
       "id": "pages-editing",
@@ -1103,8 +1080,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "project=MOB,push=pages,page=Offline Maps",
-      "contrast": true
+      "route": "project=MOB,push=pages,page=Offline Maps"
     },
     {
       "id": "page-read-child-pages",
@@ -1310,8 +1286,7 @@
         "iphone",
         "ipad"
       ],
-      "route": "search,query=offline",
-      "contrast": true
+      "route": "search,query=offline"
     },
     {
       "id": "search-results-issues",

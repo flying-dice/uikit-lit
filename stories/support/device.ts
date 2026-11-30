@@ -1,5 +1,5 @@
 /**
- * The simulated device for stories: a `<ui-window>` with the toolbar's device, appearance and contrast.
+ * The simulated device for stories: a `<ui-window>` with the toolbar's device and appearance.
  * Stories return their content (a view controller, or any view); the decorator puts it in the window. Stories that
  * build their own window (fixtures, the simulator) set `parameters.deviceFrame = false`.
  */
@@ -20,7 +20,6 @@ export interface DeviceGlobals {
   /** A key of deviceKeys. */
   device: string;
   appearance: 'light' | 'dark';
-  contrast: 'normal' | 'high';
   zoom: string;
 }
 
@@ -30,8 +29,7 @@ export const withDevice: Decorator = (story, ctx) => {
   const device = deviceFor(g.device);
   const zoom = g.zoom === 'fit' ? fitZoom(device) : Number(g.zoom) || 1;
   return html`<div style="zoom:${zoom};display:inline-block">
-    <ui-window device=${device} user-interface-style=${g.appearance}
-      accessibility-contrast=${g.contrast} bezel>${story()}</ui-window></div>`;
+    <ui-window device=${device} user-interface-style=${g.appearance} bezel>${story()}</ui-window></div>`;
 };
 
 /** A zoom that fits the device in the canvas. */

@@ -121,8 +121,7 @@ class SettingsRootViewController extends SettingsViewController {
       ],
       [
         { title: 'General', icon: settingsIcon('gear', tint.gray), make: () => new GeneralViewController(sys), keywords: 'about software update storage' },
-        { title: 'Accessibility', icon: settingsIcon('accessibility', tint.blue), make: () => new AccessibilityViewController(sys), keywords: 'bold text larger contrast' },
-        { title: 'Display & Brightness', icon: settingsIcon('sun.max', tint.blue), make: () => new DisplayViewController(sys), keywords: 'dark light appearance text size' },
+        { title: 'Display & Brightness', icon: settingsIcon('sun.max', tint.blue), make: () => new DisplayViewController(sys), keywords: 'dark light appearance' },
         { title: 'Wallpaper', icon: settingsIcon('photo.on.rectangle', tint.cyan), make: () => new PlaceholderViewController(sys, 'Wallpaper') },
       ],
       [
@@ -252,39 +251,8 @@ class DisplayViewController extends SettingsViewController {
         checkCell('Dark', s.appearance === 'dark', () => sys.update({ appearance: 'dark' })),
       ], { header: 'Appearance' }),
       section([
-        toggleCell('Bold Text', s.boldText, (on) => sys.update({ boldText: on })),
-      ], { header: 'Text' }),
-      section([
         html`${this.brightnessCell}`,
       ], { header: 'Brightness' }),
-    );
-  }
-}
-
-class AccessibilityViewController extends SettingsViewController {
-  constructor(system: SystemSettings) { super(system, 'Accessibility'); }
-
-  protected body(): TemplateResult {
-    const sys = this.system;
-    return list(
-      section([
-        navCell('Display & Text Size', { icon: settingsIcon('textformat.size', tint.blue), onSelect: () => this.push(new DisplayTextSizeViewController(sys)) }),
-      ], { header: 'Vision' }),
-    );
-  }
-}
-
-class DisplayTextSizeViewController extends SettingsViewController {
-  constructor(system: SystemSettings) { super(system, 'Display & Text Size'); }
-
-  protected body(s: Readonly<SystemState>): TemplateResult {
-    const sys = this.system;
-    return list(
-      section([
-        toggleCell('Bold Text', s.boldText, (on) => sys.update({ boldText: on })),
-      ]),
-      section([toggleCell('Increase Contrast', s.increaseContrast, (on) => sys.update({ increaseContrast: on }))],
-        { footer: 'Increase color contrast between app foreground and background colors.' }),
     );
   }
 }
@@ -301,8 +269,6 @@ define('settings-general-view-controller', GeneralViewController);
 define('settings-about-view-controller', AboutViewController);
 define('settings-software-update-view-controller', SoftwareUpdateViewController);
 define('settings-display-view-controller', DisplayViewController);
-define('settings-accessibility-view-controller', AccessibilityViewController);
-define('settings-display-text-size-view-controller', DisplayTextSizeViewController);
 define('settings-placeholder-view-controller', PlaceholderViewController);
 
 // ── App root ────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -57,7 +57,8 @@ const hexToCSS = (hex: string) => {
 // ── colors ───────────────────────────────────────────────────────────────────
 const colors: Record<string, Record<string, string>> = {};
 for (const [name, variants] of Object.entries<Record<string, string>>((dumps.pad ?? dumps.phone).colors)) {
-  colors[name] = Object.fromEntries(Object.entries(variants).filter(([, v]) => !!v).map(([k, v]) => [k, hexToCSS(v)]));
+  // The kit has no Increase Contrast: high-contrast variants aren't emitted.
+  colors[name] = Object.fromEntries(Object.entries(variants).filter(([k, v]) => !!v && !k.includes('HighContrast')).map(([k, v]) => [k, hexToCSS(v)]));
   colors[name].source = SRC;
 }
 

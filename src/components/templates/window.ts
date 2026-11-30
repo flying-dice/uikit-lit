@@ -4,8 +4,7 @@
  * The root of a trait hierarchy. Derives traits the way UIKit does for the device:
  *   device="iPad Pro 13-inch (M4)" | "iPhone 16 Pro" | … (see tokens/metrics.ts `devices`)
  *   orientation="portrait|landscape"
- *   user-interface-style, accessibility-contrast,
- *   layout-direction, legibility-weight override the system values.
+ *   user-interface-style and layout-direction override the system values.
  * Without `device` it fills its container and uses user-interface-idiom + its own size.
  *
  * Exposes safe-area insets as --ui-safe-area-{top,bottom,left,right}, renders the status
@@ -38,9 +37,7 @@ export class UIWindow extends UIView {
     orientation: {},
     userInterfaceIdiom: { attribute: 'user-interface-idiom' },
     userInterfaceStyle: { attribute: 'user-interface-style' },
-    accessibilityContrast: { attribute: 'accessibility-contrast' },
     layoutDirection: { attribute: 'layout-direction' },
-    legibilityWeight: { attribute: 'legibility-weight' },
     showsStatusBar: { type: Boolean, attribute: 'shows-status-bar', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     showsHomeIndicator: { type: Boolean, attribute: 'shows-home-indicator', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     bezel: { type: Boolean },
@@ -54,9 +51,7 @@ export class UIWindow extends UIView {
   orientation: 'portrait' | 'landscape' = 'portrait';
   userInterfaceIdiom: UIUserInterfaceIdiom = 'pad';
   userInterfaceStyle: 'light' | 'dark' | 'unspecified' = 'unspecified';
-  accessibilityContrast: 'normal' | 'high' = 'normal';
   layoutDirection: 'leftToRight' | 'rightToLeft' = 'leftToRight';
-  legibilityWeight: 'regular' | 'bold' = 'regular';
   showsStatusBar = true;
   showsHomeIndicator = true;
   /** Draw a device bezel around the screen. */
@@ -208,9 +203,7 @@ export class UIWindow extends UIView {
       userInterfaceStyle: this.userInterfaceStyle === 'unspecified' ? (this.overrideUserInterfaceStyle !== 'unspecified' ? this.overrideUserInterfaceStyle : prefersDark ? 'dark' : 'light') : this.userInterfaceStyle,
       horizontalSizeClass: h,
       verticalSizeClass: v,
-      accessibilityContrast: this.accessibilityContrast,
       layoutDirection: this.layoutDirection,
-      legibilityWeight: this.legibilityWeight,
       displayScale: scale,
       userInterfaceLevel: 'base',
     };
@@ -245,7 +238,7 @@ export class UIWindow extends UIView {
 
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
-    const keys = ['device', 'orientation', 'userInterfaceIdiom', 'userInterfaceStyle', 'accessibilityContrast', 'layoutDirection', 'legibilityWeight', 'measured', 'showsStatusBar'];
+    const keys = ['device', 'orientation', 'userInterfaceIdiom', 'userInterfaceStyle', 'layoutDirection', 'measured', 'showsStatusBar'];
     if (keys.some((k) => changed.has(k))) this.recomputeTraits();
   }
 

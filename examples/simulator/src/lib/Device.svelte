@@ -125,7 +125,7 @@
   <div style="width:{size.width * scale}px;height:{size.height * scale}px;flex:none">
   <div class="device" style="width:{size.width}px;height:{size.height}px;transform:scale({scale})">
     <ui-window bind:this={win} device={s.device} orientation={s.orientation} user-interface-style={s.appearance}
-      legibility-weight={s.boldText ? 'bold' : 'regular'} accessibility-contrast={s.increaseContrast ? 'high' : 'normal'}
+      
       status-bar-style={foreground ? 'default' : 'lightContent'} bezel>
       <SpringBoard apps={installedApps()} idiom={devices[s.device].idiom} landscape={s.orientation === 'landscape'}
         dark={s.appearance === 'dark'} onlaunch={launch} registerIcon={(id, el) => icons.set(id, el)} />

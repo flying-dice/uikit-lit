@@ -12,10 +12,8 @@ import { createContext } from '@lit/context';
 export type UIUserInterfaceIdiom = 'unspecified' | 'phone' | 'pad' | 'tv' | 'carPlay' | 'mac' | 'vision';
 export type UIUserInterfaceStyle = 'unspecified' | 'light' | 'dark';
 export type UIUserInterfaceSizeClass = 'unspecified' | 'compact' | 'regular';
-export type UIAccessibilityContrast = 'unspecified' | 'normal' | 'high';
 export type UIUserInterfaceLevel = 'unspecified' | 'base' | 'elevated';
 export type UITraitEnvironmentLayoutDirection = 'unspecified' | 'leftToRight' | 'rightToLeft';
-export type UILegibilityWeight = 'unspecified' | 'regular' | 'bold';
 export type UIUserInterfaceActiveAppearance = 'unspecified' | 'inactive' | 'active';
 export type UIDisplayGamut = 'unspecified' | 'SRGB' | 'P3';
 
@@ -24,10 +22,8 @@ export interface UITraitValues {
   userInterfaceStyle: UIUserInterfaceStyle;
   horizontalSizeClass: UIUserInterfaceSizeClass;
   verticalSizeClass: UIUserInterfaceSizeClass;
-  accessibilityContrast: UIAccessibilityContrast;
   userInterfaceLevel: UIUserInterfaceLevel;
   layoutDirection: UITraitEnvironmentLayoutDirection;
-  legibilityWeight: UILegibilityWeight;
   activeAppearance: UIUserInterfaceActiveAppearance;
   displayGamut: UIDisplayGamut;
   displayScale: number;
@@ -38,10 +34,8 @@ const DEFAULTS: UITraitValues = {
   userInterfaceStyle: 'light',
   horizontalSizeClass: 'regular',
   verticalSizeClass: 'regular',
-  accessibilityContrast: 'normal',
   userInterfaceLevel: 'base',
   layoutDirection: 'leftToRight',
-  legibilityWeight: 'regular',
   activeAppearance: 'active',
   displayGamut: 'P3',
   displayScale: 2,
@@ -52,10 +46,8 @@ export class UITraitCollection implements Readonly<UITraitValues> {
   readonly userInterfaceStyle!: UIUserInterfaceStyle;
   readonly horizontalSizeClass!: UIUserInterfaceSizeClass;
   readonly verticalSizeClass!: UIUserInterfaceSizeClass;
-  readonly accessibilityContrast!: UIAccessibilityContrast;
   readonly userInterfaceLevel!: UIUserInterfaceLevel;
   readonly layoutDirection!: UITraitEnvironmentLayoutDirection;
-  readonly legibilityWeight!: UILegibilityWeight;
   readonly activeAppearance!: UIUserInterfaceActiveAppearance;
   readonly displayGamut!: UIDisplayGamut;
   readonly displayScale!: number;
@@ -88,7 +80,6 @@ export class UITraitCollection implements Readonly<UITraitValues> {
   hasDifferentColorAppearance(other?: UITraitCollection): boolean {
     if (!other) return true;
     return this.userInterfaceStyle !== other.userInterfaceStyle
-      || this.accessibilityContrast !== other.accessibilityContrast
       || this.userInterfaceLevel !== other.userInterfaceLevel;
   }
 
@@ -99,12 +90,10 @@ export class UITraitCollection implements Readonly<UITraitValues> {
       || this.userInterfaceIdiom !== other.userInterfaceIdiom
       || this.horizontalSizeClass !== other.horizontalSizeClass
       || this.verticalSizeClass !== other.verticalSizeClass
-      || this.legibilityWeight !== other.legibilityWeight
       || this.displayScale !== other.displayScale;
   }
 
   get isDark() { return this.userInterfaceStyle === 'dark'; }
-  get isHighContrast() { return this.accessibilityContrast === 'high'; }
   get isElevated() { return this.userInterfaceLevel === 'elevated'; }
   get isRTL() { return this.layoutDirection === 'rightToLeft'; }
   /** UIKit metric tables exist for phone and pad; everything else maps to the closer one. */

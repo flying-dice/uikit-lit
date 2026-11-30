@@ -9,8 +9,6 @@ export interface SystemState {
   device: DeviceName;
   orientation: 'portrait' | 'landscape';
   appearance: Appearance;
-  boldText: boolean;
-  increaseContrast: boolean;
   airplaneMode: boolean;
   wifi: boolean;
   bluetooth: boolean;
@@ -23,8 +21,6 @@ const defaults: SystemState = {
   device: 'iPhone 16 Pro',
   orientation: 'portrait',
   appearance: 'light',
-  boldText: false,
-  increaseContrast: false,
   airplaneMode: false,
   wifi: true,
   bluetooth: true,

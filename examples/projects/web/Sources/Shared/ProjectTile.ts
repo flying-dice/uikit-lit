@@ -10,7 +10,7 @@ import type { ProjectColor } from '../Model/ProjectColor.js';
  * semibold SF Symbol at 60% of the tile.
  *
  * Drawn once per (symbol, colour, size) with `UIGraphicsImageRenderer`, with a variant per
- * appearance and contrast registered on one `UIImageAsset`, so image views switch variants
+ * appearance registered on one `UIImageAsset`, so image views switch variants
  * by themselves when the appearance changes.
  */
 export abstract class ProjectTile {
@@ -27,15 +27,12 @@ export abstract class ProjectTile {
     if (cached) return cached;
     const asset = new UIImageAsset();
     for (const style of ['light', 'dark'] as const) {
-      for (const contrast of ['normal', 'high'] as const) {
-        const traits = new UITraitCollection((traits) => {
-          traits.userInterfaceStyle = style;
-          traits.accessibilityContrast = contrast;
-          traits.displayScale = UITraitCollection.current.displayScale;
-        });
-        // render(…) resolves the dynamic colour for `traits` when it fills (Swift: color.uiColor.resolvedColor(with:)).
-        asset.register(ProjectTile.render(symbolName, color.uiColor, size, traits), traits);
-      }
+      const traits = new UITraitCollection((traits) => {
+        traits.userInterfaceStyle = style;
+        traits.displayScale = UITraitCollection.current.displayScale;
+      });
+      // render(…) resolves the dynamic colour for `traits` when it fills (Swift: color.uiColor.resolvedColor(with:)).
+      asset.register(ProjectTile.render(symbolName, color.uiColor, size, traits), traits);
     }
     const image = asset.image(UITraitCollection.current);
     ProjectTile.cache.set(key, image);

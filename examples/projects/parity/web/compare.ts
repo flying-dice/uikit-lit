@@ -10,8 +10,8 @@
  * Anchors: where both sides exported element frames (`<id>.json`: the UIKit capture's XCUIElements, the web capture's
  * accessibility tree), text and controls are matched by type and label and compared in points: dx, dy, dw, dh, the
  * max |Δ| per shot for text and for controls, and the unmatched elements on either side. plan.md §4's bar is ≤ 1 pt;
- * states rank by their max anchor delta. Variants are light, dark and the Increase Contrast pair, all at the default text
- * size: the kit has no Dynamic Type.
+ * states rank by their max anchor delta. Variants are light and dark, at iOS's default settings (the kit has no Dynamic
+ * Type, Bold Text or Increase Contrast).
  *
  * Keyboard-limited: the web simulator has no software keyboard, so a UIKit shot with the keyboard up can't match
  * (DOGFOODING open gap). Such shots are detected from the keyboard's background and key colours, flagged, and their
@@ -31,8 +31,8 @@ import pixelmatch from 'pixelmatch';
 const here = dirname(fileURLToPath(import.meta.url));
 const parity = join(here, '..');
 const manifest = JSON.parse(readFileSync(join(parity, 'uikit/manifest.json'), 'utf8')) as {
-  variants: Record<string, { increaseContrast: boolean }>;
-  states: { id: string; section: string; description: string; devices: string[]; contrast?: boolean }[];
+  variants: Record<string, { appearance: 'light' | 'dark' }>;
+  states: { id: string; section: string; description: string; devices: string[] }[];
 };
 const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i++) if (process.argv[i].startsWith('--')) args.set(process.argv[i].slice(2), process.argv[i + 1] ?? '');
@@ -199,7 +199,7 @@ for (const device of ['iphone', 'ipad']) {
   for (const [variant, v] of Object.entries(manifest.variants)) {
     if (variantsWanted && !variantsWanted.has(variant)) continue;
     for (const state of manifest.states) {
-      if (!state.devices.includes(device) || (v.increaseContrast && !state.contrast)) continue;
+      if (!state.devices.includes(device)) continue;
       if (statesWanted && !statesWanted.has(state.id)) continue;
       const ref = join(parity, 'uikit', device, variant, `${state.id}.png`);
       const web = join(here, device, variant, `${state.id}.png`);

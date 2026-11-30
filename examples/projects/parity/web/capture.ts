@@ -26,9 +26,9 @@ const manifest = JSON.parse(readFileSync(join(here, '../uikit/manifest.json'), '
 interface Locator { type?: string; label: string; match?: 'exact' | 'prefix' | 'contains'; bar?: boolean; index?: number }
 interface Action { kind: string; element?: Locator; target?: Locator; duration?: number; direction?: string; text?: string; seconds?: number; offset?: [number, number] }
 interface StateOverride { route?: string; actions?: Action[]; description?: string }
-interface State { id: string; section: string; description: string; devices: DeviceID[]; route: string; actions?: Action[]; contrast?: boolean; sidebar?: boolean; iphone?: StateOverride; ipad?: StateOverride }
+interface State { id: string; section: string; description: string; devices: DeviceID[]; route: string; actions?: Action[]; sidebar?: boolean; iphone?: StateOverride; ipad?: StateOverride }
 type DeviceID = 'iphone' | 'ipad';
-interface Variant { appearance: 'light' | 'dark'; increaseContrast: boolean }
+interface Variant { appearance: 'light' | 'dark' }
 interface Manifest { devices: Record<DeviceID, { simulator: string; points: [number, number]; scale: number }>; variants: Record<string, Variant>; states: State[] }
 
 const args = new Map<string, string>();
@@ -51,7 +51,6 @@ for (const device of ['iphone', 'ipad'] as DeviceID[]) {
     if (variantsWanted && !variantsWanted.has(variant)) continue;
     for (const state of manifest.states) {
       if (!state.devices.includes(device)) continue;
-      if (v.increaseContrast && !state.contrast) continue;
       if (statesWanted && !statesWanted.has(state.id)) continue;
       jobs.push({ device, variant, state });
     }
@@ -368,7 +367,7 @@ async function capture(browser: Browser, job: Job) {
     await page.addInitScript(() => { (globalThis as { __name?: unknown }).__name = (f: unknown) => f; });
     await page.clock.setFixedTime(new Date(CLOCK));
     await page.addInitScript((s) => { localStorage.setItem('uikit-lit-simulator.system', JSON.stringify(s)); }, {
-      device: device.simulator, orientation: 'portrait', appearance: v.appearance, increaseContrast: v.increaseContrast,
+      device: device.simulator, orientation: 'portrait', appearance: v.appearance,
     });
     const query = new URLSearchParams({
       launch: 'com.example.projects', resetStore: 'YES', sidebarHidden: job.state.sidebar ? 'NO' : 'YES',

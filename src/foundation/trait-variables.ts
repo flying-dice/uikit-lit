@@ -15,11 +15,10 @@ const r = (n: number) => Math.round(n * 1000) / 1000;
 export function traitVariables(tc: UITraitCollection): Record<string, string> {
   const out: Record<string, string> = {};
   for (const name of colorNames) {
-    out[colorVar(name)] = resolveColorSpec(colors[name], tc.isDark, tc.isHighContrast, tc.isElevated);
+    out[colorVar(name)] = resolveColorSpec(colors[name], tc.isDark, tc.isElevated);
   }
-  const bold = tc.legibilityWeight === 'bold';
   for (const s of textStyles) {
-    const m = preferredFontMetrics(s, bold);
+    const m = preferredFontMetrics(s);
     const e = preferredFontMetrics(s, true);
     const v = textStyleVar(s);
     const lh = pixelCeil(m.lineHeight, tc.displayScale);

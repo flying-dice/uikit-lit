@@ -27,20 +27,6 @@
         "meanMismatch": 9.26,
         "missing": [],
         "sizeMismatch": []
-      },
-      "light-contrast-default": {
-        "compared": 12,
-        "meanLayoutMismatch": 5.18,
-        "meanMismatch": 5.57,
-        "missing": [],
-        "sizeMismatch": []
-      },
-      "dark-contrast-default": {
-        "compared": 12,
-        "meanLayoutMismatch": 4.78,
-        "meanMismatch": 10.08,
-        "missing": [],
-        "sizeMismatch": []
       }
     },
     "ipad": {
@@ -55,20 +41,6 @@
         "compared": 87,
         "meanLayoutMismatch": 6.1,
         "meanMismatch": 7.35,
-        "missing": [],
-        "sizeMismatch": []
-      },
-      "light-contrast-default": {
-        "compared": 13,
-        "meanLayoutMismatch": 3.57,
-        "meanMismatch": 3.7,
-        "missing": [],
-        "sizeMismatch": []
-      },
-      "dark-contrast-default": {
-        "compared": 13,
-        "meanLayoutMismatch": 8.65,
-        "meanMismatch": 9.61,
         "missing": [],
         "sizeMismatch": []
       }
@@ -1412,102 +1384,6 @@
       "layout": 10.28,
       "mismatch": 11.55
     },
-    "iphone/light-contrast-default/projects-list": {
-      "layout": 0.73,
-      "mismatch": 0.95
-    },
-    "iphone/light-contrast-default/project-home": {
-      "layout": 2.65,
-      "mismatch": 3.31
-    },
-    "iphone/light-contrast-default/settings": {
-      "layout": 2.95,
-      "mismatch": 3.05
-    },
-    "iphone/light-contrast-default/backlog": {
-      "layout": 0.96,
-      "mismatch": 1.8
-    },
-    "iphone/light-contrast-default/backlog-context-menu": {
-      "layout": 14,
-      "mismatch": 14.22
-    },
-    "iphone/light-contrast-default/board": {
-      "layout": 1.31,
-      "mismatch": 1.8
-    },
-    "iphone/light-contrast-default/board-context-menu": {
-      "layout": 21.26,
-      "mismatch": 21.47
-    },
-    "iphone/light-contrast-default/issue-detail": {
-      "layout": 3.19,
-      "mismatch": 3.87
-    },
-    "iphone/light-contrast-default/issue-editor-edit": {
-      "layout": 6,
-      "mismatch": 6.2
-    },
-    "iphone/light-contrast-default/pages": {
-      "layout": 0.99,
-      "mismatch": 1.44
-    },
-    "iphone/light-contrast-default/page-read": {
-      "layout": 4.18,
-      "mismatch": 4.56
-    },
-    "iphone/light-contrast-default/search-results": {
-      "layout": 3.93,
-      "mismatch": 4.21
-    },
-    "iphone/dark-contrast-default/projects-list": {
-      "layout": 0.57,
-      "mismatch": 9.66
-    },
-    "iphone/dark-contrast-default/project-home": {
-      "layout": 4.72,
-      "mismatch": 5.5
-    },
-    "iphone/dark-contrast-default/settings": {
-      "layout": 2.67,
-      "mismatch": 2.77
-    },
-    "iphone/dark-contrast-default/backlog": {
-      "layout": 0.81,
-      "mismatch": 10.48
-    },
-    "iphone/dark-contrast-default/backlog-context-menu": {
-      "layout": 11.17,
-      "mismatch": 13.46
-    },
-    "iphone/dark-contrast-default/board": {
-      "layout": 2.67,
-      "mismatch": 12.35
-    },
-    "iphone/dark-contrast-default/board-context-menu": {
-      "layout": 12.34,
-      "mismatch": 15.69
-    },
-    "iphone/dark-contrast-default/issue-detail": {
-      "layout": 3.13,
-      "mismatch": 3.96
-    },
-    "iphone/dark-contrast-default/issue-editor-edit": {
-      "layout": 7.56,
-      "mismatch": 7.76
-    },
-    "iphone/dark-contrast-default/pages": {
-      "layout": 0.84,
-      "mismatch": 10.18
-    },
-    "iphone/dark-contrast-default/page-read": {
-      "layout": 4.03,
-      "mismatch": 13.2
-    },
-    "iphone/dark-contrast-default/search-results": {
-      "layout": 6.9,
-      "mismatch": 15.97
-    },
     "ipad/light-default/projects-list": {
       "layout": 0.6,
       "mismatch": 0.67
@@ -2225,110 +2101,6 @@
     "ipad/dark-default/search-context-menu": {
       "layout": 16.7,
       "mismatch": 20.59
-    },
-    "ipad/light-contrast-default/projects-list": {
-      "layout": 0.62,
-      "mismatch": 0.67
-    },
-    "ipad/light-contrast-default/sidebar-project-home": {
-      "layout": 1.91,
-      "mismatch": 2.03
-    },
-    "ipad/light-contrast-default/project-home": {
-      "layout": 1.9,
-      "mismatch": 2.02
-    },
-    "ipad/light-contrast-default/settings": {
-      "layout": 1.03,
-      "mismatch": 1.29
-    },
-    "ipad/light-contrast-default/backlog": {
-      "layout": 1.67,
-      "mismatch": 1.81
-    },
-    "ipad/light-contrast-default/backlog-context-menu": {
-      "layout": 21.15,
-      "mismatch": 21.38
-    },
-    "ipad/light-contrast-default/board": {
-      "layout": 1.52,
-      "mismatch": 1.58
-    },
-    "ipad/light-contrast-default/board-context-menu": {
-      "layout": 8.98,
-      "mismatch": 9.15
-    },
-    "ipad/light-contrast-default/issue-detail": {
-      "layout": 1.66,
-      "mismatch": 1.75
-    },
-    "ipad/light-contrast-default/issue-editor-edit": {
-      "layout": 2.67,
-      "mismatch": 2.93
-    },
-    "ipad/light-contrast-default/pages": {
-      "layout": 0.83,
-      "mismatch": 0.9
-    },
-    "ipad/light-contrast-default/page-read": {
-      "layout": 0.96,
-      "mismatch": 1.06
-    },
-    "ipad/light-contrast-default/search-results": {
-      "layout": 1.5,
-      "mismatch": 1.57
-    },
-    "ipad/dark-contrast-default/projects-list": {
-      "layout": 2.02,
-      "mismatch": 2.06
-    },
-    "ipad/dark-contrast-default/sidebar-project-home": {
-      "layout": 4.49,
-      "mismatch": 4.85
-    },
-    "ipad/dark-contrast-default/project-home": {
-      "layout": 21.33,
-      "mismatch": 21.52
-    },
-    "ipad/dark-contrast-default/settings": {
-      "layout": 1.86,
-      "mismatch": 2
-    },
-    "ipad/dark-contrast-default/backlog": {
-      "layout": 1.95,
-      "mismatch": 2.09
-    },
-    "ipad/dark-contrast-default/backlog-context-menu": {
-      "layout": 15.79,
-      "mismatch": 23.47
-    },
-    "ipad/dark-contrast-default/board": {
-      "layout": 9.95,
-      "mismatch": 10.22
-    },
-    "ipad/dark-contrast-default/board-context-menu": {
-      "layout": 10.04,
-      "mismatch": 13.03
-    },
-    "ipad/dark-contrast-default/issue-detail": {
-      "layout": 19.03,
-      "mismatch": 19.34
-    },
-    "ipad/dark-contrast-default/issue-editor-edit": {
-      "layout": 6.88,
-      "mismatch": 7.05
-    },
-    "ipad/dark-contrast-default/pages": {
-      "layout": 10.47,
-      "mismatch": 10.53
-    },
-    "ipad/dark-contrast-default/page-read": {
-      "layout": 1.11,
-      "mismatch": 1.2
-    },
-    "ipad/dark-contrast-default/search-results": {
-      "layout": 7.52,
-      "mismatch": 7.6
     }
   }
 }

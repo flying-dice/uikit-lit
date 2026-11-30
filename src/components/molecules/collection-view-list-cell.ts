@@ -255,7 +255,8 @@ export class UICollectionViewListCell extends UIView {
     // The accessories sit outside contentView: its constraints end where the leading / trailing accessories begin.
     const width = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? e.getBoundingClientRect().width / (this.getBoundingClientRect().width / (this.offsetWidth || 1) || 1) : 0; };
     // probe (backlog-quick-add): contentView ends one accessory-spacing before the first trailing accessory
-    const gap = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? parseFloat(getComputedStyle(e).marginInlineStart) || 0 : 0; };
+    // (a detail button's 26 pt box sits 1.17 pt inside the 20 pt padding of UIKit's 25.67 pt image, 7.17 pt past the field: 52 pt from the edge, 6 pt of gap here)
+    const gap = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? (parseFloat(getComputedStyle(e).marginInlineStart) || 0) - (e.querySelector('.accessory')?.getAttribute('data-accessory') === 'detail' ? 2 : 0) : 0; };
     const inset = (a: number, b: number) => (cs ? a || b : b);
     return { top: vertical, leading: inset(parseFloat(cs?.paddingInlineStart ?? ''), 16) + width('.leading'),
       bottom: vertical, trailing: inset(parseFloat(cs?.paddingInlineEnd ?? ''), 16) + width('.trailing') + gap('.trailing') };

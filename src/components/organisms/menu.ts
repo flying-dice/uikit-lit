@@ -39,6 +39,8 @@ export class UIMenuView extends UIPresentedView {
   spacing = 0.5;
   /** MenuPresentationOptions.alignment: null for a pull-down menu's placement. */
   alignment: 'leading' | 'center' | 'trailing' | null = null;
+  /** An exact panel frame (window coordinates) from MenuPresentationOptions.frame. */
+  panelFrame: { left: number; top: number; width: number } | null = null;
   dismissesOnOutsideTap = true;
   /** Draw the source control at 50% while the menu shows (not for a context menu's preview). */
   dimsSource = true;
@@ -125,7 +127,8 @@ export class UIMenuView extends UIPresentedView {
   private position(): { left: number; top: number; origin: string } {
     const host = this.getBoundingClientRect();
     const src = this.source?.getBoundingClientRect();
-    const w = 250;
+    const w = this.panelFrame?.width ?? 250;
+    if (this.panelFrame) return { left: this.panelFrame.left - host.left, top: this.panelFrame.top - host.top, origin: 'center 0' };
     if (!src) return { left: (host.width - w) / 2, top: host.height / 3, origin: 'center' };
     let left: number;
     if (this.alignment) {
@@ -169,7 +172,7 @@ export class UIMenuView extends UIPresentedView {
     const t = transitionCSS('menu', 'opacity, transform');
     const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
     return html`${this.dismissesOnOutsideTap ? html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>` : nothing}
-      <div class="panel" part="menu" role="menu" style="left:${left}px;${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
+      <div class="panel" part="menu" role="menu" style="left:${left}px;${this.panelFrame ? `width:${this.panelFrame.width}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
         <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
         <div class="clip">
           ${this.menu.title ? html`<div class="title">${this.menu.title}</div>` : nothing}
@@ -191,6 +194,7 @@ setMenuPresenter((menu, source, options) => {
   if (options?.dimsSource === false) el.dimsSource = false;
   if (options?.spacing !== undefined) el.spacing = options.spacing;
   if (options?.alignment) el.alignment = options.alignment;
+  if (options?.frame) el.panelFrame = options.frame;
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
   return el;

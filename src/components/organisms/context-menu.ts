@@ -53,6 +53,9 @@ export class UIContextMenuView extends UIPresentedView {
     if (this.preview && src) {
       // Preview at the source's position, as wide as fits, leaving room for the menu below.
       const frame = (width: number, height: number) => {
+        // Regular width (iPad): the preview is centred on the source both ways, with no clamping to the window
+        // (XCUITest, iPad Pro 13": a backlog row's preview top is -98.5, a board card's left is -130).
+        if (this.regular) return { left: src.left - winRect.left + src.width / 2 - width / 2, top: src.top - winRect.top + src.height / 2 - height / 2, width, height };
         const left = (winRect.width - width) / 2;
         // An inline text link (shorter than a row): the preview's top sits 120 pt above the link's top, lifted below to
         // fit the menu (simulator shots, iPhone; EST). A row or card: the preview is centred vertically on the source
@@ -71,13 +74,15 @@ export class UIContextMenuView extends UIPresentedView {
       this.preview.slot = 'preview';
       this.append(this.preview);
       const preferred = (this.preview as HTMLElement & { preferredContentSize?: { width: number; height: number } }).preferredContentSize;
-      this.previewFrame = frame(Math.min(winRect.width - 16, preferred?.width || defaultWidth), Math.min(winRect.height - 120, preferred?.height || defaultHeight));
+      this.previewFrame = frame(this.regular ? Math.min(winRect.width - 16, 640) : Math.min(winRect.width - 16, preferred?.width || defaultWidth), Math.min(winRect.height - 120, preferred?.height || defaultHeight));
     } else if (src) {
       this.sourceHole = { x: src.left - winRect.left, y: src.top - winRect.top, w: src.width, h: src.height, W: winRect.width, H: winRect.height };
     }
     if (!this.isPresented) super.present();
     requestAnimationFrame(() => requestAnimationFrame(() => this.showMenu()));
   }
+
+  private get regular() { return this.traitCollection.horizontalSizeClass === 'regular'; }
 
   private showMenu() {
     const srcHeight = this.source?.getBoundingClientRect().height ?? 99;
@@ -90,7 +95,7 @@ export class UIContextMenuView extends UIPresentedView {
     // simulator shots (iPhone): the menu sits 16 pt below the preview. Without one, UIKit lifts a row to the preview
     // scale (about 1.07: a 346 x 46.33 row lifts to 370 x 49.67) and the menu sits 16 pt below the lifted row.
     const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : inlineSource ? 0.5 : 16 + srcHeight * 0.035,
-      alignment: this.menuAlignment() });
+      alignment: this.menuAlignment(), frame: this.preview && this.regular ? this.regularMenuFrame() : undefined });
     if (!el) return;
     this.menuEl = el;
     el.addEventListener('didDismiss', () => this.dismiss(), { once: true });
@@ -114,7 +119,20 @@ export class UIContextMenuView extends UIPresentedView {
     return endGap < startGap ? 'trailing' : 'leading';
   }
 
+  /**
+   * Regular width (XCUITest, iPad Pro 13", every preview state): the menu is 262 pt wide, centred (within 1 pt) on the
+   * preview's trailing edge and starts 150 pt below the preview's top. It overlaps the preview and is never lifted.
+   */
+  private regularMenuFrame() {
+    const f = this.previewFrame!;
+    const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const w = 262, edge = rtl ? f.left : f.left + f.width;
+    return { left: win.left + edge - w / 2 + 1, top: win.top + f.top + 150, width: w };
+  }
+
   private async fitPreviewAndMenu(menuEl: HTMLElement) {
+    if (this.regular) return;
     const f = this.previewFrame;
     const panel = menuEl.shadowRoot?.querySelector('.panel') as HTMLElement | null;
     if (!this.preview || !f || !panel) return;

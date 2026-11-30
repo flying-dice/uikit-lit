@@ -149,6 +149,8 @@ export interface MenuPresentationOptions {
   spacing?: number;
   /** The menu's edge that lines up with the source's (a context menu's preview); without it, a pull-down menu's rule. */
   alignment?: 'leading' | 'center' | 'trailing';
+  /** An exact panel frame in the presenting window's coordinates (a regular-width context menu), overriding the source-relative placement. */
+  frame?: { left: number; top: number; width: number };
 }
 type MenuPresenter = (menu: UIMenu, source: HTMLElement, options?: MenuPresentationOptions) => HTMLElement | void;
 let presenter: MenuPresenter | null = null;

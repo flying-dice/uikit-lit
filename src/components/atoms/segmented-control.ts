@@ -99,8 +99,9 @@ export class UISegmentedControl extends UIControl {
     /* UIKit sizes the equal segments from the labels at one fixed weight (a 269 pt "Board" control is 269 pt with any
        segment selected): an in-flow ghost at medium sets the width, the label sits over it at its own weight. */
     :host(:not([apportions])) .seg .t { position: relative; ${sysFont(13, 'regular')} }
-    /* a navigation bar's title view is sized by UIKit from the labels at a heavier weight (board: 89 pt segments, 87.5 at regular) */
-    :host(:not([apportions])[in-bar]) .seg .t { ${sysFont(13, 'medium')} }
+    /* a navigation bar's title view is sized by UIKit 1.5 pt wider than the regular label (board: 89 pt segments, 87.5 at
+       regular; a medium ghost measured 89.42 in Chrome, 0.42 over) */
+    :host(:not([apportions])[in-bar]) .seg .t { padding: 0 0.75px; }
     :host(:not([apportions])) .seg .t::before { content: attr(data-t); visibility: hidden; }
     :host(:not([apportions])) .seg .t > span { position: absolute; inset: 0; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} }
     :host(:not([apportions])) .seg.selected .t > span { ${sysFont(13, 'semibold')} }

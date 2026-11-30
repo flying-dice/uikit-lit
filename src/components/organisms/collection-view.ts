@@ -596,11 +596,15 @@ export class UIListSection extends UIView {
        list-inset-grouped-sections); the first section's header starts at the top. */
     :host([appearance=grouped][has-header]:not(:first-of-type)),
     :host([appearance=insetGrouped][has-header]:not(:first-of-type)) { padding-top: var(--ui-m-list-grouped-header-section-spacing); }
+    /* A header directly after a footer adds no spacing of its own (Issue editor: footer ends 498, "Details" header at 498). */
+    :host([appearance=grouped][has-header][after-footer]:not(:first-of-type)),
+    :host([appearance=insetGrouped][has-header][after-footer]:not(:first-of-type)) { padding-top: 0; }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
     .chev { margin-inline-start: auto; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
     /* After a section footer the footer's own bottom margin is the separation: a header-less section starts 17.67 pt below
-       the footer (Settings: footer ends 529, next section starts 546.67), not a further 35 pt. */
+       the footer (Settings: footer ends 529, next section starts 546.67), not a further 35 pt. The same after a custom
+       (non-list) section, which has no implicit bottom gap of its own (Project editor: avatar section, then Name). */
     :host([after-footer]) .spacer { height: 17.67px; }
     /* A header-less first (in)set-grouped section sits flush with the content top under a large title (the Swift build's
        Projects list and Project Home: 152.3 pt on iPhone 16 Pro) and 35 pt below a standard bar (Issue Detail: 136 pt). */
@@ -622,7 +626,7 @@ export class UIListSection extends UIView {
     this.setAttribute('appearance', this.sectionEnvironment.appearance);
     this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
     const prev = this.previousElementSibling as (UIListSection | null);
-    this.toggleAttribute('after-footer', !!prev && prev.localName === 'ui-list-section' && (!!prev.footer || !!prev.querySelector(':scope > [slot=footer]')));
+    this.toggleAttribute('after-footer', !!prev && (prev.localName !== 'ui-list-section' || !!prev.footer || !!prev.querySelector(':scope > [slot=footer]')));
     const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean }) | null;
     this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle);
     // contentInsetsReference: the section's own inset is the list inset measured from that reference.

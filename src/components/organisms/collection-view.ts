@@ -463,7 +463,7 @@ export class UICollectionView extends UIView {
     :host([scrolls=false]) { overflow: visible; }
     .content { padding-bottom: var(--_bottom, 0); padding-top: var(--_top, 0); }
     /* backgroundView: behind the cells, filling the collection view; taps outside the cells reach it. */
-    :host([has-background-view]) { position: relative; min-height: 100%; }
+    :host([has-background-view]) { position: relative; }
     :host([has-background-view]) .content { position: relative; z-index: 1; pointer-events: none; }
     :host([has-background-view]) .content ::slotted(*) { pointer-events: auto; }
     .background { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; }

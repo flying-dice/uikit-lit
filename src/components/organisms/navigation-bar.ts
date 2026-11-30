@@ -91,7 +91,10 @@ export class UINavigationBar extends UIView {
     .title span { overflow: hidden; text-overflow: ellipsis; }
     :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline: 8px 0; width: auto; flex: 0 1 auto; }
     .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; height: 100%; }
-    .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(var(--ui-m-back-indicator-leading) - var(--ui-m-navigation-bar-edge-inset)); transition: opacity 0.15s linear; }
+    /* XCUITest frames (Projects parity): the back button's box starts at the bar's leading edge, its chevron
+       backIndicatorLeading in, so the button is as wide as its content plus that inset. */
+    .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
+      padding-inline-start: var(--ui-m-back-indicator-leading); transition: opacity 0.15s linear; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
     .back span { ${sysFont(17)}; margin-inline-start: var(--ui-m-back-indicator-title-spacing); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
     :host(:dir(rtl)) .back ui-image-view { transform: scaleX(-1); }

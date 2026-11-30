@@ -232,9 +232,15 @@ export class UIAlertController extends UIPresentedView {
     if (pad) {
       const r = this.source?.getBoundingClientRect();
       const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect();
-      const left = r && win ? Math.max(8, r.left - win.left + r.width / 2 - 152) : 40;
-      const top = r && win ? r.bottom - win.top + 13 : 80;
-      return html`<div class="popover" style="left:${left}px;top:${top}px">${group}</div>`;
+      // XCUIElement frames: the popover centres 3.7 pt leading of the source (19 pt margins both sides) and its arrow (13 pt)
+      // points at the source rect; a bar button's rect is its 44 pt frame inset 11.5 pt top and bottom (the arrow overlaps
+      // the button), a 1 pt sourceRect has no inset. It goes above when it and its arrow fit there, else below.
+      const inset = r && r.height >= 44 ? 11.5 : 0;
+      const left = r && win ? Math.min(Math.max(19, r.left - win.left + r.width / 2 - 152 + (inset ? 3.7 : 0)), win.width - 19 - 304) : 40;
+      const height = (this.title || this.message ? 39.3 + (this.title ? 16 : 0) + (this.message ? 22.3 : 0) : 0) + main.length * 57;
+      const above = !!r && !!win && r.top - win.top + inset >= height + 13;
+      const vertical = !r || !win ? 'top:80px' : above ? `bottom:${win.bottom - r.top - inset + 13}px` : `top:${r.bottom - win.top - inset + 13}px`;
+      return html`<div class="popover" style="left:${left}px;${vertical}">${group}</div>`;
     }
     return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">

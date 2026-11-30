@@ -278,6 +278,8 @@ export class UITextView extends UIView {
     /* Paragraph spacing adds (spacing after + spacing before); block margins would collapse, flex items' don't. */
     .text:has(> .p) { display: flex; flex-direction: column; }
     .p { margin: 0; min-height: 1lh; }
+    /* TextKit's used height drops the last paragraph's spacing after (it separates paragraphs only). */
+    .p:last-child { margin-bottom: 0 !important; }
     a { color: var(--ui-tint); text-decoration: none; cursor: pointer; }
   `];
 

@@ -241,7 +241,11 @@ export class UICollectionViewListCell extends UIView {
     // contentView's vertical layout margins are 8 pt (the 11 pt list-content margin is UIListContentConfiguration's own):
     // the Swift TextFieldCell (a ≥ 28 pt field pinned to the margins) is 44 pt with its separator, ProjectSummaryCell 76.7 pt.
     const vertical = 8;
-    return { top: vertical, leading: cs ? parseFloat(cs.paddingInlineStart) || 16 : 16, bottom: vertical, trailing: cs ? parseFloat(cs.paddingInlineEnd) || 16 : 16 };
+    // The accessories sit outside contentView: its constraints end where the leading / trailing accessories begin.
+    const width = (sel: string) => { const e = this.shadowRoot?.querySelector(sel) as HTMLElement | null; return e ? e.getBoundingClientRect().width / (this.getBoundingClientRect().width / (this.offsetWidth || 1) || 1) : 0; };
+    const inset = (a: number, b: number) => (cs ? a || b : b);
+    return { top: vertical, leading: inset(parseFloat(cs?.paddingInlineStart ?? ''), 16) + width('.leading'),
+      bottom: vertical, trailing: inset(parseFloat(cs?.paddingInlineEnd ?? ''), 16) + width('.trailing') };
   }
 
   /** Asks the containing collection view to show this cell's context menu. */

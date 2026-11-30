@@ -36,8 +36,9 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
   // CoreText applies each font's 'trak' table; WebKit does too for a web font that has one, Chromium doesn't. The
   // bundled fonts leave 'trak' out (scripts/fonts/extract.py) and the kit applies it as letter-spacing everywhere.
   out['--ui-tracking-scale'] = '1';
-  // readableContentGuide width: 672 pt (EST; the kit has no Dynamic Type, so it doesn't scale).
-  out['--ui-readable-width'] = '672px';
+  // readableContentGuide width: the probed iPad column (664 pt at the default text size). The phone probe is just its
+  // content width (370 = 402 - 2 x 16), so a phone keeps the wide default and the guide never narrows below its margins.
+  out['--ui-readable-width'] = tc.metricIdiom === 'pad' ? `${metrics.readableContentWidth}px` : '672px';
   out['color-scheme'] = tc.isDark ? 'dark' : 'light';
   return out;
 }

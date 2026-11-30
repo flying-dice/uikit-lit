@@ -78,7 +78,8 @@ export class UINavigationBar extends UIView {
     .shadow { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ui-hairline); transition: opacity 0.2s; }
     .prompt { height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; ${sysFont(13)}; color: var(--ui-color-secondary-label); }
     .bar { height: var(--ui-m-navigation-bar-height); display: flex; align-items: center; position: relative; padding-inline: var(--ui-m-navigation-bar-edge-inset); }
-    .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: 100%; position: relative; z-index: 1; min-width: 0; }
+    /* Items sit in a 44 pt row, centred in a taller bar (a sheet's 56 pt bar) as in UIKit. */
+    .leading, .trailing { display: flex; align-items: center; gap: var(--ui-m-navigation-bar-inter-item-spacing); height: min(100%, 44px); position: relative; z-index: 1; min-width: 0; }
     /* rightBarButtonItems[0] is the outermost item */
     .trailing { margin-inline-start: auto; flex-direction: row-reverse; }
     /* image items are padded on both sides; at the bar edge the glyph still sits at the edge inset */

@@ -47,7 +47,9 @@ export class UISheet extends UIPresentedView {
     /* A sheet isn't under the status bar: its content has no top safe area, so bars start at the sheet's top edge. */
     .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column;
       --ui-safe-area-top: 0px; --ui-m-navigation-bar-top: 0px; }
-    .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); }
+    /* XCUITest frames (Projects parity, iPhone): a navigation bar in a sheet is 56 pt tall, its items centred (6 pt
+       above and below a 44 pt row): Settings' Done at y 78 in a sheet whose top is 72. */
+    .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); --ui-m-navigation-bar-height: 56px; }
     :host([phase=shown]) .card.bottom { transform: translateY(var(--_drag, 0px)); }
     .card.center { left: 50%; transform: translate(-50%, 100vh); --ui-safe-area-bottom: 0px; }
     :host([phase=shown]) .card.center { transform: translate(-50%, 0); }

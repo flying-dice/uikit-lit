@@ -181,6 +181,7 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 187 | The iPhone tab bar's buttons (Projects parity anchors) | Each tab button filled its 134 × 49 slot; UIKit's buttons are inset 2 pt at the sides and 1 pt at the top (130 × 48) | Stacked iPhone tab buttons are inset 2 pt at the sides and 1 pt at the top, with their image and title kept in place |
 | 188 | Image bar button items at the navigation bar's trailing edge (New Project, New Issue, More) | The outermost image item's box reached 11 pt into the edge inset (352…397); UIKit's reaches 8 pt (352…394) | The outermost trailing image item has an 8 pt edge-side padding and an 8 pt negative margin; its glyph stays at the edge inset |
 | 189 | Text and image bar button items at either edge of a navigation bar (Cancel, Done, Settings back-to items) | Only the outermost trailing image item reached into the edge inset; text items and leading items stopped at the inset (Done 344…386, Cancel 16… where UIKit has 344…394 and 8…) | The outermost bar button item at each edge, text or image, has an 8 pt edge-side padding and reaches 8 pt into the edge inset |
+| 190 | Navigation bars in iPhone sheets (Settings, the editors, the labels picker) | The bar was 44 pt as in a full-screen controller, so everything below it sat 12 pt high (large title, rows) and bar items 6 pt high | A navigation bar in a compact sheet is 56 pt tall with its items in a centred 44 pt row (Done at y 78 in a sheet whose top is 72) |
 
 ## Open gaps
 

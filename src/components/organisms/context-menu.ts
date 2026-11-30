@@ -51,7 +51,6 @@ export class UIContextMenuView extends UIPresentedView {
     const winRect = win?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
     const src = this.source?.getBoundingClientRect();
     this.preview = cfg?.previewProvider?.() ?? null;
-    const inlineSource = !!src && src.height < 44;
     if (this.preview && src) {
       // Preview at the source's position, as wide as fits, leaving room for the menu below.
       const frame = (width: number, height: number) => {
@@ -59,12 +58,10 @@ export class UIContextMenuView extends UIPresentedView {
         // (XCUITest, iPad Pro 13": a backlog row's preview top is -98.5, a board card's left is -130).
         if (this.regular) return { left: src.left - winRect.left + src.width / 2 - width / 2, top: src.top - winRect.top + src.height / 2 - height / 2, width, height };
         const left = (winRect.width - width) / 2;
-        // An inline text link (shorter than a row): the preview's top sits 120 pt above the link's top, lifted below to
-        // fit the menu (simulator shots, iPhone; EST). A row or card: the preview is centred vertically on the source
-        // (XCUITest: search row 234.5 vs preview centre 234.67; board card 203 vs 202.8); fitPreviewAndMenu lifts it
+        // Centred vertically on the source, whether a row, a card or an inline text link (XCUITest: search row 234.5 vs
+        // preview centre 234.67; board card 203 vs 202.8; page link 355.3 vs 355.2); fitPreviewAndMenu lifts it
         // when the menu below doesn't fit above the bottom safe area.
-        const top = inlineSource ? Math.max(64, src.top - winRect.top - 120)
-          : Math.max(8, src.top - winRect.top + src.height / 2 - height / 2);
+        const top = Math.max(8, src.top - winRect.top + src.height / 2 - height / 2);
         return { left, top, width, height };
       };
       const defaultWidth = Math.min(winRect.width - 32, 400), defaultHeight = Math.min(winRect.height * 0.42, 440);

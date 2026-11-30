@@ -193,6 +193,9 @@ export class UIListContentView extends UIView {
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
     .texts.side .text { flex: 1 0 auto; max-width: 100%; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    /* numberOfLines 1: one line truncated at its end, mid-word as UILabel's byTruncatingTail does. A one-line clamp
+       would wrap at a word and drop it. */
+    .single { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .attachment { display: inline-flex; vertical-align: -0.12em; }
   `];
 
@@ -243,7 +246,7 @@ export class UIListContentView extends UIView {
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const secondaryFont = this.secondaryTextFont ?? d.secondary.font;
-    const clamp = lines > 0 ? `-webkit-line-clamp:${lines};` : '';
+    const clamp = lines > 1 ? `-webkit-line-clamp:${lines};` : '';
     // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
     const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
     const img = toImage(this.image);
@@ -262,10 +265,10 @@ export class UIListContentView extends UIView {
       </span>` : nothing;
     const hasSecondary = !!this.secondaryText || !!this.secondaryAttributedText?.length;
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
-    const secondaryClamp = secondaryLines > 0 ? `-webkit-line-clamp:${secondaryLines};` : '';
+    const secondaryClamp = secondaryLines > 1 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
-      <span class="text ${clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+      <span class="text ${lines === 1 ? 'single' : clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryLines === 1 ? 'single' : secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
     </span>`;
   }
 }

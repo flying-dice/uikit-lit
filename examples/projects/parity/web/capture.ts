@@ -145,7 +145,7 @@ async function touchDrag(page: Page, box: { x: number; y: number; w: number; h: 
 }
 
 /** Returns true when the action took the shot itself (dragHold captures mid-drag). */
-async function perform(page: Page, action: Action, shoot: () => Promise<void>): Promise<boolean> {
+async function perform(page: Page, action: Action, shoot: (frames?: FrameElement[]) => Promise<void>, frames: () => Promise<FrameElement[]>): Promise<boolean> {
   switch (action.kind) {
     case 'tap': {
       const b = await find(page, action.element);
@@ -198,12 +198,14 @@ async function perform(page: Page, action: Action, shoot: () => Promise<void>): 
       const t = await find(page, action.target);
       const [ox, oy] = action.offset ?? [0.5, 0.5];
       await page.mouse.move(s.x + s.w / 2, s.y + s.h / 2);
+      // XCUITest can't snapshot a held gesture: the UIKit frames are from just before the lift, so export these then.
+      const beforeLift = await frames();
       await page.mouse.down();
       await page.waitForTimeout(300);
       await page.mouse.move(s.x + s.w / 2 + 6, s.y + s.h / 2 + 6, { steps: 3 });
       await page.mouse.move(t.x + t.w * ox, t.y + t.h * oy, { steps: 30 });
       await page.waitForTimeout(((action.seconds ?? 2.5) * 0.5) * 1000);
-      await shoot();
+      await shoot(beforeLift);
       await page.mouse.up();
       return true;
     }
@@ -459,17 +461,18 @@ async function capture(browser: Browser, job: Job) {
     // Route steps run 0.6 s apart after launch (the UIKit capture waits 1.6 s + 0.6 s per step).
     const steps = route ? route.split(',').length : 0;
     await page.waitForTimeout(1600 + steps * 600 + 500);
-    const shoot = async () => {
+    const frames = () => page.evaluate(collectFrames);
+    const shoot = async (preLift?: FrameElement[]) => {
       const box = await page.locator('ui-window').boundingBox();
       if (!box) throw new Error('no window');
       const [w, h] = device.points;
       await page.screenshot({ path: out, clip: { x: Math.round(box.x), y: Math.round(box.y), width: w, height: h } });
       // The frames the UIKit capture exports as XCUIElements, at the same moment.
-      const elements = await page.evaluate(collectFrames);
+      const elements = preLift ?? await frames();
       writeFileSync(out.replace(/\.png$/, '.json'), JSON.stringify({ device: job.device, variant: job.variant, id: job.state.id, elements }, null, 1));
     };
     let shot = false;
-    for (const action of actions) shot = (await perform(page, action, shoot)) || shot;
+    for (const action of actions) shot = (await perform(page, action, shoot, frames)) || shot;
     if (!shot) { await page.waitForTimeout(1200); await shoot(); }
     if (errors.length) failures.push({ device: job.device, variant: job.variant, id: job.state.id, reason: `page errors: ${errors.join(' | ').slice(0, 300)}` });
   } catch (e) {

@@ -26,6 +26,8 @@ export class UIContextMenuView extends UIPresentedView {
   /** Without a preview the source stays sharp: the backdrop leaves a hole over it (UIKit's targeted preview). */
   sourceHole: { x: number; y: number; w: number; h: number; W: number; H: number } | null = null;
   private preview: HTMLElement | null = null;
+  /** Regular width: the preview's own size inside the previewFrame container. */
+  private previewBox: { width: number; height: number } | null = null;
   private menuEl: HTMLElement | null = null;
   private committing: UIContextMenuInteractionCommitAnimator | null = null;
 
@@ -74,7 +76,12 @@ export class UIContextMenuView extends UIPresentedView {
       this.preview.slot = 'preview';
       this.append(this.preview);
       const preferred = (this.preview as HTMLElement & { preferredContentSize?: { width: number; height: number } }).preferredContentSize;
-      this.previewFrame = frame(this.regular ? Math.min(winRect.width - 16, 640) : Math.min(winRect.width - 16, preferred?.width || defaultWidth), Math.min(winRect.height - 120, preferred?.height || defaultHeight));
+      if (this.regular && preferred?.width) {
+        // Regular width (XCUITest, iPad Pro 13"): the preview is its preferredContentSize, unscaled, centred in a 640 pt
+        // wide container that is 150 pt taller above and below it (the container is what the menu hangs off).
+        this.previewBox = { width: preferred.width, height: preferred.height || defaultHeight };
+        this.previewFrame = frame(Math.min(winRect.width - 16, 640), this.previewBox.height + 300);
+      } else this.previewFrame = frame(this.regular ? Math.min(winRect.width - 16, 640) : Math.min(winRect.width - 16, preferred?.width || defaultWidth), Math.min(winRect.height - 120, preferred?.height || defaultHeight));
     } else if (src) {
       this.sourceHole = { x: src.left - winRect.left, y: src.top - winRect.top, w: src.width, h: src.height, W: winRect.width, H: winRect.height };
     }
@@ -170,6 +177,12 @@ export class UIContextMenuView extends UIPresentedView {
     setTimeout(() => { animator?.runCompletions(); this.remove(); }, 300);
   }
 
+  private previewStyle(f: { left: number; top: number; width: number; height: number }) {
+    const b = this.regular ? this.previewBox : null;
+    return b ? `left:${f.left + (f.width - b.width) / 2}px;top:${f.top + (f.height - b.height) / 2}px;width:${b.width}px;height:${b.height}px`
+      : `left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px`;
+  }
+
   protected override render() {
     this.toggleAttribute('dark', this.traitCollection.isDark);
     const f = this.previewFrame;
@@ -177,7 +190,7 @@ export class UIContextMenuView extends UIPresentedView {
     const hole = h ? `clip-path:path(evenodd, 'M0 0H${h.W}V${h.H}H0Z M${h.x} ${h.y}h${h.w}v${h.h}h${-h.w}Z')` : '';
     return html`<div class="backdrop" style=${hole} @pointerdown=${() => { (this.menuEl as (HTMLElement & { dismiss(): void }) | null)?.dismiss(); this.dismiss(); }}></div>
       ${this.preview && f ? html`<div class="anchor" style="left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px"></div>` : nothing}
-      ${this.preview && f ? html`<div class="preview" part="preview" style="left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px"
+      ${this.preview && f ? html`<div class="preview" part="preview" style=${this.previewStyle(f)}
           @click=${() => this.commit()}><slot name="preview"></slot></div>` : nothing}`;
   }
 }

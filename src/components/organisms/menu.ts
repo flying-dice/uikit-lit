@@ -37,6 +37,8 @@ export class UIMenuView extends UIPresentedView {
   preferredEdge: 'top' | 'bottom' | 'auto' = 'auto';
   /** Space between the source and the menu (MenuPresentationOptions.spacing). */
   spacing = 0.5;
+  /** MenuPresentationOptions.alignment: null for a pull-down menu's placement. */
+  alignment: 'leading' | 'center' | 'trailing' | null = null;
   dismissesOnOutsideTap = true;
   /** Draw the source control at 50% while the menu shows (not for a context menu's preview). */
   dimsSource = true;
@@ -123,12 +125,21 @@ export class UIMenuView extends UIPresentedView {
     const src = this.source?.getBoundingClientRect();
     const w = 250;
     if (!src) return { left: (host.width - w) / 2, top: host.height / 3, origin: 'center' };
-    // probe: a pull-down menu opens flush under its button, leading edge aligned with the button content (+12.5 pt)
-    let left = src.left - host.left + 12.5;
-    // XCUITest frames (Projects parity): a right-aligned menu ends 5 pt past its button (16 pt past an image item's
-    // glyph), never closer than 8 pt to the screen's edge: 99…349 under "More" at 296…344, 144…394 at the bar's edge.
-    if (left + w > host.width - 8) left = Math.min(src.right - host.left + 5, host.width - 8) - w;
-    left = Math.max(8, left);
+    let left: number;
+    if (this.alignment) {
+      // A context menu lines up with its preview: flush with its leading or trailing edge, or centred under it.
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      const edge = this.alignment === 'center' ? 'center' : (this.alignment === 'leading') !== rtl ? 'left' : 'right';
+      left = edge === 'left' ? src.left - host.left : edge === 'right' ? src.right - host.left - w : src.left - host.left + (src.width - w) / 2;
+      left = Math.min(Math.max(8, left), host.width - 8 - w);
+    } else {
+      // probe: a pull-down menu opens flush under its button, leading edge aligned with the button content (+12.5 pt)
+      left = src.left - host.left + 12.5;
+      // XCUITest frames (Projects parity): a right-aligned menu ends 5 pt past its button (16 pt past an image item's
+      // glyph), never closer than 8 pt to the screen's edge: 99…349 under "More" at 296…344, 144…394 at the bar's edge.
+      if (left + w > host.width - 8) left = Math.min(src.right - host.left + 5, host.width - 8) - w;
+      left = Math.max(8, left);
+    }
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
     const top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;
     return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
@@ -177,6 +188,7 @@ setMenuPresenter((menu, source, options) => {
   if (options?.dismissesOnOutsideTap === false) { el.dismissesOnOutsideTap = false; el.toggleAttribute('passthrough', true); }
   if (options?.dimsSource === false) el.dimsSource = false;
   if (options?.spacing !== undefined) el.spacing = options.spacing;
+  if (options?.alignment) el.alignment = options.alignment;
   win.appendChild(el);
   requestAnimationFrame(() => el.present());
   return el;

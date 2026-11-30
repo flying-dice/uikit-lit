@@ -80,12 +80,29 @@ export class UIContextMenuView extends UIPresentedView {
     if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
     // The preview (or the source, without one) stays opaque: only menu buttons dim their control.
     // simulator shots (iPhone): the menu sits 16 pt below the preview.
-    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : 0.5 });
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : 0.5,
+      alignment: this.menuAlignment() });
     if (!el) return;
     this.menuEl = el;
     el.addEventListener('didDismiss', () => this.dismiss(), { once: true });
     // UIKit lifts the preview so the preview and the menu below it fit between the safe areas.
     requestAnimationFrame(() => { void this.fitPreviewAndMenu(el); });
+  }
+
+  /**
+   * Which edge of the preview (or the source, without one) the menu lines up with, from where the source sits in the
+   * window. XCUITest frames (Projects parity, iPhone): under a source inset from both edges and centred (inset-grouped
+   * rows, board cards) the menu is centred; otherwise it is flush with the leading edge: under plain full-width rows,
+   * and under a link left of centre in text (136…192 pt of 402). The trailing side and the 16 pt tolerance are EST.
+   */
+  private menuAlignment(): 'leading' | 'center' | 'trailing' {
+    const src = this.source?.getBoundingClientRect();
+    const win = (closestComposed(this, 'ui-window') as HTMLElement | null)?.getBoundingClientRect();
+    if (!src || !win) return 'center';
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const startGap = rtl ? win.right - src.right : src.left - win.left, endGap = rtl ? src.left - win.left : win.right - src.right;
+    if (startGap >= 1 && endGap >= 1 && Math.abs(startGap - endGap) <= 16) return 'center';
+    return endGap < startGap ? 'trailing' : 'leading';
   }
 
   private async fitPreviewAndMenu(menuEl: HTMLElement) {

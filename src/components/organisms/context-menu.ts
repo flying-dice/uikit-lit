@@ -124,8 +124,13 @@ export class UIContextMenuView extends UIPresentedView {
     // simulator shots (iPhone): the menu ends 20 pt above the bottom safe area (139 pt above the window's bottom edge
     // under an inline link, EST), 16 pt below the lifted preview.
     const inline = (this.source?.getBoundingClientRect().height ?? 99) < 44;
-    const overflow = f.top + f.height + 16 + panel.offsetHeight + (inline ? 139 : 20 + safeBottom) - this.offsetHeight;
-    if (overflow <= 0) return;
+    const used = f.top + f.height + 16 + panel.offsetHeight - this.offsetHeight;
+    // A menu taller than about 450 pt (backlog: 10 rows) that no longer clears the safe area under its preview is pinned to the window's bottom edge, over the home
+    // indicator (simulator shot: its bottom is 2 pt short of the window; board's 10 rows sit high and aren't pinned), with the preview 16 pt above it.
+    const fitsClear = used + 20 + safeBottom;
+    const pinned = !inline && panel.offsetHeight > 450 && fitsClear > -10;
+    const overflow = pinned ? used + 2 : used + (inline ? 139 : 20 + safeBottom);
+    if (!pinned && overflow <= 0) return;
     this.previewFrame = { ...f, top: Math.max(safeTop + 8, f.top - overflow) };
     await this.updateComplete;
     (menuEl as HTMLElement & { requestUpdate(): void }).requestUpdate();

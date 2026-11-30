@@ -296,8 +296,11 @@ export class UITextView extends UIView {
     if (!ta) return;
     // Not laid out yet (inside a sheet that isn't showing): measure when it gets a width instead of fixing 0.
     if (!ta.offsetWidth) return;
+    const before = ta.style.height;
     ta.style.height = 'auto';
     ta.style.height = `${ta.scrollHeight}px`;
+    // The content height is the text view's intrinsic height: an Auto Layout host measured before this ran is stale.
+    if (ta.style.height !== before) this.invalidateIntrinsicContentSize();
   }
 
   /** Re-measures a non-scrolling text view when its width changes or it first gets laid out. */

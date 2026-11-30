@@ -126,14 +126,14 @@ export class UIImage {
    * `displayScale` (the trait collection's); `rtl` mirrors directional symbols.
    */
   static renderSymbol(name: string, config: UIImageSymbolConfiguration,
-    displayScale = UITraitCollection.current.displayScale, rtl = UITraitCollection.current.isRTL): { svg: string; width: number; height: number; baseline: number } | null {
+    displayScale = UITraitCollection.current.displayScale, rtl = UITraitCollection.current.isRTL): { svg: string; width: number; height: number; baseline: number; alignment?: { x: number; y: number; width: number; height: number } } | null {
     const { size, weight, scale } = config.resolve();
     const drawing = drawSFSymbol(name, size, weight, scale, displayScale, rtl);
     if (drawing) {
       const { width, height } = drawing;
       return {
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${symbolSVG(drawing)}</svg>`,
-        width, height, baseline: drawing.baseline,
+        width, height, baseline: drawing.baseline, alignment: drawing.alignment,
       };
     }
     const glyph = lookupCustomSymbol(name);

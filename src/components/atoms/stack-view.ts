@@ -88,6 +88,13 @@ export class UIStackView extends UIView {
       if (view.parentElement !== this) { this.#customSpacing.delete(view); continue; }
       view.style[side] = `${spacing - this.spacing}px`;
     }
+    // Arranged subviews align by their rect (UIView.alignmentRectInsets), vertically here (UIKit rounds the horizontal fit into the same row).
+    for (const v of this.arrangedSubviews) {
+      const i = (v as HTMLElement & { alignmentRectInsets?: { top: number; bottom: number } }).alignmentRectInsets;
+      if (!i) continue;
+      v.style.marginTop = i.top ? `${-i.top}px` : '';
+      if (!this.#customSpacing.has(v)) v.style.marginBottom = i.bottom ? `${-i.bottom}px` : '';
+    }
     this.#distributeFill();
     this.style.alignItems = align[this.alignment] ?? 'stretch';
     const m = this.directionalLayoutMargins;

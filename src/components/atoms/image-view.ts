@@ -64,6 +64,18 @@ export class UIImageView extends UIView {
     if (toImage(this.image)?.imageAsset || toImage(this.highlightedImage)?.imageAsset) this.requestUpdate();
   }
 
+  /** UIImageView.alignmentRectInsets: a symbol aligns by its alignment rect, smaller than its image size. */
+  get alignmentRectInsets() {
+    const img = toImage(this.image)?.resolved(this.traitCollection) ?? null;
+    const none = { top: 0, leading: 0, bottom: 0, trailing: 0 };
+    if (!img?.systemName) return none;
+    const tc = this.traitCollection;
+    const r = UIImage.renderSymbol(img.systemName, this.symbolConfiguration, tc.displayScale, tc.isRTL);
+    const a = r?.alignment;
+    if (!r || !a) return none;
+    return { top: a.y, leading: a.x, bottom: r.height - a.y - a.height, trailing: r.width - a.x - a.width };
+  }
+
   protected override render() {
     const img = toImage(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
     if (!img) return html`<slot></slot>`;

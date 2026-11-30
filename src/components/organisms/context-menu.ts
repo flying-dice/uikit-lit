@@ -49,11 +49,15 @@ export class UIContextMenuView extends UIPresentedView {
     const winRect = win?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
     const src = this.source?.getBoundingClientRect();
     this.preview = cfg?.previewProvider?.() ?? null;
+    const inlineSource = !!src && src.height < 44;
     if (this.preview && src) {
       // Preview at the source's position, as wide as fits, leaving room for the menu below.
       const frame = (width: number, height: number) => {
         const left = (winRect.width - width) / 2;
-        const top = Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
+        // An inline text link (shorter than a row): the preview's top sits 120 pt above the link's top, lifted below to
+        // fit the menu (simulator shots, iPhone; EST). A row or card: at the source, clear of the menu's 300 pt.
+        const top = inlineSource ? Math.max(64, src.top - winRect.top - 120)
+          : Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
         return { left, top, width, height };
       };
       const defaultWidth = Math.min(winRect.width - 32, 400), defaultHeight = Math.min(winRect.height * 0.42, 440);
@@ -112,8 +116,10 @@ export class UIContextMenuView extends UIPresentedView {
     const style = getComputedStyle(this);
     const safeTop = parseFloat(style.getPropertyValue('--ui-safe-area-top')) || 0;
     const safeBottom = parseFloat(style.getPropertyValue('--ui-safe-area-bottom')) || 0;
-    // simulator shots (iPhone): the menu ends 20 pt above the bottom safe area, 16 pt below the lifted preview.
-    const overflow = f.top + f.height + 16 + panel.offsetHeight + 20 - (this.offsetHeight - safeBottom);
+    // simulator shots (iPhone): the menu ends 20 pt above the bottom safe area (139 pt above the window's bottom edge
+    // under an inline link, EST), 16 pt below the lifted preview.
+    const inline = (this.source?.getBoundingClientRect().height ?? 99) < 44;
+    const overflow = f.top + f.height + 16 + panel.offsetHeight + (inline ? 139 : 20 + safeBottom) - this.offsetHeight;
     if (overflow <= 0) return;
     this.previewFrame = { ...f, top: Math.max(safeTop + 8, f.top - overflow) };
     await this.updateComplete;

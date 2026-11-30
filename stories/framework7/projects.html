@@ -86,6 +86,13 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
   .bl .bang { font-size: 20px; letter-spacing: -2px; line-height: 1; }
   .avatar { width: 22px; height: 22px; background: #e5e5ea; color: #000; font-size: 12px; font-weight: 600; }
   .foot2 { text-align: center; font-size: 15px; font-weight: 600; color: var(--f7-block-header-text-color); padding: 6px 16px; }
+  .popover-menu { width: 250px; --f7-popover-bg-color: rgba(255,255,255,.92); }
+  .dark .popover-menu { --f7-popover-bg-color: rgba(44,44,46,.94); }
+  .popover-menu .list { margin: 0; --f7-list-bg-color: transparent; }
+  .popover-menu .list-button { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 44px; text-align: left; }
+  .popover-menu .mt { display: flex; align-items: center; gap: 8px; } .popover-menu .chk { width: 18px; font-size: 16px; }
+  .popover-menu .menu-sep { height: 8px; background: rgba(128,128,128,.18); }
+  .popup-sheet .page { --f7-page-bg-color: #f2f2f7; } .dark .popup-sheet .page { --f7-page-bg-color: #000; }
 </style>
 </head>
 <body>
@@ -386,6 +393,88 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
         appEl.querySelector('#sidebar [data-go="/project/MOB/"]').classList.add('active');
       }
     } },
+  });
+
+
+  // ---------- Menus, sheets and confirmations (F7 popover / popup / actions / dialog) ----------
+  // The bar buttons are plain links in page templates, so nothing was wired to them. One delegated
+  // handler opens the right built-in for the control; overlays are created on demand in the app root,
+  // so F7 removing a page from the DOM never takes them with it.
+  const toast = (text) => app.toast.create({ text, closeTimeout: 1800, position: 'center', destroyOnClose: true }).open();
+  const mi = (t, icon, o = {}) => ({ t, icon, ...o });
+  const SEP = { sep: 1 };
+  const menuHtml = (items) => `<div class="popover popover-menu"><div class="popover-inner"><div class="list list-strong list-dividers-ios"><ul>${items.map((m) => m.sep ? '<li class="menu-sep"></li>' :
+    `<li><a class="list-button item-link${m.keep ? '' : ' popover-close'}" data-i="${items.indexOf(m)}" role="menuitem"${m.red ? ' style="color:var(--f7-color-red)"' : ''}><span class="mt">${m.check !== undefined ? `<i class="f7-icons chk" aria-hidden="true" style="visibility:${m.check ? 'visible' : 'hidden'}">checkmark_alt</i>` : ''}${esc(m.t)}</span>${m.icon ? ic(m.icon) : ''}</a></li>`).join('')}</ul></div></div></div>`;
+  const popMenu = (targetEl, items) => {
+    const p = app.popover.create({ targetEl, content: menuHtml(items), destroyOnClose: true });
+    p.open();
+    p.$el.find('a[data-i]').on('click', function () {
+      const m = items[+this.dataset.i];
+      if (m.keep) { m.check = !m.check; this.querySelector('.chk').style.visibility = m.check ? 'visible' : 'hidden'; }
+      if (m.on) setTimeout(m.on, m.keep ? 0 : 320);
+    });
+  };
+  const confirmSheet = (title, destructive, on) => app.actions.create({ destroyOnClose: true, convertToPopover: false, buttons: [
+    { text: title, label: true }, { text: destructive, color: 'red', onClick: on }, { text: 'Cancel', bold: true }] }).open();
+  const field = (label, val, ph) => `<li class="item-content item-input"><div class="item-inner"><div class="item-title item-label">${label}</div><div class="item-input-wrap"><input type="text" value="${val || ''}" placeholder="${ph || ''}"></div></div></li>`;
+  const sheet = (title, confirm, body) => {
+    const pop = app.popup.create({ swipeToClose: true, destroyOnClose: true, closeByBackdropClick: false, content: `<div class="popup popup-sheet"><div class="view view-init safe-areas" style="height:100%"><div class="page">
+      <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner"><div class="left"><a class="link popup-close">Cancel</a></div><div class="title">${title}</div><div class="right">${confirm ? `<a class="link popup-close" style="font-weight:600">${confirm}</a>` : ''}</div></div></div>
+      <div class="page-content">${body}</div></div></div></div>` });
+    pop.open(); return pop;
+  };
+  const sheets = {
+    project: (ed) => sheet(ed ? 'Edit Project' : 'New Project', ed ? 'Save' : 'Add', `<div class="list inset list-strong-ios list-dividers-ios" style="margin-top:16px"><ul>${field('Name', ed && ed.name, 'Project name')}${field('Key', ed && ed.key, 'ABC')}</ul></div>
+      <div class="list inset list-strong-ios"><ul><li><div class="item-content"><div class="item-inner"><div class="item-title">Colour</div><div class="item-after">${Object.values(COLORS).map((c) => `<span style="width:22px;height:22px;border-radius:50%;background:${c};margin-left:10px;display:inline-block"></span>`).join('')}</div></div></div></li></ul></div>
+      ${ed ? `<div class="list inset list-strong-ios"><ul><li><a class="item-link item-content" data-act="archive"><div class="item-inner"><div class="item-title" style="color:var(--f7-color-red)">Archive Project</div></div></a></li></ul></div>` : ''}`),
+    issue: (ed, status) => { const st = status || (ed && ed.status) || 'todo'; return sheet(ed ? 'Edit Issue' : 'New Issue', ed ? 'Save' : 'Add', `<div class="list inset list-strong-ios list-dividers-ios" style="margin-top:16px"><ul>${field('Title', ed && ed.title, 'Title')}${field('Description', ed && DESC[ed.key] ? DESC[ed.key].split('\n')[0] : '', 'Description')}</ul></div>
+      <div class="block" style="margin:0 16px 16px"><div class="segmented segmented-strong"><button class="button${st === 'todo' ? ' button-active' : ''}">To Do</button><button class="button${st === 'inProgress' ? ' button-active' : ''}">In Progress</button><button class="button${st === 'done' ? ' button-active' : ''}">Done</button><span class="segmented-highlight"></span></div></div>
+      <div class="list inset list-strong-ios list-dividers-ios"><ul>${[['Priority', ed ? ed.priority : 'medium'], ['Assignee', (ed && ed.assignee) || 'Unassigned'], ['Labels', ed && ed.labels.length ? ed.labels.map((l) => '#' + l).join(' ') : 'None']].map(([a, b]) => `<li><div class="item-content"><div class="item-inner"><div class="item-title">${a}</div><div class="item-after">${b}</div></div></div></li>`).join('')}</ul></div>`); },
+    settings: () => {
+      const row = (t, icon, c, v) => `<li><a class="item-link item-content"><div class="item-media"><div class="tile" style="background:${c}">${ic(icon)}</div></div><div class="item-inner"><div class="item-title">${t}</div>${v ? `<div class="item-after">${v}</div>` : ''}</div></a></li>`;
+      const p = sheet('Settings', null, `<div class="list inset list-strong-ios list-dividers-ios" style="margin-top:16px"><ul>${row('People', 'person_2_fill', '#007aff', '4')}${row('Labels', 'tag_fill', '#ff9500', '9')}${row('Archived Projects', 'archivebox_fill', '#af52de')}</ul></div>
+        <div class="block-title">Data</div><div class="list inset list-strong-ios list-dividers-ios" style="margin-top:0"><ul>${row('Export Data…', 'square_arrow_up', '#34c759')}${row('Restore Sample Data…', 'arrow_counterclockwise', '#8e8e93')}<li><a class="item-link item-content" data-act="erase"><div class="item-inner"><div class="item-title" style="color:var(--f7-color-red)">Erase All Data…</div></div></a></li></ul></div>`);
+      p.$el.find('.navbar .right').html('<a class="link popup-close" style="font-weight:600">Done</a>'); return p;
+    },
+  };
+  document.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]');
+    if (act) { if (act.dataset.act === 'archive') confirmSheet('Archive this project? You can undo it.', 'Archive Project', () => toast('Archived')); else confirmSheet('Erase all projects, issues and pages?', 'Erase All Data', () => toast('Erased')); return; }
+    const el = e.target.closest('.navbar a.link, .item-link'); if (!el || el.closest('.popover, .popup, .actions-modal, .dialog')) return;
+    const view = el.closest('.view'); const path = (view && view.f7View && view.f7View.router.currentRoute && view.f7View.router.currentRoute.path) || '/projects/';
+    const label = el.getAttribute('aria-label') || el.textContent.trim(); const kind = path.split('/')[1];
+    const keyOf = () => (path.match(/\/issue\/([^/]+)/) || [])[1];
+    const k = (path.match(/\/(?:project|backlog|board|pages)\/([^/]+)/) || [])[1] || 'MOB';
+    const delIssue = () => confirmSheet('Delete ' + keyOf() + '?', 'Delete Issue', () => { toast('Deleted'); view.f7View.router.back({ animate: false }); });
+    const stop = () => { e.preventDefault(); e.stopPropagation(); };
+    const typeFilter = () => [mi('Task', 'checkmark_square', { keep: 1, check: true }), mi('Bug', 'ant', { keep: 1, check: true }), mi('Story', 'bookmark', { keep: 1, check: true })];
+    const newPage = () => app.dialog.prompt('Title for the new page', 'New Page', () => toast('Page created'));
+    if (el.matches('.navbar a.link') && !el.classList.contains('back')) {
+      if (kind === 'projects' && label === 'More') { stop(); popMenu(el, [mi('Edit List', 'pencil'), mi('Archived Projects', 'archivebox'), mi('Settings…', 'gearshape', { on: sheets.settings })]); }
+      else if ((kind === 'projects' || !kind) && label === 'New Project') { stop(); sheets.project(); }
+      else if (kind === 'project' && label === 'Add') { stop(); popMenu(el, [mi('New Issue', 'plus_circle', { on: () => sheets.issue() }), mi('New Page', 'doc_badge_plus', { on: newPage })]); }
+      else if (kind === 'project' && label === 'More') { stop(); popMenu(el, [mi('Edit Project…', 'pencil', { on: () => sheets.project(proj(k)) }), mi('Archive Project', 'archivebox', { on: () => confirmSheet('Archive ' + proj(k).name + '?', 'Archive Project', () => toast('Archived')) })]); }
+      else if (kind === 'backlog' && label === 'Filter') { stop(); popMenu(el, [...typeFilter(), SEP, mi('Hide Done', 'eye_slash', { keep: 1, check: true })]); }
+      else if (kind === 'backlog' && label === 'Add') { stop(); popMenu(el, [mi('New Issue with Details…', 'square_pencil', { on: () => sheets.issue() })]); }
+      else if (kind === 'backlog' && label === 'Select') { stop(); el.textContent = el.textContent === 'Select' ? 'Done' : 'Select'; }
+      else if (kind === 'board' && label === 'Filter') { stop(); popMenu(el, typeFilter()); }
+      else if (kind === 'board' && label === 'Add') { stop(); sheets.issue(null, 'todo'); }
+      else if (kind === 'issue' && label === 'More') { stop(); popMenu(el, [mi('Copy Issue ID', 'doc_on_doc', { on: () => toast('Copied ' + keyOf()) }), mi('Share…', 'square_arrow_up', { on: () => toast('Share sheet') }), SEP, mi('Delete Issue', 'trash', { red: 1, on: delIssue })]); }
+      else if (kind === 'issue' && label === 'Edit') { stop(); sheets.issue(issue(keyOf())); }
+      else if (kind === 'pages' && label === 'New Page') { stop(); newPage(); }
+      else if (kind === 'page' && label === 'More') { stop(); popMenu(el, [mi('Copy Link', 'link', { on: () => toast('Link copied') }), SEP, mi('Delete Page', 'trash', { red: 1, on: () => confirmSheet('Delete this page?', 'Delete Page', () => toast('Deleted')) })]); }
+      else if (kind === 'recent' && label === 'More') { stop(); popMenu(el, [mi('Clear Recents', 'xmark_circle', { red: 1, on: () => confirmSheet('Clear all recents?', 'Clear Recents', () => toast('Cleared')) })]); }
+    } else if (kind === 'issue' && /Delete Issue/.test(el.textContent)) { stop(); delIssue(); }
+  }, true);
+  // Issue Details value rows (Status, Priority, Type, Assignee) are plain list items: pop-up menus on the value.
+  document.addEventListener('click', (e) => {
+    const li = e.target.closest('.page-current li'); if (!li || li.closest('.popover, .popup')) return;
+    const t = (li.querySelector('.item-title') || {}).textContent; const after = li.querySelector('.item-after');
+    const opts = { Status: Object.values(STATUS), Priority: ['None', 'Low', 'Medium', 'High'], Type: ['Task', 'Bug', 'Story'], Assignee: ['Unassigned', 'Ana Silva', 'Ben Okafor', 'Chloe Martin'] }[t];
+    const title = li.closest('.view').querySelector('.navbar:not(.navbar-previous):not(.navbar-hidden) .title');
+    if (!opts || !after || !title || !/^[A-Z]{3,4}-\d+$/.test(title.textContent)) return;
+    const cur = after.textContent.trim().toLowerCase();
+    popMenu(after, opts.map((o) => mi(o, null, { check: cur.startsWith(o.toLowerCase()), on: () => { after.firstChild.textContent = o + ' '; } })));
   });
 
   // Board: segmented control <-> paged columns

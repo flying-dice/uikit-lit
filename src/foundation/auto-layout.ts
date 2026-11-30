@@ -255,7 +255,11 @@ function flush() {
   // Outer hosts first, so inner hosts lay out at their final width.
   const depth = (el: HTMLElement) => { let d = 0; for (let n: Node | null = el; n; n = n.parentNode ?? (n as ShadowRoot).host ?? null) d++; return d; };
   hosts.sort((x, y) => depth(x) - depth(y));
-  for (const host of hosts) layoutHost(host);
+  // Hosts with only constant sizes (a text field's height ≥ 32 inside a stack) size their views in place and need no
+  // width: do them first, so an outer host measures those views at their constrained size.
+  const inPlace = (h: HTMLElement) => hostConstraints(h).every((c) => c.firstAnchor.axis === 'dimension' && !c.secondAnchor);
+  for (const host of hosts) if (inPlace(host)) layoutHost(host);
+  for (const host of hosts) if (!inPlace(host)) layoutHost(host);
 }
 
 interface Expr { terms: Map<number, number>; constant: number }

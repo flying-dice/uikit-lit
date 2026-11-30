@@ -184,6 +184,9 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
 | 190 | Navigation bars in iPhone sheets (Settings, the editors, the labels picker) | The bar was 44 pt as in a full-screen controller, so everything below it sat 12 pt high (large title, rows) and bar items 6 pt high | A navigation bar in a compact sheet is 56 pt tall with its items in a centred 44 pt row (Done at y 78 in a sheet whose top is 72) |
 | 191 | Pull-down menus from bar buttons (More, Filter, Add) | A right-aligned menu ended flush with its button's box (94…344 under More), 5 pt short of UIKit's (99…349) | A right-aligned menu ends 5 pt past its button (16 pt past an image item's glyph), at least 8 pt from the screen's edge |
 | 192 | A segmented control pinned between a list cell's layout margins (the issue editor's Type and Status rows) | Auto Layout measures views with an inline height of auto, which overrode the control's :host height: it measured its text (16 pt), so the cell stayed 44 pt and squeezed the control to 28 | The control's :host also has min-height 32 pt, which an inline height doesn't override: the cell grows to fit a 32 pt control, as UIKit's does (47 pt) |
+| 193 | A `.fill` stack's leftover space (the board column header's `UIView()` spacer) | The kit's UIStackView never stretched an arranged view, so the spacer stayed 0 pt wide and Add Issue sat beside the column title, 160–208 pt left of UIKit's | Fixed: in a `.fill` stack, a view without an intrinsic content size (a plain view, scroll, collection or table view, or a stack holding one) takes the leftover space; otherwise nothing stretches, as before. Board states 204–208 → 24 pt; the 24 pt left is the column cell's height |
+| 194 | List rows with a leading symbol (Settings' Labels, Export Data…) | 45.33 and 46.66 pt where UIKit's stay 44: the symbol and its negative margins outgrew the text line | Fixed: the symbol slot doesn't add height. Settings 23.3 → 1.0 pt |
+| 195 | Spacing below section footers and between grouped sections | 35 pt below a footer where UIKit's is 17.67; wrapped footer and header lines added font leading; a header-less section after a custom section had no gap | Fixed: 17.67 pt below a footer, no leading between wrapped header and footer lines, 17.67 pt after a custom section, and no extra padding for a header right after a footer. Issue editor 21.7 → 2.7 pt, project editor 17 → 1.04 pt; the list probe fixtures moved closer to UIKit (summed anchor error down in every one) |
 
 ## Open gaps
 
@@ -227,9 +230,6 @@ Each entry gives the UIKit API a developer reached for, what the kit had, and wh
   89 (269 pt overall, against 264.5), so the back button keeps "Back" where UIKit shows only the chevron (68 pt
   against 44). Sizing by the semibold title overshoots (90.8 pt), so it isn't the selected font. Needs a probe
   measurement of segment and label widths in a title view.
-- **List rows with a leading symbol** (Settings' Labels and Export Data… rows): 45.33 and 46.66 pt where UIKit's
-  stay 44, so the rows below drift down.
-- **Gap below a section footer** (Settings: the footer to the Version section): 35 pt where UIKit's is 17.67.
 - **Label frame heights** (every static text): UIKit's label frames are UIFont.lineHeight rounded up to device pixels
   (20.33 at 17 pt, 40.67 for a large title). The web's text boxes measure 20 and 40: Chrome rounds glyph boxes to whole
   points, while the kit's line box is the unrounded lineHeight (20.29). These are within the 1 pt bar. Rounding the

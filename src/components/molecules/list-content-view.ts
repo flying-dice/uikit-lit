@@ -249,6 +249,8 @@ export class UIListContentView extends UIView {
     const hostCell = this.parentElement as (HTMLElement & { autoLayoutMargins?(): { leading: number; trailing: number } }) | null;
     const hm = hostCell?.shadowRoot?.querySelector('.row') ? hostCell.autoLayoutMargins?.() : undefined;
     this.style.paddingInline = hm ? `${hm.leading}px ${hm.trailing}px` : '';
+    // XCUITest frames (project-home-new-project): a cell-hosted content view is at least the 44 pt list-cell height (text 42.7 pt + 4 pt margins grew the row 1 pt short)
+    this.style.minHeight = hm && !sidebarish ? 'var(--ui-m-list-cell-min-height)' : '';
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
     const secondaryFont = this.secondaryTextFont ?? d.secondary.font;

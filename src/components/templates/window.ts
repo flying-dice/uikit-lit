@@ -239,8 +239,10 @@ export class UIWindow extends UIView {
     while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
     // The field may sit in nested shadow roots (a search bar's text field): is it inside this window in the composed tree?
     let inside = false;
-    for (let n: Node | null = el; n && !inside; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) inside = n === this;
-    const typing = !!el && inside
+    // UIKit shows no keyboard for a field in an iPad popover (measured from the labels picker), so it reserves nothing.
+    let inPopover = false;
+    for (let n: Node | null = el; n && !inside; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) { inside = n === this; if ((n as Element).localName === 'ui-popover') inPopover = true; }
+    const typing = !!el && inside && !inPopover
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
     const h = typing && this.orientation === 'portrait' ? (this.idiom === 'phone' ? 336 : this.idiom === 'pad' ? 405.5 : 0) : 0;
     if (h === this.keyboardHeight) return;

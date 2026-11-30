@@ -395,7 +395,10 @@ export class UIViewController extends UIView {
     const compactWidth = this.traitCollection.horizontalSizeClass === 'compact';
     // In regular width (iPad) the navigation bar is replaced, at its own position, by a bar holding the centred search
     // field, the Cancel button and the scope bar (no title).
-    const searchIntegrated = !!sc?.isActive && !compactWidth && this.inNavigationController && !this.isNavigationBarHidden;
+    // A popover keeps its own navigation bar (UIKit does not replace it while searching), so only full-screen content integrates.
+    let inPopover = false;
+    for (let n: Node | null = this; n && !inPopover; n = n.parentNode ?? (n.getRootNode() instanceof ShadowRoot ? (n.getRootNode() as ShadowRoot).host : null)) inPopover = (n as Element).localName === 'ui-popover';
+    const searchIntegrated = !!sc?.isActive && !compactWidth && !inPopover && this.inNavigationController && !this.isNavigationBarHidden;
     sc?.searchBar.toggleAttribute('integrated', searchIntegrated);
     const searchPresented = searchIntegrated || (!!sc?.isActive && sc.hidesNavigationBarDuringPresentation && compactWidth);
     const hasBar = this.inNavigationController && !this.isNavigationBarHidden;

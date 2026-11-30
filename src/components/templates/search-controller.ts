@@ -83,7 +83,8 @@ export class UISearchController {
   /** Reflects the presentation state on the search bar and the owning view controller. */
   #sync() {
     const bar = this.searchBar;
-    if (this.automaticallyShowsCancelButton) bar.showsCancelButton = this.#active;
+    // UIKit shows no Cancel for a search bar inside an iPad popover (measured from the labels picker).
+    if (this.automaticallyShowsCancelButton) bar.showsCancelButton = this.#active && !bar.closest('ui-popover');
     if (this.automaticallyShowsScopeBar && bar.scopeButtonTitles.length) {
       const a = this.scopeBarActivation;
       if (a === 'onSearchActivation') bar.showsScopeBar = this.#active;

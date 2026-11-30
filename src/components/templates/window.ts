@@ -237,9 +237,10 @@ export class UIWindow extends UIView {
   private syncKeyboard = () => queueMicrotask(() => {
     let el: Element | null = document.activeElement;
     while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-    const root = el?.getRootNode();
-    const owner = root instanceof ShadowRoot ? root.host : el;
-    const typing = !!el && !!owner && this.contains(owner)
+    // The field may sit in nested shadow roots (a search bar's text field): is it inside this window in the composed tree?
+    let inside = false;
+    for (let n: Node | null = el; n && !inside; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) inside = n === this;
+    const typing = !!el && inside
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
     const h = typing && this.idiom === 'phone' && this.orientation === 'portrait' ? 336 : 0;
     if (h === this.keyboardHeight) return;

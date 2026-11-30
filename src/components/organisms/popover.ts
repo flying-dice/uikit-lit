@@ -75,7 +75,7 @@ export class UIPopover extends UIPresentedView {
     const w = this.preferredContentWidth;
     const content = this.querySelector(':scope > *') as HTMLElement | null;
     const h = this.preferredContentHeight || Math.min(content?.scrollHeight || 300, host.height - 80);
-    // Regular width (iPad): no arrow; the body hangs 4 pt below the source, its trailing edge 7.75 pt inside the source's
+    // Regular width (iPad): no arrow; the body hangs 4 pt below the source, its trailing edge 4 pt inside the source's
     // (XCUIElement frames: a 320 pt calendar under the Due Date button). Compact keeps the arrow and sheet-like margins.
     const regular = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height < 44 && this.permittedArrowDirections !== 'down';
     const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
@@ -92,7 +92,7 @@ export class UIPopover extends UIPresentedView {
     const centred = ax - w / 2;
     let left = centred + w > host.width - margin ? margin : Math.max(margin, centred);
     if (regular && src) {
-      left = Math.min(Math.max(margin, src.right - host.left - 7.75 - w), host.width - margin - w);
+      left = Math.min(Math.max(margin, src.right - host.left - 4 - w), host.width - margin - w);
       top = src.bottom - host.top + 4;
     }
     const localAx = Math.min(Math.max(r + arrowW / 2, ax - left), w - r - arrowW / 2);

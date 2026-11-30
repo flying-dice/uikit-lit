@@ -75,7 +75,10 @@ export class UIPopover extends UIPresentedView {
     const w = this.preferredContentWidth;
     const content = this.querySelector(':scope > *') as HTMLElement | null;
     const h = this.preferredContentHeight || Math.min(content?.scrollHeight || 300, host.height - 80);
-    const arrowH = 13; const arrowW = 36; const r = 13;
+    // Regular width (iPad): no arrow; the body hangs 4 pt below the source, its trailing edge 7.75 pt inside the source's
+    // (XCUIElement frames: a 320 pt calendar under the Due Date button). Compact keeps the arrow and sheet-like margins.
+    const regular = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height < 44 && this.permittedArrowDirections !== 'down';
+    const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
     let dir: 'up' | 'down' = 'up';
     let ax = host.width / 2; let top = 80;
     if (src) {
@@ -87,11 +90,15 @@ export class UIPopover extends UIPresentedView {
     // UIKit keeps a 16 pt screen margin; a popover that can't centre on its source within it sits on the leading margin.
     const margin = 16 - 6.25; // the popover layer sits 6.25 pt right of the window origin (measured against XCUIElement frames)
     const centred = ax - w / 2;
-    const left = centred + w > host.width - margin ? margin : Math.max(margin, centred);
+    let left = centred + w > host.width - margin ? margin : Math.max(margin, centred);
+    if (regular && src) {
+      left = Math.min(Math.max(margin, src.right - host.left - 7.75 - w), host.width - margin - w);
+      top = src.bottom - host.top + 4;
+    }
     const localAx = Math.min(Math.max(r + arrowW / 2, ax - left), w - r - arrowW / 2);
     const body = continuousRoundedRectPath(0, 0, w, h, r);
     // Arrow: a smooth triangle merged with the body (EST shape; probe snapshot calibrates).
-    const arrow = dir === 'up'
+    const arrow = regular ? '' : dir === 'up'
       ? `M${localAx - arrowW / 2} 0.5 C${localAx - 8} 0.5 ${localAx - 4} ${-arrowH} ${localAx} ${-arrowH} C${localAx + 4} ${-arrowH} ${localAx + 8} 0.5 ${localAx + arrowW / 2} 0.5 Z`
       : `M${localAx - arrowW / 2} ${h - 0.5} C${localAx - 8} ${h - 0.5} ${localAx - 4} ${h + arrowH} ${localAx} ${h + arrowH} C${localAx + 4} ${h + arrowH} ${localAx + 8} ${h - 0.5} ${localAx + arrowW / 2} ${h - 0.5} Z`;
     const fill = cssColor(this.popoverBackgroundColor, 'var(--ui-color-system-background)');

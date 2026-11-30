@@ -63,6 +63,8 @@ const shared = {
 
   // ── iPadOS 18 floating tab bar (UITabBarController.mode = .tabBar on regular width) ──
   floatingTabBarTop: v(6, 'EST'),
+  /* parity (iPad portrait, sidebar hidden): a pushed screen's inline title sits in its own row under the tab bar row (XCUITest: title at y 91.5, bar 24 + 50 + 54.5). */
+  floatingTabBarTitleRow: v(54.5, 'RT'),
   floatingTabBarPlatterHeight: v(38, 'EST'),
   floatingTabBarItemHeight: v(30, 'EST'),
   floatingTabBarItemPaddingH: v(14, 'EST'),

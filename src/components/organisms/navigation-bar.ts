@@ -90,6 +90,9 @@ export class UINavigationBar extends UIView {
     /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
     .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
+    /* Under the iPad floating tab bar a pushed screen's title moves to its own row below the bar row. */
+    .title.with-back { display: var(--ui-nav-back-title-display, var(--ui-nav-inline-title-display, flex)); top: var(--ui-nav-back-title-top, 0); bottom: var(--ui-nav-back-title-bottom, 0); height: var(--ui-nav-title-row, auto); }
+    .title-row { height: var(--ui-nav-title-row, 0px); }
     .title > * { pointer-events: auto; }
     .title span { overflow: hidden; text-overflow: ellipsis; }
     :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline: 8px 0; width: auto; flex: 0 1 auto; }
@@ -221,10 +224,11 @@ export class UINavigationBar extends UIView {
               ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}
           ${!showBack || hasLeadingSlot ? html`<slot name="leading"></slot>` : nothing}
         </div>
-        <div class="title" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
+        <div class="title ${showBack ? 'with-back' : ''}" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
         <div class="trailing ${this.edgeImage.trailing ? 'edge-item' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>
+      ${showBack ? html`<div class="title-row"></div>` : nothing}
       ${large ? html`<div class="large" part="large-title" style="height:${largeHeight};opacity:${1 - p}"><span>${this.title}</span></div>` : nothing}
       <div class="search"><slot name="search"></slot></div>
       <div class="bottom"><slot name="bottom"></slot></div>

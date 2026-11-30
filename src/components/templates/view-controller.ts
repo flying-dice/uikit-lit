@@ -407,8 +407,10 @@ export class UIViewController extends UIView {
     const hasSearch = !!this.querySelector(':scope > [slot=search]');
     // A child view controller's safe area includes its parent's bars (UIKit propagates safeAreaInsets to children).
     const child = this.hasAttribute('child-view-controller');
+    // Under the iPad floating tab bar a pushed screen's title takes its own row (the bar draws it; see ui-navigation-bar).
+    const backShown = !this.hidesBackButton && !(!this.leftItemsSupplementBackButton && !!this.querySelector(':scope > [slot=leading-items]')) && this.resolvedBackTitle !== null;
     const top = searchIntegrated ? 'var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px))' : searchPresented ? 'var(--ui-safe-area-top, 0px)' : showBar
-      ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''})`
+      ? `calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-navigation-bar-height) + ${large ? 'var(--ui-m-navigation-bar-large-title-height)' : '0px'}${this.prompt ? ' + 30px' : ''}${backShown ? ' + var(--ui-nav-title-row, 0px)' : ''})`
       : child ? 'var(--_parent-content-top, var(--ui-safe-area-top, 0px))' : 'var(--ui-safe-area-top, 0px)';
     // The keyboard (reserved by the window while a text input is first responder) covers the bottom bars: the scroll view
     // insets its content by the keyboard's frame, as UIScrollView does when the keyboard appears.

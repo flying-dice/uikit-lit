@@ -55,9 +55,11 @@ export class UIContextMenuView extends UIPresentedView {
       const frame = (width: number, height: number) => {
         const left = (winRect.width - width) / 2;
         // An inline text link (shorter than a row): the preview's top sits 120 pt above the link's top, lifted below to
-        // fit the menu (simulator shots, iPhone; EST). A row or card: at the source, clear of the menu's 300 pt.
+        // fit the menu (simulator shots, iPhone; EST). A row or card: the preview is centred vertically on the source
+        // (XCUITest: search row 234.5 vs preview centre 234.67; board card 203 vs 202.8); fitPreviewAndMenu lifts it
+        // when the menu below doesn't fit above the bottom safe area.
         const top = inlineSource ? Math.max(64, src.top - winRect.top - 120)
-          : Math.max(64, Math.min(src.top - winRect.top, winRect.height - height - 300));
+          : Math.max(8, src.top - winRect.top + src.height / 2 - height / 2);
         return { left, top, width, height };
       };
       const defaultWidth = Math.min(winRect.width - 32, 400), defaultHeight = Math.min(winRect.height * 0.42, 440);
@@ -78,13 +80,16 @@ export class UIContextMenuView extends UIPresentedView {
   }
 
   private showMenu() {
+    const srcHeight = this.source?.getBoundingClientRect().height ?? 99;
+    const inlineSource = srcHeight < 44;
     const menu = this.configuration?.actionProvider?.([]) ?? null;
     // The menu hangs off the preview's final frame (.anchor), not the preview itself while it scales in.
     const anchor = (this.preview ? this.renderRoot.querySelector('.anchor') : this.source) as HTMLElement | null;
     if (!menu || !anchor) { if (!this.preview) this.dismiss(); return; }
     // The preview (or the source, without one) stays opaque: only menu buttons dim their control.
-    // simulator shots (iPhone): the menu sits 16 pt below the preview.
-    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : 0.5,
+    // simulator shots (iPhone): the menu sits 16 pt below the preview. Without one, UIKit lifts a row to the preview
+    // scale (about 1.07: a 346 x 46.33 row lifts to 370 x 49.67) and the menu sits 16 pt below the lifted row.
+    const el = presentMenu(menu, anchor, { preferredEdge: 'bottom', dismissesOnOutsideTap: false, dimsSource: false, spacing: this.preview ? 16 : inlineSource ? 0.5 : 16 + srcHeight * 0.035,
       alignment: this.menuAlignment() });
     if (!el) return;
     this.menuEl = el;

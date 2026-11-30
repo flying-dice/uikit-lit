@@ -326,6 +326,9 @@ function collectFrames(): FrameElement[] {
         const bar = n.shadowRoot?.querySelector('[part=bar]')?.getBoundingClientRect();
         if (bar) r = new DOMRect(r.left, bar.top, r.width, r.bottom - bar.top);
       }
+      // XCUITest reports a scrolled text view's frame clipped to the screen (a cell half off the top gives a text view from y 0),
+      // unlike its cell, which keeps the full height.
+      if (type === 'textView' && onScreen(r)) { const t = Math.max(r.top, wr.top), b = Math.min(r.bottom, wr.bottom); r = new DOMRect(r.left, t, r.width, b - t); }
       if (onScreen(r)) {
         const input = n.shadowRoot?.querySelector('input, textarea') as HTMLInputElement | HTMLTextAreaElement | null;
         let text = label(n);

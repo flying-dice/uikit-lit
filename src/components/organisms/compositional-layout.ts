@@ -87,7 +87,11 @@ export type UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none' | 'con
 
 /** NSCollectionLayoutSection(group:), or a list section (NSCollectionLayoutSection.list(using:layoutEnvironment:)). */
 export class NSCollectionLayoutSection {
-  contentInsets: NSDirectionalEdgeInsets = zeroInsets();
+  #contentInsets: NSDirectionalEdgeInsets = zeroInsets();
+  /** @internal The app set contentInsets itself (a list section's default bottom spacing then gives way to it). */
+  contentInsetsSetByApp = false;
+  get contentInsets(): NSDirectionalEdgeInsets { return this.#contentInsets; }
+  set contentInsets(insets: NSDirectionalEdgeInsets) { this.#contentInsets = insets; this.contentInsetsSetByApp = true; }
   interGroupSpacing = 0;
   orthogonalScrollingBehavior: UICollectionLayoutSectionOrthogonalScrollingBehavior = 'none';
   decorationItems: NSCollectionLayoutDecorationItem[] = [];
@@ -115,6 +119,7 @@ export class NSCollectionLayoutSection {
       const inset = listInsetForWidth(environment.traitCollection.metricIdiom, environment.container.contentSize.width);
       s.contentInsets = { top: 0, leading: inset, bottom: 0, trailing: inset };
     }
+    s.contentInsetsSetByApp = false;
     return s;
   }
 }

@@ -692,6 +692,11 @@ export class UIListSection extends UIView {
     this.toggleAttribute('has-header', (!!this.header && this.headerMode !== 'none') || !!this.querySelector(':scope > [slot=header]'));
     const prev = this.previousElementSibling as (UIListSection | null);
     this.toggleAttribute('after-footer', !!prev && (prev.localName !== 'ui-list-section' || !!prev.footer || !!prev.querySelector(':scope > [slot=footer]')));
+    // A previous list section whose bottom contentInset the app set (`section.contentInsets.bottom = 0`): that inset is
+    // the space before this section's header, in place of the default section spacing.
+    const prevLayout = prev?.localName === 'ui-list-section' ? prev.layoutSection : null;
+    if (prevLayout?.contentInsetsSetByApp && this.hasAttribute('has-header')) this.style.paddingTop = `${prevLayout.contentInsets.bottom}px`;
+    else this.style.removeProperty('padding-top');
     const controller = closestKind(this, 'viewController') as (HTMLElement & { showsLargeTitle?: boolean; navigationSearchController?: unknown }) | null;
     // In a popover the first header-less grouped section sits flush under the bar too (Pages popover), except under a stacked search bar (Labels picker), which keeps the 35 pt overlap.
     this.toggleAttribute('under-large-title', !!controller?.showsLargeTitle || (!!closestComposed(this, 'ui-popover') && !controller?.navigationSearchController));

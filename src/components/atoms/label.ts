@@ -54,6 +54,7 @@ export class UILabel extends UIView {
 
   #ro?: ResizeObserver;
   /** A system font that is not a text style has no leading: the block's height is ⌈n·lineHeight⌉ in device pixels, not n·⌈lineHeight⌉. */
+  #fitFrame = 0;
   #fitBlock = () => {
     const text = this.renderRoot?.querySelector<HTMLElement>('.text');
     if (!text || this.numberOfLines === 1) return;
@@ -68,9 +69,18 @@ export class UILabel extends UIView {
   };
   override connectedCallback() {
     super.connectedCallback();
-    if (typeof ResizeObserver !== 'undefined') { this.#ro = new ResizeObserver(this.#fitBlock); this.#ro.observe(this); }
+    // Refit on the next frame, never inside the callback: the fit changes this label's own height, which the observer
+    // would see again in the same frame ("ResizeObserver loop completed with undelivered notifications"). The fit is
+    // idempotent, so the resize it causes refits to the same margin and the chain stops there.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.#ro = new ResizeObserver(() => {
+        cancelAnimationFrame(this.#fitFrame);
+        this.#fitFrame = requestAnimationFrame(this.#fitBlock);
+      });
+      this.#ro.observe(this);
+    }
   }
-  override disconnectedCallback() { super.disconnectedCallback(); this.#ro?.disconnect(); this.#ro = undefined; }
+  override disconnectedCallback() { super.disconnectedCallback(); this.#ro?.disconnect(); this.#ro = undefined; cancelAnimationFrame(this.#fitFrame); }
   protected override updated(changed: import('lit').PropertyValues) { super.updated(changed); this.#fitBlock(); }
 
   static override styles = [UIView.baseStyles, css`

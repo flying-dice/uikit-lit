@@ -389,6 +389,11 @@ export class UIViewController extends UIView {
   private onScroll = (e: Event) => { const t = e.target as HTMLElement; this.contentOffsetY = t.scrollTop; this.toolbarAtEdge = t.scrollTop + t.clientHeight >= t.scrollHeight - 1; };
 
   /** The scroll container (UIViewController.contentScrollView). */
+  /** The display-mode button's name, as iPadOS gives it: it hides the sidebar from the sidebar, else shows it. */
+  #displayModeButtonLabel(): string {
+    return (this.navigationController?.slot ?? this.slot) === 'primary' ? 'Hide Sidebar' : 'Show Sidebar';
+  }
+
   get contentScrollView(): HTMLElement | null { return this.renderRoot.querySelector('.scroller'); }
 
   protected override updated(changed: PropertyValues) {
@@ -473,7 +478,7 @@ export class UIViewController extends UIView {
           .titleMenuProvider=${this.titleMenuProvider} .renamingText=${this.renamingText} .itemGroups=${this.itemGroups}
           @renameCommit=${(e: CustomEvent<{ text: string }>) => { this.navigationItem.titleState.commitRenaming(e.detail.text); }} @renameCancel=${() => this.navigationItem.titleState.cancelRenaming()}
           .collapseProgress=${progress} ?at-scroll-edge=${this.contentOffsetY <= 0} extends-into-safe-area>
-          ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading"
+          ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading" accessibility-label=${this.#displayModeButtonLabel()}
               @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('displayModeButtonTapped', { bubbles: true, composed: true }))}></ui-bar-button-item>` : nothing}
           <slot name="leading-items" slot="leading"></slot>
           <slot name="trailing-items" slot="trailing"></slot>

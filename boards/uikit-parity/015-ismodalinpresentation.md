@@ -6,11 +6,15 @@ targets: "probe: none; states: issue-editor-discard-confirm, page-edit-discard-c
 swift-image: "boards/uikit-parity/evidence/015-ismodalinpresentation/swift.png"
 web-image: "boards/uikit-parity/evidence/015-ismodalinpresentation/web.png"
 similarity: 100
+strict: 0
+drift: 0.01
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 story: "stories/components/Presentation.stories.ts → ModalInPresentation"
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:21:24.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # isModalInPresentation
 

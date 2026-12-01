@@ -6,11 +6,15 @@ targets: "probe: list-accessories; states: backlog, pages"
 swift-image: "boards/uikit-parity/evidence/040-uicollectionviewlistcell-accessories-ind/swift.png"
 web-image: "boards/uikit-parity/evidence/040-uicollectionviewlistcell-accessories-ind/web.png"
 similarity: 100
+strict: 0.09
+drift: 0.13
 similarity-dark: 100
+strict-dark: 0.09
+drift-dark: 0.13
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Lists.stories.ts → DiffableDataSource"
-updatedAt: 2026-11-30T20:35:22.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionViewListCell accessories, indentationLevel
 

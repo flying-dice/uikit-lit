@@ -1,13 +1,17 @@
 ---
 column: human-review
 labels: [beyond-app]
-updatedAt: 2026-11-30T23:55:32.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 kit: "src/components/organisms/edit-menu-bar.ts"
 story: "stories/components/Effects.stories.ts → EditMenuInteraction"
 swift-image: "boards/uikit-parity/evidence/115-uieditmenuinteraction/swift.png"
 web-image: "boards/uikit-parity/evidence/115-uieditmenuinteraction/web.png"
 similarity: 99.79
+strict: 0.79
+drift: 1.07
 similarity-dark: 99.75
+strict-dark: 0.79
+drift-dark: 1.12
 agent-review: pass
 ---
 # UIEditMenuInteraction

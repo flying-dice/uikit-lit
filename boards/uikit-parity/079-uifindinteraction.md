@@ -1,13 +1,17 @@
 ---
 column: human-review
 labels: [controls-text]
-story: "Components/Navigation extras: FindInteraction"
+story: "stories/components/NavigationExtras.stories.ts → FindInteraction"
 swift-image: "boards/uikit-parity/evidence/079-uifindinteraction/swift.png"
 web-image: "boards/uikit-parity/evidence/079-uifindinteraction/web.png"
 similarity: 99.66
+strict: 1.02
+drift: 1.56
 similarity-dark: 99.67
+strict-dark: 1.04
+drift-dark: 1.68
 agent-review: pass
-updatedAt: 2026-12-01T03:18:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIFindInteraction
 

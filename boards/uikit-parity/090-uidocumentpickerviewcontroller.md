@@ -6,10 +6,14 @@ targets: "probe: document-picker (cropped from y 54 pt)"
 swift-image: "boards/uikit-parity/evidence/090-uidocumentpickerviewcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/090-uidocumentpickerviewcontroller/web.png"
 similarity: 99.92
+strict: 0.42
+drift: 1.59
 similarity-dark: 99.92
+strict-dark: 0.4
+drift-dark: 2.12
 agent-review: pass
 story: "stories/components/System.stories.ts → DocumentPicker"
-updatedAt: 2026-12-01T04:13:49.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIDocumentPickerViewController
 

@@ -3,7 +3,15 @@ column: human-review
 agent: claude-worker
 labels: [beyond-app]
 story: "stories/components/Pickers.stories.ts → PageViewController"
-updatedAt: 2026-12-01T00:39:26.000Z
+updatedAt: 2026-12-01T09:10:24.000Z
+swift-image: "boards/uikit-parity/evidence/088-uipageviewcontroller/swift.png"
+web-image: "boards/uikit-parity/evidence/088-uipageviewcontroller/web.png"
+similarity: 99.89
+strict: 0.29
+drift: 0.31
+similarity-dark: 99.87
+strict-dark: 0.36
+drift-dark: 0.4
 ---
 # UIPageViewController
 

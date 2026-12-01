@@ -6,11 +6,15 @@ targets: "probe: menu; states: projects-list-context-menu, board-context-menu, p
 swift-image: "boards/uikit-parity/evidence/029-uicontextmenuconfiguration-previewprovid/swift.png"
 web-image: "boards/uikit-parity/evidence/029-uicontextmenuconfiguration-previewprovid/web.png"
 similarity: 99.56
+strict: 1.46
+drift: 7.91
 similarity-dark: 99.52
+strict-dark: 1.31
+drift-dark: 22.61
 agent-review: pass
 story: "stories/components/Menus.stories.ts → ContextMenuConfiguration"
 commit: "ba85b81"
-updatedAt: 2026-12-01T01:01:38.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIContextMenuConfiguration (previewProvider
 

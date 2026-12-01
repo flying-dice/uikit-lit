@@ -6,11 +6,15 @@ targets: "probe: label-styles; states: projects-list"
 swift-image: "boards/uikit-parity/evidence/062-uifont-preferredfont-monospaced-digits/swift.png"
 web-image: "boards/uikit-parity/evidence/062-uifont-preferredfont-monospaced-digits/web.png"
 similarity: 100
+strict: 0
+drift: 0
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 story: "stories/components/Foundation.stories.ts → Fonts"
 commit: "ba85b81"
-updatedAt: 2026-11-30T22:51:31.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIFont.preferredFont, monospaced digits
 

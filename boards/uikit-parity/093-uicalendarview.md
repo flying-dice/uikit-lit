@@ -3,7 +3,15 @@ column: human-review
 agent: claude-worker
 labels: [beyond-app]
 story: "stories/components/Pickers.stories.ts → CalendarView"
-updatedAt: 2026-12-01T00:39:26.000Z
+updatedAt: 2026-12-01T09:10:24.000Z
+swift-image: "boards/uikit-parity/evidence/093-uicalendarview/swift.png"
+web-image: "boards/uikit-parity/evidence/093-uicalendarview/web.png"
+similarity: 99.85
+strict: 1.16
+drift: 1.51
+similarity-dark: 99.84
+strict-dark: 1.19
+drift-dark: 1.53
 ---
 # UICalendarView
 

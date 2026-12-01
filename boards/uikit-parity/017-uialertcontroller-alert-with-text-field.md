@@ -8,9 +8,13 @@ story: "stories/components/Presentation.stories.ts → Alert"
 swift-image: "boards/uikit-parity/evidence/017-uialertcontroller-alert-with-text-field/swift.png"
 web-image: "boards/uikit-parity/evidence/017-uialertcontroller-alert-with-text-field/web.png"
 similarity: 99.96
+strict: 0.1
+drift: 0.16
 similarity-dark: 99.91
+strict-dark: 0.22
+drift-dark: 0.28
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:05:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIAlertController .alert with text field
 

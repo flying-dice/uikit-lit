@@ -1,16 +1,20 @@
 ---
-column: done
+column: human-review
 labels: [bars-menus]
 kit: "src/components/templates/search-controller.ts"
-story: "Components/Navigation: NavigationItemSearchController"
+story: "stories/components/Navigation.stories.ts → NavigationItemSearchController"
 targets: "probe: search-bar, search-bar-cancel; states: search-empty, search-results, labels-picker"
 swift-image: "boards/uikit-parity/evidence/020-uinavigationitem-searchcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/020-uinavigationitem-searchcontroller/web.png"
 similarity: 99.98
+strict: 0.49
+drift: 0.71
 similarity-dark: 99.97
+strict-dark: 0.48
+drift-dark: 0.89
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:46:08.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UINavigationItem.searchController
 
@@ -36,3 +40,4 @@ UINavigationItem.searchController, hidesSearchBarWhenScrolling, stacked placemen
 - **claude** (2026-11-30T21:44:00.000Z): Evidence re-framed to probe search-bar-cancel (search-bar is 99.99, strict 0.33%): UIKit probe snapshot vs WebKit fixture capture padded back by the fixture clipPad. Light 99.82 / dark 99.82 (strict 0.74% / 0.77%). The score is reduced by two search-bar.ts defects, not search-controller.ts: (1) UIKit draws Cancel grey (disabled) while the field is not editing, the kit draws it systemBlue; (2) field fill is #EEEEEE-ish in UIKit vs a bluer #EDEDF0 in the kit (web.png). Both are in src/components/molecules/search-bar.ts, which this worker may not edit; a UISearchController could set the Cancel enabled state from isActive once search-bar exposes it. Glyph and placeholder text match. Previous 98.99% was misframed (no clipPad 0,0,44,0 pt). Story added in stories/components/Navigation.stories.ts. Checks: typecheck, projects:test, projects:check-css pass; no kit file changed so no regression. No worktree (edits in main checkout, uncommitted).
 - **claude** (2026-11-30T21:50:22.000Z): Fix in search-bar.ts: UIKit draws Cancel disabled (grey) until the field is editing; the kit drew systemBlue. Cancel now takes tertiaryLabel (quaternaryLabel in dark, measured: UIKit ink 196 light / 46 dark; kit now 196 / 37) while the field is not editing and has no text. Light 99.82 -> 99.98, dark 99.82 -> 99.97 (strict 0.49% / 0.48%). Field fill: UIKit 239,239,240 vs kit 238,238,240 (one level of alpha rounding of tertiarySystemFill, identical in dark 28,28,31); the bluish look in the earlier viewer was not real, left alone. search-bar 99.99 and search-text-field unchanged.
 - **claude** (2026-11-30T21:52:59.000Z): Coordinator review: opened UIKit | Web | Diff sheet (light and dark, probe search-bar-cancel): field, glyph, placeholder and Cancel line up; diff is glyph fringes on a small crop (strict 0.49%); 99.98% / 99.97%. Moved to Done under the standing auto-Done rule; approved-by left empty.
+- **claude** (2026-12-01T09:12:26.000Z): Moved back from Done to Human Review. I moved it under the loose bar; the board's Done gate now requires strict <= 0.3% and drift <= 2% (any channel differing by more than 24 / 8 levels) as well as >= 99.9% similarity, and this card reads strict 0.49% / 0.48% and drift 0.71% / 0.89% (light / dark). The human decides.

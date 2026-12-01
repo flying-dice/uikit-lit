@@ -2,15 +2,19 @@
 column: done
 labels: [bars-menus]
 kit: "src/components/templates/navigation-item.ts"
-story: "Components/Navigation: NavigationItemTitle"
+story: "stories/components/Navigation.stories.ts → NavigationItemTitle"
 targets: "probe: nav-bar-standard, nav-bar-large, nav-bar-items; states: projects-list, project-home, issue-detail"
 swift-image: "boards/uikit-parity/evidence/019-uinavigationitem-title/swift.png"
 web-image: "boards/uikit-parity/evidence/019-uinavigationitem-title/web.png"
 similarity: 100
+strict: 0.04
+drift: 0.04
 similarity-dark: 100
+strict-dark: 0.04
+drift-dark: 0.04
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:42:33.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UINavigationItem title
 

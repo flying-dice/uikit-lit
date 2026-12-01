@@ -6,11 +6,15 @@ targets: "probe: none; states: board, project-editor-new, project-home"
 swift-image: "boards/uikit-parity/evidence/060-uistackview/swift.png"
 web-image: "boards/uikit-parity/evidence/060-uistackview/web.png"
 similarity: 99.99
+strict: 0.12
+drift: 0.16
 similarity-dark: 99.99
+strict-dark: 0.11
+drift-dark: 0.16
 agent-review: pass
 story: "stories/components/Content.stories.ts → StackView"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:42:23.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIStackView
 

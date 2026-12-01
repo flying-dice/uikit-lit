@@ -6,11 +6,15 @@ targets: "probe: text-field-rounded; states: project-editor-new, issue-editor-ne
 swift-image: "boards/uikit-parity/evidence/055-uitextfield-placeholder/swift.png"
 web-image: "boards/uikit-parity/evidence/055-uitextfield-placeholder/web.png"
 similarity: 99.98
+strict: 0.44
+drift: 0.78
 similarity-dark: 99.98
+strict-dark: 0.54
+drift-dark: 0.84
 agent-review: pass
 story: "stories/components/Controls.stories.ts → TextField"
 commit: "ba85b81"
-updatedAt: 2026-11-30T14:03:07.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 agent: claude
 ---
 # UITextField placeholder

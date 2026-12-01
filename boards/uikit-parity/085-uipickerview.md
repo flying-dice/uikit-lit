@@ -3,7 +3,15 @@ column: human-review
 agent: claude-worker
 labels: [beyond-app]
 story: "stories/components/Pickers.stories.ts → PickerView"
-updatedAt: 2026-12-01T00:39:26.000Z
+updatedAt: 2026-12-01T09:10:24.000Z
+swift-image: "boards/uikit-parity/evidence/085-uipickerview/swift.png"
+web-image: "boards/uikit-parity/evidence/085-uipickerview/web.png"
+similarity: 99.73
+strict: 0.7
+drift: 1.18
+similarity-dark: 99.71
+strict-dark: 0.7
+drift-dark: 1.51
 ---
 # UIPickerView
 

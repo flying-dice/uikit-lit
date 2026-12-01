@@ -6,11 +6,15 @@ targets: "probe: none; states: project-home"
 swift-image: "boards/uikit-parity/evidence/046-uilistcontentview-standalone/swift.png"
 web-image: "boards/uikit-parity/evidence/046-uilistcontentview-standalone/web.png"
 similarity: 99.99
+strict: 0.11
+drift: 0.15
 similarity-dark: 99.99
+strict-dark: 0.11
+drift-dark: 0.15
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Lists.stories.ts → ListContentConfiguration"
-updatedAt: 2026-11-30T20:54:56.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIListContentView standalone
 

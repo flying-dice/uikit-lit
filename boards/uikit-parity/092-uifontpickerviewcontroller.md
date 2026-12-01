@@ -4,10 +4,14 @@ labels: [beyond-app]
 swift-image: "boards/uikit-parity/evidence/092-uifontpickerviewcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/092-uifontpickerviewcontroller/web.png"
 similarity: 99.78
+strict: 1.15
+drift: 1.29
 similarity-dark: 99.79
+strict-dark: 1.14
+drift-dark: 1.29
 agent-review: pass
 story: "stories/components/System.stories.ts → FontPicker"
-updatedAt: 2026-12-01T03:44:43.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIFontPickerViewController
 

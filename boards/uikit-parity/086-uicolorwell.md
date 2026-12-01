@@ -3,7 +3,15 @@ column: human-review
 agent: claude-worker
 labels: [beyond-app]
 story: "stories/components/Pickers.stories.ts → ColorWell"
-updatedAt: 2026-12-01T00:39:26.000Z
+updatedAt: 2026-12-01T09:10:24.000Z
+swift-image: "boards/uikit-parity/evidence/086-uicolorwell/swift.png"
+web-image: "boards/uikit-parity/evidence/086-uicolorwell/web.png"
+similarity: 100
+strict: 1.21
+drift: 4.75
+similarity-dark: 99.98
+strict-dark: 1.32
+drift-dark: 4.92
 ---
 # UIColorWell
 

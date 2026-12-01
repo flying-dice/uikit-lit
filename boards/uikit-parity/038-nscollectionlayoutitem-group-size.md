@@ -6,11 +6,15 @@ targets: "probe: none; states: board, project-editor-new"
 swift-image: "boards/uikit-parity/evidence/038-nscollectionlayoutitem-group-size/swift.png"
 web-image: "boards/uikit-parity/evidence/038-nscollectionlayoutitem-group-size/web.png"
 similarity: 99.98
+strict: 0.48
+drift: 0.55
 similarity-dark: 99.95
+strict-dark: 0.49
+drift-dark: 0.58
 agent-review: pass
 story: "stories/components/Lists.stories.ts"
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:54:56.000Z
+updatedAt: 2026-12-01T09:09:18.000Z
 ---
 # NSCollectionLayoutItem / Group / Size
 

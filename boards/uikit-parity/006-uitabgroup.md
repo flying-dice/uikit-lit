@@ -6,11 +6,15 @@ targets: "probe: tab-bar-controller; states: sidebar-project-home, sidebar-conte
 swift-image: "boards/uikit-parity/evidence/006-uitabgroup/swift.png"
 web-image: "boards/uikit-parity/evidence/006-uitabgroup/web.png"
 similarity: 99.73
+strict: 0.38
+drift: 1.01
 similarity-dark: 99.51
+strict-dark: 0.83
+drift-dark: 3.86
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Navigation.stories.ts → TabsAndSidebar"
-updatedAt: 2026-12-01T01:47:11.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UITabGroup
 

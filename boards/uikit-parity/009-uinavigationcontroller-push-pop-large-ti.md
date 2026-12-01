@@ -8,9 +8,13 @@ web-image: "boards/uikit-parity/evidence/009-uinavigationcontroller-push-pop-lar
 story: "stories/components/Navigation.stories.ts → NavigationController"
 agent-review: pass
 similarity: 99.98
+strict: 0.09
+drift: 0.1
 similarity-dark: 99.98
+strict-dark: 0.09
+drift-dark: 0.11
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:38:13.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UINavigationController push / pop / large titles / toolbar / appearance callbacks
 

@@ -6,11 +6,15 @@ targets: "probe: action-sheet-popover; states: labels-picker, page-pages-popover
 swift-image: "boards/uikit-parity/evidence/014-uipopoverpresentationcontroller-source-v/swift.png"
 web-image: "boards/uikit-parity/evidence/014-uipopoverpresentationcontroller-source-v/web.png"
 similarity: 99.97
+strict: 0.05
+drift: 0.07
 similarity-dark: 99.96
+strict-dark: 0.07
+drift-dark: 0.08
 agent-review: pass
 story: "stories/components/Presentation.stories.ts → PopoverPresentation"
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:27:33.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIPopoverPresentationController (source view / item
 

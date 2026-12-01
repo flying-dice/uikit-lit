@@ -6,10 +6,14 @@ targets: "probe: print-sheet (cropped from y 54 pt)"
 swift-image: "boards/uikit-parity/evidence/113-uiprintinteractioncontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/113-uiprintinteractioncontroller/web.png"
 similarity: 99.78
+strict: 0.66
+drift: 0.93
 similarity-dark: 99.75
+strict-dark: 0.67
+drift-dark: 2.25
 agent-review: pass
 story: "stories/components/System.stories.ts → PrintInteraction"
-updatedAt: 2026-12-01T04:09:32.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIPrintInteractionController
 

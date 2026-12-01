@@ -6,11 +6,15 @@ targets: "probe: tab-bar-controller, tab-bar-controller-sidebar; states: sidebar
 swift-image: "boards/uikit-parity/evidence/004-uitabbarcontroller-mode-tabsidebar/swift.png"
 web-image: "boards/uikit-parity/evidence/004-uitabbarcontroller-mode-tabsidebar/web.png"
 similarity: 99.95
+strict: 0.25
+drift: 0.35
 similarity-dark: 99.92
+strict-dark: 0.26
+drift-dark: 0.38
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Navigation.stories.ts → TabsAndSidebar"
-updatedAt: 2026-11-30T22:35:50.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UITabBarController mode = .tabSidebar
 

@@ -6,11 +6,15 @@ kit: "src/components/organisms/toolbar.ts"
 targets: "probe: toolbar; states: backlog-editing, backlog-selection"
 swift-image: "boards/uikit-parity/evidence/026-uitoolbar-navigation-toolbar/swift.png"
 web-image: "boards/uikit-parity/evidence/026-uitoolbar-navigation-toolbar/web.png"
-story: "Components/Toolbar: Toolbar (UIToolbar)"
+story: "stories/components/Toolbars.stories.ts → Toolbar"
 similarity: 99.92
+strict: 0.21
+drift: 0.27
 similarity-dark: 99.92
+strict-dark: 0.21
+drift-dark: 0.28
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:38:00.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIToolbar (navigation toolbar)
 

@@ -6,11 +6,15 @@ targets: "probe: label-styles, label-lines; states: projects-list, project-home"
 swift-image: "boards/uikit-parity/evidence/058-uilabel-text-style-colour-lines/swift.png"
 web-image: "boards/uikit-parity/evidence/058-uilabel-text-style-colour-lines/web.png"
 similarity: 99.98
+strict: 0.36
+drift: 0.42
 similarity-dark: 99.98
+strict-dark: 0.36
+drift-dark: 0.42
 agent-review: pass
 story: "stories/components/Labels.stories.ts → Label"
 commit: "ba85b81"
-updatedAt: 2026-11-30T17:35:50.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UILabel text style, colour, lines
 

@@ -7,10 +7,14 @@ story: "stories/components/Lists.stories.ts → InsetGrouped"
 swift-image: "boards/uikit-parity/evidence/035-uicollectionlayoutlistconfiguration-inse/swift.png"
 web-image: "boards/uikit-parity/evidence/035-uicollectionlayoutlistconfiguration-inse/web.png"
 similarity: 100
+strict: 0.06
+drift: 0.08
 similarity-dark: 100
+strict-dark: 0.06
+drift-dark: 0.08
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:28:52.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionLayoutListConfiguration .insetGrouped / .plain
 

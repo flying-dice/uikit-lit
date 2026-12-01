@@ -6,11 +6,15 @@ targets: "probe: none; states: projects-list, project-home"
 swift-image: "boards/uikit-parity/evidence/064-uigraphicsimagerenderer/swift.png"
 web-image: "boards/uikit-parity/evidence/064-uigraphicsimagerenderer/web.png"
 similarity: 100
+strict: 0.09
+drift: 0.13
 similarity-dark: 100
+strict-dark: 0.09
+drift-dark: 0.13
 agent-review: pass
 story: "stories/components/Foundation.stories.ts → Drawing"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:52:34.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIGraphicsImageRenderer
 

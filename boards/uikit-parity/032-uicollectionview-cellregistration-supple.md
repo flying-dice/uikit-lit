@@ -6,11 +6,15 @@ targets: "probe: list-plain; states: backlog, pages"
 swift-image: "boards/uikit-parity/evidence/032-uicollectionview-cellregistration-supple/swift.png"
 web-image: "boards/uikit-parity/evidence/032-uicollectionview-cellregistration-supple/web.png"
 similarity: 100
+strict: 0.04
+drift: 0.05
 similarity-dark: 100
+strict-dark: 0.04
+drift-dark: 0.05
 agent-review: pass
 story: "stories/components/Lists.stories.ts → CellRegistration"
 commit: "ba85b81"
-updatedAt: 2026-11-30T17:43:54.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionView.CellRegistration / SupplementaryRegistration
 

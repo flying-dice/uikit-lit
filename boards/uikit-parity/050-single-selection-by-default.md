@@ -7,10 +7,14 @@ story: "stories/components/Lists.stories.ts → Plain"
 swift-image: "boards/uikit-parity/evidence/050-single-selection-by-default/swift.png"
 web-image: "boards/uikit-parity/evidence/050-single-selection-by-default/web.png"
 similarity: 100
+strict: 0
+drift: 0
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:28:52.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Single selection by default
 

@@ -8,9 +8,13 @@ targets: "probe: segmented, segmented-fit; states: issue-editor-new, board"
 swift-image: "boards/uikit-parity/evidence/030-uisegmentedcontrol-with-actions/swift.png"
 web-image: "boards/uikit-parity/evidence/030-uisegmentedcontrol-with-actions/web.png"
 similarity: 99.92
+strict: 1.01
+drift: 1.3
 similarity-dark: 99.92
+strict-dark: 0.95
+drift-dark: 1.22
 commit: "ba85b81"
-updatedAt: 2026-11-30T17:32:53.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UISegmentedControl with actions
 

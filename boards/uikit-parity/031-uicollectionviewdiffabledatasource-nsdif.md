@@ -6,11 +6,15 @@ targets: "probe: list-inset-grouped; states: projects-list, backlog, board"
 swift-image: "boards/uikit-parity/evidence/031-uicollectionviewdiffabledatasource-nsdif/swift.png"
 web-image: "boards/uikit-parity/evidence/031-uicollectionviewdiffabledatasource-nsdif/web.png"
 similarity: 100
+strict: 0.06
+drift: 0.08
 similarity-dark: 100
+strict-dark: 0.06
+drift-dark: 0.08
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Lists.stories.ts → DiffableDataSource"
-updatedAt: 2026-11-30T20:20:40.000Z
+updatedAt: 2026-12-01T09:09:18.000Z
 ---
 # UICollectionViewDiffableDataSource + NSDiffableDataSourceSnapshot (reconfigureItems
 

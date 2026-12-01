@@ -6,9 +6,13 @@ story: "stories/components/Tables.stories.ts → ScrollView"
 swift-image: "boards/uikit-parity/evidence/084-uiscrollview/swift.png"
 web-image: "boards/uikit-parity/evidence/084-uiscrollview/web.png"
 similarity: 99.99
+strict: 0.01
+drift: 0.01
 similarity-dark: 100
+strict-dark: 0.01
+drift-dark: 100
 agent-review: pass
-updatedAt: 2026-12-01T03:49:14.000Z
+updatedAt: 2026-12-01T09:09:18.000Z
 ---
 # UIScrollView
 

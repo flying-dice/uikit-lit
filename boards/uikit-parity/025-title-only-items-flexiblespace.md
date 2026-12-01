@@ -3,14 +3,18 @@ column: done
 labels: [bars-menus]
 kit: "src/components/molecules/bar-button-item.ts"
 targets: "probe: nav-bar-items; states: backlog-editing, page-read"
-story: "Components/Toolbar: Title-only items and flexibleSpace"
+story: "stories/components/Toolbars.stories.ts → BarButtonItemTitleOnly"
 swift-image: "boards/uikit-parity/evidence/025-title-only-items-flexiblespace/swift.png"
 web-image: "boards/uikit-parity/evidence/025-title-only-items-flexiblespace/web.png"
 similarity: 100
+strict: 0.23
+drift: 0.41
 similarity-dark: 100
+strict-dark: 0.19
+drift-dark: 0.41
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T22:06:09.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Title-only items, flexibleSpace
 

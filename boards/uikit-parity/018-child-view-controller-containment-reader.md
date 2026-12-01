@@ -6,11 +6,15 @@ targets: "probe: none; states: page-read, page-edit"
 swift-image: "boards/uikit-parity/evidence/018-child-view-controller-containment-reader/swift.png"
 web-image: "boards/uikit-parity/evidence/018-child-view-controller-containment-reader/web.png"
 similarity: 99.9
+strict: 0.23
+drift: 0.58
 similarity-dark: 99.74
+strict-dark: 0.41
+drift-dark: 10.03
 agent-review: pass
 story: "stories/components/Presentation.stories.ts → ChildContainment"
 commit: "ba85b81"
-updatedAt: 2026-11-30T23:15:48.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Child view-controller containment (reader ⇄ editor cross-dissolve)
 

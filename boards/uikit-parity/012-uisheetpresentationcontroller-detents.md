@@ -7,10 +7,14 @@ targets: "probe: sheet-medium, sheet-large, sheet-form; states: issue-editor-new
 swift-image: "boards/uikit-parity/evidence/012-uisheetpresentationcontroller-detents/swift.png"
 web-image: "boards/uikit-parity/evidence/012-uisheetpresentationcontroller-detents/web.png"
 similarity: 100
+strict: 0
+drift: 0
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0.01
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T14:15:19.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UISheetPresentationController detents
 

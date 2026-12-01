@@ -6,11 +6,15 @@ targets: "probe: none; states: projects-list, project-home"
 swift-image: "boards/uikit-parity/evidence/059-uiimageview-uiimage-systemname-symbolcon/swift.png"
 web-image: "boards/uikit-parity/evidence/059-uiimageview-uiimage-systemname-symbolcon/web.png"
 similarity: 100
+strict: 0.14
+drift: 0.22
 similarity-dark: 100
+strict-dark: 0.14
+drift-dark: 0.21
 agent-review: pass
 story: "stories/components/Content.stories.ts → ImageView"
 commit: "ba85b81"
-updatedAt: 2026-12-01T02:01:19.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIImageView, UIImage(systemName:) + SymbolConfiguration
 

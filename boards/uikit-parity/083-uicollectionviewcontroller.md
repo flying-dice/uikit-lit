@@ -5,10 +5,14 @@ kit: "src/components/templates/table-view-controller.ts"
 swift-image: "boards/uikit-parity/evidence/083-uicollectionviewcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/083-uicollectionviewcontroller/web.png"
 similarity: 100
+strict: 0.01
+drift: 0.02
 similarity-dark: 100
+strict-dark: 0.01
+drift-dark: 0.02
 agent-review: pass
 story: "stories/components/Tables.stories.ts → CollectionViewControllerStory"
-updatedAt: 2026-12-01T03:21:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionViewController
 

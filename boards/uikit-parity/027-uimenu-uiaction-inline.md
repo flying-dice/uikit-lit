@@ -8,9 +8,13 @@ story: "stories/components/Menus.stories.ts → PullDownMenu"
 swift-image: "boards/uikit-parity/evidence/027-uimenu-uiaction-inline/swift.png"
 web-image: "boards/uikit-parity/evidence/027-uimenu-uiaction-inline/web.png"
 similarity: 99.92
+strict: 0.27
+drift: 0.54
 similarity-dark: 99.92
+strict-dark: 0.28
+drift-dark: 0.54
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:26:52.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIMenu / UIAction: inline
 

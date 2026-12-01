@@ -1,15 +1,19 @@
 ---
 column: human-review
 labels: [containers]
-updatedAt: 2026-12-01T04:12:06.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 kit: "src/components/organisms/os-sheets.ts (UIActivitySheetView), src/foundation/activity-view-controller.ts"
 targets: "probe: activity-sheet (whole-screen share sheet, cropped from y 400 pt)"
 swift-image: "boards/uikit-parity/evidence/072-uiactivityviewcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/072-uiactivityviewcontroller/web.png"
 similarity: 99.8
+strict: 0.62
+drift: 1.21
 similarity-dark: 99.72
+strict-dark: 0.71
+drift-dark: 1.62
 agent-review: pass
-story: Components/Scenes and Sharing > Share sheet (UIActivityViewController)
+story: "stories/components/Scenes.stories.ts → ShareSheet"
 ---
 # UIActivityViewController
 

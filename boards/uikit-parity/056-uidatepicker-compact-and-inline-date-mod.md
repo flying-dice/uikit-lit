@@ -6,11 +6,15 @@ targets: "probe: none; states: issue-detail-date-picker, issue-editor-due-date"
 swift-image: "boards/uikit-parity/evidence/056-uidatepicker-compact-and-inline-date-mod/swift.png"
 web-image: "boards/uikit-parity/evidence/056-uidatepicker-compact-and-inline-date-mod/web.png"
 similarity: 99.56
+strict: 1.51
+drift: 2.7
 similarity-dark: 99.52
+strict-dark: 1.38
+drift-dark: 3.64
 agent-review: pass
 story: "stories/components/Content.stories.ts → DatePicker"
 commit: "ba85b81"
-updatedAt: 2026-12-01T01:08:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIDatePicker .compact and .inline, .date mode
 

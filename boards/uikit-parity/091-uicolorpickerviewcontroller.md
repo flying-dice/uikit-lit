@@ -4,10 +4,14 @@ labels: [beyond-app]
 swift-image: "boards/uikit-parity/evidence/091-uicolorpickerviewcontroller/swift.png"
 web-image: "boards/uikit-parity/evidence/091-uicolorpickerviewcontroller/web.png"
 similarity: 99.84
+strict: 0.48
+drift: 0.81
 similarity-dark: 99.85
+strict-dark: 0.49
+drift-dark: 0.76
 agent-review: pass
 story: "stories/components/System.stories.ts → ColorPicker"
-updatedAt: 2026-12-01T03:21:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIColorPickerViewController
 

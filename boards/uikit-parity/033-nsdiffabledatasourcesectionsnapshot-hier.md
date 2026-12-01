@@ -6,11 +6,15 @@ targets: "probe: none; states: pages, move-page, pages-editing"
 swift-image: "boards/uikit-parity/evidence/033-nsdiffabledatasourcesectionsnapshot-hier/swift.png"
 web-image: "boards/uikit-parity/evidence/033-nsdiffabledatasourcesectionsnapshot-hier/web.png"
 similarity: 100
+strict: 0.03
+drift: 0.05
 similarity-dark: 100
+strict-dark: 0.03
+drift-dark: 0.05
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Lists.stories.ts → DiffableDataSource"
-updatedAt: 2026-11-30T20:48:24.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # NSDiffableDataSourceSectionSnapshot (hierarchical
 

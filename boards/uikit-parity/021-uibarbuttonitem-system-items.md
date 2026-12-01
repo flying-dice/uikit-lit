@@ -3,14 +3,18 @@ column: done
 agent-review: pass
 labels: [bars-menus]
 kit: "src/components/molecules/bar-button-item.ts"
-story: "Components/Toolbar: Bar button item (UIBarButtonItem system items)"
+story: "stories/components/Toolbars.stories.ts → BarButtonItemSystemItems"
 targets: "probe: nav-bar-items; states: projects-list, issue-editor-new, pages"
 swift-image: "boards/uikit-parity/evidence/021-uibarbuttonitem-system-items/swift.png"
 web-image: "boards/uikit-parity/evidence/021-uibarbuttonitem-system-items/web.png"
 similarity: 100
+strict: 0.09
+drift: 0.11
 similarity-dark: 100
+strict-dark: 0.09
+drift-dark: 0.11
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:39:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIBarButtonItem system items
 

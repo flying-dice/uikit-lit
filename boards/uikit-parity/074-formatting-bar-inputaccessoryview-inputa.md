@@ -1,13 +1,17 @@
 ---
 column: human-review
 labels: [bars-menus]
-story: "Components/Navigation extras: FormattingBar"
+story: "stories/components/NavigationExtras.stories.ts → FormattingBar"
 swift-image: "boards/uikit-parity/evidence/074-formatting-bar-inputaccessoryview-inputa/swift.png"
 web-image: "boards/uikit-parity/evidence/074-formatting-bar-inputaccessoryview-inputa/web.png"
 similarity: 99.81
+strict: 0.61
+drift: 0.69
 similarity-dark: 99.81
+strict-dark: 0.61
+drift-dark: 0.69
 agent-review: pass
-updatedAt: 2026-12-01T03:18:46.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Formatting bar (inputAccessoryView, inputAssistantItem)
 

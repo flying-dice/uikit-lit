@@ -7,10 +7,14 @@ targets: "probe: list-subtitle-lines, list-inset-grouped; states: settings, back
 swift-image: "boards/uikit-parity/evidence/045-uilistcontentconfiguration-styles/swift.png"
 web-image: "boards/uikit-parity/evidence/045-uilistcontentconfiguration-styles/web.png"
 similarity: 100
+strict: 0.04
+drift: 0.06
 similarity-dark: 100
+strict-dark: 0.04
+drift-dark: 0.06
 story: "stories/components/Lists.stories.ts → ListContentConfiguration"
 commit: "ba85b81"
-updatedAt: 2026-11-30T18:48:22.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIListContentConfiguration styles
 

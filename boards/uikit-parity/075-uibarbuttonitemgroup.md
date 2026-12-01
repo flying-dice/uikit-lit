@@ -4,10 +4,14 @@ labels: [bars-menus]
 swift-image: "boards/uikit-parity/evidence/075-uibarbuttonitemgroup/swift.png"
 web-image: "boards/uikit-parity/evidence/075-uibarbuttonitemgroup/web.png"
 similarity: 100
+strict: 0.1
+drift: 0.15
 similarity-dark: 100
+strict-dark: 0.1
+drift-dark: 0.15
 agent-review: pass
-story: "Components/Navigation extras: BarButtonItemGroups"
-updatedAt: 2026-12-01T03:33:19.000Z
+story: "stories/components/NavigationExtras.stories.ts → BarButtonItemGroups"
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIBarButtonItemGroup
 

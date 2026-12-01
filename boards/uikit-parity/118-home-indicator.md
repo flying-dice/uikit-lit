@@ -1,13 +1,17 @@
 ---
-column: done
+column: human-review
 labels: [beyond-app]
-updatedAt: 2026-12-01T00:01:14.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 kit: "src/components/templates/window.ts"
 story: "stories/components/Effects.stories.ts → HomeIndicator"
 swift-image: "boards/uikit-parity/evidence/118-home-indicator/swift.png"
 web-image: "boards/uikit-parity/evidence/118-home-indicator/web.png"
 similarity: 99.99
+strict: 0.02
+drift: 1.27
 similarity-dark: 99.99
+strict-dark: 0.01
+drift-dark: 14.53
 agent-review: pass
 ---
 # Home indicator
@@ -31,3 +35,4 @@ Home indicator: UIKit's simulator draws it dim (about 46-76 grey in dark, about 
 
 - **claude** (2026-12-01T00:31:32.000Z): Measured UIKit's pill on project-home / archived-projects / backlog-editing, light and dark. Cause of the old 99.15% / 99.79%: the pill is not one flat translucent colour. Over the grey tab-bar material it has a vertical luminance ramp (about 78 at the top row to 117 at the bottom in light, 64 to 58 in dark) and fades toward the background over its last 12% at the right end (about 100 to 141+ in light, 61 to 49 in dark); on a plain white screen (backlog-editing) it is pure black. window.ts now draws a vertical gradient (light rgba(0,0,0,.69) to .52, dark rgba(255,255,255,.13) to .10) with a right-end alpha mask (88% to 100% down to .4). Result on the 606x92 band (WebKit VH=1599 ALIGN=1): light 99.15 -> 99.99, dark 99.79 -> 99.99; strict (any channel >24) 0.02% / 0.01%. Looked at UIKit, Web and Diff in both appearances: pill size, position and gradient agree. The tab-bar hairline in the web band is not a kit line: it is a list-row separator showing through the tab bar, which WebKit's page.screenshot() paints unblurred (UIKit blurs the content under the bar); it is below the diff threshold. Limit: the pill adapts to its backdrop in UIKit (black over white, grey over the bar), the kit has one grey model, so a screen whose bottom is plain white would still differ. Worktree: main checkout, uncommitted.
 - **claude** (2026-12-01T00:38:46.000Z): Coordinator review: opened UIKit | Web | Diff sheet (light and dark): pill size, vertical ramp and right-end fade match; 99.99% / 99.99%, strict 0.02% / 0.01%. Moved to Done under the standing auto-Done rule; approved-by left empty. Known gap: UIKit's pill adapts to its backdrop; the kit has one grey model.
+- **claude** (2026-12-01T09:12:27.000Z): Moved back from Done to Human Review. I moved it under the loose bar; the board's Done gate now requires strict <= 0.3% and drift <= 2% (any channel differing by more than 24 / 8 levels) as well as >= 99.9% similarity, and this card reads strict 0.02% / 0.01% and drift 1.27% / 14.53% (light / dark). The human decides.

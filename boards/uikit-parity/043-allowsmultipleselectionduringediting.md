@@ -7,10 +7,14 @@ story: "stories/components/Lists.stories.ts → SelectionAndPrimaryAction"
 swift-image: "boards/uikit-parity/evidence/043-allowsmultipleselectionduringediting/swift.png"
 web-image: "boards/uikit-parity/evidence/043-allowsmultipleselectionduringediting/web.png"
 similarity: 99.85
+strict: 0.51
+drift: 0.78
 similarity-dark: 99.95
+strict-dark: 0.44
+drift-dark: 0.82
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-12-01T01:40:07.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # allowsMultipleSelectionDuringEditing
 

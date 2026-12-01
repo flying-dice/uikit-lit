@@ -1,16 +1,20 @@
 ---
-column: done
+column: human-review
 labels: [bars-menus]
 kit: "src/components/molecules/bar-button-item.ts"
 targets: "probe: none; states: backlog-add-menu, backlog"
-story: "Components/Toolbar: Bar button item with a menu (UIBarButtonItem image + menu, primaryAction + menu)"
+story: "stories/components/Toolbars.stories.ts → BarButtonItemMenu"
 swift-image: "boards/uikit-parity/evidence/023-uibarbuttonitem-primaryaction-menu-tap-a/swift.png"
 web-image: "boards/uikit-parity/evidence/023-uibarbuttonitem-primaryaction-menu-tap-a/web.png"
 similarity: 99.99
+strict: 0.33
+drift: 1.97
 similarity-dark: 99.98
+strict-dark: 0.3
+drift-dark: 1.93
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T22:07:51.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIBarButtonItem(primaryAction:menu:) (tap acts
 
@@ -37,3 +41,4 @@ UIBarButtonItem(primaryAction:menu:) (tap acts, long-press shows the menu). `new
 - **claude** (2026-11-30T21:50:22.000Z): Coordinator measurement (no card edit): with the WebKit ALIGN capture the nav band (y 150..330 px) of backlog-editing is 0.000% strict light and dark with the best vertical shift 0, so the nav title is not 1 px low; page-edit 0.002%. The 1 px was the capture window origin, not the 56.33 pt bar origin. Band for state backlog (large title + search + add button) 0.66%, best shift 0.
 - **claude** (2026-11-30T22:11:41.000Z):  Light 99.99%, dark 99.98%; strict 0.33% / 0.30%, all of it in the bar band (fringes on the 'ec' of Select and the filter ring, 1 px AA, the glyph and text positions match), rest 0.003%. Crop is 806x278 px (the earlier 300 included a list separator line that is not part of the item or its menu). Fix in menu.ts: the square.and.pencil row glyph sat 3 device px low (translate 0.333px, -1.323px); with capture alignment the nav title items need no change beyond the earlier trailing 3 pt padding. Strict is above the 0.25% target only because of those 1 px fringes. Capture: examples/projects/parity/web/capture-wk.ts with VH=1599 ALIGN=1 (WebKit; the nav bar's 1 px was the window origin, not the kit), same crops, retried until the state was right. Regression (WebKit, 248 pairs, zero capture errors, vs scratchpad/final-report/summary.json): phone toolbar and pad toolbar unchanged or better, tab-bar/list-prominent-header/search-bar-cancel improved (other workers); rises: content-unavailable +0.83 pad / +0.98 phone and button-filled-image +0.11 phone, both fixtures that render no bar item, toolbar, menu or view controller, so not from these edits (content-unavailable-view.ts and button.ts are being edited by others); phone tab-bar-controller dark +0.03; nothing I touched rose. typecheck, projects:test (75 pass), projects:check-css pass.
 - **claude** (2026-11-30T22:12:13.000Z): Coordinator review: opened UIKit | Web | Diff sheet (light and dark, aligned WebKit capture): items, menu row, glyphs and toolbar titles line up; diff is 1 px glyph fringes. Moved to Done under the standing auto-Done rule; approved-by left empty.
+- **claude** (2026-12-01T09:12:26.000Z): Moved back from Done to Human Review. I moved it under the loose bar; the board's Done gate now requires strict <= 0.3% and drift <= 2% (any channel differing by more than 24 / 8 levels) as well as >= 99.9% similarity, and this card reads strict 0.33% / 0.3% and drift 1.97% / 1.93% (light / dark). The human decides.

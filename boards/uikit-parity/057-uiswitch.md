@@ -6,11 +6,15 @@ targets: "probe: switch-on, switch-off, button-filled-medium, button-plain-mediu
 swift-image: "boards/uikit-parity/evidence/057-uiswitch/swift.png"
 web-image: "boards/uikit-parity/evidence/057-uiswitch/web.png"
 similarity: 99.99
+strict: 0.49
+drift: 2.17
 similarity-dark: 99.98
+strict-dark: 0.51
+drift-dark: 2.32
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Controls.stories.ts → Switch, ProgressView, Button"
-updatedAt: 2026-11-30T16:05:39.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 agent: claude
 ---
 # UISwitch

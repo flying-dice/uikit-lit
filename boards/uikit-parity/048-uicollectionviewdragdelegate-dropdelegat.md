@@ -7,10 +7,14 @@ targets: "probe: none; states: backlog, board-drag, pages"
 swift-image: "boards/uikit-parity/evidence/048-uicollectionviewdragdelegate-dropdelegat/swift.png"
 web-image: "boards/uikit-parity/evidence/048-uicollectionviewdragdelegate-dropdelegat/web.png"
 similarity: 99.94
+strict: 0.65
+drift: 1.97
 similarity-dark: 99.94
+strict-dark: 0.53
+drift-dark: 0.94
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-12-01T02:13:53.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionViewDragDelegate / DropDelegate
 

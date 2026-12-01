@@ -7,10 +7,14 @@ story: "stories/components/Lists.stories.ts → InsetGrouped"
 swift-image: "boards/uikit-parity/evidence/034-uicollectionviewcompositionallayout-sect/swift.png"
 web-image: "boards/uikit-parity/evidence/034-uicollectionviewcompositionallayout-sect/web.png"
 similarity: 100
+strict: 0.08
+drift: 0.1
 similarity-dark: 100
+strict-dark: 0.08
+drift-dark: 0.1
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:28:09.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UICollectionViewCompositionalLayout(sectionProvider:)
 

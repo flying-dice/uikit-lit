@@ -4,10 +4,14 @@ labels: [bars-menus]
 swift-image: "boards/uikit-parity/evidence/073-titlemenuprovider-renamedelegate-editor/swift.png"
 web-image: "boards/uikit-parity/evidence/073-titlemenuprovider-renamedelegate-editor/web.png"
 similarity: 99.96
+strict: 0.24
+drift: 0.3
 similarity-dark: 99.96
+strict-dark: 0.25
+drift-dark: 0.72
 agent-review: pass
-story: "Components/Navigation extras: TitleMenuAndRename"
-updatedAt: 2026-12-01T03:33:19.000Z
+story: "stories/components/NavigationExtras.stories.ts → TitleMenuAndRename"
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # titleMenuProvider, renameDelegate, .editor centre items
 

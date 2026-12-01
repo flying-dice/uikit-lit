@@ -6,11 +6,15 @@ targets: "probe: sheet-form; states: issue-editor-new, project-editor-new, move-
 swift-image: "boards/uikit-parity/evidence/013-modalpresentationstyle-pagesheet-formshe/swift.png"
 web-image: "boards/uikit-parity/evidence/013-modalpresentationstyle-pagesheet-formshe/web.png"
 similarity: 100
+strict: 0
+drift: 0.01
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 story: "stories/components/Presentation.stories.ts → FormSheet"
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:20:24.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # modalPresentationStyle .pageSheet / .formSheet
 

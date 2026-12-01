@@ -6,11 +6,15 @@ targets: "probe: list-width-320, list-width-375, list-width-414; states: project
 swift-image: "boards/uikit-parity/evidence/066-nscollectionlayoutsection-list-using-lay/swift.png"
 web-image: "boards/uikit-parity/evidence/066-nscollectionlayoutsection-list-using-lay/web.png"
 similarity: 100
+strict: 0.06
+drift: 0.09
 similarity-dark: 100
+strict-dark: 0.07
+drift-dark: 0.09
 agent-review: pass
 story: "stories/components/Lists.stories.ts"
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:29:51.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # NSCollectionLayoutSection.list(using:layoutEnvironment:).contentInsets
 

@@ -3,14 +3,18 @@ column: done
 labels: [bars-menus]
 kit: "src/components/molecules/bar-button-item.ts"
 targets: "probe: menu, nav-bar-items; states: project-home-more-menu, issue-detail-more-menu, backlog-add-menu"
-story: "Components/Toolbar: Bar button item with a menu (UIBarButtonItem image + menu, primaryAction + menu)"
+story: "stories/components/Toolbars.stories.ts → BarButtonItemMenu"
 swift-image: "boards/uikit-parity/evidence/022-uibarbuttonitem-image-menu-tap-shows-the/swift.png"
 web-image: "boards/uikit-parity/evidence/022-uibarbuttonitem-image-menu-tap-shows-the/web.png"
 similarity: 100
+strict: 0.04
+drift: 1.23
 similarity-dark: 100
+strict-dark: 0.04
+drift-dark: 0.75
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-12-01T00:39:37.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIBarButtonItem image + menu (tap shows the menu)
 

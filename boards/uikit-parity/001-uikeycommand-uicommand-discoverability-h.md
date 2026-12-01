@@ -6,11 +6,15 @@ targets: "probe: none; states: issue-editor-new, page-edit, pages-editing"
 swift-image: "boards/uikit-parity/evidence/001-uikeycommand-uicommand-discoverability-h/swift.png"
 web-image: "boards/uikit-parity/evidence/001-uikeycommand-uicommand-discoverability-h/web.png"
 similarity: 99.99
+strict: 0.05
+drift: 0.09
 similarity-dark: 99.99
+strict-dark: 0.05
+drift-dark: 0.09
 agent-review: pass
 story: "stories/components/Foundation.stories.ts → KeyCommands"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:52:12.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIKeyCommand / UICommand, discoverability HUD
 

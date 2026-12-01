@@ -6,11 +6,15 @@ targets: "probe: none; states: projects-list-editing, backlog-editing, pages-edi
 swift-image: "boards/uikit-parity/evidence/042-reorder-accessory-reordering-interaction/swift.png"
 web-image: "boards/uikit-parity/evidence/042-reorder-accessory-reordering-interaction/web.png"
 similarity: 99.99
+strict: 0.14
+drift: 0.23
 similarity-dark: 99.99
+strict-dark: 0.15
+drift-dark: 0.23
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Lists.stories.ts → DiffableDataSource"
-updatedAt: 2026-11-30T20:48:24.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # .reorder accessory + reordering interaction
 

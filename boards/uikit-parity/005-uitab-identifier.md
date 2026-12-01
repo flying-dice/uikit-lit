@@ -6,11 +6,15 @@ targets: "probe: tab-bar; states: projects-list, recent, settings"
 swift-image: "boards/uikit-parity/evidence/005-uitab-identifier/swift.png"
 web-image: "boards/uikit-parity/evidence/005-uitab-identifier/web.png"
 similarity: 99.96
+strict: 0.07
+drift: 0.26
 similarity-dark: 99.95
+strict-dark: 0.09
+drift-dark: 1.42
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Navigation.stories.ts → TabsAndSidebar"
-updatedAt: 2026-11-30T22:26:47.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UITab identifier
 

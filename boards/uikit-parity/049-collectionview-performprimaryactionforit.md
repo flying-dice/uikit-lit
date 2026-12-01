@@ -7,10 +7,14 @@ story: "stories/components/Lists.stories.ts → SelectionAndPrimaryAction"
 swift-image: "boards/uikit-parity/evidence/049-collectionview-performprimaryactionforit/swift.png"
 web-image: "boards/uikit-parity/evidence/049-collectionview-performprimaryactionforit/web.png"
 similarity: 99.94
+strict: 0.26
+drift: 0.32
 similarity-dark: 99.94
+strict-dark: 0.27
+drift-dark: 0.33
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T20:54:56.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # collectionView(_:performPrimaryActionForItemAt:)
 

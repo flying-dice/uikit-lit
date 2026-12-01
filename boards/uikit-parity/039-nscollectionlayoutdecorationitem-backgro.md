@@ -6,11 +6,15 @@ targets: "probe: none; states: project-editor-new, project-editor-edit"
 swift-image: "boards/uikit-parity/evidence/039-nscollectionlayoutdecorationitem-backgro/swift.png"
 web-image: "boards/uikit-parity/evidence/039-nscollectionlayoutdecorationitem-backgro/web.png"
 similarity: 99.99
+strict: 0.18
+drift: 0.32
 similarity-dark: 99.99
+strict-dark: 0.19
+drift-dark: 0.33
 agent-review: pass
 story: "stories/components/Lists.stories.ts"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:20:57.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # NSCollectionLayoutDecorationItem.background
 

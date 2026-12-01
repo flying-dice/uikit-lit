@@ -6,11 +6,15 @@ targets: "probe: none; states: projects-list"
 swift-image: "boards/uikit-parity/evidence/067-accessibility-api-accessibilitylabel-val/swift.png"
 web-image: "boards/uikit-parity/evidence/067-accessibility-api-accessibilitylabel-val/web.png"
 similarity: 100
+strict: 0
+drift: 0
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 story: "stories/components/Foundation.stories.ts → Accessibility"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:52:34.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Accessibility API: accessibilityLabel / Value / Traits
 

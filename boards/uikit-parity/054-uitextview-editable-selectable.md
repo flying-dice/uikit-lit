@@ -6,11 +6,15 @@ targets: "probe: none; states: issue-editor-new, page-edit, page-read, issue-det
 swift-image: "boards/uikit-parity/evidence/054-uitextview-editable-selectable/swift.png"
 web-image: "boards/uikit-parity/evidence/054-uitextview-editable-selectable/web.png"
 similarity: 100
+strict: 0.16
+drift: 0.19
 similarity-dark: 100
+strict-dark: 0.16
+drift-dark: 0.19
 agent-review: pass
 story: "stories/components/Content.stories.ts → TextView"
 commit: "ba85b81"
-updatedAt: 2026-11-30T22:08:34.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UITextView (editable / selectable
 

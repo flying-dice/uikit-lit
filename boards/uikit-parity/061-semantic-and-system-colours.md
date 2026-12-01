@@ -6,11 +6,15 @@ targets: "probe: none; states: projects-list, board"
 swift-image: "boards/uikit-parity/evidence/061-semantic-and-system-colours/swift.png"
 web-image: "boards/uikit-parity/evidence/061-semantic-and-system-colours/web.png"
 similarity: 100
+strict: 0
+drift: 0
 similarity-dark: 100
+strict-dark: 0
+drift-dark: 0
 agent-review: pass
 story: "stories/components/Foundation.stories.ts → Colours"
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:52:34.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # Semantic and system colours
 

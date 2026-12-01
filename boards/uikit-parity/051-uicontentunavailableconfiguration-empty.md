@@ -6,11 +6,15 @@ targets: "probe: content-unavailable; states: projects-list-empty, recent-empty,
 swift-image: "boards/uikit-parity/evidence/051-uicontentunavailableconfiguration-empty/swift.png"
 web-image: "boards/uikit-parity/evidence/051-uicontentunavailableconfiguration-empty/web.png"
 similarity: 99.92
+strict: 0.44
+drift: 0.52
 similarity-dark: 99.92
+strict-dark: 0.46
+drift-dark: 0.54
 agent-review: pass
 story: "stories/components/Lists.stories.ts → ContentUnavailable"
 commit: "ba85b81"
-updatedAt: 2026-11-30T17:30:12.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIContentUnavailableConfiguration .empty() / .search() with button; contentUnavailableConfiguration on controllers
 

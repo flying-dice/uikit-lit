@@ -6,11 +6,15 @@ targets: "probe: none; states: search-empty, search-results"
 swift-image: "boards/uikit-parity/evidence/007-uisearchtab/swift.png"
 web-image: "boards/uikit-parity/evidence/007-uisearchtab/web.png"
 similarity: 99.98
+strict: 0.12
+drift: 0.17
 similarity-dark: 99.98
+strict-dark: 0.13
+drift-dark: 0.18
 agent-review: pass
 commit: "ba85b81"
 story: "stories/components/Navigation.stories.ts → TabsAndSidebar"
-updatedAt: 2026-11-30T22:12:18.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UISearchTab
 

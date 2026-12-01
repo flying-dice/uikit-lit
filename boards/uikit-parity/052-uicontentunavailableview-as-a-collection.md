@@ -7,10 +7,14 @@ targets: "probe: content-unavailable; states: board-empty"
 swift-image: "boards/uikit-parity/evidence/052-uicontentunavailableview-as-a-collection/swift.png"
 web-image: "boards/uikit-parity/evidence/052-uicontentunavailableview-as-a-collection/web.png"
 similarity: 100
+strict: 0.13
+drift: 0.16
 similarity-dark: 100
+strict-dark: 0.14
+drift-dark: 0.17
 agent-review: pass
 commit: "ba85b81"
-updatedAt: 2026-11-30T21:37:45.000Z
+updatedAt: 2026-12-01T09:09:27.000Z
 ---
 # UIContentUnavailableView as a collection view's backgroundView
 

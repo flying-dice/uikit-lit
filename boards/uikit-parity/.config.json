@@ -65,15 +65,15 @@
         },
         {
           "id": "mechanical-png-light",
-          "label": "1 Mechanical: PNG diff, light similarity ≥ 99.5% (node boards/uikit-parity/score.mjs)",
+          "label": "1 Mechanical: PNG diff, light similarity ≥ 99.9% (node boards/uikit-parity/score.mjs)",
           "field": "similarity",
-          "check": ">= 99.5"
+          "check": ">= 99.9"
         },
         {
           "id": "mechanical-png-dark",
-          "label": "1 Mechanical: PNG diff, dark similarity ≥ 99.5%",
+          "label": "1 Mechanical: PNG diff, dark similarity ≥ 99.9%",
           "field": "similarity-dark",
-          "check": ">= 99.5"
+          "check": ">= 99.9"
         },
         {
           "id": "mechanical-story",
@@ -85,8 +85,68 @@
           "label": "2 Agent: images and diff reviewed, no visible defect",
           "field": "agent-review",
           "check": "= pass"
+        },
+        {
+          "id": "strict-light",
+          "label": "1 Mechanical: strict diff, light ≤ 0.3% of pixels differ by more than 24 levels",
+          "field": "strict",
+          "check": "<= 0.3"
+        },
+        {
+          "id": "strict-dark",
+          "label": "1 Mechanical: strict diff, dark ≤ 0.3%",
+          "field": "strict-dark",
+          "check": "<= 0.3"
+        },
+        {
+          "id": "drift-light",
+          "label": "1 Mechanical: drift, light ≤ 2% of pixels differ by more than 8 levels (a smooth tint or brightness shift)",
+          "field": "drift",
+          "check": "<= 2"
+        },
+        {
+          "id": "drift-dark",
+          "label": "1 Mechanical: drift, dark ≤ 2%",
+          "field": "drift-dark",
+          "check": "<= 2"
         }
       ]
+    },
+    {
+      "id": "behaviour-review",
+      "name": "Behaviour Review",
+      "color": "#6d8fd6",
+      "prompt": "For cards with no visible output (gestures, haptics, animators, scenes, state restoration): there is no UIKit image to diff, so the PNG gate cannot apply. Reachable once typecheck, tests and the no-app-CSS check pass, a story exists, the agent review passes, and behaviour-checks is pass (node boards/uikit-parity/behaviour-gate.mjs <NNN>: tests exist, the story is set, and every threshold on the checklist is labelled measured on UIKit, documented, or estimate). Human only from here: read the journal and the labelled thresholds and approve by moving the card to Behaviour Done, or send it back.",
+      "enter": [
+        {
+          "id": "mechanical-checks",
+          "label": "1 Mechanical: typecheck, tests and the no-app-CSS check green",
+          "script": "npm run typecheck && npm run projects:test && npm run projects:check-css"
+        },
+        {
+          "id": "mechanical-story",
+          "label": "1 Mechanical: Storybook story with demo usage (a live example and the code to use it)",
+          "field": "story"
+        },
+        {
+          "id": "agent-review",
+          "label": "2 Agent: images and diff reviewed, no visible defect",
+          "field": "agent-review",
+          "check": "= pass"
+        },
+        {
+          "id": "behaviour-checks",
+          "label": "1 Mechanical: behaviour-gate.mjs passes for this card (tests, story, labelled thresholds)",
+          "field": "behaviour-checks",
+          "check": "= pass"
+        }
+      ]
+    },
+    {
+      "id": "behaviour-done",
+      "name": "Behaviour Done",
+      "color": "#3f9fb2",
+      "prompt": "Behaviour-only cards the human has approved. They have no PNG score by design; the journal says which thresholds are measured on UIKit, documented, or estimates."
     },
     {
       "id": "deferred",
@@ -156,6 +216,26 @@
       "type": "number"
     },
     {
+      "id": "strict",
+      "label": "PNG diff: light strict % (any channel > 24 levels)",
+      "type": "number"
+    },
+    {
+      "id": "strict-dark",
+      "label": "PNG diff: dark strict % (any channel > 24 levels)",
+      "type": "number"
+    },
+    {
+      "id": "drift",
+      "label": "PNG diff: light drift % (any channel > 8 levels)",
+      "type": "number"
+    },
+    {
+      "id": "drift-dark",
+      "label": "PNG diff: dark drift % (any channel > 8 levels)",
+      "type": "number"
+    },
+    {
       "id": "story",
       "label": "Storybook story (file → export)",
       "type": "text"
@@ -173,6 +253,16 @@
     {
       "id": "approved-by",
       "label": "Approved by (human)",
+      "type": "text"
+    },
+    {
+      "id": "kind",
+      "label": "Evidence kind (png | behaviour)",
+      "type": "text"
+    },
+    {
+      "id": "behaviour-checks",
+      "label": "Behaviour checks (pass when tests, story and the measured/estimated checklist are complete: node boards/uikit-parity/behaviour-gate.mjs <NNN>)",
       "type": "text"
     }
   ],

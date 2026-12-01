@@ -17,6 +17,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         window.makeKeyAndVisible()
         self.window = window
         Task { @MainActor in
+            if ProcessInfo.processInfo.environment["PROBE_BEHAVIOUR2"] != nil {
+                let out = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PROBE_OUT"] ?? NSTemporaryDirectory())
+                await Behaviour2.run(window: window, root: root, out: out)
+                exit(0)
+            }
             let probe = Probe(window: window, root: root)
             await probe.run()
             print("[probe] finished")

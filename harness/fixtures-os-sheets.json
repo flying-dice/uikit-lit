@@ -1,0 +1,37 @@
+{
+  "_note": "Swift-only fixtures: OS sheets captured with a whole-screen snapshot (Built.screenSnapshot) after a 3 s wait. Run with PROBE_ONLY. Not in fixtures.json because the kit has no visual twin yet (cards 072, 089, 090, 113). image-picker shows the simulator's photo library and is not deterministic between runs.",
+  "fixtures": [
+    {
+      "id": "activity-sheet",
+      "kind": "activitySheet",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "image-picker",
+      "kind": "imagePicker",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "document-picker",
+      "kind": "documentPicker",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "print-sheet",
+      "kind": "printSheet",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    }
+  ]
+}

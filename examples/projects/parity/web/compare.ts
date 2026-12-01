@@ -14,7 +14,7 @@
  * Type, Bold Text or Increase Contrast).
  *
  * Keyboard-limited: the web simulator has no software keyboard, so a UIKit shot with the keyboard up can't match
- * (DOGFOODING open gap). Such shots are detected from the keyboard's background and key colours, flagged, and their
+ * (a known gap). Such shots are detected from the keyboard's background and key colours, flagged, and their
  * states left out of the ranking; they're still compared.
  *
  *   npx tsx examples/projects/parity/web/compare.ts [--device iphone] [--variant light-default] [--state backlog]

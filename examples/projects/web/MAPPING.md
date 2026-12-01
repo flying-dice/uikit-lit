@@ -103,7 +103,7 @@ Kit API names follow UIKit. These are the places where the TypeScript call reads
 
 | Swift | TypeScript |
 |---|---|
-| `UIImage(systemName: "x")` | `UIImage.systemImage('x')`. `UIAction`, `UIMenu`, `UIContextualAction`, `UIBarButtonItem`, `UITab` and `UITabGroup` take the symbol name as a string (`image: 'pencil'`); see Open gaps in DOGFOODING |
+| `UIImage(systemName: "x")` | `UIImage.systemImage('x')`. `UIAction`, `UIMenu`, `UIContextualAction`, `UIBarButtonItem`, `UITab` and `UITabGroup` take the symbol name as a string (`image: 'pencil'`); see the symbol card, `boards/uikit-parity/059-uiimageview-uiimage-systemname-symbolcon.md` |
 | `.systemBlue`, `.secondaryLabel` | `UIColor.systemBlue`, `UIColor.secondaryLabel` |
 | `UIFont.preferredFont(forTextStyle: .body)` | `UIFont.preferredFont('body')` |
 | `UIFontMetrics(forTextStyle: .title2).scaledFont(for: font)` | `font`: the kit has no Dynamic Type, so the base font is used as is |

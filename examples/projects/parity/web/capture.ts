@@ -466,7 +466,7 @@ async function capture(browser: Browser, job: Job) {
       const box = await page.locator('ui-window').boundingBox();
       if (!box) throw new Error('no window');
       const [w, h] = device.points;
-      await page.screenshot({ path: out, clip: { x: Math.round(box.x), y: Math.round(box.y), width: w, height: h } });
+      await page.screenshot({ path: out, clip: { x: box.x, y: box.y, width: w, height: h } });
       // The frames the UIKit capture exports as XCUIElements, at the same moment.
       const elements = preLift ?? await frames();
       writeFileSync(out.replace(/\.png$/, '.json'), JSON.stringify({ device: job.device, variant: job.variant, id: job.state.id, elements }, null, 1));

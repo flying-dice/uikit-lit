@@ -67,6 +67,12 @@ const weightName = (w: number) => {
   const table: [number, string][] = [[-0.8, 'ultraLight'], [-0.6, 'thin'], [-0.4, 'light'], [0, 'regular'], [0.23, 'medium'], [0.3, 'semibold'], [0.4, 'bold'], [0.56, 'heavy'], [0.62, 'black']];
   return table.reduce((a, b) => (Math.abs(b[0] - w) < Math.abs(a[0] - w) ? b : a))[1];
 };
+// UIFontDescriptor reports every traitBold face as UIFontWeight.bold (0.4), but the face itself is named: title3's
+// emphasized font is .SFUI-Semibold, so the face name decides the weight when it carries one.
+const nameWeight = (f: { name?: string; weight: number }) => {
+  const face = /^\.SFUI-(Ultralight|Thin|Light|Regular|Medium|Semibold|Bold|Heavy|Black)$/.exec(f.name ?? '')?.[1];
+  return face ? ({ Ultralight: 'ultraLight', Thin: 'thin', Light: 'light', Regular: 'regular', Medium: 'medium', Semibold: 'semibold', Bold: 'bold', Heavy: 'heavy', Black: 'black' } as Record<string, string>)[face] : weightName(f.weight);
+};
 const typo = (dumps.pad ?? dumps.phone).typography;
 const styles: Record<string, Record<string, unknown>> = {};
 // The kit has no Dynamic Type: only the default content size category (.large) is emitted.
@@ -76,7 +82,7 @@ for (const [cat, row] of Object.entries<Record<string, any>>(typo.styles)) {
   for (const [style, f] of Object.entries<any>(row)) {
     styles[cat][style] = {
       pointSize: f.pointSize, weight: weightName(f.weight), lineHeight: f.lineHeight, ascender: f.ascender, descender: f.descender,
-      leading: f.leading, emphasizedWeight: f.emphasized ? weightName(f.emphasized.weight) : undefined, source: SRC,
+      leading: f.leading, emphasizedWeight: f.emphasized ? nameWeight(f.emphasized) : undefined, source: SRC,
     };
   }
 }

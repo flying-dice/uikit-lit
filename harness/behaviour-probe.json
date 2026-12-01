@@ -1,0 +1,139 @@
+{
+  "environment" : {
+    "device" : "probe-phone",
+    "idiom" : "phone",
+    "model" : "iPhone",
+    "readableContentWidth" : 370,
+    "rootLayoutMargins" : [
+      62,
+      16,
+      34,
+      16
+    ],
+    "scale" : 3,
+    "screen" : [
+      402,
+      874
+    ],
+    "statusBarFrame" : [
+      0,
+      0,
+      402,
+      54
+    ],
+    "systemMinimumLayoutMargins" : [
+      0,
+      16,
+      0,
+      16
+    ],
+    "systemVersion" : "18.2",
+    "traits" : {
+      "displayScale" : 3,
+      "horizontalSizeClass" : 1,
+      "verticalSizeClass" : 2
+    },
+    "windowSafeArea" : [
+      62,
+      0,
+      34,
+      0
+    ]
+  },
+  "feedback" : {
+    "defaultImpactIntensityArg" : 1,
+    "defaultImpactStyleIsMedium" : true,
+    "impactStyleRaw" : {
+      "heavy" : 2,
+      "light" : 0,
+      "medium" : 1,
+      "rigid" : 4,
+      "soft" : 3
+    },
+    "note" : "the simulator has no Taptic Engine; waveform\/duration are not exposed",
+    "notificationTypeRaw" : {
+      "error" : 2,
+      "success" : 0,
+      "warning" : 1
+    }
+  },
+  "gestureRecognizer" : {
+    "cancelsTouchesInView" : true,
+    "delaysTouchesBegan" : false,
+    "delaysTouchesEnded" : true,
+    "initialState" : 0,
+    "isEnabled" : true,
+    "stateRaw" : {
+      "began" : 1,
+      "cancelled" : 4,
+      "changed" : 2,
+      "ended" : 3,
+      "failed" : 5,
+      "possible" : 0,
+      "recognized" : 3
+    }
+  },
+  "hover" : {
+    "initialState" : 0,
+    "isContinuous" : true,
+    "note" : "no public properties besides the base class"
+  },
+  "longPress" : {
+    "allowableMovement" : 10,
+    "minimumPressDuration" : 0.5,
+    "numberOfTapsRequired" : 0,
+    "numberOfTouchesRequired" : 1
+  },
+  "pan" : {
+    "maximumNumberOfTouches" : 4294967295,
+    "maximumNumberOfTouchesRaw" : "4294967295",
+    "minimumNumberOfTouches" : 1,
+    "restTranslation" : [
+      0,
+      0
+    ],
+    "restVelocity" : [
+      0,
+      0
+    ],
+    "velocityUnit" : "points per second (documented)"
+  },
+  "pinch" : {
+    "restScale" : 1,
+    "restVelocity" : 0
+  },
+  "rotation" : {
+    "restRotation" : 0,
+    "restVelocity" : 0
+  },
+  "screenEdgePan" : {
+    "edges" : 0,
+    "isPanSubclass" : true,
+    "maximumNumberOfTouches" : 1,
+    "minimumNumberOfTouches" : 1,
+    "rectEdgeRaw" : {
+      "bottom" : 4,
+      "left" : 2,
+      "right" : 8,
+      "top" : 1
+    }
+  },
+  "swipe" : {
+    "direction" : 1,
+    "directionRaw" : {
+      "down" : 8,
+      "left" : 2,
+      "right" : 1,
+      "up" : 4
+    },
+    "numberOfTouchesRequired" : 1
+  },
+  "tap" : {
+    "numberOfTapsRequired" : 1,
+    "numberOfTouchesRequired" : 1
+  },
+  "toolTip" : {
+    "defaultToolTip" : "x",
+    "note" : "no public delay properties"
+  }
+}

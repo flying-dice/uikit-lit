@@ -1,0 +1,278 @@
+{
+  "provenance": {
+    "probe": "probe/Sources/Behaviour.swift",
+    "run": "BEHAVIOUR_ONLY=1 via SIMCTL_CHILD_BEHAVIOUR_ONLY=1 on probe-phone, iOS 18.2 (22C150)",
+    "raw": "harness/behaviour-probe.json",
+    "limits": "UITouch cannot be constructed without private API, so recognizers cannot be driven with synthetic touches; only public defaults are read. The simulator has no Taptic Engine, and UIToolTipInteraction exposes no delay API.",
+    "statuses": [
+      "measured",
+      "documented",
+      "estimate"
+    ]
+  },
+  "tap": {
+    "numberOfTapsRequired": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "numberOfTouchesRequired": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "allowableMovement": {
+      "value": 10,
+      "status": "estimate",
+      "how": "UIKit does not expose tap slop; borrowed from the measured long-press allowableMovement (10)"
+    },
+    "maximumInterval": {
+      "value": 0.35,
+      "status": "estimate",
+      "how": "private UIKit multi-tap interval; chosen"
+    },
+    "maximumTapSeparation": {
+      "value": 45,
+      "status": "estimate",
+      "how": "private UIKit multi-tap slop; chosen"
+    }
+  },
+  "longPress": {
+    "minimumPressDuration": {
+      "value": 0.5,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "allowableMovement": {
+      "value": 10,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "numberOfTapsRequired": {
+      "value": 0,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "numberOfTouchesRequired": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    }
+  },
+  "pan": {
+    "minimumNumberOfTouches": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "maximumNumberOfTouches": {
+      "value": "unbounded",
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow); reads NSUIntegerMax-style sentinel, kit uses Number.MAX_SAFE_INTEGER"
+    },
+    "velocityUnit": {
+      "value": "points per second",
+      "status": "documented",
+      "how": "UIPanGestureRecognizer.velocity(in:) docs; rest value 0,0 measured"
+    },
+    "slop": {
+      "value": 10,
+      "status": "estimate",
+      "how": "private UIKit pan hysteresis; commonly reported ~10 pt, not readable"
+    }
+  },
+  "pinch": {
+    "restScale": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "restVelocity": {
+      "value": 0,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "slop": {
+      "value": 3,
+      "status": "estimate",
+      "how": "private begin threshold; chosen"
+    }
+  },
+  "rotation": {
+    "restRotation": {
+      "value": 0,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "slop": {
+      "value": 0.05,
+      "status": "estimate",
+      "how": "private begin threshold (~3 deg); chosen"
+    }
+  },
+  "swipe": {
+    "direction": {
+      "value": [
+        "right"
+      ],
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "numberOfTouchesRequired": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "minimumDistance": {
+      "value": 50,
+      "status": "estimate",
+      "how": "private; chosen"
+    },
+    "minimumVelocity": {
+      "value": 50,
+      "status": "estimate",
+      "how": "private; chosen"
+    }
+  },
+  "screenEdgePan": {
+    "edges": {
+      "value": [],
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow) (UIRectEdge.none by default)"
+    },
+    "minimumNumberOfTouches": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "maximumNumberOfTouches": {
+      "value": 1,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "edgeInset": {
+      "value": 20,
+      "status": "estimate",
+      "how": "private edge region size; commonly reported ~20 pt, not readable without private API"
+    }
+  },
+  "gestureRecognizer": {
+    "isEnabled": {
+      "value": true,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "cancelsTouchesInView": {
+      "value": true,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "delaysTouchesBegan": {
+      "value": false,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "delaysTouchesEnded": {
+      "value": true,
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    }
+  },
+  "hover": {
+    "note": {
+      "value": "no public tunables",
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    }
+  },
+  "feedback": {
+    "impactStyleRaw": {
+      "value": {
+        "light": 0,
+        "medium": 1,
+        "heavy": 2,
+        "soft": 3,
+        "rigid": 4
+      },
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "notificationTypeRaw": {
+      "value": {
+        "success": 0,
+        "warning": 1,
+        "error": 2
+      },
+      "status": "measured",
+      "how": "harness/behaviour-probe.json (probe/Sources/Behaviour.swift, iOS 18.2 simulator, public property read in a live UIWindow)"
+    },
+    "impactDefaultIntensity": {
+      "value": 1,
+      "status": "measured",
+      "how": "impactOccurred() default argument 1.0 (documented signature)"
+    },
+    "impactPatternMs": {
+      "value": {
+        "soft": 6,
+        "light": 10,
+        "medium": 20,
+        "rigid": 14,
+        "heavy": 30
+      },
+      "status": "estimate",
+      "how": "Taptic waveforms are not exposed and the simulator has no Taptic Engine"
+    },
+    "selectionPatternMs": {
+      "value": [
+        5
+      ],
+      "status": "estimate",
+      "how": "same"
+    },
+    "notificationPatternMs": {
+      "value": {
+        "success": [
+          10,
+          40,
+          20
+        ],
+        "warning": [
+          20,
+          60,
+          20
+        ],
+        "error": [
+          20,
+          40,
+          20,
+          40,
+          30
+        ]
+      },
+      "status": "estimate",
+      "how": "same"
+    },
+    "idleSeconds": {
+      "value": 2,
+      "status": "estimate",
+      "how": "prepare() idle window not documented numerically"
+    }
+  },
+  "toolTip": {
+    "restDelay": {
+      "value": 1.0,
+      "status": "estimate",
+      "how": "UIToolTipInteraction exposes no delay; chosen"
+    },
+    "warmDelay": {
+      "value": 0.15,
+      "status": "estimate",
+      "how": "chosen"
+    },
+    "warmWindow": {
+      "value": 1.0,
+      "status": "estimate",
+      "how": "chosen"
+    }
+  }
+}

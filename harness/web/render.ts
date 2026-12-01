@@ -12,7 +12,15 @@ import { loadSystemFonts } from '../../src/foundation/system-fonts.js';
 import.meta.glob('../../apple-assets/*.register.ts', { eager: true });
 import { menu as makeMenu, action, presentMenu } from '../../src/foundation/menu.js';
 import { UIFont } from '../../src/foundation/font.js';
+import { Calendar } from '../../src/foundation/calendar.js';
 import { UIListContentConfiguration } from '../../src/components/molecules/list-content-configuration.js';
+import { UITableView, UITableViewCell } from '../../src/components/organisms/table-view.js';
+import { UITableViewController, UICollectionViewController } from '../../src/components/templates/table-view-controller.js';
+import { UICollectionView } from '../../src/components/organisms/collection-view.js';
+import { UIColorPickerViewController, UIFontPickerViewController } from '../../src/components/organisms/system-picker-views.js';
+import { UIBarButtonItemGroup } from '../../src/foundation/bar-button-item-group.js';
+import { UIBlurEffect } from '../../src/foundation/blur-effect.js';
+import type { UIBlurEffectStyle } from '../../src/tokens/materials.js';
 import type { UIWindow } from '../../src/components/templates/window.js';
 
 type Props = Record<string, any>;
@@ -33,7 +41,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 }
 
 const barItem = (d: Props, slot?: string) => el('ui-bar-button-item', {
-  slot, 'system-item': d.systemItem, image: d.image, title: d.title, 'item-style': d.style,
+  slot, 'system-item': d.systemItem, image: d.image, title: d.title, 'item-style': d.style, width: d.width,
 });
 
 function leaf(node: HTMLElement, width: number | undefined, screenW: number, atBottom = false) {
@@ -124,17 +132,127 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       Object.assign(cv.style, { position: 'absolute', left: '0px', top: '120px', width: `${W ?? 390}px`, height: `${H ?? 400}px`, overflow: 'hidden' });
       node = cv; break;
     }
+    case 'table': {
+      const sections = p.sections as Props[];
+      const table = new UITableView({ style: p.style });
+      table.register(UITableViewCell, 'cell');
+      table.dataSource = {
+        numberOfSections: () => sections.length,
+        numberOfRowsInSection: (_t, s) => sections[s].cells.length,
+        titleForHeaderInSection: (_t, s) => sections[s].header ?? null,
+        titleForFooterInSection: (_t, s) => sections[s].footer ?? null,
+        cellForRowAt: (t, ip) => {
+          const d = sections[ip.section].cells[ip.row] as Props;
+          const cell = t.dequeueReusableCell('cell', ip);
+          cell.cellStyle = d.style ?? 'default';
+          const c = cell.defaultContentConfiguration();
+          c.text = d.text; c.secondaryText = d.secondaryText ?? null;
+          cell.contentConfiguration = c;
+          cell.accessoryType = d.accessory ?? 'none';
+          return cell;
+        },
+      };
+      table.scrolls = false;
+      Object.assign(table.style, { position: 'absolute', left: '0px', top: '120px', width: `${W ?? 390}px`, height: `${H ?? 400}px`, overflow: 'hidden' });
+      node = table; break;
+    }
+    case 'tableViewController': {
+      const sections = p.sections as Props[];
+      const nav = el('ui-navigation-controller', { 'prefers-large-titles': p.largeTitle });
+      const vc = new UITableViewController({ style: p.style });
+      vc.title = p.title;
+      if (p.largeTitle) vc.setAttribute('large-title-display-mode', 'always');
+      vc.tableView.register(UITableViewCell, 'cell');
+      vc.tableView.dataSource = {
+        numberOfSections: () => sections.length,
+        numberOfRowsInSection: (_t, s) => sections[s].cells.length,
+        titleForHeaderInSection: (_t, s) => sections[s].header ?? null,
+        titleForFooterInSection: (_t, s) => sections[s].footer ?? null,
+        cellForRowAt: (t, ip) => {
+          const d = sections[ip.section].cells[ip.row] as Props;
+          const cell = t.dequeueReusableCell('cell', ip);
+          cell.cellStyle = d.style ?? 'default';
+          const c = cell.defaultContentConfiguration();
+          c.text = d.text; c.secondaryText = d.secondaryText ?? null;
+          cell.contentConfiguration = c;
+          cell.accessoryType = d.accessory ?? 'none';
+          return cell;
+        },
+      };
+      nav.append(vc);
+      Object.assign(nav.style, { position: 'absolute', left: '0px', top: '0px', width: `${W}px`, height: `${H ?? 520}px` });
+      node = nav; break;
+    }
+    case 'collectionViewController': {
+      const { UICollectionViewCompositionalLayout, UICollectionLayoutListConfiguration } = await import('../../src/components/organisms/collection-view.js');
+      const { UIListContentConfiguration: LC } = await import('../../src/components/molecules/list-content-configuration.js');
+      const nav = el('ui-navigation-controller', { 'prefers-large-titles': p.largeTitle });
+      const vc = new UICollectionViewController({ collectionViewLayout: UICollectionViewCompositionalLayout.list(new UICollectionLayoutListConfiguration(p.appearance)) });
+      vc.title = p.title;
+      if (p.largeTitle) vc.setAttribute('large-title-display-mode', 'always');
+      const reg = new UICollectionView.CellRegistration<any, string>((cell, _ip, title) => {
+        const c = LC.cell(); c.text = title; cell.contentConfiguration = c; cell.setAttribute('accessories', 'disclosureIndicator');
+      });
+      const { UICollectionViewDiffableDataSource, NSDiffableDataSourceSnapshot } = await import('../../src/components/organisms/diffable-data-source.js') as any;
+      const ds = new UICollectionViewDiffableDataSource(vc.collectionView, (cv: any, ip: any, item: string) => cv.dequeueConfiguredReusableCell(reg, ip, item));
+      const snap = new NSDiffableDataSourceSnapshot();
+      snap.appendSections(['main']); snap.appendItems(p.items);
+      ds.apply(snap);
+      nav.append(vc);
+      Object.assign(nav.style, { position: 'absolute', left: '0px', top: '0px', width: `${W}px`, height: `${H ?? 520}px` });
+      node = nav; break;
+    }
+    case 'colorPickerController': {
+      const c = new UIColorPickerViewController();
+      c.title = 'Colours'; // the probe simulator's locale is en_GB
+      c.selectedColor = style === 'dark' ? 'rgb(10, 132, 255)' : 'rgb(0, 122, 255)'; // UIColor.systemBlue resolved
+      node = c.view;
+      Object.assign(node.style, { position: 'absolute', left: '0px', top: '0px', width: `${W ?? 390}px`, height: `${H ?? 600}px`, paddingTop: '59px' });
+      break;
+    }
+    case 'fontPickerController': {
+      const c = new UIFontPickerViewController();
+      node = c.view;
+      Object.assign(node.style, { position: 'absolute', left: '0px', top: '0px', width: `${W ?? 390}px`, height: `${H ?? 600}px`, overflow: 'hidden', paddingTop: '59px', boxSizing: 'border-box' });
+      break;
+    }
     case 'contentUnavailable':
       node = leaf(el('ui-content-unavailable-view', { image: p.image, text: p.text, 'secondary-text': p.secondaryText, 'button-title': p.buttonTitle }), W ?? 390, screenW);
       node.style.height = `${H ?? 400}px`; break;
     case 'navigationBar': {
       const nav = el('ui-navigation-controller', { 'prefers-large-titles': p.largeTitle });
       if (p.backTitle) nav.append(el('ui-view-controller', { title: p.backTitle }));
-      const vc = el('ui-view-controller', { title: p.title, 'large-title-display-mode': p.largeTitle ? 'always' : undefined });
+      const vc = el('ui-view-controller', { title: p.title, 'large-title-display-mode': p.largeTitle ? 'always' : undefined }) as any;
       for (const d of p.rightItems ?? []) vc.append(barItem(d, 'trailing-items'));
       for (const d of p.leftItems ?? []) vc.append(barItem(d, 'leading-items'));
       nav.append(vc);
       Object.assign(nav.style, { position: 'absolute', left: '0px', top: '0px', width: `${W}px`, height: `${H ?? 160}px` });
+      win.append(nav);
+      await settle(50);
+      const ni = vc.navigationItem;
+      const groupOf = (g: Props) => {
+        const items = (g.items as Props[]).map((d) => barItem(d) as any);
+        const rep = g.representative ? barItem(g.representative) as any : null;
+        if (g.kind === 'optional') return UIBarButtonItemGroup.optionalGroup(g.id ?? 'o', items, true, rep);
+        if (g.kind === 'movable') return UIBarButtonItemGroup.movableGroup(g.id ?? 'm', rep, items);
+        return new UIBarButtonItemGroup({ barButtonItems: items, representativeItem: rep, kind: 'fixed' });
+      };
+      if (p.itemStyle) ni.style = p.itemStyle;
+      if (p.titleMenu) {
+        ni.titleMenuProvider = (suggested: any[]) => makeMenu({ children: [...suggested, ...(p.titleMenu as Props[]).map((d) => action({ title: d.title, image: d.image }))] });
+      }
+      if (p.rename) ni.renameDelegate = {};
+      if (p.centerGroups) ni.centerItemGroups = (p.centerGroups as Props[]).map(groupOf);
+      if (p.trailingGroups) ni.trailingItemGroups = (p.trailingGroups as Props[]).map(groupOf);
+      if (p.leadingGroups) ni.leadingItemGroups = (p.leadingGroups as Props[]).map(groupOf);
+      if (p.beginRename) { await settle(50); ni.rename(); await settle(50); }
+      if (p.openTitleMenu) {
+        await settle(100);
+        const bar = vc.shadowRoot?.querySelector('ui-navigation-bar') as HTMLElement;
+        (bar.shadowRoot?.querySelector('.title') as HTMLElement).click();
+        await settle(400);
+        fullScreen = true;
+      }
       node = nav; break;
     }
     case 'toolbar': {
@@ -179,6 +297,9 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       win.append(a);
       await settle(50);
       (a as any).present();
+      // The probe snapshots the settled alert; wait out the kit's 0.25 s fade/scale rather than capture it part-way.
+      await settle(50);
+      await Promise.all(Array.from(a.shadowRoot?.querySelectorAll('*') ?? []).flatMap((c) => c.getAnimations()).map((x) => x.finished.catch(() => {})));
       node = a; fullScreen = true; break;
     }
     case 'sheet': {
@@ -190,7 +311,30 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       win.append(root, s);
       await settle(50);
       (s as any).present();
+      // The probe snapshots the settled sheet; the kit's spring takes about a second to settle, so wait it out
+      // rather than capture the card a couple of points short of its detent.
+      await settle(50);
+      await Promise.all(Array.from(s.shadowRoot?.querySelectorAll('.card') ?? []).flatMap((c) => c.getAnimations()).map((a) => a.finished.catch(() => {})));
       node = s; fullScreen = true; break;
+    }
+    case 'activitySheet': case 'documentPicker': case 'printSheet': {
+      // OS sheets over the probe's plain systemBackground root: the share sheet is a 464 pt detent; the others a page sheet.
+      const root = el('ui-view', { 'background-color': 'systemBackground' });
+      Object.assign(root.style, { position: 'absolute', inset: '0' });
+      win.append(root);
+      const { presentOSSheet } = await import('../../src/components/organisms/os-sheets.js');
+      let content: HTMLElement;
+      if (f.kind === 'activitySheet') {
+        content = el('ui-activity-sheet-view', { heading: 'Example Domain', subheading: 'example.com' });
+        (content as any).apps = [{ title: 'Reminders', icon: 'reminders' }, { title: 'More', icon: 'more' }];
+        (content as any).rows = [{ title: 'Copy', image: 'doc.on.doc' }];
+      } else if (f.kind === 'documentPicker') content = el('ui-document-picker-view');
+      else content = el('ui-print-options-view');
+      await settle(50);
+      const { sheet } = presentOSSheet(content, { host: win, detent: f.kind === 'activitySheet' ? 464 : 'large', shadow: f.kind !== 'printSheet' });
+      await settle(50);
+      await Promise.all(Array.from(sheet.shadowRoot?.querySelectorAll('.card') ?? []).flatMap((c) => c.getAnimations()).map((a) => a.finished.catch(() => {})));
+      node = sheet; fullScreen = true; break;
     }
     case 'menu': {
       const b = el('ui-button', { configuration: 'plain', title: 'Menu' });
@@ -199,6 +343,144 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
       await settle(50);
       presentMenu(makeMenu({ children: (p.items as Props[]).map((d) => action({ title: d.title, image: d.image, attributes: d.destructive ? ['destructive'] : [] })) }), b);
       node = b; fullScreen = true; break;
+    }
+    case 'scrollIndicatorScreen': {
+      // UIScrollView at offset y = 500 with flashScrollIndicators(): the indicator capsule over a teal-to-orange gradient.
+      const sv = el('ui-scroll-view', { style: `position:absolute;inset:0;background:var(--ui-color-system-background)` }) as any;
+      const content = el('div', { style: `width:${screenW}px;height:3000px;background:linear-gradient(to bottom,var(--ui-color-system-teal),var(--ui-color-system-orange))` });
+      sv.append(content);
+      sv.contentInset = { top: 62, left: 0, bottom: 34, right: 0 }; // the window's safe area, as UIKit adjusts it
+      win.append(sv);
+      await sv.updateComplete; await settle(50);
+      sv.setContentOffset({ x: 0, y: 500 }, false);
+      sv.flashScrollIndicators();
+      await settle(100);
+      node = sv; fullScreen = true; break;
+    }
+    case 'findNavigator': {
+      // UIFindInteraction.presentFindNavigator over a text view holding a search term: the page dims, results sit in pills.
+      const { UIFindInteraction, UIFindSession, UIPlainTextSearching } = await import('../../src/foundation/find-interaction.js');
+      const box = el('div', { style: 'position:absolute;inset:0;background:var(--ui-color-system-background)' });
+      const text = (p.text ?? 'The quick brown fox jumps over the lazy dog. The fox returns, and the dog sleeps. A fox is a fox.') as string;
+      const tv = el('ui-text-view', { editable: 'false', font: 'body', style: 'position:absolute;left:0;top:0;width:100%;height:100%;background:transparent;z-index:1' }) as any;
+      tv.text = text;
+      const hl = el('ui-find-highlights') as any;
+      const bar = el('ui-find-bar') as any;
+      box.append(hl, tv, bar);
+      win.append(box);
+      const interaction = new UIFindInteraction({ makeSession: () => new UIFindSession(new UIPlainTextSearching(text)) });
+      interaction.presentFindNavigator(!!p.replace);
+      interaction.session!.performSearch((p.search ?? 'fox') as string);
+      hl.textView = tv; hl.session = interaction.session;
+      bar.interaction = interaction; bar.showsReplace = !!p.replace;
+      await settle(100);
+      bar.focusSearchField();
+      node = box; fullScreen = true; break;
+    }
+    case 'inputAccessory': {
+      const box = el('div', { style: 'position:absolute;inset:0;background:var(--ui-color-system-background)' });
+      const tv = el('ui-text-view', { editable: 'false', font: 'body', style: 'position:absolute;left:0;top:0;width:100%;height:100%' }) as any;
+      tv.text = 'Formatting bar over a text view.';
+      const bar = el('ui-input-accessory-bar', {}, [
+        barItem({ image: 'bold' }), barItem({ image: 'italic' }), barItem({ image: 'underline' }),
+        barItem({ systemItem: 'flexibleSpace' }), barItem({ title: 'Done', style: 'done' }),
+      ]);
+      box.append(tv, bar);
+      win.append(box);
+      node = box; fullScreen = true; break;
+    }
+    case 'pickerView': {
+      const pv = el('ui-picker-view') as any;
+      const comps = p.components as string[][];
+      pv.dataSource = { numberOfComponents: () => comps.length, numberOfRowsInComponent: (c: number) => comps[c].length };
+      pv.delegate = { titleForRow: (r: number, c: number) => comps[c][r] };
+      (p.selected as number[] | undefined ?? []).forEach((r, c) => pv.selectRow(r, c, false));
+      node = leaf(pv, W ?? 320, screenW);
+      node.style.height = `${H ?? 216}px`; break;
+    }
+    case 'colorWell': {
+      const named: Record<string, string> = { red: 'systemRed', green: 'systemGreen', blue: 'systemBlue' };
+      const cw = el('ui-color-well', { title: p.title }) as any;
+      if (p.color) cw.selectedColor = `var(--ui-color-${named[p.color].replace(/^system/, 'system-').toLowerCase()})`;
+      node = leaf(cw, undefined, screenW); break;
+    }
+    case 'refreshControl': {
+      const sc = el('div', { style: 'overflow:hidden;background:var(--ui-color-system-background);display:flex;flex-direction:column' });
+      const rc = el('ui-refresh-control') as any;
+      sc.append(rc);
+      node = leaf(sc, W ?? 320, screenW);
+      node.style.height = `${H ?? 200}px`;
+      win.append(node);
+      await settle(50);
+      // Pulled 40 pt, released short of the threshold: the spinner's spokes are part-revealed, nothing animating.
+      rc.model.pull = p.pull ?? 40; rc.model.onChange?.(); break;
+    }
+    case 'pageViewController': {
+      const pvc = el('ui-page-view-controller') as any;
+      const n = p.pages as number;
+      const pages = Array.from({ length: n }, (_, i) => el('ui-view', { 'background-color': 'systemBackground' }, [el('ui-label', { text: `Page ${i + 1}`, style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)' })]));
+      pvc.dataSource = {
+        viewControllerBefore: (vc: HTMLElement) => pages[pages.indexOf(vc) - 1] ?? null,
+        viewControllerAfter: (vc: HTMLElement) => pages[pages.indexOf(vc) + 1] ?? null,
+        presentationCount: () => n, presentationIndex: () => p.current,
+      };
+      await pvc.setViewControllers([pages[p.current]]);
+      node = leaf(pvc, W ?? 320, screenW);
+      node.style.height = `${H ?? 200}px`; break;
+    }
+    case 'calendarView': {
+      const cv = el('ui-calendar-view') as any;
+      const { UICalendarSelectionSingleDate, UICalendarSelectionMultiDate } = await import('../../src/foundation/calendar-selection.js');
+      // UIKit's en_US week starts on Sunday.
+      Object.defineProperty(Calendar.current, 'firstWeekday', { get: () => 1, configurable: true });
+      cv.visibleDateComponents = { year: 2024, month: 3 };
+      if (p.selection === 'multi') {
+        const sel = new UICalendarSelectionMultiDate(null);
+        for (const d of p.selected as number[]) sel.tap({ year: 2024, month: 3, day: d });
+        cv.selectionBehavior = sel;
+      } else {
+        const sel = new UICalendarSelectionSingleDate(null);
+        sel.setSelected({ year: 2024, month: 3, day: p.selected });
+        cv.selectionBehavior = sel;
+      }
+      const dec = (p.decorated ?? []) as number[];
+      cv.decorationFor = (d: any) => (d.month === 3 && dec.includes(d.day) ? { kind: 'default', size: 'large' } : null);
+      node = leaf(cv, W ?? 320, screenW);
+      node.style.height = `${H ?? 448.67}px`; break;
+    }
+    case 'blurGrid': {
+      // The probe's blurGrid: 20 UIBlurEffect styles (3 columns x 7 rows) over 12 pt colour stripes.
+      const styles = ['extraLight', 'light', 'dark', 'regular', 'prominent',
+        'systemUltraThinMaterial', 'systemThinMaterial', 'systemMaterial', 'systemThickMaterial', 'systemChromeMaterial',
+        'systemUltraThinMaterialLight', 'systemThinMaterialLight', 'systemMaterialLight', 'systemThickMaterialLight', 'systemChromeMaterialLight',
+        'systemUltraThinMaterialDark', 'systemThinMaterialDark', 'systemMaterialDark', 'systemThickMaterialDark', 'systemChromeMaterialDark'];
+      const stripes = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', '#000', '#fff', '#ff8000', '#808080'];
+      const box = el('div');
+      box.style.cssText = 'position:absolute;width:360px;height:420px;background:#fff;overflow:hidden';
+      for (let i = 0; i < 30; i++) {
+        const s = el('div'); s.style.cssText = `position:absolute;left:${i * 12}px;top:0;width:12px;height:420px;background:${stripes[i % stripes.length]}`; box.append(s);
+      }
+      styles.forEach((st, i) => {
+        const ev = el('div');
+        const m = new UIBlurEffect(st as UIBlurEffectStyle).css(style === 'dark');
+        ev.style.cssText = `position:absolute;left:${(i % 3) * 120 + 4}px;top:${Math.floor(i / 3) * 60 + 4}px;width:112px;height:52px;-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}`;
+        box.append(ev);
+      });
+      node = leaf(box, 360, screenW); break;
+    }
+    case 'editMenu': {
+      const box = el('div');
+      box.style.cssText = 'position:absolute;left:40px;top:140px;width:340px;height:240px;background:var(--ui-color-system-background)';
+      win.append(box);
+      const { UIEditMenuInteraction, UIEditMenuConfiguration } = await import('../../src/foundation/edit-menu-interaction.js');
+      const titles = (p.titles ?? ['Cut', 'Copy', 'Paste', 'Select All']) as string[];
+      const interaction = new UIEditMenuInteraction({ menuFor: () => makeMenu({ children: titles.map((title) => action({ title })) }) });
+      interaction.didMove(box);
+      await settle(50);
+      const c = UIEditMenuConfiguration.configuration(null, { x: 170, y: 140 });
+      c.preferredPresentation = 'bar';
+      interaction.presentEditMenu(c);
+      node = box; fullScreen = true; break;
     }
     default:
       throw new Error(`unsupported kind ${f.kind}`);
@@ -211,6 +493,9 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
 
 /** Text runs, symbols and boxes in the probe's coordinate space (fixture root or window). */
 export function collectGeometry(full: boolean) {
+  // UIGraphicsImageRenderer sizes the snapshot ceil(points * scale) pixels; Playwright's clip would round instead.
+  const dpr = window.devicePixelRatio || 1;
+  const pxCeil = (pt: number) => Math.ceil(pt * dpr - 1e-3) / dpr;
   const win = document.querySelector('ui-window')!;
   const fixture = document.getElementById('fixture')!;
   const rootEl = full ? win : fixture;
@@ -250,7 +535,7 @@ export function collectGeometry(full: boolean) {
   const wr = win.getBoundingClientRect();
   return {
     root: rel(base), frame: [fr.left - wr.left, fr.top - wr.top, fr.width, fr.height], texts, images,
-    clip: full ? { x: wr.left, y: wr.top, width: wr.width, height: wr.height } : { x: fr.left - 16, y: fr.top - 16, width: fr.width + 32, height: fr.height + 32 },
+    clip: full ? { x: wr.left, y: wr.top, width: wr.width, height: wr.height } : { x: fr.left - 16, y: fr.top - 16, width: pxCeil(fr.width + 32), height: pxCeil(fr.height + 32) },
     viewport: { width: wr.width, height: wr.height },
   };
 }

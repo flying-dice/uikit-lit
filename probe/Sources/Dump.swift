@@ -3,7 +3,7 @@ import UIKit
 /// Serialises UIKit objects into JSON-compatible dictionaries.
 @MainActor
 enum Dump {
-    static func r(_ v: CGFloat) -> Double { (Double(v) * 1000).rounded() / 1000 }
+    static func r(_ v: CGFloat) -> Double { v.isFinite ? (Double(v) * 1000).rounded() / 1000 : 0 }
 
     static func rect(_ f: CGRect) -> [Double] { [r(f.origin.x), r(f.origin.y), r(f.size.width), r(f.size.height)] }
 

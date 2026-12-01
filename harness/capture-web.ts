@@ -13,7 +13,8 @@ import { createServer } from 'vite';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 import { chromium, webkit, type Browser } from 'playwright-core';
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { blurShot } from '../examples/projects/parity/web/blur-shot.ts';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -69,7 +70,24 @@ for (const idiom of ['pad', 'phone'] as const) {
         info.clipPad = pad;
         info.clip = { x: c.x + pad[0], y: c.y + pad[1], width: c.width - pad[0] - pad[2], height: c.height - pad[1] - pad[3] };
         if (style === 'light') geometry[f.id] = info;
-        await page.screenshot({ path: join(dir, 'snapshots', `${f.id}-${style}.png`), clip: info.clip, omitBackground: false });
+        // Playwright rounds a clip to whole CSS points; the probe's renderer is ceil(points x scale) pixels. Shoot the
+        // enclosing whole-point rect and cut it to the exact device-pixel rect.
+        const k = info.clip, sc = d.scale;
+        const x0 = Math.floor(k.x + 1e-6), y0 = Math.floor(k.y + 1e-6), x1 = Math.ceil(k.x + k.width - 1e-6), y1 = Math.ceil(k.y + k.height - 1e-6);
+        const rect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        let buf: Buffer;
+        if (process.env.BLUR) {
+          // BLUR=1: a blur-faithful shot (page.screenshot() drops backdrop-filter layers in WebKit); see parity/web/blur-shot.ts.
+          const tmp = join(dir, 'snapshots', `.blur-${f.id}.png`);
+          await blurShot(page, sc, rect, tmp);
+          buf = readFileSync(tmp); rmSync(tmp);
+        } else buf = await page.screenshot({ clip: rect, omitBackground: false });
+        const shot = PNG.sync.read(buf);
+        const cl = Math.round((k.x - x0) * sc), ct = Math.round((k.y - y0) * sc);
+        const cw = Math.min(Math.round(k.width * sc), shot.width - cl), ch = Math.min(Math.round(k.height * sc), shot.height - ct);
+        const out = new PNG({ width: cw, height: ch });
+        PNG.bitblt(shot, out, cl, ct, cw, ch, 0, 0);
+        writeFileSync(join(dir, 'snapshots', `${f.id}-${style}.png`), PNG.sync.write(out));
       } catch (e) {
         console.error(`[${idiom}] ${f.id} ${style}:`, (e as Error).message);
         geometry[f.id] = { error: (e as Error).message };

@@ -3,8 +3,8 @@
 Material for plan.md §4's write-up. The same app was written twice: the Swift reference in
 `examples/projects/uikit` and the web mirror in `examples/projects/web`, file for file, milestone by milestone
 (M0–M6). The web build used only the kit's UIKit-shaped APIs, with no app CSS (`check-no-app-css.mjs`, allowlist: 0).
-Where the kit lacked an API, the API went into the kit first, one gap per commit with a row in
-`examples/DOGFOODING.md`.
+Where the kit lacked an API, the API went into the kit first, one gap per commit, each logged on its UIKit API's card in
+`boards/uikit-parity/`.
 
 ## Lines of code
 
@@ -144,7 +144,21 @@ From each milestone's report:
   members that clash with HTMLElement members need renaming.
 - **Some UIKit layout facts need probes.** Guessing from screenshots got close but not exact (subtitle row heights,
   header paddings); the probe fixtures settle them.
-- **Open layout gaps** are listed in DOGFOODING.md:
+- **Open layout gaps** (each on its card in `boards/uikit-parity/`):
   - iPad large title under the floating tab bar;
   - compact sheet bar height;
   - context menus on iPad.
+
+## API shape notes
+
+- View controllers are classes with constructor-injected dependencies (`new GeneralViewController(system)`), as in
+  UIKit. Each subclass also needs a custom-element name: `define('settings-general-view-controller', …)`.
+- Content is a lit template rendered into the controller's light DOM. Re-rendering after a state change plays the role
+  of applying a new diffable snapshot.
+- Delegates are plain objects: `collectionView.delegate = { didSelectItemAt: (cv, indexPath) => … }`. Method names
+  follow the Swift selector after the collection-view argument. Swift argument labels become option objects:
+  `snapshot.insertItems(ids, { beforeItem })`.
+- Value-type configurations (`UIListContentConfiguration`) are copied on assignment, so the Swift pattern of mutating
+  then reassigning carries over unchanged.
+- Events replace delegates for controls: `@didSelectItem` on a cell where UIKit has `collectionView(_:didSelectItemAt:)`, and
+  `@valueChanged` on controls where UIKit uses target–action.

@@ -521,6 +521,228 @@
       }
     },
     {
+      "id": "nav-title-menu",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Document",
+        "titleMenu": [
+          {
+            "title": "Duplicate",
+            "image": "plus.square.on.square"
+          },
+          {
+            "title": "Move",
+            "image": "folder"
+          }
+        ],
+        "rightItems": [
+          {
+            "systemItem": "add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-title-rename",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Document",
+        "titleMenu": [],
+        "rename": true,
+        "rightItems": [
+          {
+            "systemItem": "add"
+          }
+        ],
+        "beginRename": true
+      }
+    },
+    {
+      "id": "nav-title-menu-open",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Document",
+        "openTitleMenu": true,
+        "titleMenu": [
+          {
+            "title": "Duplicate",
+            "image": "plus.square.on.square"
+          },
+          {
+            "title": "Move",
+            "image": "folder"
+          }
+        ],
+        "rename": true,
+        "rightItems": [
+          {
+            "systemItem": "add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-editor",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "idioms": [
+        "pad"
+      ],
+      "props": {
+        "title": "Document",
+        "itemStyle": "editor",
+        "titleMenu": [],
+        "rename": true,
+        "centerGroups": [
+          {
+            "kind": "fixed",
+            "items": [
+              {
+                "image": "bold"
+              },
+              {
+                "image": "italic"
+              },
+              {
+                "image": "underline"
+              }
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              {
+                "image": "paperclip"
+              }
+            ]
+          }
+        ],
+        "rightItems": [
+          {
+            "systemItem": "done"
+          }
+        ],
+        "leftItems": [
+          {
+            "systemItem": "cancel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-groups",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Groups",
+        "trailingGroups": [
+          {
+            "kind": "fixed",
+            "items": [
+              {
+                "image": "bold"
+              },
+              {
+                "image": "italic"
+              }
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              {
+                "systemItem": "add"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-groups-space",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "Groups",
+        "trailingGroups": [
+          {
+            "kind": "fixed",
+            "items": [
+              {
+                "image": "bold"
+              },
+              {
+                "systemItem": "fixedSpace",
+                "width": 24
+              },
+              {
+                "image": "italic"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav-bar-groups-overflow",
+      "kind": "navigationBar",
+      "width": "screen",
+      "height": 160,
+      "props": {
+        "title": "A Rather Long Title Here",
+        "trailingGroups": [
+          {
+            "kind": "optional",
+            "id": "fmt",
+            "representative": {
+              "image": "plus"
+            },
+            "items": [
+              {
+                "image": "bold"
+              },
+              {
+                "image": "italic"
+              },
+              {
+                "image": "underline"
+              },
+              {
+                "image": "pencil"
+              }
+            ]
+          },
+          {
+            "kind": "movable",
+            "id": "mv",
+            "representative": {
+              "image": "ellipsis.circle"
+            },
+            "items": [
+              {
+                "image": "camera"
+              },
+              {
+                "image": "paperclip"
+              },
+              {
+                "image": "folder"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "toolbar",
       "kind": "toolbar",
       "width": "screen",
@@ -1381,6 +1603,579 @@
           }
         ]
       }
+    },
+    {
+      "id": "table-plain",
+      "kind": "table",
+      "width": 390,
+      "height": 420,
+      "props": {
+        "style": "plain",
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text that explains the section.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "subtitle",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              },
+              {
+                "style": "value1",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessory": "disclosureIndicator"
+              }
+            ]
+          },
+          {
+            "header": "Second",
+            "footer": "Another footer.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "default",
+                "text": "Title",
+                "accessory": "checkmark"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-grouped",
+      "kind": "table",
+      "width": 390,
+      "height": 420,
+      "props": {
+        "style": "grouped",
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text that explains the section.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "subtitle",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              },
+              {
+                "style": "value1",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessory": "disclosureIndicator"
+              }
+            ]
+          },
+          {
+            "header": "Second",
+            "footer": "Another footer.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "default",
+                "text": "Title",
+                "accessory": "checkmark"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-inset-grouped",
+      "kind": "table",
+      "width": 390,
+      "height": 420,
+      "props": {
+        "style": "insetGrouped",
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text that explains the section.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "subtitle",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              },
+              {
+                "style": "value1",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessory": "disclosureIndicator"
+              }
+            ]
+          },
+          {
+            "header": "Second",
+            "footer": "Another footer.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "default",
+                "text": "Title",
+                "accessory": "checkmark"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-cell-styles",
+      "kind": "table",
+      "width": 390,
+      "height": 300,
+      "props": {
+        "style": "insetGrouped",
+        "sections": [
+          {
+            "cells": [
+              {
+                "style": "default",
+                "text": "Default"
+              },
+              {
+                "style": "subtitle",
+                "text": "Subtitle",
+                "secondaryText": "Secondary text"
+              },
+              {
+                "style": "value1",
+                "text": "Value1",
+                "secondaryText": "Detail"
+              },
+              {
+                "style": "value2",
+                "text": "Value2",
+                "secondaryText": "Detail"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-accessories",
+      "kind": "table",
+      "width": 390,
+      "height": 300,
+      "props": {
+        "style": "insetGrouped",
+        "sections": [
+          {
+            "cells": [
+              {
+                "style": "default",
+                "text": "Disclosure",
+                "accessory": "disclosureIndicator"
+              },
+              {
+                "style": "default",
+                "text": "Detail disclosure",
+                "accessory": "detailDisclosureButton"
+              },
+              {
+                "style": "default",
+                "text": "Checkmark",
+                "accessory": "checkmark"
+              },
+              {
+                "style": "default",
+                "text": "Detail button",
+                "accessory": "detailButton"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "picker-view",
+      "kind": "pickerView",
+      "idioms": [
+        "phone"
+      ],
+      "width": 320,
+      "height": 216,
+      "props": {
+        "components": [
+          [
+            "Apple",
+            "Banana",
+            "Cherry",
+            "Date",
+            "Elderberry",
+            "Fig",
+            "Grape"
+          ]
+        ],
+        "selected": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "picker-view-two",
+      "kind": "pickerView",
+      "idioms": [
+        "phone"
+      ],
+      "width": 320,
+      "height": 216,
+      "props": {
+        "components": [
+          [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul"
+          ],
+          [
+            "2022",
+            "2023",
+            "2024",
+            "2025",
+            "2026"
+          ]
+        ],
+        "selected": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "color-well",
+      "kind": "colorWell",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "color-well-title",
+      "kind": "colorWell",
+      "idioms": [
+        "phone"
+      ],
+      "props": {
+        "title": "Fill",
+        "color": "red"
+      }
+    },
+    {
+      "id": "page-view-controller",
+      "kind": "pageViewController",
+      "idioms": [
+        "phone"
+      ],
+      "width": 320,
+      "height": 200,
+      "props": {
+        "pages": 4,
+        "current": 2
+      }
+    },
+    {
+      "id": "calendar-view-single",
+      "kind": "calendarView",
+      "idioms": [
+        "phone"
+      ],
+      "width": 320,
+      "height": 448.68,
+      "props": {
+        "selection": "single",
+        "selected": 14
+      }
+    },
+    {
+      "id": "calendar-view-multi",
+      "kind": "calendarView",
+      "idioms": [
+        "phone"
+      ],
+      "width": 320,
+      "height": 448.68,
+      "props": {
+        "selection": "multi",
+        "selected": [
+          5,
+          12,
+          20
+        ],
+        "decorated": [
+          12,
+          27
+        ]
+      }
+    },
+    {
+      "id": "blur-grid",
+      "kind": "blurGrid",
+      "width": 360,
+      "height": 420,
+      "props": {}
+    },
+    {
+      "id": "edit-menu-bar",
+      "kind": "editMenu",
+      "width": 340,
+      "height": 240,
+      "props": {
+        "titles": [
+          "Cut",
+          "Copy",
+          "Paste",
+          "Select All"
+        ]
+      }
+    },
+    {
+      "id": "edit-menu-bar-paged",
+      "kind": "editMenu",
+      "width": 340,
+      "height": 240,
+      "props": {
+        "titles": [
+          "Cut",
+          "Copy",
+          "Paste",
+          "Select All",
+          "Look Up",
+          "Translate",
+          "Share…"
+        ]
+      }
+    },
+    {
+      "id": "table-vc-plain",
+      "kind": "tableViewController",
+      "idioms": [
+        "phone"
+      ],
+      "width": "screen",
+      "height": 520,
+      "props": {
+        "style": "plain",
+        "title": "Table",
+        "largeTitle": true,
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "subtitle",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              },
+              {
+                "style": "value1",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessory": "disclosureIndicator"
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title",
+                "accessory": "checkmark"
+              },
+              {
+                "style": "default",
+                "text": "Another"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-vc-inset-grouped",
+      "kind": "tableViewController",
+      "idioms": [
+        "phone"
+      ],
+      "width": "screen",
+      "height": 520,
+      "props": {
+        "style": "insetGrouped",
+        "title": "Table",
+        "largeTitle": true,
+        "sections": [
+          {
+            "header": "Header",
+            "footer": "Footer text.",
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title"
+              },
+              {
+                "style": "subtitle",
+                "text": "Title",
+                "secondaryText": "Subtitle"
+              },
+              {
+                "style": "value1",
+                "text": "Title",
+                "secondaryText": "Value",
+                "accessory": "disclosureIndicator"
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "style": "default",
+                "text": "Title",
+                "accessory": "checkmark"
+              },
+              {
+                "style": "default",
+                "text": "Another"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "collection-vc-list",
+      "kind": "collectionViewController",
+      "idioms": [
+        "phone"
+      ],
+      "width": "screen",
+      "height": 520,
+      "props": {
+        "appearance": "insetGrouped",
+        "title": "Collection",
+        "largeTitle": true,
+        "items": [
+          "First",
+          "Second",
+          "Third",
+          "Fourth"
+        ]
+      }
+    },
+    {
+      "id": "color-picker-vc",
+      "kind": "colorPickerController",
+      "idioms": [
+        "phone"
+      ],
+      "width": "screen",
+      "height": 600,
+      "props": {}
+    },
+    {
+      "id": "font-picker-vc",
+      "kind": "fontPickerController",
+      "idioms": [
+        "phone"
+      ],
+      "width": "screen",
+      "height": 600,
+      "props": {}
+    },
+    {
+      "id": "find-navigator",
+      "kind": "findNavigator",
+      "idioms": [
+        "phone"
+      ],
+      "props": {
+        "search": "fox"
+      }
+    },
+    {
+      "id": "find-navigator-replace",
+      "kind": "findNavigator",
+      "idioms": [
+        "phone"
+      ],
+      "props": {
+        "search": "fox",
+        "replace": true
+      }
+    },
+    {
+      "id": "input-accessory-bar",
+      "kind": "inputAccessory",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "scroll-indicator-screen",
+      "kind": "scrollIndicatorScreen",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "activity-sheet",
+      "kind": "activitySheet",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "document-picker",
+      "kind": "documentPicker",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
+    },
+    {
+      "id": "print-sheet",
+      "kind": "printSheet",
+      "idioms": [
+        "phone"
+      ],
+      "props": {}
     }
   ],
   "colorVariants": [

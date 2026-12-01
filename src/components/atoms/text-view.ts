@@ -91,6 +91,8 @@ export class UITextView extends UIView {
     isScrollEnabled: { type: Boolean, attribute: 'scroll-enabled', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     textContainerInset: { attribute: false },
     autocapitalizationType: { attribute: 'autocapitalization-type' },
+    autocorrectionType: { attribute: 'autocorrection-type' },
+    spellCheckingType: { attribute: 'spell-checking-type' },
   };
   text = '';
   attributedText: NSAttributedString | null = null;
@@ -265,6 +267,10 @@ export class UITextView extends UIView {
   /** UITextView.textContainer: `textView.textContainer.lineFragmentPadding = 0` lines text up with labels. */
   readonly textContainer = new NSTextContainer(this);
   autocapitalizationType: 'none' | 'words' | 'sentences' | 'allCharacters' = 'sentences';
+  /** UITextInputTraits.autocorrectionType (code, identifiers: .no) */
+  autocorrectionType: 'default' | 'no' | 'yes' = 'default';
+  /** UITextInputTraits.spellCheckingType */
+  spellCheckingType: 'default' | 'no' | 'yes' = 'default';
   delegate: UITextViewDelegate | null = null;
   #tapStartsEditing = false;
 
@@ -444,6 +450,7 @@ export class UITextView extends UIView {
     const lift = leading && !this.attributedText ? `;position:relative;top:${Math.round(-leading / 2 * 1000) / 1000}px` : '';
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}${lift}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
+        autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
         @pointerdown=${(e: Event) => { this.#tapStartsEditing = (this.renderRoot as ShadowRoot).activeElement !== e.currentTarget; }}

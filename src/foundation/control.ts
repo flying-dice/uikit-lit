@@ -153,7 +153,8 @@ export class UIControl extends UIView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     if (changed.has('isEnabled') || changed.has('disabled')) {
-      this.toggleAttribute('aria-disabled', !this.effectivelyEnabled);
+      // aria-disabled takes "true" (an empty value means false to assistive technology).
+      if (this.effectivelyEnabled) this.removeAttribute('aria-disabled'); else this.setAttribute('aria-disabled', 'true');
       if (!this.hasAttribute('tabindex') || changed.has('disabled') || changed.has('isEnabled')) this.tabIndex = this.effectivelyEnabled ? 0 : -1;
     }
   }

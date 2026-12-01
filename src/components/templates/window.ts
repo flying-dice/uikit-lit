@@ -5,7 +5,10 @@
  *   device="iPad Pro 13-inch (M4)" | "iPhone 16 Pro" | … (see tokens/metrics.ts `devices`)
  *   orientation="portrait|landscape"
  *   user-interface-style and layout-direction override the system values.
- * Without `device` it fills its container and uses user-interface-idiom + its own size.
+ * Without `device` it fills its container and uses user-interface-idiom + its own size. A window without `device` that is
+ * a child of <body> is the page's own window, as an app's UIWindow fills its screen: it takes the whole viewport, its
+ * safe areas are the page's (`env(safe-area-inset-*)`), and the system draws the status bar, home indicator and keyboard,
+ * not the kit (no keyboard height is reserved). That is how an app that is a web page (not a device frame in the simulator) shows its root view controller.
  *
  * Exposes safe-area insets as --ui-safe-area-{top,bottom,left,right}, renders the status
  * bar and home indicator, and is the containing block for presentations.
@@ -199,7 +202,14 @@ export class UIWindow extends UIView {
     return { h: landscape && width >= 896 ? 'regular' : 'compact', v: landscape ? 'compact' : 'regular' };
   }
 
+  /** The page's own window: no device, a child of <body> (see the header). */
+  get isScreenWindow(): boolean {
+    return !this.device && typeof document !== 'undefined' && this.parentElement === document.body;
+  }
+
   get safeAreaInsets(): { top: number; bottom: number; left: number; right: number } {
+    // The page's own window: the browser's safe areas apply through env() in CSS, and there are none to lay out here.
+    if (this.isScreenWindow) return { top: 0, bottom: 0, left: 0, right: 0 };
     const { width, height } = this.screenSize;
     const landscape = width > height;
     if (this.device) {
@@ -241,6 +251,7 @@ export class UIWindow extends UIView {
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     UIWindow.keyWindow ??= this;
+    this.toggleAttribute('screen', this.isScreenWindow);
     // The status bar clock follows the device time.
     this.#clockTimer = setInterval(() => this.requestUpdate(), 15_000);
   }
@@ -269,7 +280,8 @@ export class UIWindow extends UIView {
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
     // Tapping a button never resigns the first responder in UIKit: browser focus moving to a non-text control keeps the keyboard.
     if (!typing && inside && this.keyboardHeight && el instanceof HTMLElement && el.tagName !== 'BODY' && !(el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) return;
-    const h = keyboardReservedHeight(typing, this.orientation, this.idiom);
+    // The page's own window reserves nothing: the browser's keyboard (if any) resizes the page itself.
+    const h = this.isScreenWindow ? 0 : keyboardReservedHeight(typing, this.orientation, this.idiom);
     if (h === this.keyboardHeight) return;
     const was = this.keyboardHeight;
     this.keyboardHeight = h;
@@ -306,6 +318,8 @@ export class UIWindow extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; overflow: hidden; contain: layout; background: var(--ui-color-system-background); }
+    /* The page's own window fills the viewport, as a UIWindow fills its screen. */
+    :host([screen]) { position: fixed; inset: 0; }
     :host([bezel]) { box-shadow: 0 0 0 10px #1a1a1c, 0 0 0 11px #3a3a3c, 0 20px 60px rgba(0,0,0,0.35); }
     .content { position: absolute; inset: 0; }
     /* System UI: the status bar and home indicator stay sharp above presentations, their dimming and context-menu blur. */
@@ -334,10 +348,10 @@ export class UIWindow extends UIView {
     // The display's rounded corners belong to the device frame; a window drawn without system chrome (the harness, like
     // UIKit's drawHierarchy snapshots) is square.
     this.style.borderRadius = this.device && this.drawsSystemChrome ? `${devices[this.device].cornerRadius}px` : '';
-    this.style.setProperty('--ui-safe-area-top', `${s.top}px`);
-    this.style.setProperty('--ui-safe-area-bottom', `${s.bottom}px`);
-    this.style.setProperty('--ui-safe-area-left', `${s.left}px`);
-    this.style.setProperty('--ui-safe-area-right', `${s.right}px`);
+    const screen = this.isScreenWindow;
+    for (const edge of ['top', 'bottom', 'left', 'right'] as const) {
+      this.style.setProperty(`--ui-safe-area-${edge}`, screen ? `env(safe-area-inset-${edge}, 0px)` : `${s[edge]}px`);
+    }
     this.setAttribute('idiom', this.idiom);
     const dark = this.traitCollection.isDark;
     const sbColor = this.statusBarStyle === 'lightContent' || this.recededByPresentation ? '#fff' : this.statusBarStyle === 'darkContent' ? '#000' : (dark ? '#fff' : '#000');

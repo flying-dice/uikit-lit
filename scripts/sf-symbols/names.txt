@@ -51,3 +51,4 @@ exclamationmark.triangle
 exclamationmark.triangle.fill
 doc.richtext
 chevron.left.forwardslash.chevron.right
+terminal

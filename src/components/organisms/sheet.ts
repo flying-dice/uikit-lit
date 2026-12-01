@@ -236,8 +236,11 @@ export class UISheet extends UIPresentedView {
             @touchstart=${(e: TouchEvent) => { this.touchStartY = e.touches[0]?.clientY ?? null; }}><slot></slot></div></div>`;
     }
     const idiom = this.traitCollection.metricIdiom;
-    const height = this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000));
-    const bottom = metric('sheetBottomInset', idiom) + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
+    const inset = metric('sheetBottomInset', idiom);
+    // A window shorter than the form sheet (a resizable window on a desktop or in Stage Manager) keeps the sheet inside
+    // it, the same inset from its top as from its bottom (EST: not probed).
+    const height = Math.min(this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000)), Math.max(0, (host.height || 1000) - 2 * inset));
+    const bottom = inset + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
     const formFrame = `width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}`;
     return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${this.dimmingAlpha(idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
       <div class="halo" style="${formFrame};border-radius:${this.preferredCornerRadius ?? 10}px"></div>

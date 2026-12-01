@@ -131,7 +131,10 @@ export class UICollectionViewListCell extends UIView {
     :host { display: block; position: relative; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
     .slide { position: relative; isolation: isolate; z-index: 1; }
     /* Constraint-laid-out content (contentView subviews): the row box spans the cell's solved height. */
-    :host([auto-layout]) .slide { height: 100%; }
+    /* Auto Layout content grows the host through min-height, which a percentage height can't follow: the slide (and the
+       separator at its foot) stretches as a flex item instead. */
+    :host([auto-layout]) { display: flex; flex-direction: column; }
+    :host([auto-layout]) .slide { flex: 1 0 auto; }
     :host([auto-layout]) .row { height: 100%; box-sizing: border-box; }
     .bg { position: absolute; inset: 0; z-index: -1; transition: background-color 0.3s; }
     :host([swiping]) { overflow: hidden; }

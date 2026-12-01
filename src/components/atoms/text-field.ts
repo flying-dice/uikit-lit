@@ -208,7 +208,7 @@ export class UITextField extends UIControl {
         @keyup=${this.placeCaret} @pointerup=${this.placeCaret} @select=${this.placeCaret} @scroll=${this.placeCaret}
         @pointerdown=${() => { this.#tapStartsEditing = !this.isEditing; }}
         @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLInputElement); this.#tapStartsEditing = false; this.placeCaret(); }}
-        spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
+        spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'} aria-label=${this.accessibilityLabel ?? nothing}
         @focus=${() => { this.isEditing = true; this.updateComplete.then(this.placeCaret); if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
         @blur=${() => { this.isEditing = false; this.sendActions('editingDidEnd', { text: this.text }); this.delegate?.textFieldDidEndEditing?.(this); }}
         @keydown=${(e: KeyboardEvent) => {

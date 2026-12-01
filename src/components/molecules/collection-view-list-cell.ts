@@ -203,43 +203,51 @@ export class UICollectionViewListCell extends UIView {
     // Accessories with their own action (an outline chevron, a detail button) don't select the row.
     if (path.some((el) => el instanceof HTMLElement && el.hasAttribute?.('data-action'))) return;
     if (path.some((el) => el instanceof HTMLElement && (el.tagName === 'UI-SWITCH' || el.tagName === 'UI-BUTTON' || el.tagName === 'INPUT'))) return;
+    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean; shouldHighlightCell?(c: HTMLElement): boolean }) | null;
     const selectable = this.isSelectable && !this.swipeOffset;
-    if (selectable) {
+    // collectionView(_:shouldHighlightItemAt:): a row that does nothing on tap gives no feedback when touched.
+    let pressed = selectable && list?.shouldHighlightCell?.(this) !== false;
+    const highlight = () => {
+      if (!pressed) return;
       this.isHighlighted = true;
       this.dispatchEvent(new CustomEvent('didHighlightItem', { bubbles: true, composed: true }));
-    }
+    };
+    // UIScrollView.delaysContentTouches: a finger highlights the row only once it has rested 150 ms without moving, so
+    // a touch that starts a scroll never flashes the row it began on. A mouse or pen highlights at once.
+    const delay = pressed && e.pointerType === 'touch' ? setTimeout(highlight, 150) : 0;
+    if (!delay) highlight();
+    const unhighlight = () => { pressed = false; clearTimeout(delay); this.isHighlighted = false; };
     const startX = e.clientX, startY = e.clientY, startOffset = this.swipeOffset;
     let swiping = false;
     let longPressed = false;
-    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean }) | null;
     const draggable = !!list?.canBeginDrag?.(this);
     const mouse = e.pointerType === 'mouse';
     let lifted = false;
     // Long press: lifts a draggable cell (move to drag, release for the menu), otherwise opens the context menu.
     const press = setTimeout(() => {
       if (swiping || startOffset) return;
-      if (draggable && !mouse) { lifted = true; this.isHighlighted = false; return; }
-      if (this.requestContextMenu({ x: startX, y: startY })) { longPressed = true; this.isHighlighted = false; cleanup(); }
+      if (draggable && !mouse) { lifted = true; unhighlight(); return; }
+      if (this.requestContextMenu({ x: startX, y: startY })) { longPressed = true; unhighlight(); cleanup(); }
     }, 500);
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(press);
       if (draggable && (mouse || lifted) && !swiping && Math.hypot(dx, dy) > 6) {
         cleanup();
-        this.isHighlighted = false;
+        unhighlight();
         if (list?.beginDrag?.(this, e)) { longPressed = true; return; }
       }
       if (!swiping && !(mouse && draggable) && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && this.beginSwipe(startOffset + dx)) {
         swiping = true;
-        this.isHighlighted = false;
+        unhighlight();
       }
       if (swiping) { this.swipeOffset = this.clampSwipe(startOffset + dx); return; }
       if (Math.abs(dy) > 10 || Math.abs(dx) > 10) cancel();
     };
-    const cancel = () => { this.isHighlighted = false; cleanup(); };
+    const cancel = () => { unhighlight(); cleanup(); };
     const up = () => {
-      const was = this.isHighlighted;
-      this.isHighlighted = false;
+      const was = pressed;
+      unhighlight();
       cleanup();
       if (longPressed) return;
       if (lifted) { this.requestContextMenu({ x: startX, y: startY }); return; }
@@ -247,7 +255,7 @@ export class UICollectionViewListCell extends UIView {
       else if (startOffset) this.closeSwipe();
       else if (was) this.activate();
     };
-    const cleanup = () => { clearTimeout(press); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+    const cleanup = () => { clearTimeout(press); clearTimeout(delay); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);

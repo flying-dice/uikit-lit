@@ -177,8 +177,9 @@ export class UICollectionViewCell extends UICollectionReusableView {
 
   private onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
+    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean; shouldHighlightCell?(c: HTMLElement): boolean }) | null;
+    if (list?.shouldHighlightCell?.(this) === false) return;
     this.isHighlighted = true;
-    const list = this.closest('ui-collection-view') as (HTMLElement & { canBeginDrag?(c: HTMLElement): boolean; beginDrag?(c: HTMLElement, e: PointerEvent): boolean }) | null;
     const draggable = !!list?.canBeginDrag?.(this);
     const mouse = e.pointerType === 'mouse';
     let lifted = false;

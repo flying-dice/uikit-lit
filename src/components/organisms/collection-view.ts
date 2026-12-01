@@ -89,6 +89,8 @@ export interface UICollectionViewDelegate {
   didBeginMultipleSelectionInteractionAt?(collectionView: UICollectionView, indexPath: IndexPath): void;
   /** collectionViewDidEndMultipleSelectionInteraction(_:) */
   collectionViewDidEndMultipleSelectionInteraction?(collectionView: UICollectionView): void;
+  /** collectionView(_:shouldHighlightItemAt:): false gives the item no touch-down highlight, and so no selection. */
+  shouldHighlightItemAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
   /** collectionView(_:shouldSelectItemAt:) */
   shouldSelectItemAt?(collectionView: UICollectionView, indexPath: IndexPath): boolean;
   /** collectionView(_:didSelectItemAt:) */
@@ -430,6 +432,14 @@ export class UICollectionView extends UIView {
   deselectItem(at: UICollectionViewListCell | IndexPath, _o: { animated?: boolean } = {}) {
     const cell = at instanceof IndexPath ? (this.cellForItemAt(at) as UICollectionViewListCell | null) : at;
     if (cell) cell.isSelected = false;
+  }
+
+  /** Whether a touch on this cell highlights it: selection allowed and collectionView(_:shouldHighlightItemAt:). */
+  shouldHighlightCell(cell: HTMLElement): boolean {
+    const selects = this.isEditing ? (this.allowsSelectionDuringEditing || this.allowsMultipleSelectionDuringEditing) : this.allowsSelection;
+    if (!selects && !this.delegate?.canPerformPrimaryActionForItemAt && !this.delegate?.performPrimaryActionForItemAt) return false;
+    const indexPath = this.indexPathForCell(cell);
+    return !(indexPath && this.delegate?.shouldHighlightItemAt && !this.delegate.shouldHighlightItemAt(this, indexPath));
   }
 
   private onSelect = (e: Event) => {

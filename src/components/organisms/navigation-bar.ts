@@ -185,7 +185,17 @@ export class UINavigationBar extends UIView {
       });
       this.#barObserver.observe(this);
     }
+    // The title makes room for the items: refit when they arrive or change size (a bar button item renders after the
+    // bar, and a controller can set its items after its title).
+    if (!this.#itemsObserver && typeof ResizeObserver !== 'undefined') {
+      this.#itemsObserver = new ResizeObserver(() => this.fitTitle());
+      for (const side of ['.leading', '.trailing']) {
+        const el = this.renderRoot.querySelector(side);
+        if (el) this.#itemsObserver.observe(el);
+      }
+    }
   }
+  #itemsObserver: ResizeObserver | null = null;
 
   /**
    * As UIKit makes room for the title (a wide titleView, such as the board's segmented control): the title gets the
@@ -298,6 +308,8 @@ export class UINavigationBar extends UIView {
     super.disconnectedCallback();
     this.#barObserver?.disconnect();
     this.#barObserver = null;
+    this.#itemsObserver?.disconnect();
+    this.#itemsObserver = null;
   }
 
   private measureEdges() {

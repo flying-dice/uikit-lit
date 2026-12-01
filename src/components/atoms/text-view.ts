@@ -451,6 +451,7 @@ export class UITextView extends UIView {
     if (this.isEditable) {
       return html`<textarea part="text" style="${base};${padding}${lift}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
+        aria-label=${this.accessibilityLabel ?? nothing}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
         @pointerdown=${(e: Event) => { this.#tapStartsEditing = (this.renderRoot as ShadowRoot).activeElement !== e.currentTarget; }}

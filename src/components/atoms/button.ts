@@ -152,7 +152,7 @@ export class UIButton extends UIControl {
     .content.vertical { flex-direction: column; }
     ui-shape { z-index: -1; }
     .titles { display: flex; flex-direction: column; min-width: 0; }
-    .title, .subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title, .subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .fade { transition: opacity 0.15s linear; }
     :host([highlighted]) .fade.dims { opacity: var(--_hl-alpha, 0.2); transition: none; }
     .legacy-glyph { display: flex; }

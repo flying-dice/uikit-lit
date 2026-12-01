@@ -25,6 +25,12 @@ export class UIVisualEffectView extends UIView {
     .backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
   `];
 
+  /**
+   * UIVisualEffectView.contentView: where subviews go (`effectView.contentView.addSubview(label)`), above the effect.
+   * Here the slotted children already draw above the backdrop, so the content view is the effect view itself.
+   */
+  get contentView(): this { return this; }
+
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
 
   protected override render() {

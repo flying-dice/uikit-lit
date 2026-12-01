@@ -1,0 +1,194 @@
+{
+  "name": "UIKit Parity",
+  "columns": [
+    {
+      "id": "backlog",
+      "name": "Backlog",
+      "color": "#7d828b"
+    },
+    {
+      "id": "in-progress",
+      "name": "In Progress",
+      "color": "#4c8bf5"
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "color": "#d99a30",
+      "prompt": "Agent stage. Open the card's UIKit, Web and Diff images and review them against the component; record the result in the agent-review field (pass / fail, reasons in the journal). When every mechanical check and the agent review pass, move the card to Human Review — the board refuses until they do. Never fill approved-by."
+    },
+    {
+      "id": "human-review",
+      "name": "Human Review",
+      "color": "#9a7bd6",
+      "enter": [
+        {
+          "id": "mechanical-checks",
+          "label": "1 Mechanical: typecheck, tests and the no-app-CSS check green",
+          "script": "npm run typecheck && npm run projects:test && npm run projects:check-css"
+        },
+        {
+          "id": "mechanical-png-light",
+          "label": "1 Mechanical: PNG diff, light similarity ≥ 99.5% (node boards/uikit-parity/score.mjs)",
+          "field": "similarity",
+          "check": ">= 99.5"
+        },
+        {
+          "id": "mechanical-png-dark",
+          "label": "1 Mechanical: PNG diff, dark similarity ≥ 99.5%",
+          "field": "similarity-dark",
+          "check": ">= 99.5"
+        },
+        {
+          "id": "mechanical-story",
+          "label": "1 Mechanical: Storybook story with demo usage (a live example and the code to use it)",
+          "field": "story"
+        },
+        {
+          "id": "agent-review",
+          "label": "2 Agent: images and diff reviewed, no visible defect",
+          "field": "agent-review",
+          "check": "= pass"
+        }
+      ],
+      "prompt": "Human only. This stage is reachable only once every mechanical check and the agent review pass. Look at the UIKit, Web and Diff images yourself. Approve by setting approved-by to your name and moving the card to Done, or send it back to In Progress with a comment saying what is wrong."
+    },
+    {
+      "id": "done",
+      "name": "Done",
+      "color": "#3fb27f",
+      "enter": [
+        {
+          "id": "mechanical-checks",
+          "label": "1 Mechanical: typecheck, tests and the no-app-CSS check green",
+          "script": "npm run typecheck && npm run projects:test && npm run projects:check-css"
+        },
+        {
+          "id": "mechanical-png-light",
+          "label": "1 Mechanical: PNG diff, light similarity ≥ 99.5% (node boards/uikit-parity/score.mjs)",
+          "field": "similarity",
+          "check": ">= 99.5"
+        },
+        {
+          "id": "mechanical-png-dark",
+          "label": "1 Mechanical: PNG diff, dark similarity ≥ 99.5%",
+          "field": "similarity-dark",
+          "check": ">= 99.5"
+        },
+        {
+          "id": "mechanical-story",
+          "label": "1 Mechanical: Storybook story with demo usage (a live example and the code to use it)",
+          "field": "story"
+        },
+        {
+          "id": "agent-review",
+          "label": "2 Agent: images and diff reviewed, no visible defect",
+          "field": "agent-review",
+          "check": "= pass"
+        }
+      ]
+    },
+    {
+      "id": "deferred",
+      "name": "Deferred",
+      "color": "#5a5f66"
+    }
+  ],
+  "labels": {
+    "app-scenes": {
+      "name": "app, scenes, state",
+      "color": "#7d828b"
+    },
+    "containers": {
+      "name": "containers and presentation",
+      "color": "#4c8bf5"
+    },
+    "bars-menus": {
+      "name": "bars and menus",
+      "color": "#9a7bd6"
+    },
+    "collections": {
+      "name": "collection views and cells",
+      "color": "#3fb27f"
+    },
+    "controls-text": {
+      "name": "controls, text and services",
+      "color": "#d99a30"
+    },
+    "beyond-app": {
+      "name": "not used by the Swift app",
+      "color": "#c9a227"
+    },
+    "fitted-constant": {
+      "name": "fitted constant",
+      "color": "#e5534b"
+    }
+  },
+  "fields": [
+    {
+      "id": "kit",
+      "label": "Kit source",
+      "type": "text"
+    },
+    {
+      "id": "targets",
+      "label": "Measured by (probe fixtures; app states)",
+      "type": "text"
+    },
+    {
+      "id": "swift-image",
+      "label": "UIKit image",
+      "type": "text"
+    },
+    {
+      "id": "web-image",
+      "label": "Web image",
+      "type": "text"
+    },
+    {
+      "id": "similarity",
+      "label": "PNG diff: light similarity %",
+      "type": "number"
+    },
+    {
+      "id": "similarity-dark",
+      "label": "PNG diff: dark similarity %",
+      "type": "number"
+    },
+    {
+      "id": "story",
+      "label": "Storybook story (file → export)",
+      "type": "text"
+    },
+    {
+      "id": "commit",
+      "label": "Last commit on main",
+      "type": "text"
+    },
+    {
+      "id": "agent-review",
+      "label": "Agent review (pass / fail, reasons in the journal)",
+      "type": "text"
+    },
+    {
+      "id": "approved-by",
+      "label": "Approved by (human)",
+      "type": "text"
+    }
+  ],
+  "agents": {
+    "claude": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@agentclientprotocol/claude-agent-acp"
+      ],
+      "cwd": ".",
+      "prompt": "You work the uikit-lit UIKit-parity board; follow CLAUDE.md. Parity is judged only by PNG diff, and you must look at the images. Do not commit or push. Never move a card to Done or fill the human sign-off fields. Journal fixes as the ticket's reply: cause and measured result, citing code as path:line.",
+      "config": {
+        "model": "sonnet",
+        "effort": "medium"
+      }
+    }
+  }
+}

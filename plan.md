@@ -45,7 +45,7 @@ API the Swift app uses exists in uikit-lit with the same name and meaning.
    - New kit APIs mirror UIKit, with a probe fixture wherever they can be measured.
    - Harness fidelity doesn't regress.
    - Typecheck, the bezier test and the Probe workflow pass.
-   - `examples/DOGFOODING.md` lists every gap as closed or deferred.
+   - Every gap is closed or deferred on its card in `boards/uikit-parity/`.
 
 ## Phases
 
@@ -140,8 +140,8 @@ the kit has none of them (removed by the user's decision, 2026-11-29/30).
   The screenshots stay local (git-ignored; `capture.py` regenerates them); the manifest is committed. The Swift build's
   SDK findings are in `examples/projects/uikit/NOTES.md`.
 - Phase 2: the catalog has no missing or partial rows (68 present, 9 deferred). The Swift M2 / M3 build surfaced
-  more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring is
-  logged in `examples/DOGFOODING.md`.
+  more (board layout callbacks, cell configuration state, drag-and-drop extras, the responder chain); all added. Every kit change found by mirroring was
+  logged; that log is now the card journals in `boards/uikit-parity/`.
 - Phase 3 done: the web mirror's M0–M6 are on main. Acceptance passes on iPhone 16 Pro and iPad Pro 13" in light and
   dark: M1 69, M2 48, M3 17, M4 59, M5 38, M6 64. There's no app CSS.
 - Phase 4 in progress: the web capture of the same 91 states, the comparison against the Swift set, the checklist's

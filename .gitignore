@@ -22,3 +22,12 @@ examples/projects/parity/*/ipad/
 # The web parity capture's local log and HTML report (examples/projects/parity/web/compare.ts).
 examples/projects/parity/web/capture-log.json
 examples/projects/parity/web/report/
+# UIKit probe output (harness/probe-local.sh): real UIKit renders, local only.
+probe-out/
+
+# Claude Code: agent worktrees (full checkouts, symlinked node_modules, copied apple-assets) and local settings.
+.claude/worktrees/
+.claude/settings.local.json
+
+# The WebKit app-state capture's local output (examples/projects/parity/web/capture-wk.ts): element frames and shots.
+examples/projects/parity/web/wk/

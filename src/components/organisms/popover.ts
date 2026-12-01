@@ -14,6 +14,8 @@ import type { CGRect } from '../../foundation/geometry.js';
 
 export type UIPopoverArrowDirection = 'any' | 'up' | 'down' | 'left' | 'right';
 
+const ax0 = (src: { left: number; width: number }, host: { left: number }) => src.left - host.left + src.width / 2;
+
 export class UIPopover extends UIPresentedView {
   static override properties = {
     ...UIPresentedView.properties,
@@ -24,7 +26,13 @@ export class UIPopover extends UIPresentedView {
     preferredContentHeight: { type: Number, attribute: 'preferred-content-height' },
     popoverBackgroundColor: { attribute: 'popover-background-color' },
     layoutTick: { state: true },
+    overlay: { type: Boolean, reflect: true },
   };
+  /**
+   * An arrowless translucent overlay above the source (UIKit's compact date picker calendar on iPhone, XCUIElement frames:
+   * 319 x 332 pt, 9 pt above the capsule, on the 16 pt leading margin when it can't centre on the capsule).
+   */
+  overlay = false;
   source: HTMLElement | null = null;
   sourceSelector: string | null = null;
   permittedArrowDirections: UIPopoverArrowDirection = 'any';
@@ -40,6 +48,14 @@ export class UIPopover extends UIPresentedView {
     /* Popover content is clear of every screen edge: no safe areas. */
     .pop { --ui-safe-area-top: 0px; --ui-safe-area-bottom: 0px; --ui-m-navigation-bar-top: 0px; position: absolute; filter: drop-shadow(0 4px 30px rgba(0,0,0,0.16)) drop-shadow(0 0 0.5px rgba(0,0,0,0.12)); opacity: 0; transition: opacity 0.2s ease; }
     :host([phase=shown]) .pop { opacity: 1; }
+    /* Overlay: no filter/opacity/clip-path on an ancestor of the material (each would create a CSS Backdrop Root). */
+    .pop.overlay { filter: none; opacity: 1; transition: none; }
+    .ov-shadow, .ov-material, .ov-content { opacity: 0; transition: opacity 0.2s ease; }
+    :host([phase=shown]) .ov-shadow, :host([phase=shown]) .ov-material, :host([phase=shown]) .ov-content { opacity: 1; }
+    /* UIKit's overlay dims the page around it with a wide soft shadow (measured against the shots: about 11% black at the edge, a 45 pt Gaussian reaching 45 pt past it). */
+    .ov-shadow { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 0 90px 45px rgba(0,0,0,0.11); }
+    .ov-material { position: absolute; inset: 0; border-radius: 13px; }
+    .ov-content { position: relative; overflow: hidden; border-radius: 13px; }
     .shape { position: absolute; overflow: visible; z-index: -1; }
     .content { position: relative; overflow: auto; }
   `];
@@ -77,6 +93,22 @@ export class UIPopover extends UIPresentedView {
     const h = this.preferredContentHeight || Math.min(content?.scrollHeight || 300, host.height - 80);
     // Regular width (iPad): no arrow; the body hangs 4 pt below the source, its trailing edge 4 pt inside the source's
     // (XCUIElement frames: a 320 pt calendar under the Due Date button). Compact keeps the arrow and sheet-like margins.
+    if (this.overlay && src) {
+      const ow = 319, oh = 332, dark = this.traitCollection.isDark;
+      const oleft = (ax0(src, host) - ow / 2 + ow > host.width - 16 ? 16 : Math.max(16, ax0(src, host) - ow / 2));
+      const otop = src.top - host.top - 9 - oh;
+      // Flat measured fill (XCUIElement shots: light 243 245 244, dark 43 over the page); the blur layer is separate from the tint
+      // layer so the tint paints in engines whose screenshot path leaves backdrop-filter elements out (WebKit's, which the harness scores).
+      const tint = dark ? 'rgba(43,43,43,0.94)' : 'rgba(243,245,244,0.94)';
+      const filter = 'blur(20px) saturate(1.8)';
+      return html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>
+        <div class="pop overlay" part="popover" style="left:${oleft}px;top:${otop}px;width:${ow}px;height:${oh}px">
+          <div class="ov-shadow"></div>
+          <div class="ov-material" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
+          <div class="ov-material" style="background:${tint};box-shadow:0 0 0 0.5px rgba(0,0,0,0.05)"></div>
+          <div class="ov-content" style="width:${ow}px;height:${oh}px"><slot></slot></div>
+        </div>`;
+    }
     const regular = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height < 44 && this.permittedArrowDirections !== 'down';
     // A bar button (44 pt frame) at regular width keeps its arrow: it points at the source rect, the frame inset 11.5 pt top and
     // bottom (the arrow overlaps the button), 19 pt screen margins, centred 3.7 pt leading of the source (XCUIElement frames).

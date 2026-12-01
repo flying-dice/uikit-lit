@@ -21,6 +21,11 @@ import { sysFont, styleFont, behaviors } from '../shared.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import '../atoms/image-view.js';
 import '../molecules/bar-button-item.js';
+import { presentMenu, type UIMenu } from '../../foundation/menu.js';
+import type { UIBarButtonItemGroup } from '../../foundation/bar-button-item-group.js';
+
+/** The groups of a navigation item as the bar lays them out (UINavigationItem.leading/center/trailingItemGroups). */
+export interface UINavigationBarItemGroups { leading: UIBarButtonItemGroup<any>[]; center: UIBarButtonItemGroup<any>[]; trailing: UIBarButtonItemGroup<any>[] }
 
 export type UINavigationItemLargeTitleDisplayMode = 'automatic' | 'always' | 'never' | 'inline';
 export type UINavigationItemBackButtonDisplayMode = 'default' | 'generic' | 'minimal';
@@ -47,10 +52,19 @@ export class UINavigationBar extends UIView {
     isTranslucent: { type: Boolean, attribute: 'is-translucent', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     extendsIntoSafeArea: { type: Boolean, attribute: 'extends-into-safe-area' },
     edgeImage: { state: true },
+    titleMenuProvider: { attribute: false },
+    renamingText: { attribute: false },
+    itemGroups: { attribute: false },
   };
   override title = '';
   /** Whether the outermost leading / trailing slotted item is an image item (measured on slotchange). */
   edgeImage = { leading: false, trailing: false };
+  /** UINavigationItem.titleMenuProvider, resolved by the controller: the title shows a chevron and a tap presents the menu. */
+  titleMenuProvider: (() => UIMenu | null) | null = null;
+  /** The text being edited while the title is being renamed (UINavigationItem.renameDelegate), else null. */
+  renamingText: string | null = null;
+  /** Bar button item groups: those that do not fit collapse to their representativeItem. */
+  itemGroups: UINavigationBarItemGroups | null = null;
   prompt: string | null = null;
   backButtonTitle: string | null = null;
   /** The screen is pushed on a navigation stack (not its root): under the iPad floating tab bar its title takes its own row. */
@@ -101,7 +115,7 @@ export class UINavigationBar extends UIView {
     .title > * { pointer-events: auto; }
     .title span { overflow: hidden; text-overflow: ellipsis; }
     :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline: 8px 0; width: auto; flex: 0 1 auto; }
-    .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; height: 100%; }
+    .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: var(--ui-m-navigation-bar-inter-item-spacing); align-items: center; height: 100%; }
     /* XCUITest frames (Projects parity): the back button's box starts at the bar's leading edge, its chevron
        backIndicatorLeading in, so the button is as wide as its content plus that inset. */
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
@@ -115,6 +129,20 @@ export class UINavigationBar extends UIView {
     .large { overflow: hidden; padding-inline: var(--ui-m-layout-margin-horizontal); display: flex; align-items: flex-end; }
     .large span { ${styleFont('largeTitle', true)}; color: var(--ui-color-label); padding-bottom: var(--ui-m-navigation-bar-large-title-bottom-inset); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: left bottom; }
     .search, .bottom { position: relative; }
+    .title.has-menu { pointer-events: auto; cursor: default; }
+    /* probe (nav-title-menu): the title menu's chevron is a 17.5 pt secondarySystemFill disc, 8 pt after the title, holding a bold chevron.down in secondaryLabel */
+    .chevron { flex: none; width: 17.5px; height: 17.5px; margin-inline: 8px 1.5px; padding-top: 1px; box-sizing: border-box; border-radius: 50%; background: var(--ui-color-secondary-system-fill); color: var(--ui-color-secondary-label); display: flex; align-items: center; justify-content: center; }
+    /* probe (nav-title-rename): a 34 pt tertiarySystemFill field. Compact width: the full bar between its edge insets, text centred in what the clear button leaves;
+       regular width: 280 pt wide, its 7 pt text inset starting at the title's own leading edge, text leading. */
+    .rename { position: absolute; top: 50%; translate: 0 -50%; height: 34px; box-sizing: border-box; display: flex; align-items: center; background: var(--ui-color-tertiary-system-fill); border-radius: 10px; z-index: 2; }
+    /* probe: in compact width the rename field takes the whole bar, the bar items step aside */
+    .bar.renaming-compact .leading, .bar.renaming-compact .trailing { visibility: hidden; }
+    .rename.compact { left: var(--ui-m-navigation-bar-edge-inset); right: var(--ui-m-navigation-bar-edge-inset); }
+    .rename.regular { width: 280px; padding-inline-start: 7px; }
+    .rename input { all: unset; flex: 1; min-width: 0; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); caret-color: var(--ui-tint); margin-inline-end: 4px; }
+    .rename.compact input { text-align: center; margin-inline-end: 5.5px; }
+    .rename input::selection { background: var(--_sel); }
+    .rename .clear { flex: none; width: 16.5px; height: 16.5px; border-radius: 50%; background: var(--_clear); display: flex; align-items: center; justify-content: center; margin-inline-end: 6.5px; }
   `];
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
@@ -133,13 +161,26 @@ export class UINavigationBar extends UIView {
     super.updated(changed);
     this.setAttribute('role', 'navigation');
     if (changed.has('backButtonTitle') || changed.has('title') || changed.has('backButtonDisplayMode')) this.#backTitleStage = 0;
+    if (changed.has('itemGroups') || changed.has('itemStyle')) this.#fitGroupsSoon();
     this.fitTitle();
+    if (changed.has('renamingText') && this.renamingText !== null) {
+      const input = this.renderRoot.querySelector<HTMLInputElement>('.rename input');
+      const field = this.renderRoot.querySelector<HTMLElement>('.rename');
+      const title = this.renderRoot.querySelector<HTMLElement>('.title');
+      const bar = this.renderRoot.querySelector<HTMLElement>('.bar');
+      if (field && title && bar && !this.#compact) {
+        const scale = bar.getBoundingClientRect().width / (bar.clientWidth || 1) || 1;
+        field.style.left = `${(title.getBoundingClientRect().left - bar.getBoundingClientRect().left) / scale - 7}px`;
+      }
+      input?.focus(); input?.select();
+    }
     if (!this.#barObserver && typeof ResizeObserver !== 'undefined') {
       this.#barObserver = new ResizeObserver(() => {
         const width = this.offsetWidth;
         if (width === this.#observedWidth) return;
         this.#observedWidth = width;
         this.#backTitleStage = 0;
+        this.#fitGroupsSoon();
         this.requestUpdate();
       });
       this.#barObserver.observe(this);
@@ -173,7 +214,17 @@ export class UINavigationBar extends UIView {
     const leadingRects = [...items('leading'), ...(back && this.#backTitleStage === 2 ? [back.getBoundingClientRect()] : [])];
     const leadingRight = Math.max(0, ...leadingRects.map((r) => (r.right - barRect.left) / scale));
     const side = Math.max(width - trailingLeft, leadingRight);
-    title.style.maxWidth = `${Math.max(0, width - 2 * side - 12)}px`;
+    const symmetric = Math.max(0, width - 2 * side - 12);
+    // UIKit centres the title when it fits between the items symmetrically; when it does not it takes the room between the
+    // leading edge (or leading items) and the trailing items, truncated to it (probe nav-bar-groups-overflow).
+    title.style.cssText = title.style.cssText.replace(/(max-width|inset-inline-start|inset-inline-end|margin-inline):[^;]*;?/g, '');
+    title.style.maxWidth = 'none';
+    const natural = title.getBoundingClientRect().width / scale;
+    if (natural > symmetric && trailingLeft < width && leadingRight < trailingLeft) {
+      const inset = parseFloat(getComputedStyle(bar).paddingInlineStart) || 0;
+      const left = leadingRight > 0 ? leadingRight + 8 : inset;
+      title.style.cssText += `;inset-inline-start:${left}px;inset-inline-end:auto;margin-inline:0;max-width:${Math.max(0, trailingLeft - 8 - left)}px`;
+    } else title.style.maxWidth = `${symmetric}px`;
     if (!back || this.#backTitleStage === 2) return;
     const titleLeft = (width - title.offsetWidth) / 2;
     if ((back.getBoundingClientRect().right - barRect.left) / scale > titleLeft - 6) {
@@ -181,6 +232,67 @@ export class UINavigationBar extends UIView {
       this.requestUpdate();
     }
   }
+
+  /** Compact width (a phone): renaming fills the bar. */
+  get #compact() { return this.traitCollection.horizontalSizeClass === 'compact'; }
+  #fitScheduled = false;
+  #fitGroupsSoon() {
+    if (this.#fitScheduled) return;
+    this.#fitScheduled = true;
+    // Items measure only once their symbols have rendered.
+    const g = this.itemGroups;
+    const items = g ? [...g.leading, ...g.center, ...g.trailing].flatMap((grp) => [...grp.barButtonItems, ...(grp.representativeItem ? [grp.representativeItem] : [])]) : [];
+    const ready = Promise.all(items.map(async (it: any) => { await it.updateComplete; await it.shadowRoot?.querySelector('ui-image-view')?.updateComplete; }));
+    void ready.then(() => requestAnimationFrame(() => { this.#fitScheduled = false; this.fitGroups(); }));
+  }
+
+  /**
+   * As UIKit lays out bar button item groups: each shows its items while the bar has room, and a group that does not
+   * fit collapses to its representativeItem, last group first (fixed groups never collapse). The title keeps at
+   * least `--ui-m-navigation-bar-min-title-width` before a group gives way.
+   */
+  fitGroups() {
+    const g = this.itemGroups;
+    if (!g) return;
+    const all = [...g.trailing].reverse().concat([...g.center].reverse(), [...g.leading].reverse());
+    if (!all.length) return;
+    const show = (grp: UIBarButtonItemGroup<any>, collapsed: boolean) => {
+      grp.isDisplayingRepresentativeItem = collapsed;
+      const set = (it: HTMLElement & { isHidden?: boolean }, hidden: boolean) => { it.isHidden = hidden; it.style.display = hidden ? 'none' : ''; };
+      for (const it of grp.barButtonItems) set(it, collapsed);
+      if (grp.representativeItem) set(grp.representativeItem, !collapsed);
+    };
+    for (const grp of all) show(grp, false);
+    const bar = this.renderRoot.querySelector('.bar') as HTMLElement | null;
+    const title = this.renderRoot.querySelector('.title') as HTMLElement | null;
+    if (!bar || !title) return;
+    const scale = bar.getBoundingClientRect().width / (bar.clientWidth || 1) || 1;
+    const itemsWidth = () => {
+      let w = 0;
+      for (const name of ['leading', 'trailing', 'center'] as const) {
+        const slot = this.renderRoot.querySelector<HTMLSlotElement>(`slot[name=${name}]`);
+        for (const el of slot?.assignedElements({ flatten: true }) ?? []) { const r = el.getBoundingClientRect(); w += r.width / scale; }
+      }
+      return w;
+    };
+    const titleWidth = () => Math.min(title.scrollWidth, 100);
+    const room = () => bar.clientWidth - itemsWidth() - titleWidth();
+    for (const grp of all) {
+      if (room() >= 0) break;
+      if (grp.kind !== 'fixed' && grp.representativeItem) show(grp, true);
+    }
+    this.fitTitle();
+  }
+
+  #onTitleTap = () => {
+    const menu = this.titleMenuProvider?.();
+    if (menu) presentMenu(menu, this.renderRoot.querySelector('.title') as HTMLElement, { alignment: 'center' });
+  };
+
+  #commitRename = (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    this.dispatchEvent(new CustomEvent('renameCommit', { detail: { text: input.value }, bubbles: true, composed: true }));
+  };
 
   override disconnectedCallback() {
     super.disconnectedCallback();
@@ -216,6 +328,7 @@ export class UINavigationBar extends UIView {
     const { bg, shadow } = this.backgroundFor(appearance);
     const mode = this.#backTitleStage === 2 ? 'minimal' : this.#backTitleStage === 1 && this.backButtonDisplayMode === 'default' ? 'generic' : this.backButtonDisplayMode;
     const backTitle = mode === 'minimal' ? '' : mode === 'generic' ? 'Back' : this.backButtonTitle;
+    const hasMenu = !!this.titleMenuProvider?.();
     const showBack = this.backButtonTitle !== null && !this.hidesBackButton;
     const hasLeadingSlot = !!this.querySelector(':scope > [slot=leading]');
     const inlineTitleOpacity = large ? (p >= 1 ? 1 : 0) : 1;
@@ -223,7 +336,7 @@ export class UINavigationBar extends UIView {
     return html`
       <div class="bg" part="background" style=${bg}></div>
       ${this.prompt ? html`<div class="prompt" part="prompt">${this.prompt}</div>` : nothing}
-      <div class="bar" part="bar">
+      <div class="bar ${this.renamingText !== null && this.#compact ? 'renaming-compact' : ''}" part="bar">
         <div class="leading ${this.edgeImage.leading && !showBack ? 'edge-item' : ''} ${showBack && hasLeadingSlot ? 'has-items' : ''}" part="leading" @slotchange=${() => this.measureEdges()}>
           ${showBack ? html`<button class="back ${backTitle ? '' : 'icon-only'}" part="back-button" aria-label=${this.backButtonTitle || 'Back'}
               @click=${() => this.dispatchEvent(new CustomEvent('backButtonTapped', { bubbles: true, composed: true }))}>
@@ -231,7 +344,10 @@ export class UINavigationBar extends UIView {
               ${backTitle ? html`<span>${backTitle}</span>` : nothing}</button>` : nothing}
           ${!showBack || hasLeadingSlot ? html`<slot name="leading"></slot>` : nothing}
         </div>
-        <div class="title ${this.pushed ? 'with-back' : ''}" part="title" style="opacity:${inlineTitleOpacity}"><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot></div>
+        <div class="title ${this.pushed ? 'with-back' : ''} ${hasMenu ? 'has-menu' : ''}" part="title" style="opacity:${this.renamingText !== null ? 0 : inlineTitleOpacity}" @click=${hasMenu ? this.#onTitleTap : nothing}><slot name="title-view" @slotchange=${() => { this.#backTitleStage = 0; this.requestUpdate(); }}><span>${this.title}</span></slot>${hasMenu ? html`<span class="chevron" part="title-menu-indicator"><ui-image-view image="chevron.down" point-size="12.5" symbol-weight="bold" symbol-scale="small" tint-color="var(--ui-color-secondary-label)"></ui-image-view></span>` : nothing}</div>
+        ${this.renamingText !== null ? html`<div class="rename ${this.#compact ? 'compact' : 'regular'}" part="rename-field" style=${this.traitCollection.isDark ? '--_sel:rgb(18,48,78);--_clear:rgb(73,73,76);--_knock:rgb(28,28,31)' : '--_sel:rgb(191,208,225);--_clear:rgb(191,191,192);--_knock:rgb(239,239,240)'}>
+          <input .value=${this.renamingText} aria-label="Rename" @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.#commitRename(e); else if (e.key === 'Escape') this.dispatchEvent(new CustomEvent('renameCancel', { bubbles: true, composed: true })); }}>
+          <span class="clear"><ui-image-view image="xmark" point-size="8" symbol-weight="heavy" tint-color="var(--_knock)"></ui-image-view></span></div>` : nothing}
         ${this.itemStyle === 'editor' ? html`<div class="center"><slot name="center"></slot></div>` : nothing}
         <div class="trailing ${this.edgeImage.trailing ? 'edge-item' : ''}" part="trailing" @slotchange=${() => this.measureEdges()}><slot name="trailing"></slot></div>
       </div>

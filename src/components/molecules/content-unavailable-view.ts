@@ -7,8 +7,8 @@
  * `configuration` takes a UIContentUnavailableConfiguration (UIKit), or in markup one of the system presets
  * (`configuration="empty | loading | search"`) with the content as attributes.
  */
-import { html, css, nothing } from 'lit';
-import { UIView, define } from '../../foundation/view.js';
+import { html, css, nothing, type PropertyValues } from 'lit';
+import { UIView, define, closestComposed } from '../../foundation/view.js';
 import { fontDeclarations, wrappingLineCSS } from '../shared.js';
 import { cssColor } from '../../foundation/color.js';
 import '../atoms/image-view.js';
@@ -45,12 +45,36 @@ export class UIContentUnavailableView extends UIView {
   }
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-wrap: pretty; padding: var(--ui-m-layout-margin-horizontal); }
+    :host { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-wrap: pretty; padding: var(--ui-m-layout-margin-horizontal);
+    padding-top: calc(var(--ui-m-layout-margin-horizontal) + 7px);
+    }
+    /* probe (Projects search-empty, iPad): inside a view controller whose navigation-bar search controller is presenting full screen, the block centres
+       3.5 pt higher than the 7 px of top padding puts it (standalone and popover-hosted views, probe content-unavailable, keep the 7 px) */
+    :host([in-search-presentation]) { padding-top: var(--ui-m-layout-margin-horizontal); }
     :host([alignment=natural]) { align-items: flex-start; text-align: start; }
-    .img { margin-bottom: var(--ui-m-content-unavailable-image-to-text); }
-    .sec { margin-top: var(--ui-m-content-unavailable-text-to-secondary); }
-    .btn { margin-top: var(--ui-m-content-unavailable-text-to-button); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .img { margin-bottom: calc(var(--ui-m-content-unavailable-image-to-text) + 0.83px); }
+    .sec { margin-top: calc(var(--ui-m-content-unavailable-text-to-secondary) + 0.33px); }
+    .btn { margin-top: calc(var(--ui-m-content-unavailable-text-to-button) + 0.33px); display: flex; flex-direction: column; gap: 8px; align-items: center; }
   `];
+
+  #host: HTMLElement | null = null;
+  #sync = () => { this.requestUpdate(); };
+  override connectedCallback() {
+    super.connectedCallback();
+    // The view controller whose content area hosts this view (the view is in its shadow root, as a sibling of the search bar).
+    const root = this.getRootNode();
+    this.#host = root instanceof ShadowRoot && 'navigationSearchController' in root.host ? root.host as unknown as HTMLElement : null;
+    for (const t of ['textDidBeginEditing', 'cancelButtonClicked']) this.#host?.addEventListener(t, this.#sync);
+  }
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    for (const t of ['textDidBeginEditing', 'cancelButtonClicked']) this.#host?.removeEventListener(t, this.#sync);
+  }
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    const sc = (this.#host as (HTMLElement & { navigationSearchController?: { isActive: boolean; hidesNavigationBarDuringPresentation: boolean } | null }) | null)?.navigationSearchController;
+    this.toggleAttribute('in-search-presentation', !!sc && sc.isActive && sc.hidesNavigationBarDuringPresentation && !closestComposed(this, 'ui-popover'));
+  }
 
   protected override render() {
     const cfg = typeof this.configuration === 'object' ? this.configuration : null;

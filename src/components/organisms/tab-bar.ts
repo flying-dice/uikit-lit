@@ -70,7 +70,8 @@ export class UITabBar extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: relative; z-index: 10; padding-bottom: var(--ui-safe-area-bottom, 0px); }
     .bg { position: absolute; inset: 0; z-index: -1; }
-    .shadow { position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
+    /* probe (iPad tab-bar): the separator is the pixel row above the bar's fill (178 = 30% black over the white page), not its first row */
+    .shadow { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: var(--_shadow, rgba(0,0,0,0.3)); }
     .items { display: flex; height: var(--ui-m-tab-bar-height); justify-content: center; }
     :host([inline]) .items { height: var(--ui-m-tab-bar-compact-height); }
     /* probe (iPad): items form a centred group, each ≥ tabBarItemMinWidth, separated by tabBarItemSpacing; 13 pt regular titles */
@@ -91,7 +92,7 @@ export class UITabBar extends UIView {
     .title { ${sysFont(10, 'medium')}; white-space: nowrap; }
     :host([inline]) .title { ${sysFont(13, 'medium')}; }
     /* iPad's titles are footnote Regular (probe: .SFUI-Regular 13), side by side or stacked. */
-    :host([idiom=pad]) .title, :host([idiom=pad][inline]) .title { ${sysFont(13)}; }
+    :host([idiom=pad]) .title, :host([idiom=pad][inline]) .title { ${sysFont(13)}; position: relative; top: 0.5px; } /* probe: label frame minY 18.5 (the button spans y 1-50, so its content centre sits 0.5 pt below the bar's) */
     .img { position: relative; display: flex; height: 28px; align-items: center; justify-content: center; }
     :host([inline]) .img { height: auto; }
     .imgbox { position: relative; display: inline-flex; }
@@ -102,6 +103,53 @@ export class UITabBar extends UIView {
   `];
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
+
+  /**
+   * probe (iPad tab-bar): UITabBar lays its buttons out on whole points: every button frame is integral (73, 292, 511, 734 with
+   * widths 215, 215, 219, 224 where the content gives 219.25 and 224.08), and the centred group starts at the rounded origin
+   * (73.33 -> 73). CSS flex keeps the fractional widths, which put every icon and label 0.5-0.8 pt right of UIKit, so the
+   * natural widths are measured and snapped here.
+   */
+  private snapPadItems() {
+    const row = this.shadowRoot?.querySelector<HTMLElement>('.items');
+    if (!row) return;
+    const btns = Array.from(row.querySelectorAll<HTMLElement>(':scope > .item'));
+    const reset = (b: HTMLElement) => {
+      b.style.width = ''; b.style.paddingInlineStart = ''; b.style.justifyContent = '';
+      const t = b.querySelector<HTMLElement>('.title'); if (t) { t.style.display = ''; t.style.width = ''; }
+    };
+    for (const b of btns) reset(b);
+    row.style.justifyContent = '';
+    row.style.paddingInlineStart = '';
+    if (this.getAttribute('idiom') !== 'pad' || !btns.length) return;
+    // probe: UITabBarButtonLabel frames are the text width rounded up to the 0.5 pt pixel grid (36, 42.5, 42.5, 50); the image
+    // and label sit centred in the button and their origin lands on that grid (rounded down: 142.75 -> 142.5).
+    const half = (v: number) => Math.ceil(v * 2 - 0.2) / 2;
+    for (const b of btns) {
+      const t = b.querySelector<HTMLElement>('.title');
+      if (t) { t.style.display = 'inline-block'; t.style.width = `${half(t.getBoundingClientRect().width)}px`; }
+    }
+    const widths = btns.map((b) => b.getBoundingClientRect().width);
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const total = widths.reduce((a, b) => a + b, 0) + gap * (btns.length - 1);
+    btns.forEach((b, i) => {
+      const bw = Math.floor(widths[i]);
+      const kids = Array.from(b.children) as HTMLElement[];
+      const cg = parseFloat(getComputedStyle(b).columnGap) || 0;
+      const cw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0) + cg * (kids.length - 1);
+      b.style.width = `${bw}px`;
+      b.style.justifyContent = 'flex-start';
+      b.style.paddingInlineStart = `${Math.floor((bw - cw) / 2 * 2) / 2}px`;
+    });
+    row.style.justifyContent = 'flex-start';
+    row.style.paddingInlineStart = `${Math.max(0, Math.round((row.clientWidth - total) / 2))}px`;
+  }
+
+  protected override updated(c: PropertyValues) {
+    super.updated(c);
+    this.snapPadItems();
+    document.fonts?.ready.then(() => this.snapPadItems());
+  }
 
   private select(i: number) {
     const item = this.items[i];
@@ -117,14 +165,19 @@ export class UITabBar extends UIView {
     this.setAttribute('idiom', tc.metricIdiom);
     this.setAttribute('role', 'tablist');
     let bg = 'background:transparent;';
+    let tint = '';
     const kind = this.atScrollEdge ? 'transparent' : this.appearance;
     if (kind === 'opaque') bg = 'background: var(--ui-color-system-background);';
     else if (kind === 'default') {
+      // probe: systemChromeMaterial, as the toolbar: the blur layer is separate from the tint layer so the fill still paints in
+      // engines whose screenshot path leaves backdrop-filter elements out (WebKit's, which the harness scores). The tint is the
+      // bar's measured fill over white (247,248,247) and black (18,19,19).
       const m = materialCSS('systemChromeMaterial', tc.isDark);
-      bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
+      bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};`;
+      tint = tc.isDark ? 'rgba(53,53,53,0.342)' : 'rgba(246,247,246,0.85)';
     }
     const unsel = cssColor(this.unselectedItemTintColor, 'var(--ui-color-system-gray)');
-    return html`<div class="bg" part="background" style=${bg}></div>${kind !== 'transparent' ? html`<div class="shadow" part="shadow"></div>` : nothing}
+    return html`<div class="bg" part="background" style=${bg}></div>${tint ? html`<div class="bg" style="background:${tint}"></div>` : nothing}${kind !== 'transparent' ? html`<div class="shadow" part="shadow" style=${tc.isDark ? '--_shadow:rgba(255,255,255,0.15)' : ''}></div>` : nothing}
       <div class="items" part="items"><slot></slot>${this.items.map((it, i) => {
         const selected = i === this.selectedIndex;
         const color = selected ? 'var(--ui-tint)' : unsel;

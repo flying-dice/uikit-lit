@@ -8,7 +8,7 @@
  * Bar items use fixed 17 pt text and symbols at
  * SymbolConfiguration(pointSize: 17, scale: .large): body at the default text size, fixed like the bar.
  */
-import type { UIImage } from '../../foundation/image.js';
+import { UIImage, toImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIControl } from '../../foundation/control.js';
 import { define } from '../../foundation/view.js';
@@ -96,15 +96,22 @@ export class UIBarButtonItem extends UIControl {
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-flex; align-items: center; justify-content: center; min-width: 0; height: 100%; outline: none; flex: none; }
     :host([space=flexible]) { flex: 1 1 0; }
+    /* probe (nav-bar-groups-space): in a navigation bar a fixed space replaces the 8 pt between items, it does not add to them (a 24 pt space leaves 16 pt more than neighbours) */
+    :host([space=fixed][slot=leading]), :host([space=fixed][slot=trailing]), :host([space=fixed][slot=center]),
+    :host([space=fixed][slot=leading-items]), :host([space=fixed][slot=trailing-items]), :host([space=fixed][slot=center-items]) { margin-inline: calc(-1 * var(--ui-m-navigation-bar-inter-item-spacing)); }
     /* probe (nav-bar-items): in navigation bars an image item pads its glyph on both sides; text items don't */
     :host([image-only][slot=leading]), :host([image-only][slot=trailing]),
-    :host([image-only][slot=leading-items]), :host([image-only][slot=trailing-items]) { padding-inline: var(--ui-m-bar-button-item-image-padding-h); }
+    :host([image-only][slot=leading-items]), :host([image-only][slot=trailing-items]),
+    :host([image-only][slot=center]), :host([image-only][slot=center-items]) { padding-inline: var(--ui-m-bar-button-item-image-padding-h); }
     /* XCUITest frames (Projects, Pages parity): a title item in a navigation bar is its title plus 1.5 pt each side
        ("Edit" 29.33 → 32.33, "Done" 41.67 → 44.67). The outermost item at a bar's edge has an 8 pt edge-side padding,
        image or text ("New Project": 352…394 in UIKit); a title item there has no padding on its inner side when trailing ("Edit" 37.33,
        "Done" 49.67) and 3 pt when leading ("Cancel": 8…71.67). */
     :host(:not([image-only])[slot=leading-items]), :host(:not([image-only])[slot=trailing-items]),
     :host(:not([image-only])[slot=leading]), :host(:not([image-only])[slot=trailing]) { padding-inline: 1.5px; }
+    /* probe (Backlog, Issue detail): a title item in the trailing group keeps all 3 pt of its padding after the title:
+       "Select" (237.33, 51 wide) draws its ink 1.67 pt left of where 1.5 pt each side puts it */
+    :host(:not([image-only])[slot=trailing-items]), :host(:not([image-only])[slot=trailing]) { padding-inline: 0 3px; }
     :host([image-only][bar-edge=trailing]) { padding-inline-end: 8px; }
     :host([bar-edge=trailing]:not([image-only])) { padding-inline: 0 8px; }
     :host([image-only][bar-edge=leading]) { padding-inline-start: 8px; }
@@ -159,6 +166,29 @@ export class UIBarButtonItem extends UIControl {
     if (!this.isSpace) this.setAttribute('role', 'button'); else this.removeAttribute('role');
     this.toggleAttribute('image-only', this.displaysImageOnly);
     if (this.systemItem === 'fixedSpace') this.style.width = `${this.width}px`;
+    this.#alignGlyph();
+  }
+
+  /**
+   * A bar sits a symbol by its baseline, not at the centre of its image box: the symbol's baselineOffsetFromBottom
+   * (here at 17 pt, large) lands 6 pt below the item's centre once the image is centred. Measured on the probe
+   * (nav-bar-items): the share glyph (baseline 7.33, 29.67 pt tall) draws 1.67 pt above where a centred image would,
+   * plus (baseline 4.67, 21.67 pt) 0.2 pt; 6 pt is the constant that fits both.
+   */
+    #alignGlyph() {
+    const iv = this.shadowRoot?.querySelector('ui-image-view');
+    if (!iv) return;
+    void iv.updateComplete.then(() => {
+      const img = toImage(iv.image)?.resolved(iv.traitCollection);
+      const r = img?.systemName ? UIImage.renderSymbol(img.systemName, iv.symbolConfiguration, iv.traitCollection.displayScale, iv.traitCollection.isRTL) : null;
+      if (!r) { iv.style.translate = ''; return; }
+      const t = 6 + r.baseline - r.height / 2;
+      iv.style.translate = '';
+      const scale = iv.traitCollection.displayScale || 1;
+      const top = iv.getBoundingClientRect().top;
+      const snapped = Math.round((top + t) * scale) / scale - top;
+      iv.style.translate = `0 ${snapped.toFixed(3)}px`;
+    });
   }
 
   protected override render() {
@@ -166,7 +196,7 @@ export class UIBarButtonItem extends UIControl {
     const sys = this.systemItem ? systemItemContent[this.systemItem] : {};
     const { title, image } = this.content;
     const done = this.itemStyle === 'done' || sys.done;
-    const fg = this.effectivelyEnabled ? (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)') : 'var(--ui-color-tertiary-label)';
+    const fg = this.effectivelyEnabled ? (this.tintColor ? cssColor(this.tintColor) : 'var(--ui-tint)') : (this.traitCollection.isDark ? 'rgba(235,235,245,0.196)' : 'var(--ui-color-tertiary-label)'); // probe (Backlog edit toolbar): a disabled item is 46,46,46 over black in dark, 0.2 not tertiaryLabel's 0.3
     const showImage = image && !title;
     return html`<span class="item ${showImage ? 'image' : ''}" part="item" style="--_fg:${fg};${this.width && !this.isSpace ? `width:${this.width}px` : ''}">
       ${this.isSelected ? html`<ui-shape class="sel" radius="8" fill=${fg}></ui-shape>` : nothing}

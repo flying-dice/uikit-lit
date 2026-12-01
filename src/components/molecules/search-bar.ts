@@ -61,6 +61,7 @@ export class UISearchBar extends UIView {
    */
   autocapitalizationType: UITextAutocapitalizationType = 'sentences';
 
+  #editing = false;
   get searchTextField(): UISearchTextField | null { return this.renderRoot.querySelector('ui-search-text-field'); }
   override get canBecomeFirstResponder() { return true; }
   /** becomeFirstResponder(): focuses the search field. */
@@ -69,11 +70,21 @@ export class UISearchBar extends UIView {
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; padding: var(--ui-m-search-bar-field-inset-v) var(--ui-m-search-bar-field-inset-h); }
+    /* probe: a standalone default-style bar draws a hairline separator on its top and bottom edges; one held in a
+       navigation item (slot="search") sits on the navigation bar's own background and draws none. */
+    :host(:not([slot])) { position: relative; }
+    :host(:not([slot]))::before, :host(:not([slot]))::after { content: ''; position: absolute; inset-inline: 0; height: var(--ui-hairline, 1px); background: var(--ui-color-separator); }
+    :host(:not([slot]))::before { top: 0; }
+    :host(:not([slot]))::after { bottom: 0; }
     .row { display: flex; align-items: center; gap: 12px; }
-    ui-search-text-field { flex: 1; --ui-m-search-field-height: calc(var(--ui-m-search-bar-height) - 2 * var(--ui-m-search-bar-field-inset-v)); }
+    /* probe (search-bar): inside a bar the placeholder is secondaryLabel, the magnifier's grey; a bare UISearchTextField keeps placeholderText. */
+    ui-search-text-field { --ui-color-placeholder-text: var(--ui-color-secondary-label); flex: 1; --ui-m-search-field-height: calc(var(--ui-m-search-bar-height) - 2 * var(--ui-m-search-bar-field-inset-v)); }
     /* Measured from UIKit: a 30 pt button 2 pt below the field's top edge (the field is 36 pt), its title centred. */
     .cancel { all: unset; color: var(--ui-tint); ${sysFont(17)}; white-space: nowrap; cursor: default; height: 30px; display: flex; align-items: center; align-self: flex-start; margin-top: 2px; }
     .cancel:active { opacity: 0.2; }
+    /* probe (search-bar-cancel): UIKit's Cancel is disabled (tertiaryLabel) until the field is editing. */
+    .cancel[data-idle] { color: var(--ui-color-tertiary-label); }
+    .cancel[data-idle][data-dark] { color: var(--ui-color-quaternary-label); }
     /* Integrated in a regular-width navigation bar: a 664 pt field centred in the bar, Cancel at the trailing edge. */
     :host([integrated]) { padding-top: 7px; padding-bottom: 8px; }
     :host([integrated]) .row { position: relative; justify-content: center; }
@@ -94,9 +105,9 @@ export class UISearchBar extends UIView {
           .autocapitalizationType=${this.autocapitalizationType}
           @editingChanged=${(e: CustomEvent) => { e.stopPropagation(); this.text = e.detail.text; this.delegate?.textDidChange?.(this, this.text); this.dispatchEvent(new CustomEvent('textDidChange', { detail: { text: this.text }, bubbles: true, composed: true })); }}
           @primaryActionTriggered=${(e: Event) => { e.stopPropagation(); this.delegate?.searchBarSearchButtonClicked?.(this); this.dispatchEvent(new CustomEvent('searchButtonClicked', { bubbles: true, composed: true })); }}
-          @editingDidBegin=${() => { this.delegate?.searchBarTextDidBeginEditing?.(this); this.dispatchEvent(new CustomEvent('textDidBeginEditing', { bubbles: true, composed: true })); }}
-          @editingDidEnd=${() => { this.delegate?.searchBarTextDidEndEditing?.(this); this.dispatchEvent(new CustomEvent('textDidEndEditing', { bubbles: true, composed: true })); }}></ui-search-text-field>
-        ${this.showsCancelButton ? html`<button class="cancel" part="cancel-button" @click=${() => { this.delegate?.searchBarCancelButtonClicked?.(this); this.dispatchEvent(new CustomEvent('cancelButtonClicked', { bubbles: true, composed: true })); }}>Cancel</button>` : nothing}
+          @editingDidBegin=${() => { this.#editing = true; this.requestUpdate(); this.delegate?.searchBarTextDidBeginEditing?.(this); this.dispatchEvent(new CustomEvent('textDidBeginEditing', { bubbles: true, composed: true })); }}
+          @editingDidEnd=${() => { this.#editing = false; this.requestUpdate(); this.delegate?.searchBarTextDidEndEditing?.(this); this.dispatchEvent(new CustomEvent('textDidEndEditing', { bubbles: true, composed: true })); }}></ui-search-text-field>
+        ${this.showsCancelButton ? html`<button class="cancel" part="cancel-button" ?data-idle=${!this.#editing && !this.text} ?data-dark=${this.traitCollection.userInterfaceStyle === 'dark'} @click=${() => { this.delegate?.searchBarCancelButtonClicked?.(this); this.dispatchEvent(new CustomEvent('cancelButtonClicked', { bubbles: true, composed: true })); }}>Cancel</button>` : nothing}
       </div>
       ${this.showsScopeBar && this.scopeButtonTitles.length ? html`<div class="scope" part="scope-bar">
         <ui-segmented-control .items=${this.scopeButtonTitles.map((title) => ({ title }))} .selectedSegmentIndex=${this.selectedScopeButtonIndex}

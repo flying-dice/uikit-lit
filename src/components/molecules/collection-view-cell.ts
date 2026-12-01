@@ -77,13 +77,23 @@ export class UICollectionReusableView extends UIView {
 }
 define('ui-collection-reusable-view', UICollectionReusableView);
 
+/**
+ * A lifted drag preview's fill (UIKit pixels): the cell's colour mixed 5% toward (135,135,175) in light and unchanged in dark across
+ * the card, with a 6 pt band at each side that is 2.5% toward (135,135,175) in light and 21.4% toward black in dark.
+ */
+const liftedBandFill = (c: string) => `light-dark(color-mix(in srgb, ${c} 97.5%, rgb(135,135,175)), color-mix(in srgb, ${c} 78.6%, black))`;
+const liftedCoreFill = (c: string) => `light-dark(color-mix(in srgb, ${c} 95%, rgb(135,135,175)), ${c})`;
+
 export class UICollectionViewCell extends UICollectionReusableView {
   static override properties = {
     ...UIView.properties,
     isSelected: { type: Boolean, attribute: 'selected', reflect: true },
     isHighlighted: { type: Boolean, attribute: 'highlighted', reflect: true },
     backgroundConfiguration: { attribute: false },
+    isLifted: { type: Boolean, attribute: 'lifted', reflect: true },
   };
+  /** Set while the cell is the drag preview: UIKit tints a lifted preview's fill (light 255 to 249,249,251; dark side bands 28 to 22,22,24). */
+  isLifted = false;
   isSelected = false;
   isHighlighted = false;
   backgroundConfiguration: UIBackgroundConfiguration | null = null;
@@ -95,6 +105,8 @@ export class UICollectionViewCell extends UICollectionReusableView {
     .bg { position: absolute; z-index: 0; pointer-events: none; }
     .content { position: relative; z-index: 1; height: 100%; }
     :host([highlighted]) .content { opacity: 0.85; }
+    /* UIKit's lifted preview fades the cell's content to 80% (light text 0 to 45, a blue checkbox 0,122,255 to 47,141,255; dark text 255 to 210). */
+    :host([lifted]) .content { opacity: 0.8; }
   `];
 
   constructor() {
@@ -211,9 +223,11 @@ export class UICollectionViewCell extends UICollectionReusableView {
 
   protected override render() {
     const b = this.backgroundConfiguration;
+    const lift = this.isLifted && b?.backgroundColor ? cssColor(b.backgroundColor, 'transparent') : null;
+    const inset = b ? `inset:${b.backgroundInsets.top}px ${b.backgroundInsets.trailing}px ${b.backgroundInsets.bottom}px ${b.backgroundInsets.leading}px` : '';
     const bg = b && (b.backgroundColor || b.strokeColor) ? html`<ui-shape class="bg" part="background" .radius=${b.cornerRadius}
-        fill=${cssColor(b.backgroundColor, 'transparent')} stroke=${b.strokeColor ? cssColor(b.strokeColor) : 'transparent'} stroke-width=${b.strokeWidth}
-        style="inset:${b.backgroundInsets.top}px ${b.backgroundInsets.trailing}px ${b.backgroundInsets.bottom}px ${b.backgroundInsets.leading}px"></ui-shape>` : nothing;
+        fill=${lift ? liftedBandFill(lift) : cssColor(b.backgroundColor, 'transparent')} stroke=${b.strokeColor ? cssColor(b.strokeColor) : 'transparent'} stroke-width=${b.strokeWidth}
+        style=${inset}></ui-shape>${lift ? html`<ui-shape class="bg" .radius=${b.cornerRadius} fill=${liftedCoreFill(lift)} style="${inset};clip-path:inset(0 5.8px)"></ui-shape>` : nothing}` : nothing;
     return html`${bg}<div class="content" part="content"><slot></slot></div>`;
   }
 }

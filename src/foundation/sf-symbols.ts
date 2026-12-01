@@ -247,8 +247,12 @@ export function symbolSVG(drawing: SymbolDrawing): string {
     }
     const a = l.weightAdjust ?? 0;
     if (a > 0.01) {
-      // Open glyph lighter than the real weight: stroke its outline out by half the difference on each side.
-      out += `<path d="${l.d}" fill="currentColor"${rule} stroke="currentColor" stroke-width="${fmt(a)}" stroke-linejoin="round"/>`;
+      // Open glyph lighter than the real weight: grow it by half the difference on each side. The grown rim is a stroke clipped
+      // to the outside of the glyph, so each pixel paints once (fill and stroke overlapping would darken the rim of a
+      // translucent tint such as tertiaryLabel); a vector clip, unlike a mask, stays sharp when the SVG is drawn to a canvas.
+      const id = `uikit-symbol-rim-${++maskId}`;
+      out += `<clipPath id="${id}"><path clip-rule="evenodd" d="M-1000 -1000H1000V1000H-1000Z${l.d}"/></clipPath><path d="${l.d}" fill="currentColor"${rule}/>`
+        + `<path d="${l.d}" fill="none" stroke="currentColor" stroke-width="${fmt(a)}" stroke-linejoin="round" clip-path="url(#${id})"/>`;
     } else if (a < -0.01) {
       // Heavier than the real weight: erode it by masking off a band along its outline.
       const id = `uikit-symbol-mask-${++maskId}`;

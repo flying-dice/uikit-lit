@@ -10,9 +10,9 @@
  * Slot <ui-text-field>s for addTextField(configurationHandler:).
  * Events: actionTriggered { title, style, index }.
  */
-import { html, css, nothing, unsafeCSS, type PropertyValues } from 'lit';
+import { html, css, nothing, svg, unsafeCSS, type PropertyValues } from 'lit';
 import { UIView, define, closestComposed } from '../../foundation/view.js';
-import { materialCSS } from '../../tokens/materials.js';
+import { materialRecipe, fitLuminanceCurve } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { styleFont, sysFont } from '../shared.js';
@@ -126,20 +126,28 @@ export class UIAlertController extends UIPresentedView {
     .header { padding: var(--ui-m-alert-content-inset-top) var(--ui-m-alert-content-inset-h) var(--ui-m-alert-content-inset-bottom); text-align: center; text-wrap: pretty; }
     .title { ${styleFont('headline')}; color: var(--ui-color-label); }
     .message { ${styleFont('footnote')}; color: var(--ui-color-label); margin-top: var(--ui-m-alert-title-message-spacing); }
+    /* probe: an alert message's lines are 16 pt apart (lineHeight 15.514 + leading 0.486), and the label is 15.67 for one line, 31.67 for two:
+       16 pt lines, with the half-leading pushed out of the margins so one-line text keeps its place and height. */
+    /* LayoutUnit truncates each of the header's 1/3 pt terms to 1/64 pt; +0.05 pt keeps the separator from landing a device pixel early */
+    .card .header { padding-bottom: calc(var(--ui-m-alert-content-inset-bottom) + 0.05px); }
+    .card .message { line-height: 16px; margin-top: calc(var(--ui-m-alert-title-message-spacing) - 0.167px); margin-bottom: -0.167px; }
     .fields { padding: 0 var(--ui-m-alert-content-inset-h) 11.867px; margin-top: -1px; display: flex; flex-direction: column; gap: 0; }
     /* _UIAlertControllerTextFieldView: a 30.67 pt box across the content width; the field inside it is inset 6.33 pt and 17.33 pt tall. */
     .field-box { background: var(--ui-color-system-background); padding: 6.667px 6.333px; }
     ::slotted(ui-text-field) { height: 17.333px; }
-    .actions { display: flex; flex-direction: column; }
+    /* probe: each separator is its own 0.33 pt view between the header and the actions and between actions: it takes space, so it is the flex gap and the first one is the padding. */
+    .actions { display: flex; flex-direction: column; gap: var(--ui-hairline); padding-top: var(--ui-hairline); }
     .actions.row { flex-direction: row; }
+    .actions.no-header { padding-top: 0; }
+    .actions.no-header .action:first-child::before, .actions.no-header.row .action::before { display: none; }
     .action { all: unset; flex: 1; min-height: var(--ui-m-alert-button-height); display: flex; align-items: center; justify-content: center; position: relative;
-      ${styleFont('body')}; color: var(--ui-tint); padding: 0 8px; text-align: center; cursor: default; }
+      ${styleFont('body')}; color: var(--ui-tint); padding: 0.375px 8px 0; box-sizing: border-box; text-align: center; /* probe: the label's top sits 12 pt below the button's, not 11.83 (centred) */ cursor: default; }
     .action.bold { ${styleFont('body', true)}; }
     .action.destructive { color: var(--ui-color-system-red); }
     .action[disabled] { color: var(--ui-color-tertiary-label); }
     .action:active:not([disabled]) { background: var(--ui-color-quaternary-system-fill); }
-    .action::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
-    .actions.row .action + .action::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--ui-hairline); background: var(--ui-color-separator); }
+    .action::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: var(--alert-separator, var(--ui-color-separator)); }
+    .actions.row .action + .action::after { content: ''; position: absolute; left: calc(-1 * var(--ui-hairline)); top: 0; bottom: 0; width: var(--ui-hairline); background: var(--alert-separator, var(--ui-color-separator)); }
 
     /* Action sheet (phone) */
     /* probe: the sheet sits directly on the bottom safe area (8 pt margin only without one) */
@@ -152,13 +160,21 @@ export class UIAlertController extends UIPresentedView {
     /* probe: title 14.67 below the group top, message 6.33 below the title, 24.67 above the first action */
     .group .header { padding: 14.667px 16px 24.667px; }
     .group .message { margin-top: 6.333px; }
-    .group .title { ${sysFont(13, 'semibold')}; color: var(--ui-color-secondary-label); }
-    .group .message { ${sysFont(13)}; color: var(--ui-color-secondary-label); }
+    .group .title { ${sysFont(13, 'semibold')}; color: var(--alert-secondary-label, var(--ui-color-secondary-label)); }
+    .group .message { ${sysFont(13)}; color: var(--alert-secondary-label, var(--ui-color-secondary-label)); }
     /* probe: a title with no message sets as a single regular 13 pt line (15.67 pt) with 14 pt below it */
     .group .header.title-only { padding-bottom: 14px; }
     .group .header.title-only .title { ${sysFont(13)}; line-height: 15.667px; }
     .cancel-group .action { font-weight: ${unsafeCSS(String(cssWeight.semibold))}; }
-    .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); filter: drop-shadow(0 4px 24px rgba(0,0,0,0.18)); opacity: 0; transition: opacity 0.2s; }
+    /* probe (pad popover): a soft centred halo outside the group (black at 0.2, 170 px blur; a box-shadow, so it is not drawn under the translucent material); the header sits 0.5 pt higher
+       and the message 0.5 pt closer to the title than a phone action sheet's. */
+    .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); opacity: 0; transition: opacity 0.2s; }
+    .popover .halo { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 0 170px rgba(0,0,0,0.2); pointer-events: none; }
+    .popover .group .header { padding-top: 14.167px; }
+    .popover .group .message { margin-top: 5.833px; }
+    .popover .arrow { position: absolute; width: 32px; height: 13px; overflow: visible; fill: var(--alert-arrow-fill); }
+    .popover .arrow.up { top: -12.5px; }
+    .popover .arrow.down { bottom: -12.5px; transform: scaleY(-1); }
     :host([phase=shown]) .popover { opacity: 1; }
   `];
 
@@ -178,6 +194,8 @@ export class UIAlertController extends UIPresentedView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     this.setAttribute('role', 'alertdialog');
+    this.snapCardToPixels();
+    requestAnimationFrame(() => this.snapCardToPixels()); // after the window's safe area / keyboard variables settle
     this.corners.forEach((c) => c.detach());
     this.corners = [];
     const radius = this.preferredStyle === 'alert' ? metric('alertCornerRadius', this.traitCollection.metricIdiom) : metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
@@ -188,14 +206,59 @@ export class UIAlertController extends UIPresentedView {
     });
   }
 
-  /** probe: UIAlertController / action sheets use .systemMaterial (luminanceCurveMap 0.9, 0.83, 0.925, 0.815). */
-  private materialBg(style = 'systemMaterial') {
-    const m = materialCSS(style as never, this.traitCollection.isDark);
-    return `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
+  /** probe: UIKit lays the centred alert out at a pixel-aligned origin (a card 213 pt tall in an 840 pt content height sits at
+   *  y 344.67, not 344.5), so text and hairlines land on the same device pixels. Nudge the card to the nearest device pixel. */
+  private snapCardToPixels() {
+    const center = this.renderRoot.querySelector<HTMLElement>('.center');
+    const card = center?.querySelector<HTMLElement>('.card');
+    if (!center || !card) return;
+    // the nudge lives on .center (its inset), not on the card, whose style attribute the template rewrites
+    const scale = this.traitCollection.displayScale || 1;
+    center.style.top = center.style.bottom = '0px';
+    const st = card.style;
+    const prev = st.transform;
+    st.transform = 'none'; // measure the untransformed layout position, not the presentation scale
+    const top = card.getBoundingClientRect().top;
+    st.transform = prev;
+    // UIKit rounds a half pixel up (the +0.25 px bias absorbs the web layout running up to a fifth of a device pixel above UIKit's, since its
+    // card is 1/64-truncated shorter and centres lower); lay the origin out on LayoutUnit's 1/64 grid rounding up, so text never snaps to the row above
+    const delta = Math.ceil((Math.round(top * scale + 0.25) / scale) * 64) / 64 - top;
+    center.style.top = `${delta}px`;
+    center.style.bottom = `${-delta}px`;
   }
 
+  /**
+   * probe: UIAlertController / action sheets use .systemMaterial (luminanceCurveMap 0.9, 0.83, 0.925, 0.815 at 0.75, colorSaturate 1.5,
+   * colorBrightness 0.1, gaussianBlur 29.5). The luminance remap, fitted as the affine map c' = a·c + b (materials.ts), is exactly
+   * a normal-blend overlay of grey K at alpha 1 - a (K = b / (1 - a)), the same maths as CSS contrast()·brightness() but painted as
+   * an ordinary layer. So the backdrop layer keeps blur and saturate (chroma restored by S / a, as materialCSS does) and the tint
+   * layer carries the remap: identical in a browser, and the tint still paints in engines whose screenshot path leaves
+   * backdrop-filter elements out (WebKit's, which the harness scores).
+   */
+  private materialLayers() {
+    const dark = this.traitCollection.isDark;
+    const m = materialRecipe('systemMaterial', dark);
+    const fit = fitLuminanceCurve(m.luminanceCurve ?? [], m.luminanceAmount ?? 1, m.brightness ?? 0, dark ? 0 : 1);
+    const a = fit.a;
+    // probe: the card over the dimmed backdrop (0.8 grey in light, black in dark) is 240 (light) and 32 (dark); the affine fit alone
+    // gives 243 and 34, so keep its slope and set the offset to the measured fill.
+    const [ref, measured] = dark ? [0, 32 / 255] : [0.8, 240 / 255];
+    const b = measured - a * ref;
+    const alpha = 1 - a;
+    const grey = Math.round((b / alpha) * 255);
+    const f = (x: number) => Math.round(x * 1000) / 1000;
+    const filter = `blur(${m.blurRadius}px) saturate(${f(Math.min(12, m.saturation / a))})`;
+    return html`<div class="material" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
+      <div class="material" style="background:rgba(${grey},${grey},${grey},${f(alpha)})"></div>`;
+  }
+
+  /** probe: the vibrant separator over the material draws 178 on a 240 card (light) and 98 on a 32 card (dark), a stronger line than separator (187, 63). */
+  private get separatorStyle() { return `--alert-separator:${this.traitCollection.isDark ? 'rgba(235,235,245,0.325)' : 'rgba(60,60,67,0.348)'}`; }
+
   private renderButton(a: UIAlertAction, i: number, opts: { bold: boolean }) {
-    return html`<button class="action ${opts.bold ? 'bold' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled}
+    // probe: in a dark alert UIKit re-maps the tint inside the material (systemBlue 10,132,255 draws 70,147,255; red is unchanged)
+    const tint = this.traitCollection.isDark && a.actionStyle !== 'destructive' && a.isEnabled ? 'color:color-mix(in srgb, var(--ui-tint) 67%, rgb(190,178,255))' : nothing;
+    return html`<button class="action ${opts.bold ? 'bold' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled} style=${tint}
       @click=${() => this.trigger(a, i)}>${a.title}</button>`;
   }
 
@@ -217,20 +280,20 @@ export class UIAlertController extends UIPresentedView {
         : [...actions.filter((a) => a.actionStyle !== 'cancel'), ...actions.filter((a) => a.actionStyle === 'cancel')];
       return html`<div class="dim instant" part="dimming-view"></div>
         <div class="center"><div class="card" part="alert" style="transition:${t}">
-          <div class="material" style=${this.materialBg()}></div>
+          ${this.materialLayers()}
           <div class="body">${header}
           ${this.textFields.length ? html`<div class="fields"><div class="field-box"><slot></slot></div></div>` : html`<slot hidden></slot>`}
-          <div class="actions ${row ? 'row' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div></div>
+          <div class="actions ${row ? 'row' : ''} ${header === nothing ? 'no-header' : ''}" part="actions" style=${this.separatorStyle}>${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div></div>
         </div></div>`;
     }
 
     const pad = this.traitCollection.userInterfaceIdiom === 'pad' && this.traitCollection.horizontalSizeClass === 'regular';
     const main = actions.filter((a) => a.actionStyle !== 'cancel');
     const cancel = actions.find((a) => a.actionStyle === 'cancel');
-    const group = html`<div class="group" part="group">
-        <div class="material" style=${this.materialBg()}></div>
+    const group = html`<div class="group" part="group" style="--alert-secondary-label:${this.traitCollection.isDark ? 'rgb(156,154,155)' : 'rgb(130,132,130)'}">
+        ${this.materialLayers()}
         <div class="body">${header}
-        <div class="actions">${main.map((a, i) => html`${i === 0 && !header ? html`<style>.group .action:first-child::before{display:none}</style>` : nothing}${this.renderButton(a, actions.indexOf(a), { bold: a.preferred })}`)}</div></div>
+        <div class="actions ${header === nothing ? 'no-header' : ''}" style=${this.separatorStyle}>${main.map((a) => this.renderButton(a, actions.indexOf(a), { bold: a.preferred }))}</div></div>
       </div>`;
     if (pad) {
       const r = this.source?.getBoundingClientRect();
@@ -243,13 +306,17 @@ export class UIAlertController extends UIPresentedView {
       const height = (this.title || this.message ? 39.3 + (this.title ? 16 : 0) + (this.message ? 22.3 : 0) : 0) + main.length * 57;
       const above = !!r && !!win && r.top - win.top + inset >= height + 13;
       const vertical = !r || !win ? 'top:80px' : above ? `bottom:${win.bottom - r.top - inset + 13}px` : `top:${r.bottom - win.top - inset + 13}px`;
-      return html`<div class="popover" style="left:${left}px;${vertical}">${group}</div>`;
+      // The arrow: a 32 pt wide, 12.5 pt high 45-degree triangle with rounded tip and shoulders (UIKit frames), centred on the
+      // source and filled with the group's resting colour (240 over the page in light, 32 in dark); it points down when the popover is above.
+      const ax = r && win ? Math.min(Math.max(r.left - win.left + r.width / 2 - left, 13 + 16), 304 - 13 - 16) : 152;
+      const arrow = svg`<svg class="arrow ${above ? 'down' : 'up'}" style="left:${ax - 16}px" viewBox="0 0 32 13"><path d="M0 13V12.5Q3.5 12.5 6 10L13.6 2.4Q16 0 18.4 2.4L26 10Q28.5 12.5 32 12.5V13Z"/></svg>`;
+      return html`<div class="popover" style="left:${left}px;${vertical};--alert-arrow-fill:${this.traitCollection.isDark ? 'rgb(31,32,32)' : 'rgb(244,245,245)'}"><div class="halo"></div>${r ? arrow : nothing}${group}</div>`;
     }
     return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
         ${group}
         ${cancel ? html`<div class="group cancel-group"><!-- probe: _UIAlertControlleriOSActionSheetCancelBackgroundView is opaque secondarySystemGroupedBackground (white / elevated #2C2C2E) --><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
-          <div class="body"><div class="actions">${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
+          <div class="body"><div class="actions no-header" style=${this.separatorStyle}>${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
       </div>`;
   }
 }

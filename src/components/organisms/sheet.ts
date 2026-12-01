@@ -53,6 +53,10 @@ export class UISheet extends UIPresentedView {
     :host([phase=shown]) .card.bottom { transform: translateY(var(--_drag, 0px)); }
     .card.center { --ui-m-navigation-bar-height: 56px; left: 50%; transform: translate(-50%, 100vh); --ui-safe-area-bottom: 0px; }
     :host([phase=shown]) .card.center { transform: translate(-50%, 0); }
+    /* A form sheet casts a soft, centred halo (UIKit frames: a faintly green black (10,43,0) at 0.19, sigma 70 pt; 0.09 at the edge, gone by ~125 pt). */
+    /* It is a sibling of the card because the card is clipped to its continuous corners, which would cut a shadow. */
+    .halo { position: absolute; left: 50%; pointer-events: none; transform: translate(-50%, 100vh); box-shadow: 0 0 140px rgba(10, 43, 0, 0.19); }
+    :host([phase=shown]) .halo { transform: translate(-50%, 0); }
     .grabber { position: absolute; top: var(--ui-m-sheet-grabber-top); left: 50%; transform: translateX(-50%); width: var(--ui-m-sheet-grabber-width);
       height: var(--ui-m-sheet-grabber-height); border-radius: 999px; background: var(--ui-color-tertiary-label); z-index: 5; touch-action: none; }
     .content { flex: 1; min-height: 0; overflow: auto; position: relative; }
@@ -89,6 +93,10 @@ export class UISheet extends UIPresentedView {
     return s && this.detents.includes(s) ? s : this.detents[0] ?? 'large';
   }
 
+  /** UIKit frames (labels-picker): the dimming view is 12% black in light and about 29% in dark on phones. */
+  private dimmingAlpha(idiom: 'phone' | 'pad') {
+    return idiom === 'phone' && this.traitCollection.isDark ? 0.29 : metric('sheetDimmingAlpha', idiom);
+  }
   private get isCompact() {
     return this.traitCollection.horizontalSizeClass === 'compact' || this.traitCollection.userInterfaceIdiom === 'phone';
   }
@@ -167,12 +175,28 @@ export class UISheet extends UIPresentedView {
     return win.querySelector(':scope > :not(ui-sheet):not(ui-alert-controller):not(ui-menu):not(ui-popover)') as HTMLElement | null;
   }
 
+  /** The element whose tintAdjustmentMode UIKit dimmed for this sheet, to restore on dismissal. */
+  private dimmedTint: (HTMLElement & { tintAdjustmentMode: string }) | null = null;
+
+  /** UIKit sets tintAdjustmentMode = .dimmed on the presenting hierarchy under a sheet that dims (not an undimmed detent). */
+  private updatePresentingTint(presenting: HTMLElement) {
+    const undimmed = this.largestUndimmedDetentIdentifier && this.detents.indexOf(this.selectedDetent) <= this.detents.indexOf(this.largestUndimmedDetentIdentifier);
+    const dim = this.isPresented && !undimmed;
+    type Tinted = HTMLElement & { tintAdjustmentMode: string };
+    const isView = (e: Element): e is Tinted => 'tintAdjustmentMode' in e;
+    const target = dim ? (isView(presenting) ? presenting : ([...presenting.querySelectorAll('*')].find(isView) ?? null)) : this.dimmedTint;
+    if (!target) return;
+    if (dim) { target.tintAdjustmentMode = 'dimmed'; this.dimmedTint = target; }
+    else { target.tintAdjustmentMode = 'automatic'; this.dimmedTint = null; }
+  }
+
   /** At the large detent on phones the presenting content scales back (UIKit's "card stack"). */
   private updatePresentingRecession() {
     const win = closestComposed(this, 'ui-window');
     const presenting = win ? this.presentingContent(win) : null;
     if (!presenting) return;
     const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
+    this.updatePresentingTint(presenting);
     const { easing, duration } = springEasing(systemTransitions.sheet);
     // probe (sheet-large): the presenting view becomes a card inset by sheetRecededInsetH on each side,
     // its top at the safe-area top, with sheetRecededCornerRadius; the bare window (black) shows around it.
@@ -201,11 +225,11 @@ export class UISheet extends UIPresentedView {
     const { easing, duration } = springEasing(systemTransitions.sheet);
     const undimmed = this.largestUndimmedDetentIdentifier && this.detents.indexOf(this.selectedDetent) <= this.detents.indexOf(this.largestUndimmedDetentIdentifier);
     const grabber = this.prefersGrabberVisible
-      ? html`<div class="grabber" part="grabber" @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>` : nothing;
+      ? html`<div class="grabber" part="grabber" style=${this.traitCollection.isDark ? 'background:rgba(235,235,245,0.34)' : nothing} @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>` : nothing;
     if (this.isCompact) {
       const maximum = this.maximumDetentValue(host.height || 800);
       const height = this.detentHeight(this.selectedDetent, maximum);
-      return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', 'phone')})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
+      return html`<div class="dim ${undimmed ? 'undimmed' : ''}" part="dimming-view" style="background:rgba(0,0,0,${this.dimmingAlpha('phone')})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
         <div class="card bottom" part="sheet" style="height:${height}px;--_drag:${this.dragOffset}px;transition:${this.dragOffset ? 'none' : `transform ${duration}ms ${easing}, height ${duration}ms ${easing}`}"
             @pointerdown=${(e: PointerEvent) => this.onCardPointerDown(e)}>${grabber}
           <div class="content" part="content" @wheel=${this.onContentScrollIntent} @touchmove=${this.onContentScrollIntent}
@@ -214,8 +238,10 @@ export class UISheet extends UIPresentedView {
     const idiom = this.traitCollection.metricIdiom;
     const height = this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000));
     const bottom = metric('sheetBottomInset', idiom) + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
-    return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${metric('sheetDimmingAlpha', idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
-      <div class="card center" part="sheet" style="width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}">${grabber}
+    const formFrame = `width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}`;
+    return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${this.dimmingAlpha(idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
+      <div class="halo" style="${formFrame};border-radius:${this.preferredCornerRadius ?? 10}px"></div>
+      <div class="card center" part="sheet" style="${formFrame}">${grabber}
         <div class="content" part="content"><slot></slot></div></div>`;
   }
 }

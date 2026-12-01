@@ -615,7 +615,8 @@ export class UIListSection extends UIView {
     /* probe (iPad sidebar): a header after another section starts 10 pt below it. */
     :host([appearance^=sidebar][has-header]:not(:first-of-type)) { padding-top: 10px; }
     :host([appearance^=sidebar]) .header { padding-inline: calc(var(--ui-m-sidebar-cell-horizontal-inset) + var(--ui-m-sidebar-header-text-leading)) calc(var(--ui-m-sidebar-cell-horizontal-inset) + 12px); display: flex; align-items: center; cursor: default; }
-    .chev { margin-inline-start: auto; transition: transform 0.25s; }
+    /* probe (iPad sidebar, Projects header): the collapse chevron's centre is 2.75 pt closer to the panel edge than the header padding puts it, as the cell outline chevron's */
+    .chev { margin-inline-start: auto; margin-inline-end: -2.75px; transition: transform 0.25s; }
     .spacer { height: var(--ui-m-list-grouped-section-spacing); }
     /* After a section footer the footer's own bottom margin is the separation: a header-less section starts 17.67 pt below
        the footer (Settings: footer ends 529, next section starts 546.67), not a further 35 pt. The same after a custom
@@ -658,7 +659,10 @@ export class UIListSection extends UIView {
   /** Marks the section's first row (the one a plain list draws a top separator on). */
   #markFirstCell = (e: Event) => {
     const rows = (e.target as HTMLSlotElement).assignedElements();
-    rows.forEach((row, n) => row.toggleAttribute('first-in-section', n === 0));
+    // UIKit's .automatic top separator is not drawn at the very top of the list: only under a header or after another section
+    // (probe: list-subtitle-lines, a headerless plain list, has none above its first row; list-plain, with a header, has one).
+    const atListTop = !this.hasAttribute('has-header') && !this.previousElementSibling;
+    rows.forEach((row, n) => row.toggleAttribute('first-in-section', n === 0 && !atListTop));
   };
 
   private headerConfig() {

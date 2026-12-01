@@ -41,6 +41,8 @@ export class UISwitch extends UIControl {
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-block; flex: none; width: var(--ui-m-switch-width); height: var(--ui-m-switch-height); position: relative; touch-action: none; cursor: default; outline: none; }
     .track { position: absolute; inset: 0; border-radius: 999px; transition: background-color 0.25s ease; }
+    /* UIKit's thumb shadow never leaves the track (probe switch-on: no halo outside it), so the thumb sits in a track-sized clip */
+    .clip { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
     .thumb { position: absolute; top: var(--ui-m-switch-thumb-inset); bottom: var(--ui-m-switch-thumb-inset); border-radius: 999px; background: var(--_thumb);
       box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 3px 1px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04); }
     :host([disabled]) { opacity: 0.5; }
@@ -108,7 +110,7 @@ export class UISwitch extends UIControl {
       : 'var(--ui-m-switch-thumb-inset)';
     const t = transitionCSS('switchToggle', 'left, width');
     return html`<div class="track" part="track" style="background:${this.isOn ? onColor : 'var(--ui-color-secondary-system-fill)'}"></div>
-      <div class="thumb" part="thumb" style="--_thumb:${thumb};width:${width};inset-inline-start:${left};transition:${t.replace(/left/g, 'inset-inline-start')}"></div>`;
+      <div class="clip"><div class="thumb" part="thumb" style="--_thumb:${thumb};width:${width};inset-inline-start:${left};transition:${t.replace(/left/g, 'inset-inline-start')}"></div></div>`;
   }
 }
 define('ui-switch', UISwitch);

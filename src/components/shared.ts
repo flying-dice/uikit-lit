@@ -39,8 +39,13 @@ export function paragraphStrutCSS(runs: readonly { attributes: NSAttributes }[])
   if (!largest) return '';
   // TextKit's line fragment is lineHeight + font.leading tall, last line included (a footnote line is 18, body 22, title2 28):
   // the HIG leading. UILabel drops the leading above the first and below the last line; a text view doesn't.
-  const pitch = largest.leading ? `;line-height:${Math.round((largest.lineHeight + largest.leading) * 1000) / 1000}px` : '';
-  return fontDeclarations(largest) + pitch;
+  const pitch = `;line-height:${Math.round((largest.lineHeight + largest.leading) * 1000) / 1000}px`;
+  // TextKit puts that leading below the glyphs; CSS splits it half above, so the paragraph rides leading / 2 low: lift it, per font.
+  // The CSS half-leading puts the baseline leading / 2 + ascender below the line's top. TextKit's sits on a device pixel: where
+  // rounding the ascender up would add half a pixel or more (heading 20 pt, footnote), it moves down by the whole pixel.
+  const asc = Math.round(largest.ascender * 1000) / 1000, half = Math.round(largest.leading / 2 * 1000) / 1000;
+  const lift = `;position:relative;top:calc(round(round(up, ${asc}px, 1px / var(--ui-display-scale, 2)) - ${asc}px, 1px / var(--ui-display-scale, 2)) - ${half}px)`;
+  return fontDeclarations(largest) + pitch + lift;
 }
 
 /** A run's text with U+2028 LINE SEPARATOR as a line break (a break inside a paragraph, which CSS doesn't honour). */
@@ -103,9 +108,11 @@ export function lineMetrics(value: string | UIFont | null | undefined, traits: U
  */
 export function wrappingLineCSS(value: string | UIFont | null | undefined, traits: UITraitCollection, fallback: UIFontTextStyle = 'body'): string {
   const { lineHeight, leading } = lineMetrics(value, traits, fallback);
-  if (!leading) return '';
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const extra = pixelCeil(lineHeight, traits.displayScale) - lineHeight;
+  // No leading (a system font that is not a text style): lines are lineHeight apart and only the end of the block
+  // rounds up (UILabel does it per whole block: ui-label sizes the margin to the laid-out line count).
+  if (!leading) return extra > 0.0005 ? `line-height:${round(lineHeight)}px;` : '';
   return `line-height:${round(lineHeight + leading)}px;margin-block:${round(-leading / 2)}px ${round(-leading / 2 + extra)}px;`;
 }
 

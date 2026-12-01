@@ -5,6 +5,8 @@
  */
 import type { UIViewController } from './view-controller.js';
 import type { UISearchController } from './search-controller.js';
+import { UINavigationItemTitle, type UINavigationItemRenameDelegate, type UINavigationItemTitleMenuProvider } from '../../foundation/navigation-item-title.js';
+import { UIBarButtonItemGroup } from '../../foundation/bar-button-item-group.js';
 import type { UINavigationItemLargeTitleDisplayMode, UINavigationItemBackButtonDisplayMode, UINavigationItemStyle } from '../organisms/navigation-bar.js';
 
 function slotted(host: HTMLElement, slot: string): HTMLElement[] {
@@ -16,8 +18,46 @@ function replaceSlotted(host: HTMLElement, slot: string, items: HTMLElement[]) {
   for (const item of items) { item.slot = slot; host.append(item); }
 }
 
+type GroupItem = HTMLElement & { width?: number; isHidden?: boolean };
+
 export class UINavigationItem {
   constructor(private readonly vc: UIViewController) {}
+
+  /** titleMenuProvider / renameDelegate state (UINavigationItem.titleMenuProvider, renameDelegate). */
+  readonly titleState = new UINavigationItemTitle();
+  get titleMenuProvider(): UINavigationItemTitleMenuProvider | null { return this.titleState.titleMenuProvider; }
+  set titleMenuProvider(v: UINavigationItemTitleMenuProvider | null) {
+    this.titleState.titleMenuProvider = v;
+    this.vc.titleMenuProvider = v ? () => { this.titleState.title = this.vc.title; return this.titleState.titleMenu; } : null;
+  }
+  get renameDelegate(): UINavigationItemRenameDelegate | null { return this.titleState.renameDelegate; }
+  set renameDelegate(v: UINavigationItemRenameDelegate | null) {
+    this.titleState.renameDelegate = v; this.titleState.onTitleChange = v ? (t) => { this.vc.title = t; } : null;
+    this.titleState.onRenamingChange = () => { this.vc.renamingText = this.titleState.renamingText; };
+  }
+  /** UINavigationItem.rename(): begin renaming the title (a no-op without a renameDelegate). */
+  rename() { this.titleState.title = this.vc.title; const ok = this.titleState.beginRenaming(); this.vc.renamingText = this.titleState.renamingText; return ok; }
+
+  /** leadingItemGroups / centerItemGroups (editor style) / trailingItemGroups: groups laid out in the bar's slots. */
+  #groups: { leading: UIBarButtonItemGroup<GroupItem>[]; center: UIBarButtonItemGroup<GroupItem>[]; trailing: UIBarButtonItemGroup<GroupItem>[] } = { leading: [], center: [], trailing: [] };
+  #setGroups(which: 'leading' | 'center' | 'trailing', groups: UIBarButtonItemGroup<GroupItem>[]) {
+    this.#groups[which] = groups;
+    // Trailing items stack outermost-first (rightBarButtonItems[0] is the outermost), so the DOM runs right to left there.
+    const ordered = which === 'trailing' ? [...groups].reverse() : groups;
+    const items = ordered.flatMap((g) => {
+      const own = which === 'trailing' ? [...g.barButtonItems].reverse() : g.barButtonItems;
+      if (g.representativeItem) g.representativeItem.isHidden = true;
+      return g.representativeItem ? [...own, g.representativeItem] : own;
+    });
+    replaceSlotted(this.vc, which === 'center' ? 'center-items' : `${which}-items`, items);
+    this.vc.itemGroups = { ...this.#groups };
+  }
+  get centerItemGroups() { return this.#groups.center; }
+  set centerItemGroups(groups: UIBarButtonItemGroup<GroupItem>[]) { this.#setGroups('center', groups); }
+  get leadingItemGroups() { return this.#groups.leading; }
+  set leadingItemGroups(groups: UIBarButtonItemGroup<GroupItem>[]) { this.#setGroups('leading', groups); }
+  get trailingItemGroups() { return this.#groups.trailing; }
+  set trailingItemGroups(groups: UIBarButtonItemGroup<GroupItem>[]) { this.#setGroups('trailing', groups); }
 
   get title() { return this.vc.title; }
   set title(v: string) { this.vc.title = v; }

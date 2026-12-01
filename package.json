@@ -27,7 +27,7 @@
     "./src/foundation/view.ts"
   ],
   "scripts": {
-    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts",
+    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null",
     "build": "tsc -p tsconfig.json && mkdir -p dist/assets && cp -R src/assets/. dist/assets/",
     "fonts:extract": "python3 scripts/fonts/extract.py",
     "fonts:fallback": "python3 scripts/fonts/fallback.py fetch && tsx scripts/fonts/fit-fallback.ts && python3 scripts/fonts/fallback.py build",

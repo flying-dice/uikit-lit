@@ -295,8 +295,13 @@ export class UIWindow extends UIView {
     .content { position: absolute; inset: 0; }
     /* System UI: the status bar and home indicator stay sharp above presentations, their dimming and context-menu blur. */
     .status { position: absolute; top: 0; left: 0; right: 0; z-index: 1060; display: flex; align-items: center; justify-content: space-between; pointer-events: none;
-      padding: 0 var(--_sb-pad); ${sysFont(15, 'semibold')}; }
+      padding: 0 var(--_sb-pad-r, var(--_sb-pad)) 0 var(--_sb-pad); ${sysFont(15, 'semibold')}; }
     :host([idiom=pad]) .status { ${sysFont(13, 'semibold')}; }
+    /* iPhone 16 Pro status bar, measured on the UIKit shots (pt): clock glyphs x 52.3-94.7, y 26.3-38.7 (17 pt semibold), cellular 288-307, wifi 315-332, battery 339-366. */
+    :host([idiom=phone]) .status { ${sysFont(17, 'semibold')}; padding-top: 11px; box-sizing: border-box; }
+    /* iPhone indicator: x 387-818 px (144 pt) on the 3x UIKit shots; the probe's 134 pt is the iPad-style token. */
+    :host([idiom=phone]) .home { width: 144px; }
+    :host([idiom=phone]) .status .right { gap: 3.8px; }
     .status .right { display: flex; gap: 5px; align-items: center; }
     .island { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; }
     .hud { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1100; min-width: 320px; max-width: 80%; padding: 14px 18px;
@@ -324,15 +329,16 @@ export class UIWindow extends UIView {
     const phone = this.idiom === 'phone';
     const hasIsland = phone && this.device && devices[this.device].safeTop >= 59 && this.orientation === 'portrait';
     const sbH = this.device ? devices[this.device].statusBar : s.top;
-    const status = this.drawsSystemChrome && this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '32px' : '20px'}">
+    const status = this.drawsSystemChrome && this.showsStatusBar && s.top > 0 ? html`<div class="status" part="status-bar" style="height:${sbH}px;color:${sbColor};--_sb-pad:${phone ? '51px' : '20px'};--_sb-pad-r:${phone ? '33px' : '20px'}">
         <span>${phone ? statusBarTime(new Date()) : html`${statusBarTime(new Date())}&nbsp;&nbsp;${statusBarDate(new Date())}`}</span>
         ${hasIsland ? html`<span class="island"></span>` : nothing}
-        <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="17" tint-color=${sbColor}></ui-image-view>` : nothing}
+        <span class="right">${phone ? html`<ui-image-view image="cellularbars" point-size="14.7" tint-color=${sbColor}></ui-image-view>` : nothing}
           <ui-image-view image="wifi" point-size="15" tint-color=${sbColor}></ui-image-view>
           ${phone ? nothing : html`<span>100%</span>`}
-          <ui-image-view image="battery.100" point-size="17" tint-color=${sbColor}></ui-image-view></span></div>` : nothing;
+          <ui-image-view image="battery.100" point-size="${phone ? 19 : 17}" tint-color=${sbColor}></ui-image-view></span></div>` : nothing;
     const home = this.drawsSystemChrome && this.showsHomeIndicator && s.bottom > 0
-      ? html`<div class="home" part="home-indicator" style="background:${dark ? '#fff' : '#000'}"></div>` : nothing;
+      // UIKit's indicator is a translucent grey that darkens its backdrop: measured at the pill's centre on the full-screen shots, 99 on white and 94 on grouped (light), 47 on black (dark).
+      ? html`<div class="home" part="home-indicator" style="-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);background:${dark ? 'linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.10))' : 'linear-gradient(rgba(0,0,0,.69),rgba(0,0,0,.52))'}"></div>` : nothing;
     const m = materialCSS('systemThickMaterial', dark);
     const hud = this.hudCommands ? html`<div class="hud" part="shortcuts-hud" role="dialog" aria-label="Keyboard Shortcuts"
         style="background:${m.background};-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop}">

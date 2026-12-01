@@ -5,8 +5,8 @@ import type { UIFontTextStyle, UIFontWeightName } from '../tokens/typography.js'
 import { preferredFontMetrics } from '../tokens/typography.js';
 import type { UIColor } from './color.js';
 import type { UIImageAsset } from './graphics.js';
-import { customSymbolScaleFactor, hasSymbol, lookupCustomSymbol, registerSymbolProvider, registerSymbolTemplate, registerSymbols } from './symbols.js';
-import { drawSFSymbol, hasSFSymbol, symbolSVG } from './sf-symbols.js';
+import { customSymbolScaleFactor, hasSymbol, lookupCustomSymbol, registerSymbolProvider, registerSymbolTemplate, registerSymbols, symbolMarkup } from './symbols.js';
+import { drawSFSymbol, hasSFSymbol } from './sf-symbols.js';
 import { UITraitCollection } from './trait-collection.js';
 
 export type UIImageSymbolScale = 'default' | 'unspecified' | 'small' | 'medium' | 'large';
@@ -132,7 +132,7 @@ export class UIImage {
     if (drawing) {
       const { width, height } = drawing;
       return {
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${symbolSVG(drawing)}</svg>`,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" overflow="visible" aria-hidden="true">${symbolMarkup(drawing, name)}</svg>`,
         width, height, baseline: drawing.baseline, alignment: drawing.alignment,
       };
     }
@@ -145,7 +145,7 @@ export class UIImage {
     const width = round(variant ? height * variant.aspect : glyph.width * k);
     return {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${variant?.viewBox ?? glyph.viewBox}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${variant?.svg ?? glyph.svg}</svg>`,
-      width, height, baseline: 0,
+      width, height, baseline: round((glyph.baseline ?? 0) * k),
     };
   }
 }

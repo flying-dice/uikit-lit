@@ -6,3 +6,5 @@ export * from './tab-bar-controller.js';
 export * from './presentation-controller.js';
 export * from './navigation-item.js';
 export * from './search-controller.js';
+export * from './table-view-controller.js';
+export * from './page-view-controller.js';

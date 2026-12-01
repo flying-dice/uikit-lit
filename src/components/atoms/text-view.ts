@@ -24,6 +24,7 @@ import type { UIContextMenuView } from '../organisms/context-menu.js';
 import './image-view.js';
 import { fontDeclarations, lineMetrics, attributedRunStyle, paragraphStyleCSS, paragraphStrutCSS, lineSeparated, attachmentBoundsCSS } from '../shared.js';
 import { UIFont } from '../../foundation/font.js';
+import { UIImage } from '../../foundation/image.js';
 
 /** UITextItem.Content: `.link(URL)`, `.textAttachment(NSTextAttachment)` or `.tag(String)`. */
 export type UITextItemContent = { kind: 'link'; url: string } | { kind: 'textAttachment'; attachment: NSTextAttachment } | { kind: 'tag'; tag: string };
@@ -373,21 +374,36 @@ export class UITextView extends UIView {
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
 
-  private runStyle(a: NSAttributes): string { return attributedRunStyle(a); }
+  private runStyle(a: NSAttributes, top = 0): string {
+    const f = a.font;
+    return attributedRunStyle(a) + (top && f instanceof UIFont && f.pointSize === top ? ';line-height:inherit' : '');
+  }
 
   private renderAttributed(s: NSAttributedString) {
     let offset = 0;
     return s.paragraphs().map((p) => {
       const style = [paragraphStrutCSS(p.runs), paragraphStyleCSS(p.paragraphStyle)].filter(Boolean).join(';');
-      const runs = p.runs.map((r) => {
+      // Runs in the paragraph's largest font take the strut's pitch (lineHeight + leading) as their own line height: with the
+      // font shorthand's rounded line height they add a second, shorter box whose half-leadings round differently.
+      let top = 0;
+      for (const r of p.runs) { const f = r.attributes.font; if (f instanceof UIFont && f.pointSize > top) top = f.pointSize; }
+      // A hanging list marker that is an attachment (a checkbox): CSS can't size a tab after an atomic inline (its advance goes to the
+      // far tab stop and wraps the item text), so the attachment's box spans the marker's hanging distance and its tab is dropped.
+      const ps = p.paragraphStyle;
+      const hanging = ps && ps.tabStops.some((t) => Math.abs(t.location - ps.headIndent) < 0.5) ? ps.headIndent - ps.firstLineHeadIndent : 0;
+      const markerBox = hanging > 0 && p.runs[1]?.text === '\t';
+      const runs = p.runs.map((r, i) => {
+        if (markerBox && i === 1) { offset += r.text.length; return nothing; }
         const range = { location: offset, length: r.text.length };
         offset += r.text.length;
         const a = r.attributes;
-        if (a.attachment) return this.renderAttachment(a);
-        if (!a.link) return html`<span style=${this.runStyle(a)}>${lineSeparated(r.text)}</span>`;
+        if (a.attachment) return this.renderAttachment(a, markerBox && i === 0 ? hanging : 0);
+        // A text marker too: its box is the hanging distance, so the item text starts exactly at the head indent (no tab to round).
+        if (markerBox && i === 0 && !a.link) return html`<span style="${this.runStyle(a, top)};display:inline-block;width:${hanging}px;text-indent:0">${r.text}</span>`;
+        if (!a.link) return html`<span style=${this.runStyle(a, top)}>${lineSeparated(r.text)}</span>`;
         const item: UITextItem = { content: { kind: 'link', url: a.link }, range, text: r.text, link: a.link };
         // linkTextAttributes win over the run's own (UIKit draws links in the tint colour by default).
-        const linkStyle = this.runStyle({ ...a, foregroundColor: undefined, ...(this.linkTextAttributes ?? {}) });
+        const linkStyle = this.runStyle({ ...a, foregroundColor: undefined, ...(this.linkTextAttributes ?? {}) }, top);
         return html`<a href=${a.link} style=${linkStyle} @click=${(e: Event) => this.onLink(e, item)}
           @pointerdown=${(e: PointerEvent) => this.linkPressStart(e, item)}
           @contextmenu=${(e: MouseEvent) => { if (this.showLinkMenu(e.currentTarget as HTMLElement, item)) { e.preventDefault(); this.#menuShown = false; } }}>${lineSeparated(r.text)}</a>`;
@@ -400,11 +416,15 @@ export class UITextView extends UIView {
   }
 
   /** An NSTextAttachment: its image inline, sized to the line's font unless the attachment has bounds. */
-  private renderAttachment(a: NSAttributes) {
+  private renderAttachment(a: NSAttributes, boxWidth = 0) {
     const att = a.attachment!;
-    const size = attachmentBoundsCSS(att.bounds) || 'width:1.15em;height:1.15em;vertical-align:-0.2em;';
+    // No bounds: a symbol image keeps its own size and sits on the baseline by its baselineOffsetFromBottom (TextKit's default for images
+    // that carry a baseline); anything else takes the line's font.
+    const symbol = att.image instanceof UIImage ? att.image : null;
+    const baseline = symbol?.baselineOffsetFromBottom ?? null, own = symbol && baseline !== null ? symbol.size : null;
+    const size = attachmentBoundsCSS(att.bounds) || (own?.width ? `width:${own.width}px;height:${own.height}px;vertical-align:${-baseline!}px;` : 'width:1.15em;height:1.15em;vertical-align:-0.2em;');
     return html`<ui-image-view .image=${att.image} role=${att.accessibilityLabel ? 'img' : 'presentation'} aria-label=${att.accessibilityLabel ?? ''}
-      style="display:inline-flex;${size}${a.font ? fontDeclarations(a.font) : ''}" text-style="body" symbol-scale="medium"></ui-image-view>`;
+      style="display:inline-flex;${size}${boxWidth ? `width:${boxWidth}px;justify-content:flex-start;` : ''}${a.font ? fontDeclarations(a.font) : ''}" text-style="body" symbol-scale="medium"></ui-image-view>`;
   }
 
   protected override render() {
@@ -420,8 +440,10 @@ export class UITextView extends UIView {
     const { lineHeight, leading } = lineMetrics(font, this.traitCollection);
     const pitch = leading ? `;line-height:${Math.round((lineHeight + leading) * 1000) / 1000}px` : '';
     const base = `${fontDeclarations(font)}${pitch};color:${cssColor(this.textColor, 'var(--ui-color-label)')};${this.textAlignment !== 'natural' ? `text-align:${this.textAlignment}` : ''}`;
+    // TextKit puts a line fragment's leading below the glyphs; CSS splits it half above, so the text rides leading / 2 low.
+    const lift = leading && !this.attributedText ? `;position:relative;top:${Math.round(-leading / 2 * 1000) / 1000}px` : '';
     if (this.isEditable) {
-      return html`<textarea part="text" style="${base};${padding}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
+      return html`<textarea part="text" style="${base};${padding}${lift}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}
         @blur=${() => this.delegate?.textViewDidEndEditing?.(this)}
         @pointerdown=${(e: Event) => { this.#tapStartsEditing = (this.renderRoot as ShadowRoot).activeElement !== e.currentTarget; }}
@@ -429,7 +451,7 @@ export class UITextView extends UIView {
         @contextmenu=${this.#onContextMenu}
         @input=${(e: Event) => { this.text = (e.target as HTMLTextAreaElement).value; this.autoSize(); if (!this.#replacing) this.delegate?.textViewDidChange?.(this); }}></textarea>`;
     }
-    return html`<div class="text ${this.isSelectable ? '' : 'unselectable'}" part="text" style="${base};${padding}" @contextmenu=${this.#onContextMenu}>${this.attributedText ? this.renderAttributed(this.attributedText) : this.text || nothing}</div>`;
+    return html`<div class="text ${this.isSelectable ? '' : 'unselectable'}" part="text" style="${base};${padding}${lift}" @contextmenu=${this.#onContextMenu}>${this.attributedText ? this.renderAttributed(this.attributedText) : this.text || nothing}</div>`;
   }
 }
 define('ui-text-view', UITextView);

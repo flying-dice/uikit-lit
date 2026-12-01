@@ -439,8 +439,12 @@ function layoutHost(host: LayoutHost) {
   if (changed) { intrinsic = next; result = solveOnce(); }
 
   // Apply: frames are in the host's leading-edge space; place them in each view's containing block.
-  const round = (n: number) => Math.round(n * 2) / 2;
-  const H = round(result.H);
+  // UIKit snaps frames to the screen's device pixels (1/3 pt on a 3x phone), not to half points.
+  const devScale = (host as HTMLElement & { traitCollection?: { displayScale?: number } }).traitCollection?.displayScale || 2;
+  // A third of a point is not a multiple of WebKit's 1/64 pt layout unit and would be floored a pixel short, so take the next unit up.
+  const round = (n: number) => Math.ceil(Math.round(n * devScale + 1e-6) / devScale * 64 - 1e-6) / 64;
+  // UIKit's self-sizing height is ceiled to a device pixel (76.672 pt on a 3x phone becomes 77, not 76.667); a hair of tolerance keeps whole-point rows from stepping up.
+  const H = Math.ceil(Math.ceil(result.H * devScale - 2e-3) / devScale * 64 - 1e-6) / 64;
   // Self-sizing as a minimum height, so CSS can still stretch the host (a full-height board column).
   if (H - minH > 0.25) { host.style.minHeight = `${H}px`; host.dataset.autoLayoutHeight = '1'; }
   hostSizes.set(host, { w: W, h: Math.max(H, minH) });

@@ -15,3 +15,7 @@ export * from './search-text-field.js';
 export * from './stack-view.js';
 export * from './text-view.js';
 export * from './date-picker.js';
+export * from './picker-view.js';
+export * from './color-well.js';
+export * from './refresh-control.js';
+export * from './calendar-view.js';

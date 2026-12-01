@@ -45,29 +45,42 @@ export class UIDatePicker extends UIControl {
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-block; }
-    .pill { all: unset; padding: 6px 11px; border-radius: 6px; background: var(--ui-color-tertiary-system-fill); color: var(--ui-tint); ${styleFont('body')}; cursor: default; }
-    .pill.open { color: var(--ui-color-label); }
+    .pill { all: unset; padding: 6.67px 12px; border-radius: 6px; background: var(--ui-color-tertiary-system-fill); color: var(--ui-color-label); ${styleFont('body')}; cursor: default; }
+    .pill.open { color: var(--ui-tint); } /* UIKit: label colour at rest, tint while its calendar is presented */
     /* UIKit's inline calendar, measured from XCUIElement frames: the header is 37.67 pt tall 16 pt below the top, the first week
        row starts 70.33 pt under the header's top; embedded in a list row the weeks are 43.67 pt tall, in a popover 45.67 pt. */
     :host { --cal-row: 43.67px; --cal-head-start: 8px; --cal-nav-end: -6px; --cal-grid-inset: 2.5px; }
-    :host([inline]:not([popover])) { display: block; container-type: inline-size; }
+    :host([inline]:not([calendar-popover])) { display: block; container-type: inline-size; }
     /* UICalendarView is at most 391 pt wide and centred (regular width); its day rows are as tall as its columns are wide. */
     @container (min-width: 391px) { .cal { max-width: 391px; margin-inline: auto; --cal-row: 55.5px; }
       /* Seven 55.5 pt columns flush with the leading edge (XCUIElement frames), the first week row 71 pt under the header's top. */
       .cal .grid { padding: 11.35px 2.5px 0 0; } }
-    :host([popover]) { display: block; --cal-row: 45.67px; --cal-head-start: 16px; --cal-nav-end: 2px; --cal-grid-inset: 10.67px; }
+    /* Not the HTML popover attribute: its UA style (3 px black border, 0.25em padding, Canvas background) drew a black edge. The 7 px
+       top and leading offset is what the calendar geometry below was measured with. */
+    :host([calendar-popover]) { display: block; padding: 7px 0 0 7px; --cal-row: 45.67px; --cal-head-start: 16px; --cal-nav-end: 2px; --cal-grid-inset: 10.67px; }
     /* Regular-width popover (XCUIElement frames): seven 42.5 pt columns starting 11.75 pt in, the first week row 11.33 pt under the weekday row. */
-    :host([popover=regular]) { --cal-row: 45.5px; --cal-head-start: 17.25px; --cal-nav-end: 0.75px; }
-    :host([popover=regular]) .grid { padding: 11.33px 10.75px 0 11.75px; }
+    /* The compact overlay (iPhone): its frame is UIKit's own 319 x 332 pt, the calendar content 0.3 pt in from the leading edge, 1 pt above the top. */
+    :host([calendar-popover='']) { padding: 0 0 0 0.3px; }
+    :host([calendar-popover='']) .cal { margin-top: 0; }
+    /* Against the shots (glyph extents): the title sits 1 pt lower than the popover's, the weekday row 3 pt, the day grid 0.33 pt higher and 0.2 pt to the leading side. */
+    :host([calendar-popover='']) .wd { position: relative; top: 2.33px; left: 0.1px; margin-right: -0.47px; }
+    /* The disclosure chevron sits 2.6 pt closer to the title than the popover's 6 pt gap (centroids, 7 px). */
+    :host([calendar-popover='']) .month .t { gap: 3.4px; }
+    :host([calendar-popover='']) .month ui-image-view { margin-top: -0.2px; }
+    :host([calendar-popover='']) .grid { padding-top: 10.45px; position: relative; left: -0.49px; }
+    /* Glyph centroids against the shots: the month title sits 0.27 pt and the day numbers 0.37 pt further leading, the numbers 0.12 pt lower, than the popover's geometry puts them. */
+    :host([calendar-popover='']) .month { margin-inline-start: -0.27px; }
+    :host([calendar-popover=regular]) { --cal-row: 45.5px; --cal-head-start: 17.25px; --cal-nav-end: 0.75px; }
+    :host([calendar-popover=regular]) .grid { padding: 11.33px 10.75px 0 11.75px; }
     .cal { width: 100%; min-width: 280px; padding: 16px 0 9.33px; box-sizing: border-box; position: relative; }
-    :host([popover]) .cal { width: 320px; }
+    :host([calendar-popover]) .cal { width: 320px; }
     .head { position: relative; height: 37.67px; }
     .month { all: unset; position: absolute; inset-inline-start: var(--cal-head-start); top: 0; width: 151.33px; height: 37.67px; display: flex; align-items: center; padding-inline-start: 4px; box-sizing: border-box; cursor: default; }
-    .month .t { ${sysFont(17, 'semibold')}; display: flex; align-items: center; gap: 6px; height: 29.67px; width: 129px; }
+    .month .t { ${sysFont(17, 'semibold')}; display: flex; align-items: center; gap: 6px; height: 29.67px; min-width: 129px; white-space: nowrap; }
     .month ui-image-view { margin-top: 1px; }
     .nav { position: absolute; inset-inline-end: var(--cal-nav-end); top: 0; display: flex; }
     .nav button { all: unset; display: flex; align-items: center; justify-content: center; width: 43.33px; height: 37.67px; cursor: default; }
-    :host([popover=regular]) .nav button { width: 43.5px; }
+    :host([calendar-popover=regular]) .nav button { width: 43.5px; }
     @container (min-width: 391px) { .nav button { width: 43.5px; } }
     .nav button[disabled] { opacity: 0.3; }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10.66px var(--cal-grid-inset) 0; text-align: center; }
@@ -103,12 +116,13 @@ export class UIDatePicker extends UIControl {
     const pop = document.createElement('ui-popover') as UIPopover;
     const cal = document.createElement('ui-date-picker') as UIDatePicker;
     cal.preferredDatePickerStyle = 'inline';
-    cal.setAttribute('popover', this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : '');
+    cal.setAttribute('calendar-popover', this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : '');
     cal.date = this.date;
     cal.minimumDate = this.minimumDate;
     cal.maximumDate = this.maximumDate;
     cal.addEventListener('valueChanged', (e) => { e.stopPropagation(); this.pick((e as CustomEvent<{ date: Date }>).detail.date); pop.dismiss(); }); // a day tap picks and dismisses, as UIKit's compact calendar does
     pop.source = this.renderRoot.querySelector('.pill') as HTMLElement;
+    pop.overlay = this.traitCollection.horizontalSizeClass !== 'regular';
     pop.preferredContentWidth = 320;
     pop.preferredContentHeight = 331;
     pop.append(cal);

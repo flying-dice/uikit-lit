@@ -11,6 +11,8 @@ import { metricNames, metricVar, metricsFor } from '../tokens/metrics.js';
 import type { UITraitCollection } from './trait-collection.js';
 
 const r = (n: number) => Math.round(n * 1000) / 1000;
+/** A device-pixel line height (40.667 pt) is not a multiple of WebKit's 1/64 pt layout unit and would be floored short, so take the next unit up. */
+const lu = (n: number) => Math.round(n * 64) / 64;
 
 export function traitVariables(tc: UITraitCollection): Record<string, string> {
   const out: Record<string, string> = {};
@@ -22,10 +24,10 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
     const e = preferredFontMetrics(s, true);
     const v = textStyleVar(s);
     const lh = pixelCeil(m.lineHeight, tc.displayScale);
-    out[`--ui-font-${v}`] = `${cssWeight[m.weight]} ${m.pointSize}px/${r(lh)}px ${SYSTEM_FONT_STACK}`;
-    out[`--ui-font-${v}-emphasized`] = `${cssWeight[e.weight]} ${e.pointSize}px/${r(pixelCeil(e.lineHeight, tc.displayScale))}px ${SYSTEM_FONT_STACK}`;
+    out[`--ui-font-${v}`] = `${cssWeight[m.weight]} ${m.pointSize}px/${r(lu(lh))}px ${SYSTEM_FONT_STACK}`;
+    out[`--ui-font-${v}-emphasized`] = `${cssWeight[e.weight]} ${e.pointSize}px/${r(lu(pixelCeil(e.lineHeight, tc.displayScale)))}px ${SYSTEM_FONT_STACK}`;
     out[`--ui-font-size-${v}`] = `${m.pointSize}px`;
-    out[`--ui-line-height-${v}`] = `${r(lh)}px`;
+    out[`--ui-line-height-${v}`] = `${r(lu(lh))}px`;
     const d = fallbackTrackingDelta(m.pointSize);
     out[`--ui-tracking-${v}`] = d ? `calc(${r(m.tracking)}px + ${d}px * var(--ui-font-fallback, 1))` : `${r(m.tracking)}px`;
   }

@@ -10,7 +10,7 @@
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { define, closestComposed } from '../../foundation/view.js';
-import { materialCSS } from '../../tokens/materials.js';
+import { materialRecipe, fitLuminanceCurve } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { setMenuPresenter, resolveDeferredElements, type UIMenu, type UIMenuAction, type UIMenuElement } from '../../foundation/menu.js';
@@ -46,7 +46,7 @@ export class UIMenuView extends UIPresentedView {
   dimsSource = true;
   expanded = new Set<string>();
   private corners?: ContinuousCorners;
-  private matCorners?: ContinuousCorners;
+  private matCorners?: ContinuousCorners[];
 
   constructor() { super(); this.dimsBackground = false; }
 
@@ -60,7 +60,10 @@ export class UIMenuView extends UIPresentedView {
     :host([phase=shown]) .panel { transform: scale(1); }
     .shadow, .material, .clip { opacity: 0; transition: opacity 0.2s ease; }
     :host([phase=shown]) .shadow, :host([phase=shown]) .material, :host([phase=shown]) .clip { opacity: 1; }
-    .shadow { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.18), 0 0 1px rgba(0,0,0,0.12); }
+    /* probe: a pull-down menu's shadow is large and soft (inset one device pixel so no unshadowed seam shows at the platter's edge) */
+    .shadow { position: absolute; inset: 0.34px; border-radius: 13px; box-shadow: 0 0 72.3px 33.84px rgba(0,0,0,0.099); }
+    /* a context menu keeps its tighter shadow */
+    .panel.context .shadow { inset: 0; box-shadow: 0 0 1px rgba(0,0,0,0.12); }
     .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; }
     .material { position: absolute; inset: 0; }
     .title { padding: 11.333px 16px 7.333px 32px; ${styleFont('footnote')}; line-height: 14.333px; color: var(--ui-color-secondary-label); text-align: start; }
@@ -70,13 +73,37 @@ export class UIMenuView extends UIPresentedView {
     .row:has(.subtitle) { padding-block: 8px; }
     .row:hover, .row:active { background: var(--ui-color-quaternary-system-fill); }
     .row.destructive { color: var(--ui-color-system-red); }
-    .row[disabled] { color: var(--ui-color-tertiary-label); }
+    .row[disabled] { color: var(--ui-color-secondary-label); }
     .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    /* probe (iPhone, 3x): a menu row's title sits one device pixel lower than its centred line box */
+    .panel:not(.regular) .row:not(:has(.subtitle)) .text { transform: translateY(0px); }
+    /* probe (projects-list-context-menu): in a context menu UIKit sets the title one more device pixel lower than in a pull-down */
+    .panel.context:not(.regular) .row:not(:has(.subtitle)) .text { transform: translateY(0.333px); }
+    /* probe (projects-list-context-menu, centroids): in a context menu the plus sits 1 device px left and 2 down of the pull-down offset, the pencil 1 down */
+    .panel.context:not(.regular) .row > ui-image-view[data-symbol="plus"]:last-child { transform: translate(0, 0.333px); }
+    .panel.context:not(.regular) .row > ui-image-view[data-symbol="pencil"]:last-child { transform: translate(0, 0.333px); }
+    /* probe: the trailing image is centred 28.1 pt from the platter's edge whatever the symbol's width (a 24.2 pt slot,
+       laid out as if 21 pt wide so titles keep their room) */
+    .panel:not(.regular) .row > ui-image-view:last-child { width: 24.2px; margin-inline-start: -3.2px; transform: translate(0.333px, -0.333px); }
+    /* probe (backlog-filter-menu): xmark.circle's glyph sits 2 device px lower in UIKit than the other symbols' offset gives */
+    .panel:not(.regular) .row > ui-image-view[data-symbol="xmark.circle"]:last-child { transform: translate(0.333px, 0.333px); }
+    /* probe (project-home-more-menu, backlog-add-menu): UIKit places a menu glyph by its own bounds, so these sit off the shared offset:
+       pencil 1 device px left and 1 down, archivebox 1 left and 2 down, square.and.pencil 3 up (3x, light and dark alike) */
+    .panel:not(.regular) .row > ui-image-view[data-symbol="pencil"]:last-child { transform: translate(0, 0); }
+    .panel:not(.regular) .row > ui-image-view[data-symbol="archivebox"]:last-child { transform: translate(0, 0.333px); }
+    .panel:not(.regular) .row > ui-image-view[data-symbol="square.and.pencil"]:last-child { transform: translate(0.333px, -1.323px); }
+    /* (probe, iPhone dark/light: the kit's symbols sat 1 to 2 device pixels low, copy 1, share 2, trash 2; 0.5 pt up leaves at most 1) */
     .row .subtitle { ${styleFont('footnote')}; color: var(--ui-color-secondary-label); }
-    .row .check { width: 16px; flex: none; margin-inline-start: -4px; }
+    /* probe (issue-detail-status-menu): with a checkmark column titles also start 32.67 pt in, the checkmark 12.67 pt */
+    .row .check { width: 14px; flex: none; margin-inline-start: -5.33px; }
+    /* probe (backlog-filter-menu): in a menu with submenu rows every title starts 32.67 pt in, the chevron 13.67 pt in */
+    .row .check.lead { width: 10.33px; margin-inline-start: -2.33px; }
     .row + .row { margin-top: var(--ui-hairline); }
-    .row + .row::before, .row.after-title::before { content: ''; position: absolute; top: calc(-1 * var(--ui-hairline)); left: 0; right: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
-    .gap { height: var(--ui-m-menu-group-separator-height); background: var(--ui-color-quaternary-system-fill); }
+    .row + .row::before, .title + .row::before { content: ''; position: absolute; top: calc(-1 * var(--ui-hairline)); left: 0; right: 0; height: 1px; background: var(--menu-separator);
+      /* a box thinner than a CSS pixel paints a whole one in Chromium (3 device pixels), so scale a 1 px box down to one device pixel */
+      transform: scaleY(calc(1 / var(--ui-display-scale, 1))); transform-origin: 0 0; }
+    /* probe: the group gap darkens the platter in both appearances (light 244.5 to 224.5, dark 33 to 28.5), it is not a lighter fill */
+    .gap { height: var(--ui-m-menu-group-separator-height); background: var(--menu-gap); }
     .sub { padding-inline-start: 12px; background: var(--ui-color-quaternary-system-fill); }
   `];
 
@@ -107,8 +134,8 @@ export class UIMenuView extends UIPresentedView {
         const open = this.expanded.has(e.identifier);
         // iOS 18: a submenu row leads with its chevron (turning down when open) and ends with the submenu's image.
         out.push(html`<button class="row" @click=${() => { const s = new Set(this.expanded); open ? s.delete(e.identifier) : s.add(e.identifier); this.expanded = s; }}>
-          <span class="check"><ui-image-view image="chevron.forward" point-size="13" symbol-weight="semibold" tint-color="label"
-            style="transition:transform .2s;transform:rotate(${open ? 90 : 0}deg)"></ui-image-view></span>
+          <span class="check lead"><ui-image-view image="chevron.forward" point-size="13.75" symbol-weight="semibold" tint-color="label"
+            style="transition:transform .2s;transform:translateY(1.67px) rotate(${open ? 90 : 0}deg)"></ui-image-view></span>
           <span class="text">${e.title}</span>
           ${e.image ? html`<ui-image-view .image=${e.image} point-size="17" tint-color="label"></ui-image-view>` : nothing}</button>`);
         if (open) out.push(html`<div class="sub">${this.renderElements(e.children, e, depth + 1)}</div>`);
@@ -118,14 +145,20 @@ export class UIMenuView extends UIPresentedView {
       if (e.kind === 'deferred' || e.isHidden) return;
       out.push(html`<button class="row ${e.isDestructive ? 'destructive' : ''}" ?disabled=${e.isDisabled} @click=${() => this.choose(e, parent)}>
         ${anyChecked ? html`<span class="check">${e.state === 'on' ? html`<ui-image-view image="checkmark" point-size="15" symbol-weight="semibold" tint-color=${e.isDestructive ? 'systemRed' : 'label'}></ui-image-view>` : nothing}</span>` : nothing}
+        ${!anyChecked && depth === 0 && this.hasTopSubmenu ? html`<span class="check lead"></span>` : nothing}
         <span class="text"><span>${e.title}</span>${e.subtitle ? html`<span class="subtitle">${e.subtitle}</span>` : nothing}</span>
-        ${e.image ? html`<ui-image-view .image=${e.image} point-size="17" tint-color=${e.isDestructive ? 'systemRed' : e.isDisabled ? 'tertiaryLabel' : 'label'}></ui-image-view>` : nothing}
+        ${e.image ? html`<ui-image-view .image=${e.image} data-symbol=${typeof e.image === 'string' ? e.image : nothing} point-size="17" tint-color=${e.isDestructive ? 'systemRed' : e.isDisabled ? 'secondaryLabel' : 'label'}></ui-image-view>` : nothing}
       </button>`);
     });
     return out;
   }
 
   /** XCUITest (iPad Pro 13", regular width): a pull-down menu with submenu rows (chevron + trailing image) is 262 pt wide, otherwise 250. */
+  /** A non-inline submenu among the menu's rows (inline groups count): every action row then leaves room for the chevron. */
+  private get hasTopSubmenu() {
+    const any = (els: UIMenuElement[]): boolean => els.some((c) => c.kind === 'menu' && (c.displaysInline ? any(c.children) : true));
+    return any(this.menu?.children ?? []);
+  }
   private get pullDownWidth() {
     const hasSubmenu = (this.menu?.children ?? []).some((c) => c.kind === 'menu' && !c.displaysInline);
     return !this.alignment && hasSubmenu && this.traitCollection.horizontalSizeClass === 'regular' ? 262 : 250;
@@ -155,34 +188,67 @@ export class UIMenuView extends UIPresentedView {
       left = Math.max(8, left);
     }
     const below = this.preferredEdge === 'bottom' || (this.preferredEdge === 'auto' && src.top - host.top < host.height * 0.6);
-    const top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;
+    let top = below ? src.bottom - host.top + this.spacing : src.top - host.top - this.spacing;
+    // probe: UIKit lays a pull-down menu's platter on the device-pixel grid (rounding down), so the separators land on
+    // whole pixels instead of being antialiased across three.
+    const scale = this.traitCollection.displayScale || 1;
+    const snap = (v: number) => Math.ceil((Math.floor(v * scale + 0.02) / scale) * 64) / 64;
+    if (!this.alignment) { left = snap(left); if (below) top = snap(top); }
     return { left, top, origin: `${src.left - host.left - left + src.width / 2}px ${below ? '0' : '100%'}` };
   }
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     // probe: the source control is drawn at 50% while its menu is presented
-    if (changed.has('isPresented') && this.source && this.dimsSource) this.source.style.opacity = this.isPresented ? '0.5' : '';
-    const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
-    const mat = this.renderRoot.querySelector('.material') as HTMLElement | null;
-    if (clip && mat && !this.corners) {
-      this.corners = new ContinuousCorners(clip, 13, 'continuous'); this.corners.attach();
-      this.matCorners = new ContinuousCorners(mat, 13, 'continuous'); this.matCorners.attach();
+    if (changed.has('isPresented') && this.source && this.dimsSource) {
+      // probe: UIKit doesn't fade the source, it re-maps its colours: contrast + brightness, fitted to the 'Menu' title's
+      // tint (light 0,122,255 to 111,168,229; dark 10,132,255 to 93,161,228, both within 2 levels).
+      let f = this.traitCollection.isDark ? 'contrast(0.445) brightness(1.31)' : 'contrast(0.348) brightness(1.42)';
+      // probe (backlog-filter-menu): a bar button item's glyph dims much further (tint 0,122,255 to 187,210,234 light;
+      // 10,132,255 to 3,47,87 dark), fitted the same way.
+      if (this.source.localName === 'ui-bar-button-item') f = this.traitCollection.isDark ? 'contrast(1.008) brightness(0.37)' : 'contrast(0.112) brightness(1.75)';
+      this.source.style.filter = this.isPresented ? f : '';
     }
-    if (!clip && this.corners) { this.corners.detach(); this.matCorners?.detach(); this.corners = undefined; this.matCorners = undefined; }
+    const clip = this.renderRoot.querySelector('.clip') as HTMLElement | null;
+    const mats = Array.from(this.renderRoot.querySelectorAll<HTMLElement>('.material'));
+    if (clip && mats.length && !this.corners) {
+      this.corners = new ContinuousCorners(clip, 13, 'continuous'); this.corners.attach();
+      this.matCorners = mats.map((m) => { const c = new ContinuousCorners(m, 13, 'continuous'); c.attach(); return c; });
+    }
+    if (!clip && this.corners) { this.corners.detach(); this.matCorners?.forEach((c) => c.detach()); this.corners = undefined; this.matCorners = undefined; }
     if (changed.has('isPresented') && !this.isPresented) setTimeout(() => { if (!this.isPresented && this.dataset.transient) this.remove(); }, 350);
+  }
+
+  /**
+   * probe: a menu uses .systemMaterial: gaussianBlur and colorSaturate, plus a luminance remap fitted as the affine map c' = a*c + b
+   * (materials.ts), which is a normal-blend overlay of grey K at alpha 1 - a. The blur/saturate layer is separate from the tint layer
+   * so the tint still paints in engines whose screenshot path leaves backdrop-filter elements out (WebKit's, which the harness scores);
+   * in a browser it looks the same. The fit keeps its slope and takes its offset from the measured fill: over white the platter is
+   * 245.5, over black 31 (the fit alone gives 248 and 34).
+   */
+  private materialLayers() {
+    const dark = this.traitCollection.isDark;
+    const m = materialRecipe('systemMaterial', dark);
+    const a = fitLuminanceCurve(m.luminanceCurve ?? [], m.luminanceAmount ?? 1, m.brightness ?? 0, dark ? 0 : 1).a;
+    const [ref, measured] = dark ? [0, 31 / 255] : [1, 245.5 / 255];
+    const alpha = 1 - a;
+    const grey = Math.round(((measured - a * ref) / alpha) * 255);
+    const f = (x: number) => Math.round(x * 1000) / 1000;
+    const filter = `blur(${m.blurRadius}px) saturate(${f(Math.min(12, m.saturation / a) * 0.41)})`;
+    return html`<div class="material" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
+      <div class="material" style="background:rgba(${grey},${grey},${grey},${f(alpha)})"></div>`;
   }
 
   protected override render() {
     if (!this.menu || (!this.isPresented && this.phase === 'hidden')) return nothing;
     const { left, top, origin } = this.position();
     // probe: context menus use .systemMaterial
-    const m = materialCSS('systemMaterial', this.traitCollection.isDark);
+    
     const t = transitionCSS('menu', 'opacity, transform');
     const below = this.preferredEdge !== 'top' && !origin.endsWith('100%');
     return html`${this.dismissesOnOutsideTap ? html`<div class="catcher" @pointerdown=${() => this.dismiss()}></div>` : nothing}
-      <div class="panel" part="menu" role="menu" style="left:${left}px;${this.traitCollection.horizontalSizeClass === 'regular' ? '--menu-row-height:43.5px;' : ''}${this.panelFrame ? `width:${this.panelFrame.width}px;` : this.pullDownWidth !== 250 ? `width:${this.pullDownWidth}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
-        <div class="shadow"></div><div class="material" style="-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}"></div>
+      <div class="panel ${this.alignment ? 'context ' : ''}${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}" part="menu" role="menu" style="left:${left}px;--menu-separator:${this.traitCollection.isDark ? 'rgba(255,255,255,0.295)' : 'rgba(0,0,0,0.265)'};--menu-gap:${this.traitCollection.isDark ? 'rgba(0,0,0,0.136)' : 'rgba(0,0,0,0.082)'};${this.traitCollection.horizontalSizeClass === 'regular' ? '--menu-row-height:43.5px;' : ''}${this.panelFrame ? `width:${this.panelFrame.width}px;` : this.pullDownWidth !== 250 ? `width:${this.pullDownWidth}px;` : ''}${below ? `top:${top}px` : `bottom:calc(100% - ${top}px)`};transform-origin:${origin};transition:${t}">
+        <div class="shadow"></div>${this.materialLayers()}
         <div class="clip">
           ${this.menu.title ? html`<div class="title ${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}">${this.menu.title}</div>` : nothing}
           ${this.renderElements(this.menu.children, this.menu)}

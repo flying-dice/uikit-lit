@@ -93,7 +93,14 @@ export class UITextField extends UIControl {
     :host { display: flex; align-items: center; position: relative; min-width: 0; cursor: text; }
     :host([border-style=roundedRect]) { height: var(--ui-m-text-field-rounded-rect-height); padding: 0 var(--ui-m-text-field-rounded-rect-inset-h); }
     :host([border-style=line]), :host([border-style=bezel]) { height: 30px; padding: 0 7px; }
-    input { all: unset; flex: 1; min-width: 0; height: 100%; caret-color: var(--ui-tint); }
+    input { all: unset; flex: 1; min-width: 0; height: 100%; caret-color: transparent; }
+    /* The insertion point is drawn by the kit (UIKit measured: opaque #426BF2 in light and dark, 2 pt wide, a full line high; override with --ui-text-cursor), because headless and
+       unfocused-window browsers don't paint the native caret. Steady for 5 s after any caret movement, then it blinks. */
+    .caret { display: none; position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--ui-text-cursor, rgb(66 107 242)); pointer-events: none; }
+    :host([editing]) .caret.on { display: block; animation: ui-caret-blink 1.06s step-end 5s infinite; }
+    @media (prefers-reduced-motion: reduce) { :host([editing]) .caret.on { animation: none; } }
+    @keyframes ui-caret-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+    .mirror { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; left: 0; top: 0; }
     input::placeholder { color: var(--ui-color-placeholder-text); opacity: 1; }
     .clear { all: unset; display: flex; align-items: center; padding-inline-start: 6px; cursor: default; }
     .side { display: flex; align-items: center; }
@@ -128,8 +135,31 @@ export class UITextField extends UIControl {
     if (change && ask.call(this.delegate, this, change.range, change.string) === false) e.preventDefault();
   };
 
+  /** Positions the kit-drawn insertion point from the input's selection: text width up to selectionStart, measured on a hidden mirror. */
+  protected placeCaret = () => {
+    const input = this.inputElement, caret = this.renderRoot.querySelector<HTMLElement>('.caret'), mirror = this.renderRoot.querySelector<HTMLElement>('.mirror');
+    if (!input || !caret || !mirror) return;
+    const start = input.selectionStart, end = input.selectionEnd;
+    if (start === null || start !== end || !this.isEditing) { caret.classList.remove('on'); return; }
+    const cs = getComputedStyle(input);
+    mirror.style.font = cs.font; mirror.style.letterSpacing = cs.letterSpacing; mirror.style.lineHeight = cs.lineHeight;
+    const shown = (s: string) => (this.isSecureTextEntry ? '\u2022'.repeat(s.length) : s);
+    mirror.textContent = shown(input.value.slice(0, start));
+    const before = mirror.getBoundingClientRect().width;
+    mirror.textContent = shown(input.value);
+    const whole = mirror.getBoundingClientRect().width;
+    const room = input.clientWidth;
+    const align = cs.textAlign;
+    const offset = whole >= room ? -input.scrollLeft : align === 'center' ? (room - whole) / 2 : (align === 'right' || align === 'end') ? room - whole : 0;
+    const lineHeight = Math.round(parseFloat(cs.fontSize) * 1.294) || mirror.offsetHeight;
+    caret.style.height = `${lineHeight}px`;
+    caret.style.transform = `translate(${input.offsetLeft + offset + before}px, ${input.offsetTop + (input.offsetHeight - lineHeight) / 2}px)`;
+    caret.classList.remove('on'); void caret.offsetWidth; caret.classList.add('on');
+  };
+
   protected onInput(e: Event) {
     this.text = (e.target as HTMLInputElement).value;
+    queueMicrotask(this.placeCaret);
     this.sendActions('editingChanged', { text: this.text });
   }
 
@@ -141,7 +171,7 @@ export class UITextField extends UIControl {
   protected renderBorder() {
     switch (this.borderStyle) {
       case 'roundedRect':
-        return html`<ui-shape part="border" .radius=${5} curve="continuous" fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray4)" stroke-width="0.5"></ui-shape>`;
+        return html`<ui-shape part="border" .radius=${5} curve="continuous" fill="var(--ui-color-system-background)" stroke="color-mix(in srgb, var(--ui-color-label) 20%, transparent)" stroke-width="0.3333"></ui-shape>`;
       case 'line': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-label)" stroke-width="1"></ui-shape>`;
       case 'bezel': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray)" stroke-width="1"></ui-shape>`;
       default: return nothing;
@@ -175,10 +205,11 @@ export class UITextField extends UIControl {
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
         @beforeinput=${this.onBeforeInput}
         @input=${this.onInput}
+        @keyup=${this.placeCaret} @pointerup=${this.placeCaret} @select=${this.placeCaret} @scroll=${this.placeCaret}
         @pointerdown=${() => { this.#tapStartsEditing = !this.isEditing; }}
-        @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLInputElement); this.#tapStartsEditing = false; }}
+        @click=${(e: Event) => { if (this.#tapStartsEditing) snapCaretToWordBoundary(e.currentTarget as HTMLInputElement); this.#tapStartsEditing = false; this.placeCaret(); }}
         spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
-        @focus=${() => { this.isEditing = true; if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
+        @focus=${() => { this.isEditing = true; this.updateComplete.then(this.placeCaret); if (this.clearsOnBeginEditing) this.text = ''; this.sendActions('editingDidBegin'); this.delegate?.textFieldDidBeginEditing?.(this); }}
         @blur=${() => { this.isEditing = false; this.sendActions('editingDidEnd', { text: this.text }); this.delegate?.textFieldDidEndEditing?.(this); }}
         @keydown=${(e: KeyboardEvent) => {
           if (e.key !== 'Enter') return;
@@ -186,6 +217,7 @@ export class UITextField extends UIControl {
           if (this.delegate?.textFieldShouldReturn?.(this) === false) { e.preventDefault(); return; }
           this.sendActions('primaryActionTriggered'); this.sendActions('editingDidEndOnExit');
         }} />
+      <span class="mirror" aria-hidden="true"></span><span class="caret" part="caret" aria-hidden="true"></span>
       ${this.renderClearButton()}
       ${this.visible(this.rightViewMode) ? html`<span class="side"><slot name="right-view"></slot></span>` : nothing}`;
   }

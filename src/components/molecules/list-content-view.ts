@@ -97,6 +97,7 @@ export class UIListContentView extends UIView {
     secondaryNumberOfLines: { attribute: false },
     preferredSymbolConfiguration: { attribute: false },
     selectedForeground: { type: Boolean, attribute: 'selected-foreground' },
+    selectedTint: { type: Boolean, attribute: 'selected-tint' },
   };
 
   /** UIListContentView.configuration: a UIListContentConfiguration (as in UIKit), or in markup a style name. */
@@ -111,6 +112,45 @@ export class UIListContentView extends UIView {
     super();
     new ContextConsumer(this, { context: listContext, subscribe: true, callback: (e) => { this.listEnvironment = e; this.requestUpdate(); } });
     if (configuration) this.contentConfiguration = configuration;
+  }
+
+  /** UIKit lays a label out on a device-pixel origin (rounded half up, relative to its cell); WebKit draws a fractional
+   *  origin a pixel high when the fraction is just under .5 (probe: list-inset-grouped, 11.83 pt in a 44 pt row is 12.0). */
+  #snap = () => {
+    const texts = this.shadowRoot?.querySelector<HTMLElement>('.texts');
+    const text = this.shadowRoot?.querySelector<HTMLElement>('.text');
+    if (!texts || !text) return;
+    texts.style.top = '';
+    const scale = this.traitCollection.displayScale || 1;
+    // Measured in layout units: an ancestor transform that is still running (the app's launch zoom runs for ~0.5 s, after the last
+    // update) scales the rects, which skewed the snap by up to 0.25 pt and flipped rows a pixel between captures. The cell's
+    // computed height is its untransformed size, so rect / layout gives the scale to divide out.
+    const cell = ((this.getRootNode() as ShadowRoot).host as HTMLElement | undefined) ?? this;
+    const cellRect = cell.getBoundingClientRect();
+    const layoutH = parseFloat(getComputedStyle(cell).height);
+    const k = layoutH > 0 && cellRect.height > 0 ? cellRect.height / layoutH : 1;
+    const y = (text.getBoundingClientRect().top - cellRect.top) / k - (parseFloat(getComputedStyle(text).marginTop) || 0);
+    // Layout is in 1/64 pt, so a tie (11.75 pt at 2x) must round up whatever float noise the scale division left (up to ~5e-5).
+    const delta = Math.round(y * scale + 1e-3) / scale - y;
+    // Whole 1/64 units, or the divided-out scale's float noise tips the offset into the next layout unit (a 1/64 pt step moved a
+    // text origin across a device pixel in some captures and not others).
+    const exact = Math.round(delta * 64) / 64;
+    if (Math.abs(exact) > 1e-3 && Math.abs(delta) < 0.5) texts.style.top = `${exact}px`;
+  };
+  #snapObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.#snap());
+  protected override firstUpdated(changed: PropertyValues) {
+    super.firstUpdated(changed);
+    this.#snapObserver?.observe(this);
+  }
+  override disconnectedCallback() { super.disconnectedCallback(); this.#snapObserver?.disconnect(); }
+  override connectedCallback() { super.connectedCallback(); if (this.hasUpdated) this.#snapObserver?.observe(this); }
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    this.#snap();
+    // The cell may still move after this pass (its list lays rows out, then measures and repositions them): snap again once the frame
+    // and the fonts have settled.
+    requestAnimationFrame(() => requestAnimationFrame(() => this.#snap()));
+    document.fonts?.ready.then(() => this.#snap());
   }
 
   protected override willUpdate(changed: PropertyValues) {
@@ -177,6 +217,8 @@ export class UIListContentView extends UIView {
   }
   /** Set by sidebar cells when selected: foreground becomes white (UIConfigurationColorTransformer). */
   selectedForeground = false;
+  /** With selectedForeground: the selected row's text and symbol take the tint colour (the tab bar controller's sidebar) rather than 80% label. */
+  selectedTint = false;
 
   static override styles = [UIView.baseStyles, css`
     :host { display: flex; align-items: center; min-width: 0; flex: 1; }
@@ -185,11 +227,11 @@ export class UIListContentView extends UIView {
        8.7–9 pt from its edges — inside the 11 pt text margins — without growing the row (a zero-height slot: the glyph overflows it, centred). */
     .image.symbol { height: 0; overflow: visible; }
     .image img { display: block; object-fit: cover; }
-    .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .texts { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
     /* prefersSideBySideTextAndSecondaryText: side by side when both fit unbroken, else the secondary text wraps under the
        text, leading-aligned (UIKit stacks them, as at accessibility sizes). */
     .texts.side { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
-    .text, .secondary { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+    .text, .secondary { min-width: 0; overflow-wrap: anywhere; }
     .texts.side .secondary { text-align: end; flex: 0 1 auto; }
     .texts.side .text { flex: 1 0 auto; max-width: 100%; }
     .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
@@ -227,9 +269,14 @@ export class UIListContentView extends UIView {
     const d = this.defaults;
     const sel = this.selectedForeground;
     // probe (iPadOS 18 sidebar, unfocused selection): label at 80% alpha, medium weight
-    const selColor = 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)';
-    const textColor = sel ? selColor : cssColor(this.textColor ?? d.text.color);
-    const secColor = sel ? selColor : cssColor(this.secondaryTextColor ?? d.secondary.color);
+    // probe (iPadOS 18 tab bar controller sidebar): the selected row is tint-coloured, text and symbol, at the same medium weight
+    const selColor = this.selectedTint ? 'var(--ui-tint)' : 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)';
+    // probe (tab bar controller sidebar, dark): the selected row's text stays label white while its symbol takes the tint
+    const textSel = this.selectedTint && this.traitCollection.isDark ? 'var(--ui-color-label)' : selColor;
+    const textColor = sel ? textSel : cssColor(this.textColor ?? d.text.color);
+    // probe (tab bar controller sidebar, dark): the selected row's secondary text keeps secondaryLabel (165,165,172 on the pill)
+    const secSel = this.selectedTint && this.traitCollection.isDark ? 'var(--ui-color-secondary-label)' : textSel;
+    const secColor = sel ? secSel : cssColor(this.secondaryTextColor ?? d.secondary.color);
     const transform = this.textTransform ?? d.text.transform;
     const lines = this.numberOfLines ?? d.text.numberOfLines;
     // probe (Settings footer, 2 lines = 31.67 pt): a grouped header/footer's wrapped lines sit lineHeight apart, with no
@@ -243,7 +290,11 @@ export class UIListContentView extends UIView {
     const vPad = this.textToSecondaryTextVerticalPadding ?? (sidebarish ? 3 : 0);
     const hPad = this.textToSecondaryTextHorizontalPadding ?? 8;
     const [mt, mb] = this.directionalLayoutMargins ? [this.directionalLayoutMargins.top, this.directionalLayoutMargins.bottom] : d.margins;
-    this.style.paddingBlock = `${mt}px ${mb}px`;
+    // 1/64 pt of the bottom margin moves to the top: a block centred in a 44 pt row (4.656 pt) then lands on UIKit's 4.667 pt
+    // device pixel instead of the one above it, which WebKit snaps text down to.
+    // A grouped header / footer label has no trimmed margins to round up: its line box lands 1/64 pt short of UIKit's
+    // pixel-ceiled 15.667 pt, so the block keeps the bottom margin whole (the 38.667 pt header, cells 0.01 pt late).
+    this.style.paddingBlock = `${mt + 1 / 64}px ${noLeading ? mb : mb - 1 / 64}px`;
     // A standalone content view hosted in a list cell's contentView (light DOM) carries the cell's own horizontal layout
     // margins (UIListContentView.directionalLayoutMargins: the row's leading / trailing inset), as UIKit's does.
     const hostCell = this.parentElement as (HTMLElement & { autoLayoutMargins?(): { leading: number; trailing: number } }) | null;
@@ -253,10 +304,21 @@ export class UIListContentView extends UIView {
     this.style.minHeight = hm && !sidebarish ? 'var(--ui-m-list-cell-min-height)' : '';
     const textTransform = transform === 'capitalized' ? 'capitalize' : transform;
     const textFont = sel ? 'system:17:medium' : (this.textFont ?? d.text.font);
+    // probe (tab bar controller sidebar, selected row): the medium weight is the row's body text style at another weight, so its line
+    // box keeps body's metrics (22 pt pitch, leading trimmed); a bare system font has no leading and sat the title 1 px low.
+    // The sidebar header is the same (body, medium): measured, its label sat 1 px low with a bare 17 pt system font's 20.5 pt line.
+    const lineFont = this.textFont ?? (d === listContentDefaults.sidebarHeader ? 'body' : d.text.font);
     const secondaryFont = this.secondaryTextFont ?? d.secondary.font;
     const clamp = lines > 1 ? `-webkit-line-clamp:${lines};` : '';
     // An explicit imageProperties.tintColor survives selection (the Swift build's tinted project symbols).
-    const imgTint = sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
+    // probe (Projects move-page / labels picker behind a sheet): tintAdjustmentMode = .dimmed greys an explicit
+    // imageProperties.tintColor too, to the same neutral as the inherited tint (--ui-tint).
+    const dimmed = this.traitEnvironment.tintAdjustmentMode === 'dimmed' && !!this.imageTintColor;
+    // UIKit measured on the Labels picker / Move Page sheets (symbol pixels after the dim layer): a dimmed explicit tint is
+    // the colour's luma (Rec. 601) as a grey, lifted by 48 levels in light, before the dim layer (post-dim 0.88 x luma + 42 light,
+    // about 0.71-0.77 x luma dark; green / red / blue symbols 167 / 143 / 132 light, 107 / 85 / 78 dark).
+    const luma = (k: number) => `rgb(from ${cssColor(this.imageTintColor)} calc(0.299 * r + 0.587 * g + 0.114 * b + ${k}) calc(0.299 * r + 0.587 * g + 0.114 * b + ${k}) calc(0.299 * r + 0.587 * g + 0.114 * b + ${k}))`;
+    const imgTint = dimmed ? `light-dark(${luma(48)}, ${luma(0)})` : sel && !this.imageTintColor ? selColor : cssColor(this.imageTintColor ?? d.imageTint);
     const img = toImage(this.image);
     const isSymbol = !!img?.isSymbolImage;
     // imageProperties.preferredSymbolConfiguration replaces the cell's default (the text style at large scale), as in UIKit.
@@ -275,10 +337,27 @@ export class UIListContentView extends UIView {
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 1 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
-      <span class="text ${lines === 1 ? 'single' : clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : wrappingLineCSS(textFont, this.traitCollection)}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : this.text ?? nothing}<slot></slot></span>
-      ${hasSecondary ? html`<span class="secondary ${secondaryLines === 1 ? 'single' : secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : wrappingLineCSS(secondaryFont, this.traitCollection)}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : this.secondaryText}</span>` : nothing}
+      <span class="text ${lines === 1 ? 'single' : clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : lineUnits(wrappingLineCSS(lineFont, this.traitCollection))}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : lines === 1 ? this.text ?? nothing : noOrphan(this.text)}<slot></slot></span>
+      ${hasSecondary ? html`<span class="secondary ${secondaryLines === 1 ? 'single' : secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : lineUnits(wrappingLineCSS(secondaryFont, this.traitCollection))}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : secondaryLines === 1 ? this.secondaryText : noOrphan(this.secondaryText)}</span>` : nothing}
     </span>`;
   }
+}
+/** WebKit lays out in 1/64 px and truncates a negative margin toward zero, so each trimmed label came out up to 0.03 pt too
+ *  tall (a 34.667 pt text block laid out 34.719, rows 46.375 instead of 46.333 and the list ending 1 px low). Rounding the
+ *  top margin down and the bottom one up to 1/64 lays each label out 0.01 pt above UIKit's pixel-ceiled height, never below
+ *  (below, rows after the first drifted across a device pixel and drew 1 px high). */
+function lineUnits(css: string): string {
+  return css.replace(/margin-block:(-?[\d.]+)px (-?[\d.]+)px/, (_, a, b) => {
+    const top = Math.floor(Number(a) * 64 + 1e-6);
+    const total = Math.ceil((Number(a) + Number(b)) * 64 - 1e-6);
+    return `margin-block:${top / 64}px ${(total - top) / 64}px`;
+  });
+}
+/** UILabel's line breaking is greedy but never leaves a single word alone on the last line (probe: list-subtitle-lines,
+ *  list-inset-grouped-sections): the last two words are kept together, which CSS `text-wrap: pretty` only approximates. */
+function noOrphan(text: string | null) {
+  const m = text?.match(/^(.*\S)\s+(\S+\s+\S+)$/s);
+  return m ? html`${m[1]} <span style="white-space:nowrap">${m[2]}</span>` : text ?? nothing;
 }
 /** TextProperties.alignment as CSS (natural follows the writing direction). */
 function align(alignment: UIListContentTextAlignment | null): string {

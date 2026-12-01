@@ -109,7 +109,7 @@ const generated: Record<string, unknown> = {
         "ascender": 19.043,
         "descender": -4.824,
         "leading": 1.133,
-        "emphasizedWeight": "bold",
+        "emphasizedWeight": "semibold",
         "source": "probe iOS 18.6"
       }
     }

@@ -190,8 +190,9 @@ export class UIView extends LitElement {
     const previous = this.traitCollection;
     const appearanceChanged = this.isTraitRoot || tc.hasDifferentResolvedAppearance(parent.traitCollection);
     if (appearanceChanged) applyTraitVariables(this, tc);
+    // A dimmed tint is a neutral grey (UIKit: about 147 light, 106 dark before the dim layer), not systemGray's blue cast.
     if (appearanceChanged || (own && own !== 'var(--ui-tint)') || this.tintAdjustmentMode !== 'automatic') {
-      this.style.setProperty('--ui-tint', mode === 'dimmed' ? 'var(--ui-color-system-gray)' : (tint ?? 'var(--ui-color-system-blue)'));
+      this.style.setProperty('--ui-tint', mode === 'dimmed' ? (tc.isDark ? 'rgb(106,106,106)' : 'rgb(147,147,147)') : (tint ?? 'var(--ui-color-system-blue)'));
     } else {
       // Back to inheriting the tint (tintColor cleared or set to the tint itself): drop the value an earlier tintColor set.
       this.style.removeProperty('--ui-tint');

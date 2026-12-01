@@ -26,11 +26,27 @@
  * the navigation bar row and, with .tabSidebar / .automatic, a sidebar (tabBarController.sidebar).
  * Events: didSelectTab { identifier, tab }.
  */
-import type { UIImage } from '../../foundation/image.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define, closestKind, closestComposed, isKind, uikitKind, type UIKitKind } from '../../foundation/view.js';
 import { springEasing, systemTransitions } from '../../foundation/timing.js';
 import { metric } from '../../tokens/metrics.js';
+import { UIImage } from '../../foundation/image.js';
+import { ContinuousCorners } from '../../foundation/continuous-corners.js';
+
+const SIDEBAR_CORNER_RADIUS = 30;
+
+// probe (iPad tabSidebar): the sidebar's hide button draws SF Symbol rectangle.line.horizontal.inset.top, which this
+// extraction of the catalog does not carry. It is drawn here in the box UIImage gives sidebar.leading at 17 pt, large scale
+// (30.5 x 24 pt, ink 25.4 x 19.4 pt at 2.5, 2.6): a 1.5 pt outline and a 1 pt, 11 pt long rule 3.7 pt below its top edge.
+UIImage.registerSymbols({
+  'rectangle.line.horizontal.inset.top': {
+    viewBox: '0 0 30.5 24', width: 30.5 / 1.29, height: 24 / 1.29,
+    // 6 pt up at large scale (24 pt box): a bar sits a symbol by its baseline, and this one is centred in its box
+    baseline: 6 / 1.29,
+    svg: '<rect x="3.25" y="3.4" width="23.9" height="17.85" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+      + '<line x1="9.25" y1="6.3" x2="20.25" y2="6.3" stroke="currentColor" stroke-width="1"/>',
+  },
+});
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { FloatingTab } from '../organisms/tab-bar.js';
 import type { UIMenuAction, UIContextMenuConfiguration } from '../../foundation/menu.js';
@@ -375,6 +391,17 @@ export class UITabBarController extends UIView {
     return sel.isManaged ? sel.parentGroup!.managingNavigationController : sel.viewController;
   }
 
+  /**
+   * probe (iPad, search tab): while the selected tab's search controller is presenting (hidesNavigationBarDuringPresentation),
+   * the floating bar leaves the top edge to the search field; UIKit hides it, with no setTabBarHidden call.
+   */
+  private onSearchPresentation = () => { this.requestUpdate(); };
+  private get searchPresenting(): boolean {
+    const vc = this.selectedViewController as (HTMLElement & { topViewController?: { navigationSearchController?: { isActive: boolean; hidesNavigationBarDuringPresentation: boolean } | null } | null; navigationSearchController?: { isActive: boolean; hidesNavigationBarDuringPresentation: boolean } | null }) | null;
+    const sc = vc?.topViewController ? vc.topViewController.navigationSearchController : vc?.navigationSearchController;
+    return !!sc && sc.isActive && sc.hidesNavigationBarDuringPresentation;
+  }
+
   /** UITabBarController.tabs (top level). Assigning replaces them, keeping instances. */
   get tabs(): UITab[] { return Array.from(this.children).filter((c): c is UITab => c instanceof UITab); }
   set tabs(tabs: UITab[]) {
@@ -431,15 +458,17 @@ export class UITabBarController extends UIView {
        scrolls clear of it and empty states centre above it. */
     .content.bottom-bar { --ui-safe-area-bottom: calc(var(--_tbc-safe-area-bottom) + var(--ui-m-tab-bar-height)); }
     .content { position: absolute; inset: 0; }
-    .sidebar { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 20; background: var(--ui-color-secondary-system-background);
-      border-inline-end: var(--ui-hairline) solid var(--ui-color-opaque-separator); padding-top: var(--ui-safe-area-top, 0px);
-      display: flex; flex-direction: column; }
+    .sidebar { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 20; background: var(--_sidebar-bg, var(--ui-color-secondary-system-background));
+      padding-top: var(--ui-safe-area-top, 0px); display: flex; flex-direction: column; }
+    /* probe (iPad sidebar): the panel's trailing edge is a shadow just outside it, 1 pt wide (2 px at 2x), not an inset border: black at 8.3% then 3% in light, white at 41% then 13% in dark */
+    .sidebar-edge { position: absolute; top: 0; bottom: 0; width: 1px; z-index: 20; pointer-events: none;
+      background: linear-gradient(to right, var(--_edge-1) 50%, var(--_edge-2) 50%); }
     .sidebar ui-collection-view { flex: 1; min-height: 0; background: transparent !important; }
     .sidebar .top { height: 64px; display: flex; align-items: flex-start; padding-inline: 12px; }
     /* probe (iPad sidebar): the bar buttons are 44 pt tall, 3 pt below the safe area */
     .sidebar .top ui-bar-button-item { height: 44px; margin-top: 3px; }
-    /* probe (iPad Projects): the sidebar's Edit is 37.5 pt wide, 3.3 pt of padding either side of its 30.9 pt title */
-    .sidebar .top ui-bar-button-item[system-item=edit] { padding-inline: 3.3px; margin-inline-end: -1px; }
+    /* probe (iPad sidebar): the trailing Edit is 37.5 pt wide and ends 12 pt from the panel's edge; its text run starts 1.5 pt later than the item's */
+    .sidebar .top ui-bar-button-item[system-item=edit] { margin-inline-end: -1.5px; }
     ui-floating-tab-bar { position: absolute; left: 0; right: 0; z-index: 15; top: calc(var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)) + var(--ui-m-floating-tab-bar-top)); }
     ui-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; }
   `];
@@ -472,8 +501,19 @@ export class UITabBarController extends UIView {
     this.mo = new MutationObserver(() => this.requestUpdate());
     this.mo.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['title', 'image', 'badge-value', 'is-hidden'] });
     this.addEventListener('didShow', this.onDidShow);
+    this.addEventListener('scrollEdgeChange', this.onScrollEdge);
+    this.addEventListener('textDidBeginEditing', this.onSearchPresentation);
+    this.addEventListener('cancelButtonClicked', this.onSearchPresentation);
   }
-  override disconnectedCallback() { super.disconnectedCallback(); this.mo?.disconnect(); this.removeEventListener('didShow', this.onDidShow); }
+  override disconnectedCallback() { super.disconnectedCallback(); this.mo?.disconnect(); this.removeEventListener('didShow', this.onDidShow); this.removeEventListener('scrollEdgeChange', this.onScrollEdge); this.removeEventListener('textDidBeginEditing', this.onSearchPresentation); this.removeEventListener('cancelButtonClicked', this.onSearchPresentation); }
+  /** The visible content's scroll-edge state (a hidden tab's controller does not count): the bar's fill and hairline show only while content scrolls under it. */
+  private tabBarAtEdge = false;
+  private onScrollEdge = (e: Event) => {
+    const t = e.target as HTMLElement;
+    if (!(t instanceof HTMLElement) || !t.getClientRects().length) return;
+    const atEdge = (e as CustomEvent<{ atEdge: boolean }>).detail.atEdge;
+    if (atEdge !== this.tabBarAtEdge) { this.tabBarAtEdge = atEdge; this.requestUpdate(); }
+  };
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
 
   /** A user selection (bar, sidebar): asks the delegate, then selects. */
@@ -507,8 +547,16 @@ export class UITabBarController extends UIView {
     });
   }
 
+  /** The floating sidebar's continuous rounded leading corners (clip-path follows its size). */
+  private sidebarCorners?: ContinuousCorners;
+
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    const panel = this.renderRoot.querySelector<HTMLElement>('.sidebar');
+    if (panel) {
+      // probe (iPad sidebar): the panel's leading corners are continuous, the trailing ones square
+      if (!this.sidebarCorners) { this.sidebarCorners = new ContinuousCorners(panel, SIDEBAR_CORNER_RADIUS, 'continuous', 0b1001); this.sidebarCorners.attach(); }
+    } else if (this.sidebarCorners) { this.sidebarCorners.detach(); this.sidebarCorners = undefined; }
     const sel = this.selectedTab;
     let appearance: { from: Appearing | null; to: Appearing | null } | null = null;
     if (sel !== this.previousSelection) {
@@ -591,18 +639,20 @@ export class UITabBarController extends UIView {
     const selectedBarId = sel ? (sel.parentGroup ? barId(sel.parentGroup) : sel.identifier) : null;
     const contentInset = showSidebar && tile ? `${sidebarW}px` : '0px';
     const footer = this.sidebar.footerContentConfiguration;
+    const dark = this.traitCollection.isDark;
     return html`
       <div class="content ${!floating && !this.isTabBarHidden ? 'bottom-bar' : ''}" part="content" style="inset-inline-start:${contentInset};${showSidebar && !tile ? '--ui-nav-back-label-display:none;--ui-nav-back-min-width:44px;' : ''}transition:inset-inline-start ${duration}ms ${easing};${floating && !this.isTabBarHidden && !showSidebar ? '--ui-nav-inline-title-display:none;' : ''}${floating && !this.isTabBarHidden && (!showSidebar || !tile) ? '--ui-nav-title-row:var(--ui-m-floating-tab-bar-title-row);--ui-nav-large-extra:var(--ui-m-floating-tab-bar-large-title-extra);--ui-nav-back-title-display:flex;--ui-nav-back-title-top:100%;--ui-nav-back-title-bottom:auto;' : ''}">
         <slot></slot>
       </div>
-      ${floating && !this.isTabBarHidden && !showSidebar ? html`<ui-floating-tab-bar part="tab-bar" .tabs=${barTabs} .selectedIdentifier=${selectedBarId}
+      ${floating && !this.isTabBarHidden && !showSidebar && !this.searchPresenting ? html`<ui-floating-tab-bar part="tab-bar" .tabs=${barTabs} .selectedIdentifier=${selectedBarId}
           ?shows-sidebar-button=${this.sidebarAvailable}
           @didSelectTab=${(e: CustomEvent) => { e.stopPropagation(); this.select(e.detail.identifier); }}
           @sidebarButtonTapped=${() => { this.sidebar.isHidden = false; }}></ui-floating-tab-bar>` : nothing}
       ${showSidebar && !tile ? html`<div part="sidebar-dimming" style="position:absolute;inset:0;z-index:19;background:rgba(0,0,0,0.2)" @click=${() => { this.sidebar.isHidden = true; }}></div>` : nothing}
-      ${showSidebar ? html`<div class="sidebar" part="sidebar" style="width:${sidebarW}px">
-          <div class="top"><ui-bar-button-item image="sidebar.leading" @primaryActionTriggered=${() => { this.sidebar.isHidden = true; }}></ui-bar-button-item>
-            <span style="flex:1"></span><ui-bar-button-item system-item="edit"></ui-bar-button-item></div>
+      ${showSidebar ? html`<div class="sidebar-edge" style="inset-inline-start:${sidebarW}px;${dark ? '--_edge-1:rgba(255,255,255,0.41);--_edge-2:rgba(255,255,255,0.13)' : '--_edge-1:rgba(0,0,0,0.083);--_edge-2:rgba(0,0,0,0.03)'}"></div>
+        <div class="sidebar" part="sidebar" style="width:${sidebarW}px;--_sidebar-bg:${dark ? 'rgb(31,31,31)' : 'rgb(239,241,240)'}">
+          <div class="top"><ui-bar-button-item bar-edge="leading" image="rectangle.line.horizontal.inset.top" @primaryActionTriggered=${() => { this.sidebar.isHidden = true; }}></ui-bar-button-item>
+            <span style="flex:1"></span><ui-bar-button-item bar-edge="trailing" system-item="edit"></ui-bar-button-item></div>
           <ui-collection-view list-appearance="sidebar" .scrolls=${true} .contextMenuProvider=${(cell: HTMLElement) => this.sidebarContextMenu(cell)}>
             <ui-list-section>${this.tabs.filter((t) => !(t instanceof UITabGroup) && !t.isTabHidden).map((t) => this.sidebarCell(t, sel))}</ui-list-section>
             ${this.tabs.filter((t): t is UITabGroup => t instanceof UITabGroup && !t.isTabHidden).map((g) => html`<ui-list-section .header=${g.title} collapsible>
@@ -611,7 +661,7 @@ export class UITabBarController extends UIView {
             ${footer ? html`<ui-list-section><ui-collection-view-list-cell configuration="sidebarCell" part="sidebar-footer" selectable="false"
                 .contentConfiguration=${footer}></ui-collection-view-list-cell></ui-list-section>` : nothing}
           </ui-collection-view></div>` : nothing}
-      ${!floating && !this.isTabBarHidden ? html`<ui-tab-bar part="tab-bar" .selectedIndex=${Math.max(0, barTabs.findIndex((b) => b.identifier === selectedBarId))}
+      ${!floating && !this.isTabBarHidden ? html`<ui-tab-bar part="tab-bar" ?at-scroll-edge=${this.tabBarAtEdge} .selectedIndex=${Math.max(0, barTabs.findIndex((b) => b.identifier === selectedBarId))}
           @didSelectItem=${(e: CustomEvent) => { e.stopPropagation(); this.select(barTabs[e.detail.index].identifier); }}>
           ${barTabs.map((t) => html`<ui-tab-bar-item .title=${t.title} .image=${t.image ?? null} .badgeValue=${t.badgeValue ?? null}></ui-tab-bar-item>`)}
         </ui-tab-bar>` : nothing}`;
@@ -626,8 +676,7 @@ export class UITabBarController extends UIView {
   private sidebarCell(t: UITab, sel: UITab | null) {
     const item = this.sidebar.item({ kind: 'tab', tab: t }, t === sel);
     const accessories = item.accessories ?? (t.badgeValue ? [{ type: 'label' as const, text: t.badgeValue }] : []);
-    return html`<ui-collection-view-list-cell configuration="sidebarCell" data-tab=${t.identifier} ?selected=${t === sel}
-      .contentConfiguration=${item.contentConfiguration} .accessories=${accessories}
+    return html`<ui-collection-view-list-cell configuration="sidebarCell" data-tab=${t.identifier} ?selected=${t === sel} selection-tint .contentConfiguration=${item.contentConfiguration} .accessories=${accessories}
       @didSelectItem=${(e: Event) => { e.stopPropagation(); this.select(t.identifier); }}></ui-collection-view-list-cell>`;
   }
 

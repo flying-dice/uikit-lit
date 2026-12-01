@@ -89,7 +89,7 @@ export class UISegmentedControl extends UIControl {
     /* probe: segments sit edge to edge, 1 pt apart (the divider column); only the selection is inset. A grid of
        minmax(0, 1fr) columns sizes every segment to the widest at intrinsic size (UIKit's equal widths) and still
        shrinks below that when the control is given a width. */
-    .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1px; flex: 1; isolation: isolate; }
+    .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1px; flex: 1; isolation: isolate; overflow: clip; border-radius: var(--_r, 9px); }
     .seg { all: unset; position: relative; min-width: 0; display: flex; align-items: center; justify-content: center;
       padding: 0 var(--ui-m-segmented-control-segment-padding-h); color: var(--ui-color-label); ${sysFont(13, 'regular')} }
     :host([apportions]) .track { grid-auto-columns: auto; }
@@ -103,15 +103,20 @@ export class UISegmentedControl extends UIControl {
        regular; a medium ghost measured 89.42 in Chrome, 0.42 over) */
     :host(:not([apportions])[in-bar]) .seg .t { padding: 0 0.75px; }
     :host(:not([apportions])) .seg .t::before { content: attr(data-t); visibility: hidden; }
-    :host(:not([apportions])) .seg .t > span { position: absolute; inset: 0; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} }
-    :host(:not([apportions])) .seg.selected .t > span { ${sysFont(13, 'semibold')} }
+    :host(:not([apportions])) .seg .t { overflow: visible; }
+    /* the label overhangs the regular-weight ghost by up to 8 pt a side (semibold "Week" is wider than regular, and the
+       ghost's box would clip it to "We…"); it still ellipsizes once it passes that, inside the segment padding */
+    :host(:not([apportions])) .seg .t > span { position: absolute; inset: 0 -8px; display: block; text-align: center; font: inherit; ${sysFont(13, 'regular')} font-weight: 460; }
+    :host(:not([apportions])) .seg.selected .t > span { ${sysFont(13, 'semibold')} font-weight: 560; }
     .seg.pressed:not(.selected) span, .seg.pressed:not(.selected) ui-image-view { opacity: 0.2; transition: none; }
     .seg span, .seg ui-image-view { transition: opacity 0.2s; }
     .divider { position: absolute; inset-inline-start: -1px; top: 50%; width: 1px; height: var(--ui-m-segmented-control-divider-height); transform: translateY(-50%);
       background: var(--ui-color-opaque-separator); opacity: 1; transition: opacity 0.2s; }
     .divider.hidden { opacity: 0; }
     .thumb { position: absolute; top: var(--ui-m-segmented-control-inset); bottom: var(--ui-m-segmented-control-inset); z-index: -1;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12)) drop-shadow(0 3px 0.5px rgba(0,0,0,0.04)); }
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.11)) drop-shadow(0 2px 0.5px rgba(0,0,0,0.04)); }
+    /* probe: no shadow under the dark selection (the track reads 28,28,31 beside and below it) */
+    .thumb.dark { filter: none; }
     .thumb.pressed { transform: scale(0.95); }
   `];
 
@@ -136,8 +141,34 @@ export class UISegmentedControl extends UIControl {
     e.preventDefault();
   }
 
+  private ro?: ResizeObserver;
+  override disconnectedCallback() { super.disconnectedCallback(); this.ro?.disconnect(); this.ro = undefined; }
+  /** probe: UIKit lays segments out on whole points: every segment but the last is floor((W - dividers) / n) wide (the
+      360 pt control is 89, 89, 89, 90) and the selection is its segment inset by 2 pt on each side. */
+  private layoutSegments() {
+    const track = this.renderRoot.querySelector<HTMLElement>('.track');
+    const n = this.items.length;
+    if (!track || n === 0 || this.apportionsSegmentWidthsByContent) { track && (track.style.gridTemplateColumns = ''); this.style.removeProperty('--_tl'); this.style.removeProperty('--_tw'); return; }
+    track.style.gridTemplateColumns = '';
+    const scale = track.offsetWidth ? track.getBoundingClientRect().width / track.offsetWidth : 1;
+    const W = track.getBoundingClientRect().width / (scale || 1);
+    const seg = Math.floor((W - (n - 1)) / n + 1e-6);
+    // the last column keeps at least its share, so a control sized by its content does not shrink to the floored columns
+    track.style.gridTemplateColumns = `repeat(${n - 1}, ${seg}px) minmax(${W - (n - 1) * (seg + 1)}px, 1fr)`;
+    const sel = this.isMomentary ? -1 : this.selectedSegmentIndex;
+    const inset = Number.parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-segmented-control-inset')) || 2;
+    if (sel >= 0 && sel < n) {
+      const left = sel * (seg + 1);
+      const width = sel === n - 1 ? W - left : seg;
+      this.style.setProperty('--_tl', `${left + inset}px`);
+      this.style.setProperty('--_tw', `${width - 2 * inset}px`);
+    } else { this.style.removeProperty('--_tl'); this.style.removeProperty('--_tw'); }
+  }
+
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    this.layoutSegments();
+    if (!this.ro) { this.ro = new ResizeObserver(() => this.layoutSegments()); this.ro.observe(this); }
     this.setAttribute('role', 'tablist');
     this.toggleAttribute('apportions', this.apportionsSegmentWidthsByContent);
     let inBar = false;
@@ -156,9 +187,10 @@ export class UISegmentedControl extends UIControl {
     // probe: the selection is its segment inset by segmentedControlInset (Week 90…179 → pill 92…177)
     const seg = `((100% - ${Math.max(0, n - 1)}px) / ${n})`;
     const thumb = sel >= 0 && n > 0 && !this.apportionsSegmentWidthsByContent
-      ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''}" part="selection" style="width:calc(${seg} - 2 * var(--ui-m-segmented-control-inset));inset-inline-start:calc(${seg} * ${sel} + ${sel}px + var(--ui-m-segmented-control-inset));transition:${t}">
-          <ui-shape .radius=${this.cornerRadiusMetric - 2} fill=${thumbFill} stroke="rgba(0,0,0,0.04)" stroke-width="0.5"></ui-shape></div>`
+      ? html`<div class="thumb ${this.pressedIndex === sel ? 'pressed' : ''} ${this.traitCollection.isDark ? 'dark' : ''}" part="selection" style="width:var(--_tw, calc(${seg} - 2 * var(--ui-m-segmented-control-inset)));inset-inline-start:var(--_tl, calc(${seg} * ${sel} + ${sel}px + var(--ui-m-segmented-control-inset)));transition:${t}">
+          <ui-shape .radius=${this.cornerRadiusMetric - 2} fill=${thumbFill}></ui-shape></div>`
       : nothing;
+    this.style.setProperty('--_r', `${this.cornerRadiusMetric}px`);
     return html`<ui-shape part="background" .radius=${this.cornerRadiusMetric} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
       <div class="track">${thumb}${this.items.map((item, i) => {
         const selected = i === sel;

@@ -49,6 +49,9 @@ export class UIViewController extends UIView {
     hidesSearchBarWhenScrolling: { type: Boolean, attribute: 'hides-search-bar-when-scrolling', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
     preferredSearchBarPlacement: { attribute: 'preferred-search-bar-placement' },
     itemStyle: { attribute: 'item-style' },
+    titleMenuProvider: { attribute: false },
+    renamingText: { attribute: false },
+    itemGroups: { attribute: false },
     viewBackgroundColor: { attribute: 'view-background-color' },
     // Reflected, so `view.scrolls = false` set in code applies the same styles as the attribute.
     scrolls: { type: Boolean, reflect: true, converter: { fromAttribute: (v: string | null) => v !== 'false', toAttribute: (v: boolean) => (v ? null : 'false') } },
@@ -60,6 +63,7 @@ export class UIViewController extends UIView {
     isToolbarHidden: { attribute: false },
     showsDisplayModeButton: { attribute: false },
     contentOffsetY: { state: true },
+    toolbarAtEdge: { state: true },
     contentUnavailable: { state: true },
   };
   override title = '';
@@ -94,6 +98,10 @@ export class UIViewController extends UIView {
     this.requestUpdate();
   }
   itemStyle: UINavigationItemStyle = 'navigator';
+  /** @internal Set through `navigationItem` (titleMenuProvider, renameDelegate, item groups); the bar reads them. */
+  titleMenuProvider: (() => import('../../foundation/menu.js').UIMenu | null) | null = null;
+  /** @internal */ renamingText: string | null = null;
+  /** @internal */ itemGroups: import('../organisms/navigation-bar.js').UINavigationBarItemGroups | null = null;
   viewBackgroundColor: string | UIColor | null = null;
   scrolls = true;
   inNavigationController = false;
@@ -104,6 +112,9 @@ export class UIViewController extends UIView {
   showsDisplayModeButton = false;
   /** contentScrollView.contentOffset.y */
   contentOffsetY = 0;
+  /** The content ends above the toolbar, none scrolls under it: UIKit draws the toolbar with its scroll-edge (transparent) appearance. */
+  toolbarAtEdge = true;
+  private reportedEdge: boolean | null = null;
 
   static override styles = [UIView.baseStyles, css`
     :host { display: block; position: absolute; inset: 0; overflow: hidden; }
@@ -176,6 +187,16 @@ export class UIViewController extends UIView {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('scroll', this.onContentScroll, true);
+    this.edgeObserver?.disconnect(); this.edgeObserver = undefined; this.edgeObserved.clear();
+  }
+  private edgeObserver?: ResizeObserver;
+  private edgeObserved = new Set<Element>();
+  /** Whether the content ends above the bottom bars (toolbar, tab bar), which then draw their scroll-edge appearance; reported to the tab bar controller. */
+  private syncScrollEdge() {
+    const sv = this.contentScrollView;
+    if (sv) { const edge = sv.scrollTop + sv.clientHeight >= sv.scrollHeight - 1; if (edge !== this.toolbarAtEdge) this.toolbarAtEdge = edge; }
+    // A tab bar below this controller draws its scroll-edge (transparent) appearance when the content ends above it, as the toolbar does.
+    if (this.toolbarAtEdge !== this.reportedEdge) { this.reportedEdge = this.toolbarAtEdge; this.dispatchEvent(new CustomEvent('scrollEdgeChange', { bubbles: true, composed: true, detail: { atEdge: this.toolbarAtEdge } })); }
   }
 
   /** loadViewIfNeeded(): runs viewDidLoad now if it hasn't run (it runs on first connect otherwise). */
@@ -363,15 +384,20 @@ export class UIViewController extends UIView {
    */
   private onContentScroll = (e: Event) => {
     const t = e.target as HTMLElement;
-    if (t instanceof HTMLElement && t.tagName === 'UI-COLLECTION-VIEW' && t.closest('[view-controller]') === this) this.contentOffsetY = t.scrollTop;
+    if (t instanceof HTMLElement && t.tagName === 'UI-COLLECTION-VIEW' && t.closest('[view-controller]') === this) { this.contentOffsetY = t.scrollTop; this.toolbarAtEdge = t.scrollTop + t.clientHeight >= t.scrollHeight - 1; }
   };
-  private onScroll = (e: Event) => { this.contentOffsetY = (e.target as HTMLElement).scrollTop; };
+  private onScroll = (e: Event) => { const t = e.target as HTMLElement; this.contentOffsetY = t.scrollTop; this.toolbarAtEdge = t.scrollTop + t.clientHeight >= t.scrollHeight - 1; };
 
   /** The scroll container (UIViewController.contentScrollView). */
   get contentScrollView(): HTMLElement | null { return this.renderRoot.querySelector('.scroller'); }
 
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    this.syncScrollEdge();
+    // Content arrives and resizes after the first update (a diffable data source applies later): look again when it does.
+    const sv = this.contentScrollView;
+    this.edgeObserver ??= new ResizeObserver(() => requestAnimationFrame(() => this.syncScrollEdge()));
+    for (const el of [sv, ...this.children]) if (el && !this.edgeObserved.has(el)) { this.edgeObserved.add(el); this.edgeObserver.observe(el); }
     // view.backgroundColor, else the content scroll view's background (it runs under the bars, as a UIKit scroll
     // view filling the view does), else systemBackground.
     const bg = cssColor(this.backgroundColor ?? this.viewBackgroundColor, 'var(--ui-content-scroll-view-background, var(--ui-color-system-background))');
@@ -444,15 +470,17 @@ export class UIViewController extends UIView {
       ${showBar ? html`<ui-navigation-bar class="bar-layer" part="navigation-bar" .pushed=${backShown} .title=${this.title} .prompt=${this.prompt}
           .backButtonTitle=${this.hidesBackButton || (!this.leftItemsSupplementBackButton && !!this.querySelector(':scope > [slot=leading-items]')) ? null : this.resolvedBackTitle} .backButtonDisplayMode=${this.backButtonDisplayMode}
           .largeTitleDisplayMode=${this.largeTitleDisplayMode} .prefersLargeTitles=${this.prefersLargeTitles} item-style=${this.itemStyle}
+          .titleMenuProvider=${this.titleMenuProvider} .renamingText=${this.renamingText} .itemGroups=${this.itemGroups}
+          @renameCommit=${(e: CustomEvent<{ text: string }>) => { this.navigationItem.titleState.commitRenaming(e.detail.text); }} @renameCancel=${() => this.navigationItem.titleState.cancelRenaming()}
           .collapseProgress=${progress} ?at-scroll-edge=${this.contentOffsetY <= 0} extends-into-safe-area>
           ${this.showsDisplayModeButton ? html`<ui-bar-button-item slot="leading" image="sidebar.leading"
               @primaryActionTriggered=${() => this.dispatchEvent(new CustomEvent('displayModeButtonTapped', { bubbles: true, composed: true }))}></ui-bar-button-item>` : nothing}
           <slot name="leading-items" slot="leading"></slot>
           <slot name="trailing-items" slot="trailing"></slot>
-          <slot name="title-view" slot="title-view"><span>${this.title}</span></slot>
+          <slot name="title-view" slot="title-view"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${this.title}</span></slot>
           <slot name="center-items" slot="center"></slot>
         </ui-navigation-bar>` : nothing}
-      ${showToolbar ? html`<ui-toolbar class="bar-layer" part="toolbar" bar-position="bottom"><slot name="toolbar-items"></slot></ui-toolbar>` : nothing}
+      ${showToolbar ? html`<ui-toolbar class="bar-layer" part="toolbar" bar-position="bottom" ?at-scroll-edge=${this.toolbarAtEdge}><slot name="toolbar-items"></slot></ui-toolbar>` : nothing}
       ${this.renderContentUnavailable(hasSearch && hasBar && (!this.hidesSearchBarWhenScrolling || searchPresented) ? `calc(${top} + var(--_vc-search-height, 0px))` : top, bottom)}`;
   }
 

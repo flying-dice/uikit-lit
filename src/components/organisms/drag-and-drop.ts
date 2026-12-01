@@ -203,7 +203,9 @@ class DragController {
     const w = this.win.getBoundingClientRect();
     this.scale = w.width / (this.win.offsetWidth || w.width) || 1;
     const r = cell.getBoundingClientRect();
-    this.grab = { x: start.clientX - r.left, y: start.clientY - r.top };
+    // UIKit's lifted preview keeps the touch at most ~32 pt below its top edge (measured: touch 33.8 pt below the scaled
+    // top on iPhone and iPad for cards 86 and 97 pt tall grabbed at their centre), so a tall card slides down under the finger.
+    this.grab = { x: start.clientX - r.left, y: Math.min(start.clientY - r.top, 32.25 * this.scale) };
     // Preview: the cell itself, lifted into the window and following the pointer; its slot in the list collapses.
     const width = r.width / this.scale, height = r.height / this.scale;
     this.home = { parent: cell.parentNode!, next: cell.nextSibling, style: cell.getAttribute('style') };
@@ -211,7 +213,7 @@ class DragController {
     this.preview.setAttribute('role', 'presentation');
     Object.assign(this.preview.style, {
       position: 'fixed', zIndex: '2000', pointerEvents: 'none', margin: '0', width: `${width}px`, height: `${height}px`,
-      transform: 'scale(1.03)', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.22))',
+      transform: 'scale(1.034)', transformOrigin: `${this.grab.x / this.scale}px ${this.grab.y / this.scale}px`, filter: 'drop-shadow(0 3px 10px rgba(0,0,0,0.3))',
     });
     // dragPreviewParametersForItemAt: the visible path clips the cell; without it, a rounded grouped background.
     const params = source.dragDelegate?.dragPreviewParametersForItemAt?.(source, session.sourceIndexPath);
@@ -219,6 +221,7 @@ class DragController {
     Object.assign(cell.style, { width: `${width}px`, height: `${height}px`, margin: '0', clipPath: clip,
       background: params?.backgroundColor ? cssColor(params.backgroundColor) : 'var(--ui-color-secondary-system-grouped-background)' });
     source.dragDelegate?.dragSessionWillBegin?.(source, session);
+    cell.toggleAttribute('lifted', true);
     this.preview.append(cell);
     this.win.append(this.preview);
     // A gap the size of the item marks where it will land.
@@ -346,6 +349,7 @@ class DragController {
     // Put the cell back where it was (the drop's snapshot update then moves it as the app decides).
     const { parent, next, style } = this.home;
     parent.insertBefore(this.cell, next && next.parentNode === parent ? next : null);
+    this.cell.removeAttribute('lifted');
     if (style === null) this.cell.removeAttribute('style'); else this.cell.setAttribute('style', style);
     this.preview.remove();
     if (drop && dest && (dest.proposal.operation === 'move' || dest.proposal.operation === 'copy')) {

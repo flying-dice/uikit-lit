@@ -6,14 +6,20 @@
  *   view.addInteraction(interaction);
  *   interaction.presentEditMenu(UIEditMenuConfiguration.configuration(null, { x, y }));
  *
- * A pointer's secondary click shows the menu vertically at the pointer, as iPadOS and Mac Catalyst do. (The horizontal
- * bar UIKit shows above a selection after a touch long-press isn't built: DOGFOODING open gaps.)
+ * A pointer's secondary click shows the menu vertically at the pointer, as iPadOS and Mac Catalyst do. A touch or pen
+ * long-press shows UIKit's horizontal bar above the point (components/organisms/edit-menu-bar.ts, which must be
+ * imported; the kit's index does). `configuration.preferredPresentation` forces either.
  */
 import type { CGPoint } from './geometry.js';
 import { presentMenu, UIMenu, type UIMenuElement } from './menu.js';
 
 /** UIEditMenuConfiguration(identifier:sourcePoint:): where the menu points, in the interaction's view. */
 export class UIEditMenuConfiguration {
+  /**
+   * How the menu shows: 'bar' is UIKit's horizontal bar above the point (touch), 'menu' the vertical menu at the
+   * pointer (iPadOS / Mac Catalyst), 'automatic' picks by the last pointer used (touch and pen: bar).
+   */
+  preferredPresentation: 'automatic' | 'bar' | 'menu' = 'automatic';
   constructor(readonly identifier: string | null, readonly sourcePoint: CGPoint) {}
   /** UIEditMenuConfiguration.configuration(identifier:sourcePoint:) */
   static configuration(identifier: string | null, sourcePoint: CGPoint): UIEditMenuConfiguration {
@@ -29,6 +35,19 @@ export interface UIEditMenuInteractionDelegate {
   willPresentMenuFor?(interaction: UIEditMenuInteraction, configuration: UIEditMenuConfiguration): void;
   /** editMenuInteraction(_:willDismissMenuFor:animator:) */
   willDismissMenuFor?(interaction: UIEditMenuInteraction, configuration: UIEditMenuConfiguration): void;
+}
+
+/** Installed by components/organisms/edit-menu-bar.ts (avoids an import cycle with the view layer). */
+type EditMenuBarPresenter = (menu: UIMenu, anchor: HTMLElement) => HTMLElement | undefined;
+let barPresenter: EditMenuBarPresenter | null = null;
+export function setEditMenuBarPresenter(fn: EditMenuBarPresenter) { barPresenter = fn; }
+
+/** The pointer type of the last pointerdown: touch and pen present the bar. */
+let lastPointerType = 'mouse';
+if (typeof addEventListener === 'function' && typeof document !== 'undefined') addEventListener('pointerdown', (e) => { lastPointerType = (e as PointerEvent).pointerType || 'mouse'; }, true);
+/** Whether `configuration` presents the horizontal bar (when the bar presenter is loaded). */
+export function usesEditMenuBar(configuration: { preferredPresentation: 'automatic' | 'bar' | 'menu' }, pointerType = lastPointerType): boolean {
+  return configuration.preferredPresentation === 'bar' || (configuration.preferredPresentation === 'automatic' && pointerType !== 'mouse');
 }
 
 /** A view that can host interactions (UIView.addInteraction(_:)). */
@@ -66,7 +85,8 @@ export class UIEditMenuInteraction {
       left: `${configuration.sourcePoint.x}px`, top: `${configuration.sourcePoint.y}px` });
     if (!anchor.isConnected) (view.shadowRoot ?? view).append(anchor);
     this.#anchor = anchor;
-    const el = presentMenu(menu, anchor, { dimsSource: false }) ?? null;
+    const bar = barPresenter && usesEditMenuBar(configuration);
+    const el = (bar ? barPresenter!(menu, anchor) : presentMenu(menu, anchor, { dimsSource: false })) ?? null;
     this.#menu = el;
     // Tell the delegate when the menu goes (the menu element leaves the document after its dismissal).
     if (el) {

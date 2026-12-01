@@ -9,7 +9,7 @@ import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
-import { fontDeclarations, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS, lineSeparated } from '../shared.js';
+import { fontDeclarations, lineMetrics, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS, lineSeparated } from '../shared.js';
 import { NSAttributedString } from '../../foundation/attributed-string.js';
 import './image-view.js';
 import { UIFont } from '../../foundation/font.js';
@@ -52,11 +52,32 @@ export class UILabel extends UIView {
     this.requestUpdate();
   }
 
+  #ro?: ResizeObserver;
+  /** A system font that is not a text style has no leading: the block's height is ⌈n·lineHeight⌉ in device pixels, not n·⌈lineHeight⌉. */
+  #fitBlock = () => {
+    const text = this.renderRoot?.querySelector<HTMLElement>('.text');
+    if (!text || this.numberOfLines === 1) return;
+    const { lineHeight, leading } = lineMetrics(this.font, this.traitCollection);
+    if (leading) return;
+    const scale = parseFloat(getComputedStyle(this).getPropertyValue('--ui-display-scale')) || this.traitCollection.displayScale;
+    text.style.marginBlockEnd = '0px';
+    const h = text.getBoundingClientRect().height;
+    const n = Math.max(1, Math.round(h / lineHeight));
+    const want = Math.ceil(n * lineHeight * scale - 1e-6) / scale;
+    text.style.marginBlockEnd = `${Math.max(0, Math.round((want - n * lineHeight) * 1000) / 1000)}px`;
+  };
+  override connectedCallback() {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== 'undefined') { this.#ro = new ResizeObserver(this.#fitBlock); this.#ro.observe(this); }
+  }
+  override disconnectedCallback() { super.disconnectedCallback(); this.#ro?.disconnect(); this.#ro = undefined; }
+  protected override updated(changed: import('lit').PropertyValues) { super.updated(changed); this.#fitBlock(); }
+
   static override styles = [UIView.baseStyles, css`
     /* flow-root: the text's negative leading margins (wrappingLineCSS) stay inside the label. */
     :host { display: flow-root; min-width: 0; }
     /* UILabel's default lineBreakStrategy (.standard) avoids orphaned last words ≈ text-wrap: pretty */
-    .text { display: block; white-space: pre-wrap; overflow-wrap: break-word; text-wrap: pretty; }
+    .text { display: block; white-space: pre-wrap; overflow-wrap: break-word; text-wrap: wrap; }
     .single { white-space: pre; overflow: hidden; }
     .multi { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     .single .p { display: inline; }

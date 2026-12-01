@@ -49,6 +49,7 @@ export class UICollectionViewListCell extends UIView {
     imageReservedWidth: { type: Number, attribute: 'image-reserved-width' },
     accessories: { converter: { fromAttribute: parseAccessories } },
     isSelected: { type: Boolean, attribute: 'selected', reflect: true },
+    selectionTint: { type: Boolean, attribute: 'selection-tint' },
     isHighlighted: { type: Boolean, attribute: 'highlighted', reflect: true },
     isExpanded: { type: Boolean, attribute: 'expanded', reflect: true },
     isEditing: { type: Boolean, attribute: 'editing' },
@@ -80,6 +81,8 @@ export class UICollectionViewListCell extends UIView {
   imageReservedWidth: number | null = null;
   accessories: UICellAccessory[] = [];
   isSelected = false;
+  /** A selected sidebar cell draws its text and symbol in the tint colour (the tab bar controller's sidebar) rather than 80% label. */
+  selectionTint = false;
   isHighlighted = false;
   isExpanded = false;
   isEditing = false;
@@ -141,22 +144,27 @@ export class UICollectionViewListCell extends UIView {
     .row { display: flex; align-items: center; min-height: var(--ui-m-list-cell-min-height); padding-inline: var(--_margin) var(--ui-m-list-inset-grouped-inset); gap: 0; }
     .content { flex: 1; min-width: 0; display: flex; align-items: center; }
     .accessory { display: flex; align-items: center; flex: none; }
+    /* probe (iPad sidebar, Projects header): the outline chevron's centre is 31 pt from the panel edge, 2.75 pt closer than the disclosure box puts it. Only in the sidebar: in an editing list (pages-editing) the chevron sits in the plain disclosure box. */
+    :host([sidebar]) .trailing .accessory[data-accessory=outlineDisclosure] { margin-inline-end: -2.75px; }
     .leading .accessory { margin-inline-end: 12px; }
     /* probe (backlog-editing): the selection circle is a 25.7 pt box 3.2 pt inside the margin, 7.1 pt before the content */
-    .leading .accessory.multiselect { min-width: 25.7px; justify-content: center; margin-inline: -0.8px 14.8px; }
+    .leading .accessory.multiselect { min-width: 25.7px; justify-content: center; margin-inline: -1.1333px 15.1333px; }
     /* XCUITest frames (pages-editing): the remove control is a 25.67 pt box 0.8 pt inside the margin, text starts 128 pt in at level 0 */
-    .leading .accessory[data-accessory=delete] { min-width: 25.7px; justify-content: center; margin-inline: -0.8px 14.8px; }
+    .leading .accessory[data-accessory=delete] { min-width: 25.7px; justify-content: center; margin-inline: -1.1333px 15.1333px; }
     /* probe (backlog-editing): the reorder control sits in its own 40 pt region 8.5 pt after the content, behind a hairline, 12 pt from the edge */
-    .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.5px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
-    .row.has-reorder { padding-inline-end: 12px; }
+    .reorder-region { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; margin-inline-start: 8.1667px; border-inline-start: var(--ui-hairline) solid var(--ui-color-separator); }
+    .row.has-reorder { padding-inline-end: 12.3333px; }
     /* XCUITest frames (iPad projects-list-editing): at regular width the reorder button ends 14.5 pt from the cell edge, 4 pt closer than at compact (18.5) */
     .row.has-reorder.regular { padding-inline-end: 8px; }
-    .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: 8px; }
+    .trailing { display: flex; align-items: center; gap: var(--ui-m-list-accessory-spacing); margin-inline-start: 8.1667px; }
     /* Swift app (backlog, projects-list, recent): custom-view and label accessories sit 8 pt from the next accessory; the 7.166 token is the probe's detail-to-disclosure gap */
     .trailing .accessory:is([data-accessory="customView"], [data-accessory="label"]):not(:last-child) { margin-inline-end: calc(8px - var(--ui-m-list-accessory-spacing)); }
     .leading { display: flex; align-items: center; }
     .separator { position: absolute; bottom: 0; inset-inline-end: 0; height: var(--ui-hairline); background: var(--ui-color-separator); }
-    :host(:last-child) .separator:not(.top) { display: none; }
+    /* A plain list draws a separator under each section's last row too (probe: list-plain, list-plain-sections); a
+       grouped section's edge is its own hairline. */
+    /* The footer supplementary is a later sibling in the footer slot, so the last row is the one with no later row after it. */
+    :host(:not(:has(~ :not([slot])))) .separator:not(.top):not(.plain) { display: none; }
     /* A plain list draws a separator above its first row too (UIKit's topSeparatorVisibility .automatic). */
     .separator.top { top: 0; bottom: auto; display: none; }
     :host([first-in-section]) .separator.top { display: block; }
@@ -399,7 +407,25 @@ export class UICollectionViewListCell extends UIView {
     }
     this.setAttribute('role', 'listitem');
     if (!this.hasAttribute('tabindex')) this.tabIndex = this.isSelectable ? 0 : -1;
-    requestAnimationFrame(() => this.measureSeparator());
+    requestAnimationFrame(() => { this.measureSeparator(); this.snapHeight(); });
+  }
+
+  /**
+   * UIKit sizes a self-sizing cell to its fitting height rounded UP to a device pixel (46.23 pt on a 3x phone becomes 46.33), so the
+   * rows below land on the next pixel. Auto Layout cells do this in the solver; a content-sized row is snapped here. The tolerance keeps rows that are
+   * already on the pixel grid (44, 46.333) from stepping up.
+   */
+  private snapHeight() {
+    // Table rows take their fixed heights from the table's metrics (44.33), not from fitting.
+    if (this.isSupplementary || this.hasAttribute('auto-layout') || this.localName === 'ui-table-view-cell') return;
+    const scale = this.traitCollection.displayScale || 2;
+    this.style.minHeight = '';
+    const rect = this.getBoundingClientRect();
+    if (!rect.height || !this.offsetWidth) return;
+    const h = rect.height / (rect.width / this.offsetWidth || 1);
+    // WebKit lays out on 1/64 pt units, so a row of 46.333 pt reads 46.344: tolerate a unit's worth of pixels (0.047 at 3x).
+    const target = Math.ceil(Math.ceil(h * scale - 0.06) / scale * 64 - 1e-6) / 64;
+    if (target - h > 0.002) this.style.minHeight = `${target}px`;
   }
 
   /** Align separator with the text layout guide of the content view. */
@@ -411,8 +437,11 @@ export class UICollectionViewListCell extends UIView {
     if (text) {
       const r = text.getBoundingClientRect();
       inset = getComputedStyle(this).direction === 'rtl' ? host.right - r.right : r.left - host.left;
+      // probe (backlog-selection): with the multiselect accessory leading, UIKit's separator starts 4 pt past the text.
+      if (this.renderRoot.querySelector('.leading [data-accessory="multiselect"]')) inset += 4;
     } else {
-      inset = parseFloat(getComputedStyle(this).getPropertyValue('--ui-m-layout-margin-horizontal')) || 16;
+      // A custom contentView (no list content view): UIKit's separator starts at its leading layout margin (the row padding plus any leading accessory).
+      inset = this.autoLayoutMargins().leading;
     }
     if (Math.abs(inset - this.separatorInset) > 0.25) this.separatorInset = inset;
   }
@@ -433,12 +462,13 @@ export class UICollectionViewListCell extends UIView {
     const trailing = visible.filter((a) => (a.placement ?? accessoryDefaults[a.type].placement) === 'trailing' && a.type !== 'reorder')
       .sort((a, b) => Number(b.type === 'customView') - Number(a.type === 'customView'));
     const sidebarSelected = sidebar && this.isSelected && !editing;
-    const fg = sidebarSelected ? 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)' : undefined;
+    const fg = sidebarSelected ? (this.selectionTint ? 'var(--ui-tint)' : 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)') : undefined;
     const b = this.#backgroundConfiguration;
     const listBackground = cellBackgroundColor(this.env.appearance);
     let bg = cssColor(this.cellBackgroundColor, b ? (b.adaptsToList ? listBackground : cssColor(b.backgroundColor, 'transparent')) : listBackground);
     // probe (iPadOS 18): an unfocused sidebar selection is a raised systemBackground pill, not a tint fill
-    if (sidebarSelected) bg = this.traitCollection.isDark ? 'var(--ui-color-tertiary-system-background)' : 'var(--ui-color-system-background)';
+    // probe (iPadOS 18 tab bar controller sidebar): the selected pill is rgb(59,59,62) in dark
+    if (sidebarSelected) bg = this.traitCollection.isDark ? (this.selectionTint ? 'rgb(59,59,62)' : 'var(--ui-color-tertiary-system-background)') : 'var(--ui-color-system-background)';
     // A selected cell keeps the selection background while editing too (multiple selection: systemGray4, as on iOS 18).
     else if (this.isHighlighted || this.isSelected) bg = behaviors.cellHighlightColor;
     const state = { selected: this.isSelected, expanded: this.isExpanded, foreground: fg };
@@ -454,18 +484,18 @@ export class UICollectionViewListCell extends UIView {
       <div class="row ${reorder ? 'has-reorder' : ''} ${this.traitCollection.horizontalSizeClass === 'regular' ? 'regular' : ''}" style="--_margin:${margin}">
         <span class="leading">${leading.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>
         <span class="content" part="content">${cfg
-          ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
+          ? html`<ui-list-content-view .contentConfiguration=${cfg} ?selected-foreground=${sidebarSelected} ?selected-tint=${this.selectionTint}></ui-list-content-view>`
           : hasContent
           ? html`<ui-list-content-view .configuration=${this.configuration ?? (sidebar ? 'sidebarCell' : 'cell')} .text=${this.text}
               .secondaryText=${this.secondaryText} .image=${this.image} .imageTintColor=${this.imageTintColor} .imageCornerRadius=${this.imageCornerRadius}
               .textColor=${this.textColor} .secondaryTextColor=${this.secondaryTextColor}
-              .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected}></ui-list-content-view>`
+              .imageMaximumSize=${this.imageMaximumSize} .imageReservedWidth=${this.imageReservedWidth} ?selected-foreground=${sidebarSelected} ?selected-tint=${this.selectionTint}></ui-list-content-view>`
           : nothing}<slot></slot></span>
         ${trailing.length ? html`<span class="trailing">${trailing.map((a) => renderAccessory(this.withOutlineToggle(a), state))}</span>` : nothing}
         ${reorder ? html`<span class="reorder-region">${renderAccessory(reorder, state)}</span>` : nothing}
         <slot name="accessory"></slot>
       </div>
-      ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
+      ${this.env.showsSeparators && !this.separatorHidden ? html`<div class="separator ${this.env.appearance === 'plain' ? 'plain' : ''}" part="separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
       ${this.env.showsSeparators && !this.separatorHidden && this.env.appearance === 'plain'
         ? html`<div class="separator top" part="top-separator" style="inset-inline-start:${this.separatorInset}px"></div>` : nothing}
       </div>`;
@@ -487,7 +517,7 @@ export class UICollectionViewListCell extends UIView {
         const bg = cssColor(a.backgroundColor, a.style === 'destructive' ? 'var(--ui-color-system-red)' : 'var(--ui-color-system-gray)');
         return html`<button class="swipe-action" style="flex-grow:${grow};background:${bg}" aria-label=${a.title ?? ''}
             @click=${(e: Event) => { e.stopPropagation(); this.perform(a); }}>
-          ${a.image ? html`<ui-image-view .image=${a.image} point-size="20" tint-color="#fff"></ui-image-view>` : html`<span>${a.title}</span>`}</button>`;
+          ${a.image ? html`<ui-image-view .image=${a.image} point-size="18" tint-color="#fff"></ui-image-view>` : html`<span>${a.title}</span>`}</button>`;
       })}</div>`;
   }
 }

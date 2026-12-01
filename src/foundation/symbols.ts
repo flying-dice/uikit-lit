@@ -5,7 +5,8 @@
  * the SF Symbols app, every weight and scale kept) or `UIImage.registerSymbolProvider()` (a function).
  */
 import type { UIFontWeightName } from '../tokens/typography.js';
-import { hasSFSymbol, resolveSFSymbolName } from './sf-symbols.js';
+import { hasSFSymbol, resolveSFSymbolName, symbolSVG, type SymbolDrawing } from './sf-symbols.js';
+import metrics from './generated/symbols.js';
 
 /** A custom symbol drawing. */
 export interface SymbolGlyph {
@@ -15,6 +16,8 @@ export interface SymbolGlyph {
   /** Inner SVG for `viewBox`. */
   svg: string;
   viewBox: string;
+  /** UIImage.baselineOffsetFromBottom at the same size (default 0: a bar then centres the symbol, not the baseline). */
+  baseline?: number;
   /** Per weight and scale drawings (`'regular-medium'`, `'semibold-large'`…) from an SF Symbols template. */
   variants?: Partial<Record<`${UIFontWeightName}-${'small' | 'medium' | 'large'}`, { svg: string; viewBox: string; aspect: number }>>;
 }
@@ -25,11 +28,11 @@ export const customSymbolScaleFactor = { small: 0.783, medium: 1, large: 1.29 } 
 const registry = new Map<string, SymbolGlyph>();
 const providers: Array<(name: string) => SymbolGlyph | undefined> = [];
 
-export function registerSymbols(glyphs: Record<string, { svg: string; viewBox: string; width?: number; height?: number }>) {
+export function registerSymbols(glyphs: Record<string, { svg: string; viewBox: string; width?: number; height?: number; baseline?: number }>) {
   for (const [name, g] of Object.entries(glyphs)) {
     const [, , vw, vh] = g.viewBox.split(/[\s,]+/).map(Number);
     const h = g.height ?? 17;
-    registry.set(name, { width: g.width ?? (vw / vh) * h, height: h, svg: g.svg, viewBox: g.viewBox });
+    registry.set(name, { width: g.width ?? (vw / vh) * h, height: h, svg: g.svg, viewBox: g.viewBox, baseline: g.baseline });
   }
 }
 
@@ -95,4 +98,21 @@ export function fillVariant(name: string): string {
   if (resolved.endsWith('.fill')) return name;
   const f = `${resolved}.fill`;
   return hasSymbol(f) ? f : name;
+}
+
+type OpenGlyphData = { f?: number };
+/**
+ * Inner SVG markup for a symbol drawing: symbolSVG's, plus the filled body of a symbol whose real drawing also fills it at
+ * a fraction of the tint (iphone, ipad: a hierarchical layer, `f` in the glyph's data), the glyph's first sub-path
+ * beneath the outline.
+ */
+export function symbolMarkup(drawing: SymbolDrawing, name?: string): string {
+  if (drawing.source !== 'open' || !name) return symbolSVG(drawing);
+  const glyphKey = metrics.symbols[resolveSFSymbolName(name)]?.g;
+  const fill = glyphKey ? (metrics.glyphs[glyphKey] as OpenGlyphData | undefined)?.f : undefined;
+  const l = drawing.layers[0];
+  if (!fill || !l) return symbolSVG(drawing);
+  const body = `<path d="${l.d.slice(0, l.d.indexOf('Z') + 1)}" fill="currentColor" fill-opacity="${fill}"/>`;
+  const inner = body + symbolSVG({ ...drawing, mirrored: false });
+  return drawing.mirrored ? `<g transform="matrix(-1 0 0 1 ${Math.round(drawing.width * 1000) / 1000} 0)">${inner}</g>` : inner;
 }

@@ -83,7 +83,7 @@ export function isAccessoryVisible(a: UICellAccessory, editing: boolean): boolea
   return d === 'always' || (d === 'whenEditing' ? editing : !editing);
 }
 
-export function renderAccessory(a: UICellAccessory, state: { selected: boolean; expanded: boolean; foreground?: string }): TemplateResult | typeof nothing {
+export function renderAccessory(a: UICellAccessory, state: { selected: boolean; expanded: boolean; foreground?: string}): TemplateResult | typeof nothing {
   const fg = state.foreground;
   const tint = (fallback: string) => fg ?? cssColor(a.tintColor ?? fallback);
   const sym = (name: string, size: number, weight: string, color: string, extra = '') =>
@@ -91,7 +91,9 @@ export function renderAccessory(a: UICellAccessory, state: { selected: boolean; 
   // probe (list-accessories): the disclosure chevron is centred in a fixed box and the detail button is a square
   // control; accessory spacing is measured between those boxes.
   const box = a.type === 'disclosureIndicator' || a.type === 'outlineDisclosure' || a.type === 'popUpMenu' ? 'var(--ui-m-disclosure-accessory-width)'
-    : a.type === 'detail' ? 'var(--ui-m-detail-accessory-size)' : null;
+    : a.type === 'detail' ? 'var(--ui-m-detail-accessory-size)'
+    // probe (list-inset-grouped): the 19 pt checkmark image sits at 328.5 in a 350 pt cell, 2.5 pt in from the edge: centred in a 24 pt box
+    : a.type === 'checkmark' ? '24px' : null;
   const wrap = (content: unknown, cls = '') => html`<span class="accessory ${cls}" part="accessory" data-accessory=${a.type} ?data-action=${!!a.actionHandler} style=${a.reservedLayoutWidth ? `min-width:${a.reservedLayoutWidth}px` : box ? `min-width:${box};justify-content:center` : ''}
       @click=${(e: Event) => { if (a.actionHandler) { e.stopPropagation(); a.actionHandler(); } }}>${content}</span>`;
   switch (a.type) {
@@ -102,9 +104,10 @@ export function renderAccessory(a: UICellAccessory, state: { selected: boolean; 
     case 'detail': return wrap(sym('info.circle', 22, 'regular', tint('tint')));
     case 'delete': return wrap(sym('minus.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'systemRed')));
     case 'insert': return wrap(sym('plus.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'systemGreen')));
-    case 'reorder': return wrap(sym('line.3.horizontal', 17, 'regular', tint('tertiaryLabel')), 'reorder');
+    case 'reorder': return wrap(sym('line.3.horizontal', 22, 'light', tint('tertiaryLabel')), 'reorder');
+    // UIKit draws the selected circle's checkmark white (215-255 on the tint in the probe), not as a cut-out showing the row: a white disc sits under the symbol's knocked-out check
     case 'multiselect': return wrap(state.selected
-      ? sym('checkmark.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'tint'))
+      ? html`<span style="position:relative;display:inline-flex"><span style="position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:#fff"></span>${sym('checkmark.circle.fill', 22, 'regular', cssColor(a.backgroundColor ?? 'tint'))}</span>`
       : sym('circle', 22, 'regular', tint('tertiaryLabel')), 'multiselect');
     // iOS 18: the pop-up accessory draws only its chevrons; the app shows the selection (e.g. as secondaryText).
     case 'popUpMenu': return wrap(sym('chevron.up.chevron.down', 13, 'medium', tint('secondaryLabel')));

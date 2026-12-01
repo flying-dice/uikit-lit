@@ -20,7 +20,7 @@ import { cssColor, type UIColor } from '../../foundation/color.js';
 import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { CGRectMake, CGRectContainsPoint, CGRectGetMidX, CGRectGetMidY, type CGPoint, type CGRect, type CGSize } from '../../foundation/geometry.js';
 import { listInsetForWidth } from '../../tokens/metrics.js';
-import { listContext, defaultListEnvironment, listBackgroundColor, cellBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
+import { listContext, defaultListEnvironment, listBackgroundColor, type ListEnvironment, type UICollectionLayoutListAppearance } from '../molecules/list-context.js';
 import '../molecules/list-content-view.js';
 import '../molecules/collection-view-list-cell.js';
 import { UICollectionViewListCell } from '../molecules/collection-view-list-cell.js';
@@ -741,7 +741,7 @@ export class UIListSection extends UIView {
       ? html`<div class="footer" part="footer"><ui-list-content-view configuration=${grouped ? 'groupedFooter' : 'plainFooter'} .text=${this.footer}></ui-list-content-view></div>`
       : nothing;
     return html`<slot name="header" @slotchange=${() => this.requestUpdate()}>${header}</slot>
-      <div class="cells" part="cells" style="background:${cellBackgroundColor(a)}" role="group"><slot @slotchange=${this.#markFirstCell}></slot></div>
+      <div class="cells" part="cells" role="group"><slot @slotchange=${this.#markFirstCell}></slot></div>
       <slot name="footer">${footer}</slot>`;
   }
 }

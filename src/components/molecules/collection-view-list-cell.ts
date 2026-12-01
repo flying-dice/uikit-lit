@@ -465,7 +465,9 @@ export class UICollectionViewListCell extends UIView {
     const fg = sidebarSelected ? (this.selectionTint ? 'var(--ui-tint)' : 'color-mix(in srgb, var(--ui-color-label) 80%, transparent)') : undefined;
     const b = this.#backgroundConfiguration;
     const listBackground = cellBackgroundColor(this.env.appearance);
-    let bg = cssColor(this.cellBackgroundColor, b ? (b.adaptsToList ? listBackground : cssColor(b.backgroundColor, 'transparent')) : listBackground);
+    // .listCell() follows the list's appearance until its backgroundColor is customized, as in UIKit.
+    const adapts = b?.adaptsToList && b.backgroundColor === 'secondarySystemGroupedBackground';
+    let bg = cssColor(this.cellBackgroundColor, b ? (adapts ? listBackground : cssColor(b.backgroundColor, 'transparent')) : listBackground);
     // probe (iPadOS 18): an unfocused sidebar selection is a raised systemBackground pill, not a tint fill
     // probe (iPadOS 18 tab bar controller sidebar): the selected pill is rgb(59,59,62) in dark
     if (sidebarSelected) bg = this.traitCollection.isDark ? (this.selectionTint ? 'rgb(59,59,62)' : 'var(--ui-color-tertiary-system-background)') : 'var(--ui-color-system-background)';

@@ -101,6 +101,12 @@ export class UISheet extends UIPresentedView {
   private dimmingAlpha(idiom: 'phone' | 'pad') {
     return idiom === 'phone' && this.traitCollection.isDark ? 0.29 : metric('sheetDimmingAlpha', idiom);
   }
+  /** A full-screen presentation replaces the window's content: its traits stay at the base level (sheets are elevated). */
+  protected override ownTraitOverrides() {
+    const overrides = super.ownTraitOverrides();
+    return this.isFullScreen ? { ...overrides, userInterfaceLevel: 'base' as const } : overrides;
+  }
+
   /** fullScreen and overFullScreen cover the window: no card, dimming or detents. */
   private get isFullScreen() {
     return this.modalPresentationStyle === 'fullScreen' || this.modalPresentationStyle === 'overFullScreen';
@@ -158,6 +164,11 @@ export class UISheet extends UIPresentedView {
     if (!this.isCompact) return metric('sheetLargeHeight', this.traitCollection.metricIdiom);
     const top = parseFloat(getComputedStyle(this).getPropertyValue('--ui-safe-area-top')) || 0;
     return Math.min(hostHeight - top - 10, metric('sheetLargeHeight', 'phone'));
+  }
+
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (changed.has('modalPresentationStyle')) this.recomputeTraits();
   }
 
   protected override updated(changed: PropertyValues) {

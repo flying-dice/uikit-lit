@@ -252,6 +252,12 @@ export class UIWindow extends UIView {
     document.addEventListener('keyup', this.onKeyUp);
     UIWindow.keyWindow ??= this;
     this.toggleAttribute('screen', this.isScreenWindow);
+    // The page's own window is an app's screen, not a document: iOS must not inflate its text ("text autosizing", which
+    // Safari applies inside an iframe and on rotation). UIKit text is the size its font says; Dynamic Type is not this.
+    if (this.isScreenWindow) {
+      document.documentElement.style.setProperty('-webkit-text-size-adjust', '100%');
+      document.documentElement.style.setProperty('text-size-adjust', '100%');
+    }
     // The status bar clock follows the device time.
     this.#clockTimer = setInterval(() => this.requestUpdate(), 15_000);
   }

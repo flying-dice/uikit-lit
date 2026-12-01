@@ -59,6 +59,7 @@ export const openSymbolMap: Record<string, OpenGlyph> = {
   'document.on.document': f7('doc_on_doc'), 'document.on.document.fill': f7('doc_on_doc_fill'),
   'document.on.clipboard': f7('doc_on_clipboard'), 'document.on.clipboard.fill': f7('doc_on_clipboard_fill'),
   'text.document': f7('doc_text'), 'text.document.fill': f7('doc_text_fill'),
+  'richtext.page': f7('doc_richtext'), 'chevron.left.forwardslash.chevron.right': f7('chevron_left_slash_chevron_right'),
   'text.page': f7('doc_plaintext'), 'text.page.fill': f7('doc_text_fill'), 'text.page.badge.magnifyingglass': f7('doc_text_search'),
   'chevron.forward': f7('chevron_right'), 'chevron.backward': f7('chevron_left'),
   'arrow.uturn.backward': f7('arrow_uturn_left'), 'arrow.uturn.forward': f7('arrow_uturn_right'),

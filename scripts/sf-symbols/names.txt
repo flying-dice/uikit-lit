@@ -44,3 +44,10 @@ calendar
 wifi
 battery.100
 cellularbars
+# VOS Skills (uikit-lit adoption): the skill tile, empty and failure states, file kinds
+bolt
+bolt.fill
+exclamationmark.triangle
+exclamationmark.triangle.fill
+doc.richtext
+chevron.left.forwardslash.chevron.right

@@ -26,6 +26,8 @@ import {
 } from './auto-layout.js';
 import type { CGRect, CGSize, NSDirectionalEdgeInsets } from './geometry.js';
 import { presentMenu, UIMenu, UIMenuAction } from './menu.js';
+// The kit's open fallback fonts register when it loads (a side effect a production bundle must keep).
+import './system-fonts.js';
 
 export type UIViewTintAdjustmentMode = 'automatic' | 'normal' | 'dimmed';
 export type CALayerCornerCurve = 'circular' | 'continuous';

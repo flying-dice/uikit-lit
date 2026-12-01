@@ -36,7 +36,9 @@
     "./src/index.ts",
     "./src/components/**/*.ts",
     "./src/foundation/shape.ts",
-    "./src/foundation/view.ts"
+    "./src/foundation/view.ts",
+    "./dist/foundation/system-fonts.js",
+    "./src/foundation/system-fonts.ts"
   ],
   "scripts": {
     "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null",

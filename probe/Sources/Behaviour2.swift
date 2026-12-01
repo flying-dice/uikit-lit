@@ -19,8 +19,49 @@ final class Sampler: NSObject {
 enum Behaviour2 {
     static func sleep(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000)) }
 
+    /// UIKeyboardLayoutGuide and the keyboard frame with a text field first responder (card 119). PROBE_KEYBOARD_ONLY=1 runs just this.
+    static func keyboard(window: UIWindow, root: UIViewController) async -> [String: Any] {
+        var out: [String: Any] = [:]
+        let tf = UITextField(frame: CGRect(x: 20, y: 140, width: 300, height: 40))
+        tf.borderStyle = .roundedRect
+        root.view.addSubview(tf)
+        var willShow: CGRect = .zero, didShow: CGRect = .zero
+        let c = NotificationCenter.default
+        let t1 = c.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { n in
+            willShow = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero }
+        let t2 = c.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { n in
+            didShow = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero }
+        let before = root.view.keyboardLayoutGuide.layoutFrame
+        let shown = tf.becomeFirstResponder()
+        await sleep(2.0)
+        root.view.layoutIfNeeded()
+        let g = root.view.keyboardLayoutGuide.layoutFrame
+        func r(_ f: CGRect) -> [Double] { [Double(f.minX), Double(f.minY), Double(f.width), Double(f.height)] }
+        out["becameFirstResponder"] = shown
+        out["screen"] = r(UIScreen.main.bounds)
+        out["safeAreaInsets"] = [Double(window.safeAreaInsets.top), Double(window.safeAreaInsets.left), Double(window.safeAreaInsets.bottom), Double(window.safeAreaInsets.right)]
+        out["guideBeforeFrame"] = r(before)
+        out["guideFrameInRootView"] = r(g)
+        out["guideHeight"] = Double(g.height)
+        out["guideTopToViewBottom"] = Double(root.view.bounds.height - g.minY)
+        out["notificationWillShowEndFrame"] = r(willShow)
+        out["notificationDidShowEndFrame"] = r(didShow)
+        out["rootViewBounds"] = r(root.view.bounds)
+        tf.resignFirstResponder()
+        await sleep(0.8)
+        out["guideFrameAfterResign"] = r(root.view.keyboardLayoutGuide.layoutFrame)
+        c.removeObserver(t1); c.removeObserver(t2)
+        tf.removeFromSuperview()
+        return out
+    }
+
     static func run(window: UIWindow, root: UIViewController, out: URL) async {
         await sleep(1.0)
+        if ProcessInfo.processInfo.environment["PROBE_KEYBOARD_ONLY"] != nil {
+            let k = await keyboard(window: window, root: root)
+            if let data = try? JSONSerialization.data(withJSONObject: k, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: out.appendingPathComponent("keyboard-raw.json")) }
+            print("[b2] keyboard wrote"); return
+        }
         var result: [String: Any] = [:]
         result["runtime"] = UIDevice.current.systemVersion
         result["animator"] = await animatorSamples(root: root)

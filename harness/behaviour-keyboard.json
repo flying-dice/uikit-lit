@@ -1,0 +1,130 @@
+{
+ "card": "119",
+ "note": "Software keyboard height measured on UIKit from the parity shots' keyboard top edge (examples/projects/parity/uikit/<device>/light-default/{backlog-quick-add,issue-editor-new}.png, row where the screen colour changes to the keyboard backdrop). The headless probe simulators have a hardware keyboard attached, so a UITextField first responder shows no software keyboard and keyboardLayoutGuide stays at the safe area (phone) or the 69 pt shortcut bar (pad): raw frames below are from Behaviour2.keyboard (PROBE_BEHAVIOUR2=1 PROBE_KEYBOARD_ONLY=1).",
+ "probeGuideFrames": {
+  "pad": {
+   "becameFirstResponder": true,
+   "guideBeforeFrame": [
+    0,
+    1351,
+    1032,
+    25
+   ],
+   "guideFrameAfterResign": [
+    0,
+    1326,
+    1032,
+    50
+   ],
+   "guideFrameInRootView": [
+    0,
+    1304,
+    1032,
+    72
+   ],
+   "guideHeight": 72,
+   "guideTopToViewBottom": 72,
+   "notificationDidShowEndFrame": [
+    0,
+    1307,
+    1032,
+    69
+   ],
+   "notificationWillShowEndFrame": [
+    0,
+    1307,
+    1032,
+    69
+   ],
+   "rootViewBounds": [
+    0,
+    0,
+    1032,
+    1376
+   ],
+   "safeAreaInsets": [
+    24,
+    0,
+    25,
+    0
+   ],
+   "screen": [
+    0,
+    0,
+    1032,
+    1376
+   ]
+  },
+  "phone": {
+   "becameFirstResponder": true,
+   "guideBeforeFrame": [
+    0,
+    840,
+    402,
+    34
+   ],
+   "guideFrameAfterResign": [
+    0,
+    840,
+    402,
+    34
+   ],
+   "guideFrameInRootView": [
+    0,
+    840,
+    402,
+    34
+   ],
+   "guideHeight": 34,
+   "guideTopToViewBottom": 34,
+   "notificationDidShowEndFrame": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "notificationWillShowEndFrame": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rootViewBounds": [
+    0,
+    0,
+    402,
+    874
+   ],
+   "safeAreaInsets": [
+    62,
+    0,
+    34,
+    0
+   ],
+   "screen": [
+    0,
+    0,
+    402,
+    874
+   ]
+  }
+ },
+ "shotKeyboardTop": {
+  "pad": {
+   "height": 405.5,
+   "keyboardTop": 970.5,
+   "screen": [
+    1032,
+    1376
+   ]
+  },
+  "phone": {
+   "height": 336,
+   "keyboardTop": 538,
+   "screen": [
+    402,
+    874
+   ]
+  }
+ }
+}

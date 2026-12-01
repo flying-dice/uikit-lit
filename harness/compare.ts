@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import pixelmatch from 'pixelmatch';
+import { pixelDiff, DEVICE_PX } from './pixel-diff.ts';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce<[string, string][]>((acc, a, i, arr) => {
   if (a.startsWith('--')) acc.push([a.slice(2), arr[i + 1]]);
@@ -47,46 +47,6 @@ function collect(n: UINode, labels: UINode[], images: UINode[], hiddenAncestor =
   if (!hidden && sane && n.label && n.label.text) labels.push(n);
   if (!hidden && n.image && symbolName(n.image.description)) images.push(n);
   n.subviews?.forEach((s) => collect(s, labels, images, hidden));
-}
-
-function padPNG(img: PNG, [l, t, r, b]: number[]): PNG {
-  if (!l && !t && !r && !b) return img;
-  const o = new PNG({ width: img.width + l + r, height: img.height + t + b });
-  for (let y = 0; y < img.height; y++) img.data.copy(o.data, ((y + t) * o.width + l) * 4, y * img.width * 4, (y + 1) * img.width * 4);
-  return o;
-}
-
-/** Composite over an opaque colour: where a full-screen UIKit snapshot is transparent, the window has no
- *  background and the device shows its (black) screen — pixelmatch would otherwise blend it with white. */
-function flatten(img: PNG, rgb: [number, number, number]): PNG {
-  for (let i = 0; i < img.data.length; i += 4) {
-    const a = img.data[i + 3] / 255;
-    if (a === 1) continue;
-    for (let c = 0; c < 3; c++) img.data[i + c] = Math.round(img.data[i + c] * a + rgb[c] * (1 - a));
-    img.data[i + 3] = 255;
-  }
-  return img;
-}
-
-/** Screen size in pixels (probe devices: iPad Pro 13" M4 @2x, iPhone 16 Pro @3x). */
-const DEVICE_PX = { pad: [2064, 2752], phone: [1206, 2622] } as const satisfies Record<string, [number, number]>;
-
-function pixelDiff(a: string, b: string, out: string, padB: number[] = [0, 0, 0, 0], screen?: [number, number]): { mismatch: number; sizeA: [number, number]; sizeB: [number, number] } | null {
-  if (!existsSync(a) || !existsSync(b)) return null;
-  let A = PNG.sync.read(readFileSync(a));
-  if (screen && A.width === screen[0] && A.height === screen[1]) A = flatten(A, [0, 0, 0]);
-  const B = padPNG(PNG.sync.read(readFileSync(b)), padB);
-  const w = Math.min(A.width, B.width), h = Math.min(A.height, B.height);
-  const crop = (img: PNG) => {
-    const o = new PNG({ width: w, height: h });
-    for (let y = 0; y < h; y++) img.data.copy(o.data, y * w * 4, y * img.width * 4, y * img.width * 4 + w * 4);
-    return o;
-  };
-  const ca = crop(A), cb = crop(B);
-  const diff = new PNG({ width: w, height: h });
-  const n = pixelmatch(ca.data, cb.data, diff.data, w, h, { threshold: 0.12, includeAA: false });
-  writeFileSync(out, PNG.sync.write(diff));
-  return { mismatch: Math.round((n / (w * h)) * 10000) / 100, sizeA: [A.width, A.height], sizeB: [B.width, B.height] };
 }
 
 mkdirSync(join(reportDir, 'img'), { recursive: true });

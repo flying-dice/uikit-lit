@@ -18,7 +18,7 @@ import { writeFileSync } from 'node:fs';
 import type { Page } from 'playwright-core';
 import { PNG } from 'pngjs';
 
-export const HOSTS = 'ui-menu,ui-context-menu,ui-popover,ui-alert-controller';
+export const HOSTS = 'ui-menu,ui-context-menu,ui-popover,ui-alert-controller,ui-visual-effect-view';
 
 interface Clip { rect: number[]; radii: number[]; d?: string; evenodd?: boolean }
 interface Layer { host: number; rect: number[]; radii: number[]; filter: string; clips: Clip[] }
@@ -219,7 +219,13 @@ const applyLayer = (cur: Img, layer: Layer, sc: number, ox: number, oy: number, 
   if (w <= 0 || h <= 0) return;
   const blurPx = /blur\(([\d.]+)px\)/.exec(layer.filter);
   const sigma = blurPx ? parseFloat(blurPx[1]) * sc : 0;
-  const out = sigma > 0 ? blurRegion(cur, x0, y0, w, h, sigma, edge) : (() => { const a = new Float32Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) a[(y * w + x) * 3 + c] = cur.d[((y0 + y) * cur.w + x0 + x) * 3 + c]; return a; })();
+  // BLUREDGE=outside: the blur reads the backdrop beyond the layer's box (up to 3 sigma, inside the image) as a browser's backdrop-filter does.
+  const out = sigma > 0 && edge === 'outside' ? (() => {
+    const pad = Math.ceil(sigma * 3), ex0 = Math.max(0, x0 - pad), ey0 = Math.max(0, y0 - pad), ex1 = Math.min(cur.w, x0 + w + pad), ey1 = Math.min(cur.h, y0 + h + pad);
+    const big = blurRegion(cur, ex0, ey0, ex1 - ex0, ey1 - ey0, sigma, 'clamp'), a = new Float32Array(w * h * 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) a[(y * w + x) * 3 + c] = big[((y0 - ey0 + y) * (ex1 - ex0) + (x0 - ex0 + x)) * 3 + c];
+    return a;
+  })() : sigma > 0 ? blurRegion(cur, x0, y0, w, h, sigma, edge) : (() => { const a = new Float32Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) a[(y * w + x) * 3 + c] = cur.d[((y0 + y) * cur.w + x0 + x) * 3 + c]; return a; })();
   colourFilters(out, layer.filter);
   const radii = layer.radii.map((r) => r * sc);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

@@ -461,9 +461,10 @@ export async function renderFixture(f: Fixture, idiom: 'pad' | 'phone', style: '
         const s = el('div'); s.style.cssText = `position:absolute;left:${i * 12}px;top:0;width:12px;height:420px;background:${stripes[i % stripes.length]}`; box.append(s);
       }
       styles.forEach((st, i) => {
-        const ev = el('div');
-        const m = new UIBlurEffect(st as UIBlurEffectStyle).css(style === 'dark');
-        ev.style.cssText = `position:absolute;left:${(i % 3) * 120 + 4}px;top:${Math.floor(i / 3) * 60 + 4}px;width:112px;height:52px;-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background}`;
+        // The real consumer: <ui-visual-effect-view effect=...> (blur-shot.ts treats it as a backdrop host for the WebKit capture).
+        const ev = el('ui-visual-effect-view') as unknown as HTMLElement & { effect: string };
+        ev.effect = st;
+        ev.style.cssText = `position:absolute;left:${(i % 3) * 120 + 4}px;top:${Math.floor(i / 3) * 60 + 4}px;width:112px;height:52px`;
         box.append(ev);
       });
       node = leaf(box, 360, screenW); break;

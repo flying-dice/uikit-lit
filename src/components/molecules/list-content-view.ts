@@ -256,7 +256,9 @@ export class UIListContentView extends UIView {
           style=${attachmentBoundsCSS(attachment.bounds) || nothing}
           tint-color=${r.attributes.foregroundColor ? cssColor(r.attributes.foregroundColor) : 'currentColor'}></ui-image-view>`;
       }
-      return html`<span style=${attributedRunStyle(r.attributes)}>${r.text}</span>`;
+      // A newline in attributed text breaks the line, as in UILabel (inline spans would fold it into a space).
+      const lines = r.text.split(/\n|\u2028/);
+      return html`<span style=${attributedRunStyle(r.attributes)}>${lines.map((line, n) => (n === 0 ? line : html`<br>${line}`))}</span>`;
     });
   }
 

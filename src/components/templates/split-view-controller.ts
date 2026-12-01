@@ -6,7 +6,9 @@
  *   twoBesideSecondary | twoOverSecondary | twoDisplaceSecondary
  * preferred-split-behavior: automatic | tile | overlay | displace
  * primary-background-style: none | sidebar
- * preferred-primary-column-width, preferred-supplementary-column-width,
+ * preferred-primary-column-width, preferred-supplementary-column-width (points; win over the fractions),
+ * preferred-primary-column-width-fraction, minimum-primary-column-width, maximum-primary-column-width, and the same three
+ * for the supplementary column (the fraction is of the split view's width, then clamped to the minimum and maximum),
  * display-mode-button-visibility: automatic | never | always, primary-edge: leading | trailing
  *
  * Columns are children with slot="primary" | "supplementary" | "secondary" | "compact".
@@ -37,6 +39,12 @@ export class UISplitViewController extends UIView {
     primaryBackgroundStyle: { attribute: 'primary-background-style' },
     preferredPrimaryColumnWidth: { type: Number, attribute: 'preferred-primary-column-width' },
     preferredSupplementaryColumnWidth: { type: Number, attribute: 'preferred-supplementary-column-width' },
+    preferredPrimaryColumnWidthFraction: { type: Number, attribute: 'preferred-primary-column-width-fraction' },
+    minimumPrimaryColumnWidth: { type: Number, attribute: 'minimum-primary-column-width' },
+    maximumPrimaryColumnWidth: { type: Number, attribute: 'maximum-primary-column-width' },
+    preferredSupplementaryColumnWidthFraction: { type: Number, attribute: 'preferred-supplementary-column-width-fraction' },
+    minimumSupplementaryColumnWidth: { type: Number, attribute: 'minimum-supplementary-column-width' },
+    maximumSupplementaryColumnWidth: { type: Number, attribute: 'maximum-supplementary-column-width' },
     displayModeButtonVisibility: { attribute: 'display-mode-button-visibility' },
     primaryEdge: { attribute: 'primary-edge' },
     presentsWithGesture: { type: Boolean, attribute: 'presents-with-gesture', converter: { fromAttribute: (v: string | null) => v !== 'false' } },
@@ -48,6 +56,40 @@ export class UISplitViewController extends UIView {
   primaryBackgroundStyle: 'none' | 'sidebar' = 'sidebar';
   preferredPrimaryColumnWidth: number | null = null;
   preferredSupplementaryColumnWidth: number | null = null;
+  /** UISplitViewController.preferredPrimaryColumnWidthFraction (null: automaticDimension). */
+  preferredPrimaryColumnWidthFraction: number | null = null;
+  /** UISplitViewController.minimumPrimaryColumnWidth / maximumPrimaryColumnWidth (null: automaticDimension). */
+  minimumPrimaryColumnWidth: number | null = null;
+  maximumPrimaryColumnWidth: number | null = null;
+  /** UISplitViewController.preferredSupplementaryColumnWidthFraction (null: automaticDimension). */
+  preferredSupplementaryColumnWidthFraction: number | null = null;
+  /** UISplitViewController.minimumSupplementaryColumnWidth / maximumSupplementaryColumnWidth (null: automaticDimension). */
+  minimumSupplementaryColumnWidth: number | null = null;
+  maximumSupplementaryColumnWidth: number | null = null;
+  #width = 0;
+  #ro?: ResizeObserver;
+
+  /**
+   * A column's width: the preferred width in points when set, else the fraction of the split view's width, else the
+   * system's; then clamped to the minimum and maximum (UISplitViewController.primaryColumnWidth et al.).
+   */
+  #columnWidth(preferred: number | null, fraction: number | null, min: number | null, max: number | null, system: number): number {
+    let w = preferred ?? (fraction !== null && this.#width > 0 ? fraction * this.#width : system);
+    if (min !== null) w = Math.max(w, min);
+    if (max !== null) w = Math.min(w, max);
+    return Math.round(w * 2) / 2;
+  }
+  /** UISplitViewController.primaryColumnWidth: the primary column's current width. */
+  get primaryColumnWidth(): number {
+    return this.#columnWidth(this.preferredPrimaryColumnWidth, this.preferredPrimaryColumnWidthFraction, this.minimumPrimaryColumnWidth,
+      this.maximumPrimaryColumnWidth, metric('sidebarWidth', this.traitCollection.metricIdiom));
+  }
+  /** UISplitViewController.supplementaryColumnWidth: the supplementary column's current width. */
+  get supplementaryColumnWidth(): number {
+    // probe (13" iPad, twoBesideSecondary): primary 320, supplementary 375
+    return this.#columnWidth(this.preferredSupplementaryColumnWidth, this.preferredSupplementaryColumnWidthFraction,
+      this.minimumSupplementaryColumnWidth, this.maximumSupplementaryColumnWidth, 375);
+  }
   displayModeButtonVisibility: 'automatic' | 'never' | 'always' = 'automatic';
   primaryEdge: 'leading' | 'trailing' = 'leading';
   presentsWithGesture = true;
@@ -124,7 +166,16 @@ export class UISplitViewController extends UIView {
   override connectedCallback() {
     super.connectedCallback();
     this.addEventListener('displayModeButtonTapped', (e) => { e.stopPropagation(); this.toggle(); });
+    // Fractions are of the split view's own width: lay the columns out again when it changes.
+    this.#ro ??= new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width;
+      if (Math.abs(w - this.#width) < 0.5) return;
+      this.#width = w;
+      if (this.preferredPrimaryColumnWidthFraction !== null || this.preferredSupplementaryColumnWidthFraction !== null) this.requestUpdate();
+    });
+    this.#ro.observe(this);
   }
+  override disconnectedCallback() { super.disconnectedCallback(); this.#ro?.disconnect(); this.#ro = undefined; }
 
   protected override traitCollectionDidChange(previous: UITraitCollection) {
     if (previous.horizontalSizeClass !== this.traitCollection.horizontalSizeClass) {
@@ -152,10 +203,8 @@ export class UISplitViewController extends UIView {
       const hasCompact = !!this.querySelector(':scope > [slot=compact]');
       return html`<div class="col" style="left:0;right:0"><slot name=${hasCompact ? 'compact' : 'primary'}></slot></div>`;
     }
-    const idiom = this.traitCollection.metricIdiom;
-    const pw = this.preferredPrimaryColumnWidth ?? metric('sidebarWidth', idiom);
-    // probe (13" iPad, twoBesideSecondary): primary 320, supplementary 375
-    const sw = this.preferredSupplementaryColumnWidth ?? 375;
+    const pw = this.primaryColumnWidth;
+    const sw = this.supplementaryColumnWidth;
     const mode = this.resolvedDisplayMode();
     const triple = this.splitStyle === 'tripleColumn';
     const showPrimary = mode !== 'secondaryOnly' && !(triple && mode === 'oneBesideSecondary') && !(triple && mode === 'oneOverSecondary');

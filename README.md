@@ -20,6 +20,16 @@ compare the two.
 npm install uikit-lit lit
 ```
 
+`dist/` is not committed. A git install (`bun add github:flying-dice/uikit-lit`) has no `dist/`, so resolve the
+TypeScript sources through the `source` export condition and let the bundler compile them (the shipped `tsconfig.json`
+sets the `useDefineForClassFields: false` they need):
+
+```ts
+// vite.config.ts
+resolve: { conditions: ['source', 'module', 'browser', 'development|production'] }
+// tsconfig.json: "moduleResolution": "bundler", "customConditions": ["source"]
+```
+
 ```html
 <script type="module">import 'uikit-lit';</script>
 

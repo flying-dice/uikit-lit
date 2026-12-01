@@ -54,6 +54,26 @@ export function lineSeparated(text: string): string | (string | TemplateResult)[
   return text.split('\u2028').flatMap((part, n) => (n === 0 ? [part] : [html`<br>`, part]));
 }
 
+/**
+ * One line cut in the middle (NSLineBreakMode.byTruncatingMiddle, as UIKit draws a long file name): the text's first
+ * and second halves side by side, each shrinking with the line; the first ends in an ellipsis, the second is clipped
+ * at its start so the end of the text (an extension) stays. Text that fits shows whole. The host's CSS needs
+ * `middleTruncationCSS`.
+ */
+export function middleTruncated(text: string): TemplateResult {
+  const cut = Math.ceil(text.length / 2);
+  // Assistive technology reads the whole text once (a visually hidden copy); the two drawn halves are hidden from it.
+  return html`<span class="mid"><span class="mid-text">${text}</span><span class="mid-head" aria-hidden="true">${text.slice(0, cut)}</span><span class="mid-tail" aria-hidden="true"><span>${text.slice(cut)}</span></span></span>`;
+}
+/** The CSS `middleTruncated` needs, for a component's styles. */
+export const middleTruncationCSS = unsafeCSS(`
+  .mid { display: flex; min-width: 0; max-width: 100%; white-space: pre; position: relative; }
+  .mid-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mid-head { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mid-tail { flex: 0 1 auto; min-width: 0; overflow: hidden; direction: rtl; }
+  .mid-tail > span { direction: ltr; unicode-bidi: isolate; }
+`);
+
 /** Inline CSS for an attachment's box from NSTextAttachment.bounds: its size, and its bottom raised by bounds.origin.y. */
 export function attachmentBoundsCSS(bounds: CGRect): string {
   const { width, height } = bounds.size;

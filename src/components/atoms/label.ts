@@ -9,7 +9,7 @@ import { html, css, nothing } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
 import { textAlignCSS, type NSLineBreakMode, type NSTextAlignment } from '../../foundation/geometry.js';
-import { fontDeclarations, lineMetrics, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS, lineSeparated } from '../shared.js';
+import { fontDeclarations, lineMetrics, wrappingLineCSS, attributedRunStyle, paragraphStyleCSS, attachmentBoundsCSS, lineSeparated, middleTruncated, middleTruncationCSS } from '../shared.js';
 import { NSAttributedString } from '../../foundation/attributed-string.js';
 import './image-view.js';
 import { UIFont } from '../../foundation/font.js';
@@ -83,6 +83,7 @@ export class UILabel extends UIView {
     .single .p { display: inline; }
     .link { color: var(--ui-tint); }
     .attachment { display: inline-flex; vertical-align: -0.2em; width: 1.15em; height: 1.15em; }
+    ${middleTruncationCSS}
   `];
 
   #renderAttributed(s: NSAttributedString) {
@@ -116,7 +117,8 @@ export class UILabel extends UIView {
       + (this.lineBreakMode === 'byTruncatingHead' ? 'direction: rtl; text-align: end;' : '');
     const own = this.#attributedText;
     // U+2028 LINE SEPARATOR breaks the line inside a paragraph, as in UIKit (CSS doesn't honour it).
-    const content = own && own.string === (this.text ?? '') ? this.#renderAttributed(own) : this.text !== null ? lineSeparated(this.text) : nothing;
+    const middle = lines === 1 && this.lineBreakMode === 'byTruncatingMiddle' && this.text !== null && !(own && own.string === this.text);
+    const content = own && own.string === (this.text ?? '') ? this.#renderAttributed(own) : middle ? middleTruncated(this.text!) : this.text !== null ? lineSeparated(this.text) : nothing;
     return html`<span class=${cls} part="text" style=${style}>${content}<slot></slot></span>`;
   }
 }

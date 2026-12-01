@@ -13,7 +13,8 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
 import { cssColor, type UIColor } from '../../foundation/color.js';
-import { fontDeclarations, attributedRunStyle, wrappingLineCSS, attachmentBoundsCSS } from '../shared.js';
+import { fontDeclarations, attributedRunStyle, wrappingLineCSS, attachmentBoundsCSS, middleTruncated, middleTruncationCSS } from '../shared.js';
+import type { NSLineBreakMode } from '../../foundation/geometry.js';
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIImageSymbolConfiguration } from '../../foundation/image.js';
 import { UIFont } from '../../foundation/font.js';
@@ -85,6 +86,7 @@ export class UIListContentView extends UIView {
     secondaryTextColor: { attribute: 'secondary-text-color' },
     textTransform: { attribute: 'text-transform' },
     numberOfLines: { type: Number, attribute: 'number-of-lines' },
+    textLineBreakMode: { attribute: 'text-line-break-mode' },
     textAlignment: { attribute: 'text-alignment' },
     secondaryTextAlignment: { attribute: 'secondary-text-alignment' },
     prefersSideBySideTextAndSecondaryText: { type: Boolean, attribute: 'prefers-side-by-side-text-and-secondary-text' },
@@ -170,6 +172,8 @@ export class UIListContentView extends UIView {
   secondaryTextColor: string | UIColor | null = null;
   textTransform: UIListContentTextTransform | null = null;
   numberOfLines: number | null = null;
+  /** textProperties.lineBreakMode (null: byTruncatingTail) */
+  textLineBreakMode: NSLineBreakMode | null = null;
   /** textProperties.alignment */
   textAlignment: UIListContentTextAlignment | null = null;
   /** secondaryTextProperties.alignment */
@@ -198,6 +202,7 @@ export class UIListContentView extends UIView {
     this.textFont = c.textProperties.font;
     this.textColor = c.textProperties.color;
     this.numberOfLines = c.textProperties.numberOfLines;
+    this.textLineBreakMode = c.textProperties.lineBreakMode ?? null;
     this.textTransform = c.textProperties.transform;
     this.textAlignment = c.textProperties.alignment;
     this.secondaryTextAlignment = c.secondaryTextProperties.alignment;
@@ -239,6 +244,7 @@ export class UIListContentView extends UIView {
        would wrap at a word and drop it. */
     .single { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .attachment { display: inline-flex; vertical-align: -0.12em; }
+    ${middleTruncationCSS}
   `];
 
   /** Attributed runs inline: styled spans, and image attachments as symbols sized like the text. */
@@ -337,7 +343,7 @@ export class UIListContentView extends UIView {
     const secondaryLines = this.secondaryNumberOfLines ?? d.secondary.numberOfLines;
     const secondaryClamp = secondaryLines > 1 ? `-webkit-line-clamp:${secondaryLines};` : '';
     return html`${image}<span class="texts ${side ? 'side' : ''}" style="column-gap:${hasSecondary ? hPad : 0}px;row-gap:${hasSecondary ? vPad : 0}px">
-      <span class="text ${lines === 1 ? 'single' : clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : lineUnits(wrappingLineCSS(lineFont, this.traitCollection))}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : lines === 1 ? this.text ?? nothing : noOrphan(this.text)}<slot></slot></span>
+      <span class="text ${lines === 1 ? 'single' : clamp ? 'clamp' : ''}" part="text" style="${fontDeclarations(textFont)};${lines === 1 || noLeading ? '' : lineUnits(wrappingLineCSS(lineFont, this.traitCollection))}color:${textColor};text-transform:${textTransform};text-align:${align(this.textAlignment)};${clamp}">${this.attributedText ? this.renderAttributed(this.attributedText) : lines === 1 ? (this.text !== null && this.textLineBreakMode === 'byTruncatingMiddle' ? middleTruncated(this.text) : this.text ?? nothing) : noOrphan(this.text)}<slot></slot></span>
       ${hasSecondary ? html`<span class="secondary ${secondaryLines === 1 ? 'single' : secondaryClamp ? 'clamp' : ''}" part="secondary-text" style="${fontDeclarations(secondaryFont)};${secondaryLines === 1 ? '' : lineUnits(wrappingLineCSS(secondaryFont, this.traitCollection))}color:${secColor};text-align:${align(this.secondaryTextAlignment)};${secondaryClamp}">${this.secondaryAttributedText ? this.renderAttributed(this.secondaryAttributedText) : secondaryLines === 1 ? this.secondaryText : noOrphan(this.secondaryText)}</span>` : nothing}
     </span>`;
   }

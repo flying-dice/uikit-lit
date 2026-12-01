@@ -11,6 +11,7 @@ import type { UIImage, UIImageSymbolConfiguration } from '../../foundation/image
 import type { NSAttributedString } from '../../foundation/attributed-string.js';
 import type { UIColor } from '../../foundation/color.js';
 import type { UIFont } from '../../foundation/font.js';
+import type { NSLineBreakMode } from '../../foundation/geometry.js';
 import type { UIListContentConfigurationName, UIListContentTextTransform } from './list-content-view.js';
 
 /** UIListContentConfiguration.TextProperties */
@@ -23,6 +24,8 @@ export interface UIListContentTextProperties {
   transform: UIListContentTextTransform | null;
   /** UIListContentConfiguration.TextProperties.alignment: natural (default), center or justified. */
   alignment: UIListContentTextAlignment | null;
+  /** UIListContentConfiguration.TextProperties.lineBreakMode (byTruncatingTail by default; byTruncatingMiddle on one line keeps the end). */
+  lineBreakMode: NSLineBreakMode | null;
 }
 
 /** UIListContentConfiguration.TextProperties.TextAlignment */
@@ -40,7 +43,7 @@ export interface UIListContentImageProperties {
   reservedLayoutWidth: number | null;
 }
 
-const textProps = (): UIListContentTextProperties => ({ font: null, color: null, numberOfLines: null, transform: null, alignment: null });
+const textProps = (): UIListContentTextProperties => ({ font: null, color: null, numberOfLines: null, transform: null, alignment: null, lineBreakMode: null });
 
 export class UIListContentConfiguration {
   text: string | null = null;

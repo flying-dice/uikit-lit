@@ -57,8 +57,9 @@ export class UIBarButtonItem extends UIControl {
   changesSelectionAsPrimaryAction = false;
 
   /** Swift's initializers as one options object: UIBarButtonItem(systemItem:primaryAction:menu:), (title:image:…). */
-  constructor(init: { title?: string; image?: string | UIImage; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number } = {}) {
+  constructor(init: { title?: string; image?: string | UIImage; systemItem?: UIBarButtonSystemItem; style?: UIBarButtonItemStyle; primaryAction?: UIAction; menu?: UIMenu; width?: number; customView?: HTMLElement } = {}) {
     super();
+    if (init.customView !== undefined) this.customView = init.customView;
     if (init.title !== undefined) this.title = init.title;
     if (init.image !== undefined) this.image = init.image;
     if (init.systemItem !== undefined) this.systemItem = init.systemItem;
@@ -68,6 +69,19 @@ export class UIBarButtonItem extends UIControl {
     this.addEventListener('pointerdown', this.#onPressStart);
     if (init.width !== undefined) this.width = init.width;
   }
+  /**
+   * UIBarButtonItem(customView:) / customView: a view shown in the bar in place of a title or image (a toolbar's status
+   * label). The item is then not a button: the view takes its own taps and is read as itself.
+   */
+  get customView(): HTMLElement | null { return this.#customView; }
+  set customView(view: HTMLElement | null) {
+    this.#customView?.remove();
+    this.#customView = view;
+    if (view) this.append(view);
+    this.requestUpdate();
+  }
+  #customView: HTMLElement | null = null;
+
   /** UIBarButtonItem.flexibleSpace() */
   static flexibleSpace() { return new UIBarButtonItem({ systemItem: 'flexibleSpace' }); }
   /** UIBarButtonItem.fixedSpace(_:) */
@@ -163,7 +177,8 @@ export class UIBarButtonItem extends UIControl {
     else if (this.systemItem === 'fixedSpace') this.setAttribute('space', 'fixed');
     else this.removeAttribute('space');
     this.style.display = this.isHidden ? 'none' : '';
-    if (!this.isSpace) this.setAttribute('role', 'button'); else this.removeAttribute('role');
+    if (!this.isSpace && !this.#customView) this.setAttribute('role', 'button'); else this.removeAttribute('role');
+    if (this.#customView) this.removeAttribute('tabindex');
     this.toggleAttribute('image-only', this.displaysImageOnly);
     if (this.systemItem === 'fixedSpace') this.style.width = `${this.width}px`;
     this.#alignGlyph();

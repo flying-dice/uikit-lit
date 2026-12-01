@@ -93,7 +93,7 @@ export class UITextField extends UIControl {
     :host { display: flex; align-items: center; position: relative; min-width: 0; cursor: text; }
     :host([border-style=roundedRect]) { height: var(--ui-m-text-field-rounded-rect-height); padding: 0 var(--ui-m-text-field-rounded-rect-inset-h); }
     :host([border-style=line]), :host([border-style=bezel]) { height: 30px; padding: 0 7px; }
-    input { all: unset; flex: 1; min-width: 0; height: 100%; caret-color: transparent; }
+    input { all: unset; flex: 1; min-width: 0; height: 100%; caret-color: transparent; -webkit-user-select: text; user-select: text; }
     /* The insertion point is drawn by the kit (UIKit measured: opaque #426BF2 in light and dark, 2 pt wide, a full line high; override with --ui-text-cursor), because headless and
        unfocused-window browsers don't paint the native caret. Steady for 5 s after any caret movement, then it blinks. */
     .caret { display: none; position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--ui-text-cursor, rgb(66 107 242)); pointer-events: none; }

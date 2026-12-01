@@ -504,12 +504,18 @@ export class UIView extends LitElement {
       box-sizing: border-box;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      /* UIKit views have no browser press feedback: holding one neither selects its text nor opens the link / image
+         callout. Text a view means to be selectable (an input, UITextView with isSelectable) says so itself. */
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
       text-rendering: optimizeLegibility;
       font-synthesis: none;
       color: var(--ui-color-label);
     }
     :host([hidden]) { display: none !important; }
     *, *::before, *::after { box-sizing: border-box; }
+    input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   `;
 
   static override styles: CSSResultGroup = UIView.baseStyles;

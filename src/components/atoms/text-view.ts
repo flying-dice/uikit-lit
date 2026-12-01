@@ -281,6 +281,7 @@ export class UITextView extends UIView {
       color: inherit; font: inherit; letter-spacing: inherit; overflow-wrap: anywhere; }
     textarea { display: block; height: 100%; caret-color: var(--ui-tint); }
     .text { white-space: pre-wrap; }
+    .text { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
     .text.unselectable { user-select: none; -webkit-user-select: none; }
     /* Paragraph spacing adds (spacing after + spacing before); block margins would collapse, flex items' don't. */
     .text:has(> .p) { display: flex; flex-direction: column; }

@@ -82,7 +82,8 @@ export class UIScrollView extends UIView {
 
   protected override render() {
     const s = this._contentSize, i = this._contentInset;
-    const style = `${s ? `width:${s.width}px;height:${s.height}px;` : ''}padding:${i.top}px ${i.right}px ${i.bottom}px ${i.left}px;`;
+    // contentSize is the content's own size; contentInset is padding around it (the box is border-box sized).
+    const style = `${s ? `width:${s.width + i.left + i.right}px;height:${s.height + i.top + i.bottom}px;` : ''}padding:${i.top}px ${i.right}px ${i.bottom}px ${i.left}px;`;
     return html`<div class="content" style=${style}><slot></slot><div class="indicator v" part="vertical-scroll-indicator"></div><div class="indicator h" part="horizontal-scroll-indicator"></div></div>`;
   }
 

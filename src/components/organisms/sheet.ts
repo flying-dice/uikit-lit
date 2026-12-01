@@ -8,7 +8,8 @@
  *
  * Phone (compact width): bottom-attached sheet; at the large detent the presenting view
  * recedes (scaled, corner-rounded) as in UIKit. Pad (regular width): formSheet / pageSheet
- * centered card. Grabber drag changes detent; dragging down past the smallest detent dismisses.
+ * centered card. Grabber drag changes detent; dragging down past the smallest detent dismisses. fullScreen and
+ * overFullScreen cover the whole window (no dimming, no corners, no detents), sliding up from the bottom.
  * Events: didChangeSelectedDetentIdentifier, didDismiss, didAttemptToDismiss (blocked by isModalInPresentation).
  */
 import { html, css, nothing, type PropertyValues } from 'lit';
@@ -45,8 +46,11 @@ export class UISheet extends UIPresentedView {
 
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     /* A sheet isn't under the status bar: its content has no top safe area, so bars start at the sheet's top edge. */
-    .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column;
-      --ui-safe-area-top: 0px; --ui-m-navigation-bar-top: 0px; }
+    .card { position: absolute; background: var(--ui-color-system-background); overflow: hidden; display: flex; flex-direction: column; }
+    .card.bottom, .card.center { --ui-safe-area-top: 0px; --ui-m-navigation-bar-top: 0px; }
+    /* fullScreen / overFullScreen: the presented view is the window's size and keeps the window's safe areas. */
+    .card.full { inset: 0; transform: translateY(100%); }
+    :host([phase=shown]) .card.full { transform: none; }
     /* XCUITest frames (Projects parity, iPhone): a navigation bar in a sheet is 56 pt tall, its items centred (6 pt
        above and below a 44 pt row): Settings' Done at y 78 in a sheet whose top is 72. */
     .card.bottom { left: 0; right: 0; bottom: 0; transform: translateY(100%); --ui-m-navigation-bar-height: 56px; }
@@ -96,6 +100,10 @@ export class UISheet extends UIPresentedView {
   /** UIKit frames (labels-picker): the dimming view is 12% black in light and about 29% in dark on phones. */
   private dimmingAlpha(idiom: 'phone' | 'pad') {
     return idiom === 'phone' && this.traitCollection.isDark ? 0.29 : metric('sheetDimmingAlpha', idiom);
+  }
+  /** fullScreen and overFullScreen cover the window: no card, dimming or detents. */
+  private get isFullScreen() {
+    return this.modalPresentationStyle === 'fullScreen' || this.modalPresentationStyle === 'overFullScreen';
   }
   private get isCompact() {
     return this.traitCollection.horizontalSizeClass === 'compact' || this.traitCollection.userInterfaceIdiom === 'phone';
@@ -155,7 +163,7 @@ export class UISheet extends UIPresentedView {
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
     const card = this.renderRoot.querySelector('.card') as HTMLElement | null;
-    if (card) {
+    if (card && !this.isFullScreen) {
       const r = this.preferredCornerRadius ?? 10;
       const corners = this.isCompact ? 0b0011 : 0b1111;
       if (!this.corners) { this.corners = new ContinuousCorners(card, r, 'continuous', corners); this.corners.attach(); }
@@ -195,7 +203,7 @@ export class UISheet extends UIPresentedView {
     const win = closestComposed(this, 'ui-window');
     const presenting = win ? this.presentingContent(win) : null;
     if (!presenting) return;
-    const recede = this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
+    const recede = !this.isFullScreen && this.isCompact && this.isPresented && this.phase === 'shown' && this.selectedDetent === 'large';
     this.updatePresentingTint(presenting);
     const { easing, duration } = springEasing(systemTransitions.sheet);
     // probe (sheet-large): the presenting view becomes a card inset by sheetRecededInsetH on each side,
@@ -226,6 +234,9 @@ export class UISheet extends UIPresentedView {
     const undimmed = this.largestUndimmedDetentIdentifier && this.detents.indexOf(this.selectedDetent) <= this.detents.indexOf(this.largestUndimmedDetentIdentifier);
     const grabber = this.prefersGrabberVisible
       ? html`<div class="grabber" part="grabber" style=${this.traitCollection.isDark ? 'background:rgba(235,235,245,0.34)' : nothing} @pointerdown=${(e: PointerEvent) => this.onDragStart(e)}></div>` : nothing;
+    if (this.isFullScreen) {
+      return html`<div class="card full" part="sheet" style="transition:transform ${duration}ms ${easing}"><div class="content" part="content"><slot></slot></div></div>`;
+    }
     if (this.isCompact) {
       const maximum = this.maximumDetentValue(host.height || 800);
       const height = this.detentHeight(this.selectedDetent, maximum);

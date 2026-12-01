@@ -115,8 +115,14 @@ export class UISplitViewController extends UIView {
 
   /** -[UISplitViewController showColumn:] */
   showColumn(column: 'primary' | 'supplementary' | 'secondary') {
-    this.displayMode = column === 'secondary' ? 'secondaryOnly'
-      : column === 'primary' ? (this.splitStyle === 'tripleColumn' ? 'twoBesideSecondary' : 'oneBesideSecondary') : 'oneBesideSecondary';
+    // The primary appears as the split behavior lays it out: beside the secondary (tile), over it (overlay), or pushing
+    // it aside (displace).
+    const triple = this.splitStyle === 'tripleColumn';
+    const behavior = this.splitBehavior;
+    const primary: UISplitViewControllerDisplayMode = triple
+      ? (behavior === 'tile' ? 'twoBesideSecondary' : behavior === 'overlay' ? 'twoOverSecondary' : 'twoDisplaceSecondary')
+      : (behavior === 'overlay' ? 'oneOverSecondary' : 'oneBesideSecondary');
+    this.displayMode = column === 'secondary' ? 'secondaryOnly' : column === 'primary' ? primary : 'oneBesideSecondary';
     this.dispatchEvent(new CustomEvent('willChangeToDisplayMode', { bubbles: true, composed: true, detail: { displayMode: this.displayMode } }));
   }
   /**
@@ -150,8 +156,10 @@ export class UISplitViewController extends UIView {
 
   private toggle = () => {
     const mode = this.resolvedDisplayMode();
-    if (mode === 'secondaryOnly') this.showColumn('primary');
-    else this.hideColumn('primary');
+    // A triple-column split shows its primary in the two-column modes only (oneBesideSecondary is the supplementary).
+    const primaryVisible = this.splitStyle === 'tripleColumn' ? mode.startsWith('two') : mode !== 'secondaryOnly';
+    if (primaryVisible) this.hideColumn('primary');
+    else this.showColumn('primary');
   };
 
   static override styles = [UIView.baseStyles, css`
@@ -215,7 +223,8 @@ export class UISplitViewController extends UIView {
     const t = `transform ${duration}ms ${easing}, left ${duration}ms ${easing}, right ${duration}ms ${easing}`;
     const sidebarBg = this.primaryBackgroundStyle === 'sidebar' ? 'var(--ui-color-secondary-system-background)' : 'var(--ui-color-system-background)';
     const primaryLeft = showPrimary ? 0 : -pw;
-    const suppLeft = showSupp ? (showPrimary && !overlay ? pw : 0) : -sw;
+    // twoOverSecondary layers the primary and the supplementary side by side over the secondary.
+    const suppLeft = showSupp ? (showPrimary && (!overlay || mode === 'twoOverSecondary') ? pw : 0) : -sw;
     // tile: secondary starts after visible columns; overlay: columns float above; displace: secondary keeps its width and is pushed aside.
     const secondaryLeft = overlay ? 0 : (showPrimary ? pw : 0) + (showSupp ? sw : 0);
     return html`

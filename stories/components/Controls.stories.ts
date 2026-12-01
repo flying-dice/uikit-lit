@@ -102,11 +102,13 @@ const actions = new UISegmentedControl({ actions: [
 export const Slider: StoryObj<{ value: number }> = {
   args: { value: 0.5 },
   argTypes: { value: { control: { type: 'range', min: 0, max: 1, step: 0.01 } } },
+  parameters: { docs: { description: { story: `UISlider with minimum and maximum value images. Usage:\n\n\`\`\`html\n<ui-slider value="0.5" minimum-value-image="sun.min" maximum-value-image="sun.max"></ui-slider>\n\`\`\`` } } },
   render: (a) => screen('Slider', html`<ui-slider value=${a.value} minimum-value-image="sun.min" maximum-value-image="sun.max"></ui-slider>`),
 };
 
 export const Stepper: StoryObj<{ value: number }> = {
   args: { value: 3 },
+  parameters: { docs: { description: { story: `UIStepper. Usage:\n\n\`\`\`html\n<ui-stepper value="3"></ui-stepper>\n\`\`\`` } } },
   render: (a) => screen('Stepper', html`<ui-stepper value=${a.value}></ui-stepper>`),
 };
 
@@ -120,7 +122,7 @@ export const TextField: StoryObj<{ placeholder: string; text: string; clearButto
   parameters: {
     docs: {
       description: {
-        story: `Placeholder, autocapitalization, return key and clear button, plus the UITextFieldDelegate hooks. The insertion point is drawn by the kit (2 pt, #426BF2, steady for 5 s after it moves, then blinking; override with `--ui-text-cursor`). Usage:
+        story: `Placeholder, autocapitalization, return key and clear button, plus the UITextFieldDelegate hooks. The insertion point is drawn by the kit (2 pt, #426BF2, steady for 5 s after it moves, then blinking; override with \`--ui-text-cursor\`). Usage:
 
 \`\`\`ts
 const field = document.createElement('ui-text-field');

@@ -69,8 +69,14 @@ config.trailingSwipeActionsConfigurationProvider = (indexPath) => new UISwipeAct
   },
   render: () => listScreen('insetGrouped'),
 };
-export const Plain: StoryObj = { render: () => listScreen('plain') };
-export const Grouped: StoryObj = { render: () => listScreen('grouped') };
+export const Plain: StoryObj = {
+  parameters: { docs: { description: { story: `UICollectionLayoutListConfiguration appearance \`plain\`. Usage:\n\n\`\`\`ts\nconst config = new UICollectionLayoutListConfiguration('plain');\ncv.collectionViewLayout = UICollectionViewCompositionalLayout.list(config);\n\`\`\`` } } },
+  render: () => listScreen('plain'),
+};
+export const Grouped: StoryObj = {
+  parameters: { docs: { description: { story: `UICollectionLayoutListConfiguration appearance \`grouped\`. Usage:\n\n\`\`\`ts\nconst config = new UICollectionLayoutListConfiguration('grouped');\ncv.collectionViewLayout = UICollectionViewCompositionalLayout.list(config);\n\`\`\`` } } },
+  render: () => listScreen('grouped'),
+};
 
 export const CellRegistration: StoryObj = {
   name: 'Cell and header registration (plain list)',

@@ -66,6 +66,7 @@ sheet.present();
 };
 
 export const ActionSheet: StoryObj = {
+  parameters: { docs: { description: { story: `UIAlertController with the action sheet style. Usage:\n\n\`\`\`html\n<ui-alert-controller title="Move Issue" preferred-style="actionSheet" presented>\n  <ui-alert-action title="To Do"></ui-alert-action>\n  <ui-alert-action title="Cancel" action-style="cancel"></ui-alert-action>\n</ui-alert-controller>\n\`\`\`` } } },
   render: () => html`${screen('Action Sheet', html``)}
     <ui-alert-controller title="Move Issue" preferred-style="actionSheet" presented>
       <ui-alert-action title="To Do"></ui-alert-action>

@@ -221,7 +221,7 @@ const interaction = new UIEditMenuInteraction({
 view.addInteraction(interaction);
 interaction.presentEditMenu(UIEditMenuConfiguration.configuration(null, { x: 120, y: 40 }));
 \`\`\`
-The horizontal bar's geometry (40 pt bar, 16 pt item padding, 7.7 pt arrow, chevron paging) and colours are measured from UIKit's own bar (probe fixtures `edit-menu-bar`, `edit-menu-bar-paged`).`),
+The horizontal bar's geometry (40 pt bar, 16 pt item padding, 7.7 pt arrow, chevron paging) and colours are measured from UIKit's own bar (probe fixtures \`edit-menu-bar\`, \`edit-menu-bar-paged\`).`),
   render: (a) => {
     const view = box('position:relative;padding:36px 16px;border-radius:16px;background:var(--ui-color-secondary-system-grouped-background);text-align:center;font:17px system-ui', 'Tap, long-press or right-click');
     const interaction = new UIEditMenuInteraction({

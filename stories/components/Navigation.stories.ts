@@ -3,11 +3,13 @@ import { html } from 'lit';
 import { UITab, UITabGroup, UISearchTab, UISearchController } from 'uikit-lit';
 
 /** Containers: navigation stacks with large titles, and the iOS 18 tab bar controller (bottom bar, floating bar, sidebar). */
+const code = (s: string) => '```ts\n' + s + '\n```';
 const meta: Meta = { title: 'Components/Navigation' };
 export default meta;
 
 export const NavigationController: StoryObj<{ prefersLargeTitles: boolean; title: string }> = {
   args: { prefersLargeTitles: true, title: 'Projects' },
+  parameters: { docs: { description: { story: `UINavigationController hosting a view controller with a large title. Usage:\n\n${code(`<ui-navigation-controller prefers-large-titles>\n  <ui-view-controller title="Projects">\n    <ui-bar-button-item slot="trailing-items" system-item="add"></ui-bar-button-item>\n  </ui-view-controller>\n</ui-navigation-controller>`)}` } } },
   render: (a) => html`<ui-navigation-controller ?prefers-large-titles=${a.prefersLargeTitles}>
     <ui-view-controller title=${a.title} view-background-color="systemGroupedBackground">
       <ui-bar-button-item slot="trailing-items" system-item="add"></ui-bar-button-item>
@@ -25,6 +27,7 @@ export const NavigationController: StoryObj<{ prefersLargeTitles: boolean; title
 export const TabBarController: StoryObj<{ mode: string }> = {
   args: { mode: 'tabSidebar' },
   argTypes: { mode: { control: 'select', options: ['automatic', 'tabBar', 'tabSidebar'] } },
+  parameters: { docs: { description: { story: `UITabBarController with \`mode\` (automatic, tabBar, tabSidebar). Usage:\n\n${code(`const tbc = document.createElement('ui-tab-bar-controller');\ntbc.mode = 'tabSidebar';\ntbc.tabs = [new UITab({ title: 'Home', image: 'house', identifier: 'home', viewControllerProvider: () => homeNav })];`)}` } } },
   render: (a) => {
     const nav = (title: string) => { const n = document.createElement('ui-navigation-controller'); n.prefersLargeTitles = true; const v = document.createElement('ui-view-controller'); v.title = title; v.viewBackgroundColor = 'systemGroupedBackground'; n.append(v); return n; };
     const tbc = document.createElement('ui-tab-bar-controller');
@@ -42,7 +45,6 @@ export const TabBarController: StoryObj<{ mode: string }> = {
   },
 };
 
-const code = (s: string) => '```ts\n' + s + '\n```';
 type VC = import('uikit-lit').UIViewController;
 
 /** UINavigationItem: title, largeTitleDisplayMode, hidesBackButton, prompt, titleView on a view controller's navigation item. */

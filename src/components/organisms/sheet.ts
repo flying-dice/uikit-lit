@@ -247,11 +247,14 @@ export class UISheet extends UIPresentedView {
             @touchstart=${(e: TouchEvent) => { this.touchStartY = e.touches[0]?.clientY ?? null; }}><slot></slot></div></div>`;
     }
     const idiom = this.traitCollection.metricIdiom;
-    const inset = metric('sheetBottomInset', idiom);
-    // A window shorter than the form sheet (a resizable window on a desktop or in Stage Manager) keeps the sheet inside
-    // it, the same inset from its top as from its bottom (EST: not probed).
-    const height = Math.min(this.detentHeight(this.selectedDetent, this.maximumDetentValue(host.height || 1000)), Math.max(0, (host.height || 1000) - 2 * inset));
-    const bottom = inset + (metric('sheetLargeHeight', idiom) - height) * 0; // probe: medium keeps the bottom edge
+    // probe (sheet-large, 13" iPad portrait): the large form sheet is centred, 368 pt above the screen's bottom edge, and a
+    // medium one keeps that bottom edge. In a window too short for it (a resizable window, Stage Manager) the large height
+    // shrinks to leave a margin above and below, and the sheet stays centred (EST: not probed).
+    const windowHeight = host.height || 1000;
+    const margin = 20;
+    const large = Math.min(this.maximumDetentValue(windowHeight), Math.max(0, windowHeight - 2 * margin));
+    const height = Math.min(this.detentHeight(this.selectedDetent, large), large);
+    const bottom = windowHeight >= metric('sheetLargeHeight', idiom) + 2 * metric('sheetBottomInset', idiom) ? metric('sheetBottomInset', idiom) : Math.max(margin, (windowHeight - large) / 2);
     const formFrame = `width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}`;
     return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${this.dimmingAlpha(idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
       <div class="halo" style="${formFrame};border-radius:${this.preferredCornerRadius ?? 10}px"></div>

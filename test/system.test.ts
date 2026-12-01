@@ -1,7 +1,7 @@
 /** Behaviour tests: system pickers, print, UIDocument, accessibility audit (DOM-free logic and state machines). */
 import assert from 'node:assert/strict';
 import { UTType, acceptAttribute, UIImagePickerController, UIDocumentPickerViewController } from '../src/foundation/system-pickers.js';
-import { UIPrintInteractionController, UIDocument } from '../src/foundation/print-and-document.js';
+import { UIPrintInteractionController, UIDocument, UIDocumentConflictError } from '../src/foundation/print-and-document.js';
 import { contrastRatio, performAccessibilityAudit, accessibleName } from '../src/foundation/accessibility-audit.js';
 
 let n = 0;
@@ -52,6 +52,26 @@ await test('UIPrintInteractionController prints items and reports completion', a
   assert.deepEqual(results, [[false, 'No printing item'], [true, null]]);
   assert.equal(printed, 1);
 });
+/** A file handle fake with a stable modification time that advances on every write (as a real file's does). */
+const fakeHandle = (store: Record<string, string>, o: { failWrite?: boolean } = {}) => {
+  const h = {
+    mtime: 1_000_000, o,
+    getFile: async () => new File([store.v], 'note.txt', { lastModified: h.mtime }),
+    createWritable: async () => {
+      if (h.o.failWrite) throw new Error('denied');
+      return { write: async (b: Blob) => { store.v = await b.text(); h.mtime += 1000; }, close: async () => {} };
+    },
+    /** Another app or window saves the file. */
+    external(text: string) { store.v = text; h.mtime += 5000; },
+  };
+  return h;
+};
+class Note extends UIDocument<string> {
+  text = ''; errors: Error[] = []; conflicts = 0;
+  override contents() { return this.text; }
+  override async load(b: Blob) { this.text = await b.text(); }
+  override handleError(e: Error) { this.errors.push(e); }
+}
 await test('UIDocument open, change, autosave and close', async () => {
   class Note extends UIDocument<string> {
     text = ''; saved: string[] = [];
@@ -61,10 +81,8 @@ await test('UIDocument open, change, autosave and close', async () => {
   const store: Record<string, string> = { v: 'hello' };
   const doc = new Note('note.txt');
   doc.autosaveDelay = 5;
-  doc.fileHandle = {
-    getFile: async () => new File([store.v], 'note.txt'),
-    createWritable: async () => ({ write: async (b: Blob) => { store.v = await b.text(); }, close: async () => {} }),
-  };
+  const fh = fakeHandle(store);
+  doc.fileHandle = fh;
   assert.deepEqual(doc.documentState, ['closed']);
   assert.ok(await doc.open());
   assert.equal(doc.text, 'hello'); assert.deepEqual(doc.documentState, ['normal']);
@@ -81,6 +99,53 @@ await test('UIDocument open, change, autosave and close', async () => {
   doc.documentState = ['normal']; doc.updateChangeCount('cleared'); doc.text = 'x'; doc.hasUnsavedChanges = true;
   assert.ok(!(await doc.save()));
   assert.ok(doc.documentState.includes('savingError'));
+});
+await test('UIDocument detects a file changed on disk and reports inConflict (File System Access lastModified)', async () => {
+  const store = { v: 'one' }; const fh = fakeHandle(store);
+  const doc = new Note('a.txt'); doc.fileHandle = fh; let conflict: UIDocumentConflictError | null = null;
+  doc.onConflict = (_d, e) => { conflict = e; };
+  await doc.open(); assert.equal(await doc.detectConflict(), false);
+  doc.text = 'mine'; doc.updateChangeCount('change');
+  fh.external('theirs');
+  assert.equal(await doc.save(), false);   // refused: the file is newer than what was opened
+  assert.ok(doc.documentState.includes('inConflict')); assert.equal(store.v, 'theirs');
+  assert.ok(conflict && (conflict as UIDocumentConflictError).diskModificationDate > (conflict as UIDocumentConflictError).knownModificationDate);
+  assert.ok(doc.errors[0] instanceof UIDocumentConflictError); assert.ok(doc.hasUnsavedChanges);
+  assert.equal(await doc.autosave(), false);   // autosave holds off while the conflict is open
+});
+await test('UIDocument.resolveConflict: keepMine overwrites, useDisk reloads, no argument only clears', async () => {
+  const mk = async () => { const store = { v: 'one' }; const fh = fakeHandle(store); const doc = new Note('a.txt'); doc.fileHandle = fh; await doc.open(); doc.text = 'mine'; doc.updateChangeCount('change'); fh.external('theirs'); await doc.save(); return { store, fh, doc }; };
+  let c = await mk();
+  assert.equal(await c.doc.resolveConflict('keepMine'), true);
+  assert.equal(c.store.v, 'mine'); assert.deepEqual(c.doc.documentState, ['normal']); assert.ok(!c.doc.hasUnsavedChanges);
+  assert.equal(await c.doc.detectConflict(), false);   // the date was refreshed from the file after the write
+  c = await mk();
+  assert.equal(await c.doc.resolveConflict('useDisk'), true);
+  assert.equal(c.doc.text, 'theirs'); assert.ok(!c.doc.hasUnsavedChanges); assert.deepEqual(c.doc.documentState, ['normal']);
+  c = await mk();
+  await c.doc.resolveConflict(); assert.ok(!c.doc.documentState.includes('inConflict')); assert.equal(c.store.v, 'theirs');
+  assert.equal(await c.doc.detectConflict(), true);   // still newer on disk: a later save conflicts again
+});
+await test('UIDocument saving error: a failed write sets savingError, keeps changes, and a retry clears it', async () => {
+  const store = { v: 'one' }; const fh = fakeHandle(store, { failWrite: true });
+  const doc = new Note('a.txt'); doc.fileHandle = fh; await doc.open();
+  doc.text = 'x'; doc.updateChangeCount('change');
+  assert.equal(await doc.save(), false);
+  assert.ok(doc.documentState.includes('savingError')); assert.equal(doc.errors[0].message, 'denied'); assert.ok(doc.hasUnsavedChanges); assert.equal(store.v, 'one');
+  fh.o.failWrite = false;
+  assert.equal(await doc.save(), true); assert.deepEqual(doc.documentState, ['normal']); assert.equal(store.v, 'x');
+});
+await test('UIDocument autosave: one timer per burst of changes, honours autosaveDelay, done cancels it', async () => {
+  const store = { v: 'one' }; const fh = fakeHandle(store);
+  const doc = new Note('a.txt'); doc.fileHandle = fh; doc.autosaveDelay = 20; await doc.open();
+  doc.text = 'a'; doc.updateChangeCount('change'); doc.text = 'b'; doc.updateChangeCount('change');
+  await new Promise((r) => setTimeout(r, 5)); assert.equal(store.v, 'one');   // not before the delay
+  await new Promise((r) => setTimeout(r, 40)); assert.equal(store.v, 'b'); assert.ok(!doc.hasUnsavedChanges);
+  doc.text = 'c'; doc.updateChangeCount('change'); doc.updateChangeCount('done');
+  await new Promise((r) => setTimeout(r, 40)); assert.equal(store.v, 'b');   // cancelled
+  assert.equal(await doc.autosave(), true);   // nothing to save
+  const closed = new Note('b.txt'); closed.autosaveDelay = 5; closed.updateChangeCount('change');   // not open: no timer
+  await new Promise((r) => setTimeout(r, 20)); assert.ok(closed.hasUnsavedChanges);
 });
 await test('contrast ratio matches WCAG', () => {
   assert.ok(Math.abs(contrastRatio([0, 0, 0], [255, 255, 255]) - 21) < 0.01);
@@ -105,6 +170,72 @@ await test('accessibility audit flags unlabeled controls (fake tree)', () => {
   assert.deepEqual(issues.map((i) => [i.auditType, i.element]), [['elementDescription', unlabeled], ['hitRegion', small]]);
   assert.equal(accessibleName(good), 'Close');
   assert.equal(performAccessibilityAudit(root, { auditTypes: ['hitRegion'], ignore: (i) => i.element === small }).length, 0);
+});
+
+await test('accessibility audit: hitRegion (44 pt), trait, parentChild and interactive-ness on a fake tree', () => {
+  (globalThis as any).Element = class {}; (globalThis as any).HTMLInputElement = class {}; (globalThis as any).HTMLElement = class {};
+  const matches = (el: any, sel: string) => sel.split(',').some((q) => { const m = q.match(/\[(\w[\w-]*)="([^"]*)"\]/); return !!m && el.attrs[m[1]] === m[2]; });
+  const mk = (tag: string, attrs: Record<string, string>, w = 50, h = 50, children: any[] = []) => {
+    const el: any = Object.assign(new (globalThis as any).Element(), {
+      tagName: tag, attrs, children, textContent: 'x', shadowRoot: null, parentElement: null,
+      getAttribute: (k: string) => attrs[k] ?? null, hasAttribute: (k: string) => k in attrs,
+      closest(sel: string) { for (let e = el; e; e = e.parentElement) if (matches(e, sel)) return e; return null; },
+      getBoundingClientRect: () => ({ width: w, height: h }), getRootNode: () => ({}),
+    });
+    children.forEach((c) => { c.parentElement = el; });
+    return el;
+  };
+  const audit = (root: any, auditTypes: any, extra: object = {}) => performAccessibilityAudit(root, { auditTypes, ...extra });
+  // hitRegion: exactly 44 passes, 43.67 (pixel-grid layout of 44) passes within the 0.5 pt tolerance, 43.4 in either axis fails, non-interactive and zero-sized elements are skipped, minimumHitRegion is honoured
+  const ok44 = mk('BUTTON', {}, 44, 44), tooNarrow = mk('BUTTON', {}, 43.4, 60), fractional = mk('BUTTON', {}, 43.67, 44), tooShort = mk('A', {}, 60, 30), label = mk('SPAN', {}, 10, 10), zero = mk('BUTTON', {}, 0, 0);
+  const sw = mk('UI-SWITCH', {}, 51, 31), slider = mk('DIV', { role: 'slider' }, 200, 20);
+  const root = mk('DIV', {}, 400, 400, [ok44, tooNarrow, fractional, tooShort, label, zero, sw, slider]);
+  assert.deepEqual(audit(root, ['hitRegion']).map((i) => i.element), [tooNarrow, tooShort, sw, slider]);
+  assert.match(audit(root, ['hitRegion'])[0].detailedDescription, /44 x 44 pt/);
+  assert.deepEqual(audit(root, ['hitRegion'], { minimumHitRegion: 20 }).map((i) => i.element), []);
+  assert.deepEqual(audit(root, ['hitRegion'], { hitRegionTolerance: 0 }).map((i) => i.element), [tooNarrow, fractional, tooShort, sw, slider]);
+  assert.equal(audit(root, ['hitRegion']).every((i) => i.auditType === 'hitRegion' && i.compactDescription === 'Hit area is too small'), true);
+  // bar button items inside a navigation bar or toolbar: the bar's 44 pt height is their hit region, so only height is checked
+  const narrowItem = mk('UI-BAR-BUTTON-ITEM', { role: 'button' }, 39, 44), shortItem = mk('UI-BAR-BUTTON-ITEM', { role: 'button' }, 60, 30), looseItem = mk('UI-BAR-BUTTON-ITEM', { role: 'button' }, 39, 44);
+  const bar = mk('UI-NAVIGATION-BAR', {}, 400, 44, [narrowItem, shortItem]);
+  const stray = mk('DIV', {}, 400, 100, [looseItem]);
+  const slotted = mk('UI-BAR-BUTTON-ITEM', { role: 'button', slot: 'trailing-items' }, 42, 44), slottedShort = mk('UI-BAR-BUTTON-ITEM', { role: 'button', slot: 'toolbar-items' }, 42, 40);
+  const vc = mk('DIV', {}, 400, 400, [slotted, slottedShort]);
+  assert.deepEqual(audit(vc, ['hitRegion']).map((i) => i.element), [slottedShort]);   // slotted into a bar: height only
+  assert.deepEqual(audit(bar, ['hitRegion']).map((i) => i.element), [shortItem]);
+  assert.deepEqual(audit(stray, ['hitRegion']).map((i) => i.element), [looseItem]);   // outside a bar the item is held to 44 x 44
+  assert.deepEqual(audit(bar, ['hitRegion'], { systemBarItemsUseBarHitRegion: false }).map((i) => i.element), [narrowItem, shortItem]);
+  // a text input inside a cell is measured by the cell
+  const cellInput = mk('INPUT', {}, 306, 28), looseInput = mk('INPUT', {}, 306, 28);
+  const listCell: any = mk('DIV', {}, 400, 44, [cellInput]); listCell.contentView = {};
+  const inputs = mk('DIV', {}, 400, 400, [listCell, looseInput]);
+  assert.deepEqual(audit(inputs, ['hitRegion']).map((i) => i.element), [looseInput]);
+  // trait: a button's aria-disabled must be true or false
+  const emptyDisabled = mk('DIV', { role: 'button', 'aria-disabled': '' });   // an empty aria-disabled is false in ARIA: not a defect
+  const badTrait = mk('DIV', { role: 'button', 'aria-disabled': 'maybe' }), goodTrait = mk('DIV', { role: 'button', 'aria-disabled': 'true' }), notButton = mk('DIV', { role: 'link', 'aria-disabled': 'maybe' });
+  const t = mk('DIV', {}, 300, 300, [badTrait, goodTrait, notButton, emptyDisabled]);
+  assert.deepEqual(audit(t, ['trait']).map((i) => [i.auditType, i.element]), [['trait', badTrait]]);
+  // parentChild: a focusable interactive element inside a role=button / link
+  const inner = mk('BUTTON', { tabindex: '0' }), plain = mk('BUTTON', {}), outer = mk('DIV', { role: 'button' }, 100, 100, [inner]), outerLink = mk('DIV', { role: 'link' }, 100, 100, [mk('BUTTON', { tabindex: '0' })]);
+  const free = mk('BUTTON', { tabindex: '0' });
+  const pc = mk('DIV', {}, 300, 300, [outer, outerLink, plain, free]);
+  assert.deepEqual(audit(pc, ['parentChild']).map((i) => i.element), [inner, outerLink.children[0]]);
+  assert.deepEqual(audit(pc, ['parentChild'], { ignore: (i: any) => i.element === inner }).map((i) => i.element), [outerLink.children[0]]);
+  // names: accessibilityLabel property, placeholder, nested shadow text; collapsed (0 x 0) elements are skipped
+  const named = mk('BUTTON', {}, 50, 50); named.textContent = ''; named.accessibilityLabel = 'Label';
+  const field = mk('INPUT', { placeholder: 'Search' }, 306, 44); field.textContent = '';
+  const nested = mk('BUTTON', {}, 50, 50); nested.textContent = ''; nested.shadowRoot = { children: [Object.assign(mk('DIV', {}, 10, 10), { textContent: '' })] };
+  nested.shadowRoot.children[0].shadowRoot = { children: [Object.assign(mk('SPAN', {}, 10, 10), { textContent: 'Deep title' })] };
+  const empty = mk('BUTTON', {}, 50, 50); empty.textContent = '';
+  const collapsedHeading = mk('DIV', { role: 'heading' }, 0, 0); collapsedHeading.textContent = '';
+  const emptyHeading = mk('DIV', { role: 'heading' }, 402, 39); emptyHeading.textContent = '';
+  const withValue = mk('TEXTAREA', {}, 300, 100); withValue.textContent = ''; withValue.value = 'Page body';
+  const noValue = mk('TEXTAREA', {}, 300, 100); noValue.textContent = ''; noValue.value = '  ';
+  const names = mk('DIV', {}, 400, 400, [named, field, nested, empty, collapsedHeading, emptyHeading, withValue, noValue]);
+  assert.deepEqual(audit(names, ['elementDescription']).map((i) => i.element), [empty, emptyHeading, noValue]);
+  assert.equal(accessibleName(nested), 'Deep title'); assert.equal(accessibleName(field), 'Search'); assert.equal(accessibleName(named), 'Label');
+  // only the requested types run
+  assert.deepEqual(audit(pc, ['trait']), []);
 });
 
 await test('colour and font picker controllers (delegate callbacks, colour maths)', async () => {

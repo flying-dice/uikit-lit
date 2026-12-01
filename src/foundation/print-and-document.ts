@@ -100,6 +100,17 @@ export interface UIDocumentFileHandle {
   createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
 }
 
+/** Handed to handleError when the file changed on disk after this document opened or last saved it (CocoaError.fileWriteUnknown stand-in). */
+export class UIDocumentConflictError extends Error {
+  constructor(readonly diskModificationDate: Date, readonly knownModificationDate: Date) {
+    super('The file was changed by another app or window after it was opened.');
+    this.name = 'UIDocumentConflictError';
+  }
+}
+
+/** How resolveConflict settles a conflict: keep this document's contents (overwrite the file) or take the file's. */
+export type UIDocumentConflictResolution = 'keepMine' | 'useDisk';
+
 /**
  * Subclass and override contents(forType:) and load(fromContents:ofType:), as in UIKit. Saves go to the File System
  * Access handle when one is set (`fileHandle`), else download the file.
@@ -111,6 +122,8 @@ export class UIDocument<Model = unknown> {
   documentState: UIDocumentState[] = ['closed'];
   /** UIDocument.autosavingFileType */
   autosaveDelay = 1000;
+  /** Called when a save finds the file changed on disk (the web stand-in for NSFileVersion.unresolvedConflictVersions). */
+  onConflict: ((doc: UIDocument<Model>, error: UIDocumentConflictError) => void) | null = null;
   /** Observers of documentState changes (UIDocument.stateChangedNotification). */
   onStateChange: ((doc: UIDocument<Model>) => void) | null = null;
   model: Model | null = null;
@@ -163,22 +176,42 @@ export class UIDocument<Model = unknown> {
     }
   }
 
-  /** autosave(completionHandler:) */
+  /**
+   * Compares the file handle's lastModified with the date this document last read or wrote. A newer file marks the document
+   * inConflict, reports it through onConflict and handleError, and returns true. Without a handle (a download fallback) the
+   * platform cannot see other writers, so this is always false.
+   */
+  async detectConflict(): Promise<boolean> {
+    if (!this.fileHandle || !this.fileModificationDate) return false;
+    let disk: Date;
+    try { disk = new Date((await this.fileHandle.getFile()).lastModified); } catch { return false; }
+    if (disk.getTime() <= this.fileModificationDate.getTime()) return false;
+    if (!this.documentState.includes('inConflict')) this.setState([...this.documentState, 'inConflict']);
+    const error = new UIDocumentConflictError(disk, this.fileModificationDate);
+    this.onConflict?.(this, error);
+    this.handleError(error, false);
+    return true;
+  }
+
+  /** autosave(completionHandler:): not while a conflict is unresolved. */
   async autosave(): Promise<boolean> {
+    if (this.documentState.includes('inConflict')) return false;
     if (!this.hasUnsavedChanges) return true;
     return this.save('forOverwriting');
   }
 
   /** save(to:for:completionHandler:) */
-  async save(_operation: UIDocumentSaveOperation = 'forOverwriting'): Promise<boolean> {
+  async save(_operation: UIDocumentSaveOperation = 'forOverwriting', o: { force?: boolean } = {}): Promise<boolean> {
     try {
+      if (!o.force && await this.detectConflict()) return false;
       const data = this.contents(this.fileType);
       const blob = typeof data === 'string' ? new Blob([data]) : data;
       if (this.fileHandle) {
         const w = await this.fileHandle.createWritable();
         await w.write(blob);
         await w.close();
-        this.fileModificationDate = new Date();
+        // Record the file's own date (not the clock) so the next save compares like with like.
+        this.fileModificationDate = new Date((await this.fileHandle.getFile().catch(() => null))?.lastModified ?? Date.now());
       } else {
         downloadBlob(blob, this.fileURL);
       }
@@ -200,7 +233,23 @@ export class UIDocument<Model = unknown> {
     return ok;
   }
 
-  /** Marks the document as conflicting with a newer version on disk (UIDocument.State.inConflict). */
-  markConflict() { this.setState([...this.documentState, 'inConflict']); }
-  resolveConflict() { this.setState(this.documentState.filter((s) => s !== 'inConflict')); }
+  /** Marks the document as conflicting with a newer version on disk (UIDocument.State.inConflict); detectConflict does this on its own. */
+  markConflict() { if (!this.documentState.includes('inConflict')) this.setState([...this.documentState, 'inConflict']); }
+  /**
+   * Clears inConflict. With a resolution: 'keepMine' overwrites the file with this document, 'useDisk' reloads the file and drops
+   * unsaved changes. With none it only clears the state (the earlier manual behaviour). Resolves to whether the document is clean.
+   */
+  async resolveConflict(resolution?: UIDocumentConflictResolution): Promise<boolean> {
+    this.setState(this.documentState.filter((s) => s !== 'inConflict'));
+    if (resolution === 'keepMine') return this.save('forOverwriting', { force: true });
+    if (resolution === 'useDisk' && this.fileHandle) {
+      try {
+        const file = await this.fileHandle.getFile();
+        this.fileModificationDate = new Date(file.lastModified);
+        await this.load(file, this.fileType);
+        this.updateChangeCount('cleared');
+      } catch (e) { this.handleError(e as Error, false); return false; }
+    }
+    return true;
+  }
 }

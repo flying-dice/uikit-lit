@@ -102,6 +102,10 @@ const spring = new UISpringLoadedInteraction({ handler: (_i, ctx) => open(ctx.ta
 spring.dragHover(cell);   // dragExit() to cancel
 const pan = new UIMultipleSelectionInteraction();
 pan.begin(2); pan.move(5); pan.end();   // [2, 3, 4, 5]
+
+// On a collection view: a drag held over a cell activates it; shift-drag (or two touches) runs the selection pan
+collectionView.springLoadedInteraction = new UISpringLoadedInteraction({ handler: (_i, ctx) => open(ctx.target) });
+collectionView.delegate = { shouldBeginMultipleSelectionInteractionAt: () => true, didBeginMultipleSelectionInteractionAt: (cv) => cv.setEditing(true) };
 \`\`\``),
   render: () => {
     const pan = new UIMultipleSelectionInteraction(); pan.begin(2); pan.move(5);

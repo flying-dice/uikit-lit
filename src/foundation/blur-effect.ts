@@ -5,10 +5,19 @@
  *   view.effect = effect.style;                                      // the view's `effect` is the style
  *   const vibrant = UIVibrancyEffect.effect(effect, 'secondaryLabel');
  *
- * `layers(dark)` splits a material into the blur (a backdrop filter) and the tint (the overlays painted on top).
- * Playwright's WebKit screenshot drops backdrop-filter, so a capture sees the tint alone; the split is how the kit's
- * alerts, menus and bars keep their tint measurable (see alert-controller.ts). `css()` and `layers()` are the chains fitted
- * to UIKit's own rendering (FITTED below): the whole material is in the backdrop filter, `tint` is transparent.
+ * Which recipe each consumer uses (measured, WebKit blur-faithful capture, see the card 094 journal):
+ *   - `<ui-visual-effect-view>` and the blur-grid probe fixture: the fitted chain below (`css()`); in the WebKit blur-faithful capture
+ *     (BLUR=1 BLUREDGE=outside) it scores 97.3 / 97.7 against UIKit (strict 7.2 / 3.9 %) where the generated materialCSS recipe
+ *     scored 91.4 / 85.9 (strict 23 / 24 %).
+ *   - menus, alerts, action sheets, popovers, toolbar: their own split layers (a blur + saturate backdrop layer and a grey tint layer
+ *     whose offset is measured against UIKit's menu / alert fixtures). The tint is a plain background so it still paints where
+ *     WebKit's screenshot path drops backdrop-filter; the fitted chain keeps everything in the filter, so the same swap left menus
+ *     unchanged but made alert-two-actions (light) 2.5 / 10.1 pts worse (pad / phone), and would draw them transparent in the
+ *     board's ordinary capture.
+ *   - navigation bar, tab bar, window sheet material: `materialCSS` (tokens/materials.ts, generated recipes); the capture cannot
+ *     blur them, so a swap is not measurable and was not made.
+ * `layers(dark)` splits a material into the blur (a backdrop filter) and the tint (the overlays painted on top); for the fitted
+ * styles the tint is transparent.
  */
 import { blurEffectStyles, materialCSS, materialRecipe, type MaterialRecipe, type UIBlurEffectStyle } from '../tokens/materials.js';
 

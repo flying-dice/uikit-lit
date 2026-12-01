@@ -27,6 +27,7 @@ import { UICollectionViewListCell } from '../molecules/collection-view-list-cell
 import type { UISwipeActionsConfiguration } from '../molecules/swipe-actions.js';
 import { beginDrag, dragHostFor, liftedItemSlot, type UICollectionViewDragDelegate, type UICollectionViewDropDelegate } from './drag-and-drop.js';
 import { contentInsetsReferenceCSS, type NSCollectionLayoutSection, type NSCollectionLayoutEnvironment, type UICollectionViewCompositionalLayoutSectionProvider } from './compositional-layout.js';
+import { UICollectionViewInteractionController, type UISpringLoadedInteraction } from '../../foundation/spring-loading.js';
 import type { UIContextMenuConfiguration, UIContextMenuInteractionCommitAnimator } from '../../foundation/menu.js';
 import type { UIContextMenuView } from './context-menu.js';
 import './context-menu.js';
@@ -449,6 +450,50 @@ export class UICollectionView extends UIView {
     }
   };
 
+  /** Spring loading and the multiple-selection pan (foundation/spring-loading.ts), wired to this view's cells and delegate. */
+  private cvInteractions = new UICollectionViewInteractionController<UICollectionViewListCell>({
+    cells: () => this.cells,
+    shouldBeginMultipleSelection: (cell) => { const p = this.indexPathForCell(cell); return !!p && this.delegate?.shouldBeginMultipleSelectionInteractionAt?.(this, p) === true; },
+    didBeginMultipleSelection: (cell) => { const p = this.indexPathForCell(cell); if (p) this.delegate?.didBeginMultipleSelectionInteractionAt?.(this, p); },
+    didEndMultipleSelection: () => this.delegate?.collectionViewDidEndMultipleSelectionInteraction?.(this),
+    didSelect: (cell) => { const p = this.indexPathForCell(cell); if (p) this.delegate?.didSelectItemAt?.(this, p); },
+    didDeselect: (cell) => { const p = this.indexPathForCell(cell); if (p) this.delegate?.didDeselectItemAt?.(this, p); },
+  });
+  /** addInteraction(UISpringLoadedInteraction): a drag held over a cell activates it (`handler` gets the cell as `context.target`). */
+  get springLoadedInteraction(): UISpringLoadedInteraction | null { return this.cvInteractions.springLoaded; }
+  set springLoadedInteraction(v: UISpringLoadedInteraction | null) { this.cvInteractions.springLoaded?.dragExit(); this.cvInteractions.springLoaded = v; }
+  /** @internal A drag is over `cell`, or left (null); the HTML drag events below and the kit's own drag session call this. */
+  springLoadHover(cell: UICollectionViewListCell | null) { this.cvInteractions.springHover(cell); }
+
+  private cellFromEvent(e: Event): UICollectionViewListCell | null {
+    const cells = this.cells;
+    for (const el of e.composedPath()) if (el instanceof UICollectionViewListCell && cells.includes(el)) return el;
+    return null;
+  }
+  private onDragOver = (e: Event) => { if (this.cvInteractions.springLoaded) this.springLoadHover(this.cellFromEvent(e)); };
+  private onDragEnd = () => { if (this.cvInteractions.springLoaded) this.springLoadHover(null); };
+  private touches = new Set<number>();
+  private onPanDown = (e: Event) => {
+    const pe = e as PointerEvent;
+    if (pe.pointerType === 'touch') this.touches.add(pe.pointerId);
+    // Shift-drag with a mouse, or two touches (UIKit's two-finger pan), start the multiple-selection pan.
+    if (!this.delegate?.shouldBeginMultipleSelectionInteractionAt || !(pe.shiftKey || this.touches.size >= 2)) return;
+    const cell = this.cellFromEvent(e);
+    if (!cell || !this.cvInteractions.panBegin(cell)) return;
+    // The pan owns this touch: the cell must not also start its own drag, swipe or tap.
+    pe.stopPropagation(); pe.preventDefault();
+    const move = (m: PointerEvent) => {
+      const hit = this.cells.find((c) => { const r = c.getBoundingClientRect(); return m.clientY >= r.top && m.clientY <= r.bottom; });
+      if (hit) this.cvInteractions.panMove(hit);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      this.cvInteractions.panEnd();
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  private onTouchEnd = (e: Event) => { this.touches.delete((e as PointerEvent).pointerId); };
+
   private onDeselect = (e: Event) => {
     const cell = (e as CustomEvent<{ cell?: UICollectionViewListCell }>).detail?.cell;
     if (!cell || cell.closest('ui-collection-view') !== this) return;
@@ -480,6 +525,8 @@ export class UICollectionView extends UIView {
     super.connectedCallback();
     this.addEventListener('didSelectItem', this.onSelect);
     this.addEventListener('didDeselectItem', this.onDeselect);
+    this.addEventListener('dragover', this.onDragOver); this.addEventListener('dragleave', this.onDragEnd); this.addEventListener('drop', this.onDragEnd);
+    this.addEventListener('pointerdown', this.onPanDown, true); this.addEventListener('pointerup', this.onTouchEnd); this.addEventListener('pointercancel', this.onTouchEnd);
     this.widthObserver ??= new ResizeObserver(([entry]) => {
       this.observedWidth = entry.contentRect.width;
       this.applyWidthInset();
@@ -494,6 +541,8 @@ export class UICollectionView extends UIView {
     super.disconnectedCallback();
     this.removeEventListener('didSelectItem', this.onSelect);
     this.removeEventListener('didDeselectItem', this.onDeselect);
+    this.removeEventListener('dragover', this.onDragOver); this.removeEventListener('dragleave', this.onDragEnd); this.removeEventListener('drop', this.onDragEnd);
+    this.removeEventListener('pointerdown', this.onPanDown, true); this.removeEventListener('pointerup', this.onTouchEnd); this.removeEventListener('pointercancel', this.onTouchEnd);
     this.widthObserver?.disconnect();
   }
 

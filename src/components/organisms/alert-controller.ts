@@ -215,11 +215,16 @@ export class UIAlertController extends UIPresentedView {
     // the nudge lives on .center (its inset), not on the card, whose style attribute the template rewrites
     const scale = this.traitCollection.displayScale || 1;
     center.style.top = center.style.bottom = '0px';
-    const st = card.style;
-    const prev = st.transform;
-    st.transform = 'none'; // measure the untransformed layout position, not the presentation scale
-    const top = card.getBoundingClientRect().top;
-    st.transform = prev;
+    // Measure the untransformed layout top without touching the card's style (toggling `transform` would start or retarget the
+    // presentation transition). The scale is about the card's centre, so top0 = rect.top + h0 * (s - 1) / 2 with s the card's own,
+    // possibly mid-transition, scale and h0 = rect.height / s; at rest s is 1 and this is rect.top exactly.
+    const r = card.getBoundingClientRect();
+    const tf = getComputedStyle(card).transform;
+    const s = tf && tf !== 'none' ? new DOMMatrix(tf).a || 1 : 1;
+    const top = r.top + (r.height / s) * (s - 1) / 2;
+    // A top measured mid-transition is only approximate (and varies with timing), so measure again once the card has settled:
+    // the resting position is what is snapped, and it no longer depends on when the first snap ran.
+    if (card.getAnimations().length) card.addEventListener('transitionend', () => this.snapCardToPixels(), { once: true });
     // UIKit rounds a half pixel up (the +0.25 px bias absorbs the web layout running up to a fifth of a device pixel above UIKit's, since its
     // card is 1/64-truncated shorter and centres lower); lay the origin out on LayoutUnit's 1/64 grid rounding up, so text never snaps to the row above
     const delta = Math.ceil((Math.round(top * scale + 0.25) / scale) * 64) / 64 - top;

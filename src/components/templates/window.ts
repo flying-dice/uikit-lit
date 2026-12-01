@@ -32,6 +32,21 @@ function isTextEditingShortcut(cmd: UIKeyCommand): boolean {
   return key === 'z' && flags.length === 1 && flags[0] === 'shift';
 }
 
+/**
+ * The height the window reserves for the software keyboard (the keyboardLayoutGuide's frame while a text input is first
+ * responder). 336 pt on iPhone 16 Pro portrait and 405.5 pt on iPad Pro 13" portrait are measured on UIKit (card 119: the keyboard's
+ * top edge in the UIKit parity shots, harness/behaviour-keyboard.json); landscape reserves nothing here (estimate: not measured).
+ */
+export const keyboardHeights = { phone: 336, pad: 405.5 } as const;
+export function keyboardReservedHeight(typing: boolean, orientation: 'portrait' | 'landscape' | string, idiom: string): number {
+  if (!typing || orientation !== 'portrait') return 0;
+  return idiom === 'phone' ? keyboardHeights.phone : idiom === 'pad' ? keyboardHeights.pad : 0;
+}
+/** UIResponder.keyboardFrameEndUserInfoKey: the keyboard docked to the screen's bottom edge. */
+export function keyboardFrame(screen: { width: number; height: number }, height: number) {
+  return { x: 0, y: screen.height - height, width: screen.width, height };
+}
+
 export class UIWindow extends UIView {
   static override properties = {
     ...UIView.properties,
@@ -254,13 +269,13 @@ export class UIWindow extends UIView {
       && (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(el.type)));
     // Tapping a button never resigns the first responder in UIKit: browser focus moving to a non-text control keeps the keyboard.
     if (!typing && inside && this.keyboardHeight && el instanceof HTMLElement && el.tagName !== 'BODY' && !(el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) return;
-    const h = typing && this.orientation === 'portrait' ? (this.idiom === 'phone' ? 336 : this.idiom === 'pad' ? 405.5 : 0) : 0;
+    const h = keyboardReservedHeight(typing, this.orientation, this.idiom);
     if (h === this.keyboardHeight) return;
     const was = this.keyboardHeight;
     this.keyboardHeight = h;
     this.style.setProperty('--ui-keyboard-height', `${h}px`);
     invalidateKeyboardGuides();
-    const frame = { x: 0, y: this.screenSize.height - (h || was), width: this.screenSize.width, height: h || was };
+    const frame = keyboardFrame(this.screenSize, h || was);
     const userInfo = { [UIResponder.keyboardFrameEndUserInfoKey]: frame };
     const center = NotificationCenter.default;
     const [will, did] = h ? [UIResponder.keyboardWillShowNotification, UIResponder.keyboardDidShowNotification] : [UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidHideNotification];

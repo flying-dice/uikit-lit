@@ -39,6 +39,18 @@ export type UITableViewCellSeparatorStyle = 'none' | 'singleLine';
 
 /** UITableViewCell (UIKit's row view): a list cell with UITableViewCell's accessoryType and reuse hooks. */
 export class UITableViewCell extends UICollectionViewListCell {
+  /**
+   * probe (table-plain / grouped / inset-grouped, light and dark): a table row's trailing accessory ends 2 pt closer to the edge than a
+   * list cell's, and its value text sits 1.67 pt closer to the accessory (value1: Value 3.7 pt and the chevron 2 pt left of UIKit's before).
+   * Scoped to table cells, so the collection-view list fixtures are unchanged.
+   */
+  static override styles = [...(UICollectionViewListCell.styles as unknown as unknown[]), css`
+    .row:not(.has-reorder):has(.trailing):not(:has([data-accessory=checkmark])) { padding-inline-end: calc(var(--ui-m-list-inset-grouped-inset) - 2px); }
+    .trailing:not(:has([data-accessory=checkmark])) { margin-inline-start: 6.5px; }
+    /* probe (table-accessories): the detail button sits 1.67 pt closer to the disclosure chevron than in a list, and a lone detail button 1 pt further in. */
+    .trailing:has([data-accessory=detail]):has([data-accessory=disclosureIndicator]) { gap: 5.5px; }
+    .row:not(.has-reorder):has([data-accessory=detail]):not(:has([data-accessory=disclosureIndicator])) { padding-inline-end: calc(var(--ui-m-list-inset-grouped-inset) - 1px); }
+  `] as unknown as typeof UICollectionViewListCell.styles;
   /** UITableViewCell.reuseIdentifier */
   reuseIdentifier: string | null = null;
   #accessoryType: UITableViewCellAccessoryType = 'none';
@@ -123,6 +135,9 @@ export class UITableView extends UIView {
   static override styles = [UIView.baseStyles, css`
     :host { display: flex; flex-direction: column; position: relative; }
     :host([scrolls=false]) { display: block; }
+    /* UITableView.backgroundColor: systemBackground (plain) or systemGroupedBackground (grouped, insetGrouped), over the whole frame, not just the rows. */
+    :host([style-type=plain]) { background: var(--ui-color-system-background); }
+    :host([style-type=grouped]), :host([style-type=insetGrouped]) { background: var(--ui-color-system-grouped-background); }
     ui-collection-view { flex: 1; min-height: 0; }
     /* UITableView's own header/footer spacing, measured against UIKit (probe: table-plain / -grouped / -inset-grouped):
        a titled first section sits lower than in a list, a footer's text starts lower, and the header after a footer
@@ -130,7 +145,13 @@ export class UITableView extends UIView {
     /* UITableView rows run a hair over the list's 44 pt (probe: 3 rows are 132.4 pt in UIKit, 131.7 pt as list rows). */
     ui-table-view-cell { --ui-m-list-cell-min-height: 44.33px; }
     ui-list-section::part(footer) { padding-top: var(--_tv-footer-top, 1.5px); }
-    :host([style-type=plain]) ui-list-section::part(footer) { padding-top: 0.8px; }
+    :host([style-type=plain]) ui-list-section::part(footer) { padding-top: 1.13px; }
+    /* A table header's text sits 1 pt higher in its box than a list header's (the first) and about 1.2 pt higher (later ones); the box keeps its place. */
+    ui-list-section:not([under-large-title])::part(header) { margin-top: -1px; padding-bottom: 1px; }
+    ui-list-section:not(:first-of-type):not([under-large-title])::part(header) { margin-top: -1.17px; padding-bottom: 1.17px; }
+    :host([style-type=plain]) ui-list-section:not(:first-of-type):not([under-large-title])::part(header) { margin-top: -1.33px; padding-bottom: 1px; }
+    /* UIKit snaps to the pixel grid, so a later plain header is 4 px higher at 3x but only 1 px at 2x (0.5 pt). */
+    @media (max-resolution: 2.5dppx) { :host([style-type=plain]) ui-list-section:not(:first-of-type):not([under-large-title])::part(header) { margin-top: -0.75px; padding-bottom: 0.75px; } }
     :host([style-type=grouped]) ui-list-section:first-of-type[has-header],
     :host([style-type=insetGrouped]) ui-list-section:first-of-type[has-header] { padding-top: var(--_tv-first-header-top, 16.7px); }
     /* Under a large title the first grouped header starts at the content top (probe: table-vc-inset-grouped, the 16.7 pt
@@ -142,7 +163,7 @@ export class UITableView extends UIView {
     :host([style-type=grouped]) ui-list-section[has-header][after-footer]:not(:first-of-type),
     :host([style-type=insetGrouped]) ui-list-section[has-header][after-footer]:not(:first-of-type) { padding-top: var(--_tv-header-after-footer, 1.6px); }
     :host([style-type=plain]) ui-list-section[has-header] { padding-top: calc(var(--ui-m-list-plain-header-top-padding) + var(--_tv-plain-header-extra, 2px)); }
-    :host([style-type=plain]) ui-list-section[has-header]:not(:first-of-type) { padding-top: calc(var(--ui-m-list-plain-header-top-padding) + var(--_tv-plain-header-extra-later, 3.7px)); }
+    :host([style-type=plain]) ui-list-section[has-header]:not(:first-of-type) { padding-top: calc(var(--ui-m-list-plain-header-top-padding) + var(--_tv-plain-header-extra-later, 3.37px)); }
   `];
 
   /** UITableView(frame:style:): there is no frame; a table fills its container like a flexible-size subview. */

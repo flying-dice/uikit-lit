@@ -23,6 +23,16 @@ export interface AccessibilityAuditOptions {
   /** Per-issue filter: return true to ignore (XCUIAccessibilityAuditIssue handler returns handled). */
   ignore?: (issue: AccessibilityIssue) => boolean;
   minimumHitRegion?: number;
+  /**
+   * Tolerance in points for fractional layout (a 43.67 pt control is a 44 pt control laid out on a pixel grid). Default 0.5.
+   */
+  hitRegionTolerance?: number;
+  /**
+   * Bar button items sit in a navigation bar or toolbar that is 44 pt tall and spaces them (they are slotted into its
+   * `*-items` slots): UIKit's hit area for them runs the bar's height and into the spacing, so only their height is
+   * checked. Default true.
+   */
+  systemBarItemsUseBarHitRegion?: boolean;
 }
 
 const interactiveRoles = new Set(['button', 'link', 'switch', 'slider', 'checkbox', 'radio', 'tab', 'menuitem', 'searchbox', 'textbox', 'combobox']);
@@ -47,8 +57,32 @@ function isHidden(el: Element): boolean {
   return !!style && (style.display === 'none' || style.visibility === 'hidden');
 }
 
-/** The accessible name: aria-label, aria-labelledby text, title, alt, or text content. */
+/** The parent in the composed tree: crosses a shadow root to its host. */
+function composedParent(el: Element): Element | null {
+  return el.parentElement ?? ((el.getRootNode?.() as ShadowRoot | undefined)?.host ?? null);
+}
+function insideComposed(el: Element, tags: string[]): boolean {
+  for (let p = composedParent(el); p; p = composedParent(p)) if (tags.includes(p.tagName)) return true;
+  return false;
+}
+/** The list or collection cell an element sits in (cells expose `contentView`), through shadow roots. */
+function enclosingCell(el: Element): Element | null {
+  for (let p = composedParent(el); p; p = composedParent(p)) if ('contentView' in p) return p;
+  return null;
+}
+/** Text under an element, through nested shadow roots (a list cell's title is rendered two shadow trees down). */
+function deepText(el: Element, depth = 0): string {
+  const own = el.textContent?.trim();
+  if (own) return own;
+  if (depth > 6) return '';
+  const kids: Element[] = [...(el.shadowRoot?.children ?? []), ...el.children];
+  return kids.map((k) => deepText(k, depth + 1)).find(Boolean) ?? '';
+}
+
+/** The accessible name: accessibilityLabel, aria-label, aria-labelledby text, title, alt, a field's placeholder, or text content. */
 export function accessibleName(el: Element): string {
+  const prop = (el as Element & { accessibilityLabel?: unknown }).accessibilityLabel;
+  if (typeof prop === 'string' && prop.trim()) return prop.trim();
   const label = el.getAttribute('aria-label');
   if (label?.trim()) return label.trim();
   const by = el.getAttribute('aria-labelledby');
@@ -59,11 +93,13 @@ export function accessibleName(el: Element): string {
   }
   const alt = el.getAttribute('alt') ?? el.getAttribute('title');
   if (alt?.trim()) return alt.trim();
-  const text = el.textContent?.trim();
-  if (text) return text;
-  // A shadow host's own label lives in its shadow tree (e.g. a button's title).
-  if (el.shadowRoot) return [...el.shadowRoot.querySelectorAll('*')].map((c) => c.textContent?.trim() ?? '').find(Boolean) ?? '';
-  return '';
+  // A text field is named by its placeholder (UISearchTextField's default accessibility label).
+  const placeholder = el.getAttribute('placeholder');
+  if (placeholder?.trim()) return placeholder.trim();
+  // A text input holding text is read by its value (a text view's page body).
+  const value = (el as Element & { value?: unknown }).value;
+  if ((el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && typeof value === 'string' && value.trim()) return value.trim();
+  return deepText(el);
 }
 
 export function isAccessibilityInteractive(el: Element): boolean {
@@ -102,16 +138,25 @@ export function performAccessibilityAudit(root: Element | ShadowRoot, options: A
     const interactive = isAccessibilityInteractive(el);
     const role = el.getAttribute('role');
     const isElement = interactive || role === 'img' || role === 'heading' || role === 'group' && el.getAttribute('tabindex') !== null;
-    if (types.has('elementDescription') && isElement && !accessibleName(el)) {
+    // A collapsed element (a section header with nothing in it) has no frame for VoiceOver to land on.
+    const box = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+    const collapsed = !!box && box.width === 0 && box.height === 0;
+    if (types.has('elementDescription') && isElement && !collapsed && !accessibleName(el)) {
       report('elementDescription', el, 'Element has no description', `<${el.tagName.toLowerCase()}> is ${interactive ? 'interactive' : 'an accessibility element'} but has no accessibilityLabel.`);
     }
     if (types.has('hitRegion') && interactive && typeof el.getBoundingClientRect === 'function') {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && (r.width < min || r.height < min)) {
-        report('hitRegion', el, 'Hit area is too small', `${Math.round(r.width)} x ${Math.round(r.height)} pt; controls should be at least ${min} x ${min} pt.`);
+      const tol = options.hitRegionTolerance ?? 0.5;
+      const barItem = (options.systemBarItemsUseBarHitRegion ?? true) && el.tagName === 'UI-BAR-BUTTON-ITEM'
+        && (!!el.getAttribute('slot')?.endsWith('-items') || insideComposed(el, ['UI-NAVIGATION-BAR', 'UI-TOOLBAR']));
+      // A text input in a list cell is reached through the whole cell (the row is the hit region, as with UIKit's text field cells).
+      const cell = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? enclosingCell(el) : null;
+      const rect = cell?.getBoundingClientRect() ?? r;
+      if (rect.width > 0 && rect.height > 0 && ((!barItem && rect.width < min - tol) || rect.height < min - tol)) {
+        report('hitRegion', el, 'Hit area is too small', `${Math.round(rect.width)} x ${Math.round(rect.height)} pt; controls should be at least ${min} x ${min} pt.`);
       }
     }
-    if (types.has('trait') && role === 'button' && el.hasAttribute('aria-disabled') && el.getAttribute('aria-disabled') !== 'true' && el.getAttribute('aria-disabled') !== 'false') {
+    if (types.has('trait') && role === 'button' && el.hasAttribute('aria-disabled') && !['', 'true', 'false'].includes(el.getAttribute('aria-disabled') ?? '')) {
       report('trait', el, 'Trait is inconsistent', 'aria-disabled must be true or false.');
     }
     if (types.has('parentChild') && el.getAttribute('tabindex') !== null && el.parentElement?.closest('[role="button"],[role="link"]') && interactive) {

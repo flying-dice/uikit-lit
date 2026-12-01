@@ -27,7 +27,7 @@
     "./src/foundation/view.ts"
   ],
   "scripts": {
-    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null",
+    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null",
     "build": "tsc -p tsconfig.json && mkdir -p dist/assets && cp -R src/assets/. dist/assets/",
     "fonts:extract": "python3 scripts/fonts/extract.py",
     "fonts:fallback": "python3 scripts/fonts/fallback.py fetch && tsx scripts/fonts/fit-fallback.ts && python3 scripts/fonts/fallback.py build",
@@ -39,6 +39,7 @@
     "symbols:extract": "tsx scripts/sf-symbols/extract.ts",
     "harness:capture-web": "tsx harness/capture-web.ts",
     "harness:compare": "tsx harness/compare.ts",
+    "regress": "node harness/regress.mjs",
     "projects:check-css": "node examples/projects/web/check-no-app-css.mjs",
     "projects:test": "TSX_TSCONFIG_PATH=examples/projects/web/tsconfig.json node --import tsx --test examples/projects/web/Tests/*.test.ts",
     "storybook": "tsx scripts/generate-fixture-stories.ts && storybook dev -p 6006 --no-open",

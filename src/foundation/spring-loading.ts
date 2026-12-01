@@ -94,3 +94,64 @@ export class UIMultipleSelectionInteraction {
   }
   end(): number[] { const out = [...this.selection].sort((a, b) => a - b); this.#anchor = null; this.didEnd?.(); return out; }
 }
+
+/** What a collection view gives the interaction controller (kept DOM-free so the wiring tests without a browser). */
+export interface UICollectionViewInteractionHost<C extends { isSelected: boolean }> {
+  /** The cells in layout order. */
+  cells(): C[];
+  /** collectionView(_:shouldBeginMultipleSelectionInteractionAt:): UIKit defaults to false when the delegate doesn't answer. */
+  shouldBeginMultipleSelection(cell: C): boolean;
+  /** collectionView(_:didBeginMultipleSelectionInteractionAt:) */
+  didBeginMultipleSelection(cell: C): void;
+  /** collectionViewDidEndMultipleSelectionInteraction(_:) */
+  didEndMultipleSelection(): void;
+  /** collectionView(_:didSelectItemAt:) / didDeselectItemAt for cells the pan changed. */
+  didSelect(cell: C): void;
+  didDeselect(cell: C): void;
+}
+
+/**
+ * Connects UISpringLoadedInteraction and UIMultipleSelectionInteraction to a collection view: the view reports the cell under
+ * a drag (`springHover`) or a selection pan (`panBegin` / `panMove` / `panEnd`), and this applies cell selection and the delegate calls.
+ */
+export class UICollectionViewInteractionController<C extends { isSelected: boolean }> {
+  /** collectionView.addInteraction(UISpringLoadedInteraction): activates a hovered cell after the delay. */
+  springLoaded: UISpringLoadedInteraction | null = null;
+  readonly selectionPan = new UIMultipleSelectionInteraction();
+  #panned = new Set<C>();
+  constructor(readonly host: UICollectionViewInteractionHost<C>) {
+    this.selectionPan.shouldBegin = (i) => { const c = this.host.cells()[i]; return !!c && this.host.shouldBeginMultipleSelection(c); };
+    this.selectionPan.didBegin = (i) => { const c = this.host.cells()[i]; if (c) this.host.didBeginMultipleSelection(c); };
+    this.selectionPan.didEnd = () => { this.#panned.clear(); this.host.didEndMultipleSelection(); };
+  }
+
+  /** A drag is over `cell` (or left the collection view with null). */
+  springHover(cell: C | null) {
+    if (!this.springLoaded) return;
+    if (cell) this.springLoaded.dragHover(cell); else this.springLoaded.dragExit();
+  }
+
+  /** The pan started on `cell`. Returns false when the delegate declines. */
+  panBegin(cell: C): boolean {
+    const i = this.host.cells().indexOf(cell);
+    if (i < 0 || !this.selectionPan.begin(i)) return false;
+    this.#apply();
+    return true;
+  }
+  /** The pan reached `cell`: everything between the start and it is selected, cells the pan left behind are deselected. */
+  panMove(cell: C) {
+    const i = this.host.cells().indexOf(cell);
+    if (i < 0 || !this.selectionPan.isActive) return;
+    this.selectionPan.move(i, this.host.cells().length);
+    this.#apply();
+  }
+  panEnd(): number[] { return this.selectionPan.isActive ? this.selectionPan.end() : []; }
+
+  #apply() {
+    const cells = this.host.cells();
+    const inRange = new Set([...this.selectionPan.selection].map((i) => cells[i]).filter(Boolean));
+    for (const c of this.#panned) if (!inRange.has(c)) { c.isSelected = false; this.host.didDeselect(c); }
+    for (const c of inRange) if (!c.isSelected) { c.isSelected = true; this.host.didSelect(c); }
+    this.#panned = inRange;
+  }
+}

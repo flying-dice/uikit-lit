@@ -5,7 +5,8 @@
  */
 import { html, css } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { materialCSS, type UIBlurEffectStyle } from '../../tokens/materials.js';
+import type { UIBlurEffectStyle } from '../../tokens/materials.js';
+import { UIBlurEffect } from '../../foundation/blur-effect.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 
 export type UIVibrancyEffectStyle = 'label' | 'secondaryLabel' | 'tertiaryLabel' | 'quaternaryLabel' | 'fill' | 'secondaryFill' | 'tertiaryFill' | 'separator';
@@ -29,7 +30,7 @@ export class UIVisualEffectView extends UIView {
   protected override render() {
     let bg = '';
     if (this.effect) {
-      const m = materialCSS(this.effect, this.traitCollection.isDark);
+      const m = new UIBlurEffect(this.effect).css(this.traitCollection.isDark);
       bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${m.background};`;
     }
     const vib = this.vibrancy ? `color: var(--ui-color-${this.vibrancy.replace(/([A-Z])/g, '-$1').toLowerCase()});` : '';

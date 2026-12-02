@@ -136,7 +136,9 @@ export class UIViewController extends UIView {
     .search-dim { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.2); }
     ::slotted(:not([slot])) { flex: none; }
     /* The content scroll view (a collection view added to view) fills the content area, as UIKit's fills the view. */
-    ::slotted(ui-collection-view:not([slot])) { flex: 1 0 auto; }
+    /* It grows with its content inside .scroller, which scrolls; a finger (or wheel) that starts on it must reach
+       .scroller, so its own overscroll-behavior: contain (right for a collection view that scrolls itself) is lifted. */
+    ::slotted(ui-collection-view:not([slot])) { flex: 1 0 auto; overscroll-behavior: auto; }
     /* probe: the bar's origin is navigationBarTop (56.33 on iPhone 16 Pro — not the 62 pt safe-area inset); its background extends up behind the status bar */
     ui-navigation-bar { position: absolute; top: 0; left: 0; right: 0; padding-top: var(--ui-m-navigation-bar-top, var(--ui-safe-area-top, 0px)); --ui-safe-area-top-bar: var(--ui-m-navigation-bar-top); }
     ui-toolbar { position: absolute; left: 0; right: 0; bottom: 0; }

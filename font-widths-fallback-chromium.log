@@ -1,0 +1,9 @@
+chromium: loaded UIKit Text normal, UIKit Text italic, UIKit Rounded normal, UIKit Mono normal, UIKit Mono italic, UIKit Serif normal, UIKit Serif italic
+  default            0/90 within 0.167pt, mean -11.250pt; worst black 96pt -99.125, heavy 96pt -49.61, black 48pt -49.539
+  default-italic     1/90 within 0.167pt, mean -8.261pt; worst black 96pt -91.016, black 48pt -45.563, heavy 96pt -39.822
+  monospaced         90/90 within 0.167pt, mean -0.009pt; worst black 96pt -0.157, bold 96pt -0.157, heavy 96pt -0.157
+  monospaced-italic  81/90 within 0.167pt, mean -0.061pt; worst black 96pt -0.172, bold 96pt -0.172, heavy 96pt -0.172
+  rounded            0/90 within 0.167pt, mean -16.266pt; worst black 96pt -178.391, heavy 96pt -127.31, black 48pt -89.235
+  rounded-italic     0/90 within 0.167pt, mean -16.266pt; worst black 96pt -178.391, heavy 96pt -127.31, black 48pt -89.235
+  serif              1/90 within 0.167pt, mean -11.599pt; worst black 96pt -166.819, heavy 96pt -106.694, black 48pt -78.881
+  serif-italic       11/90 within 0.167pt, mean -7.375pt; worst black 96pt -150.895, heavy 96pt -95.604, black 48pt -65.122

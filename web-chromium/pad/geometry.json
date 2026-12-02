@@ -1,0 +1,8022 @@
+{
+  "button-filled-medium": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-tinted-medium": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-gray-medium": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-plain-medium": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-large": {
+    "root": [
+      0,
+      0,
+      90.703,
+      50.5
+    ],
+    "frame": [
+      40,
+      140,
+      90.703125,
+      50.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          20,
+          15,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 123,
+      "height": 82.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-small": {
+    "root": [
+      0,
+      0,
+      65.625,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      65.625,
+      28
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          10,
+          5,
+          45.625,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 98,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-mini": {
+    "root": [
+      0,
+      0,
+      65.625,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      65.625,
+      28
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          10,
+          5,
+          45.625,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 98,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-capsule": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-image": {
+    "root": [
+      0,
+      0,
+      102.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      102.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          40,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star.fill",
+        "rect": [
+          12,
+          3.75,
+          28,
+          27
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 135,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-subtitle": {
+    "root": [
+      0,
+      0,
+      70.625,
+      51.5
+    ],
+    "frame": [
+      40,
+      140,
+      70.625,
+      51.5
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          7,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          28.5,
+          46.625,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 103,
+      "height": 83.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-disabled": {
+    "root": [
+      0,
+      0,
+      74.703,
+      34.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.703125,
+      34.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          7,
+          50.703,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.298)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 66.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-system-legacy": {
+    "root": [
+      0,
+      0,
+      45.625,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      45.625,
+      30
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          0,
+          6,
+          45.625,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 78,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-close": {
+    "root": [
+      0,
+      0,
+      30,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      30,
+      30
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "xmark",
+        "rect": [
+          6.75,
+          7.25,
+          16.5,
+          15.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 62,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-on": {
+    "root": [
+      0,
+      0,
+      51,
+      31
+    ],
+    "frame": [
+      40,
+      140,
+      51,
+      31
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 83,
+      "height": 63
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-off": {
+    "root": [
+      0,
+      0,
+      51,
+      31
+    ],
+    "frame": [
+      40,
+      140,
+      51,
+      31
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 83,
+      "height": 63
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "slider": {
+    "root": [
+      0,
+      0,
+      300,
+      34
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      34
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 66
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "stepper": {
+    "root": [
+      0,
+      0,
+      94,
+      32
+    ],
+    "frame": [
+      40,
+      140,
+      94,
+      32
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "minus",
+        "rect": [
+          14.25,
+          14.25,
+          18,
+          3.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          61.75,
+          8,
+          18,
+          16
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 126,
+      "height": 64
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented": {
+    "root": [
+      0,
+      0,
+      360,
+      32
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      32
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          32.734,
+          8,
+          23.5,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          117.203,
+          8,
+          34.594,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          204.922,
+          8,
+          39.141,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          301.438,
+          8,
+          27.109,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 64
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented-fit": {
+    "root": [
+      0,
+      0,
+      234,
+      32
+    ],
+    "frame": [
+      40,
+      140,
+      234,
+      32
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          16.734,
+          8,
+          23.5,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          69.203,
+          8,
+          34.594,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          124.922,
+          8,
+          39.141,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          190.438,
+          8,
+          27.109,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 266,
+      "height": 64
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-default": {
+    "root": [
+      0,
+      0,
+      300,
+      4
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      4
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 36
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-bar": {
+    "root": [
+      0,
+      0,
+      300,
+      2.5
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      2.5
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 34.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-medium": {
+    "root": [
+      0,
+      0,
+      20,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      20,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 52,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-large": {
+    "root": [
+      0,
+      0,
+      37,
+      37
+    ],
+    "frame": [
+      40,
+      140,
+      37,
+      37
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 69,
+      "height": 69
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control-prominent": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "text-field-rounded": {
+    "root": [
+      0,
+      0,
+      260,
+      34
+    ],
+    "frame": [
+      40,
+      140,
+      260,
+      34
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 292,
+      "height": 66
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-text-field": {
+    "root": [
+      0,
+      0,
+      300,
+      34
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      34
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          6,
+          7.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 66
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar": {
+    "root": [
+      0,
+      0,
+      390,
+      56
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      56
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          18.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 88
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar-cancel": {
+    "root": [
+      0,
+      0,
+      390,
+      56
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      56
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          329.594,
+          16.75,
+          52.406,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.298)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          18.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 88
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-styles": {
+    "root": [
+      0,
+      0,
+      400,
+      247.5
+    ],
+    "frame": [
+      40,
+      140,
+      400,
+      247.5
+    ],
+    "texts": [
+      {
+        "text": "largeTitle",
+        "rect": [
+          0,
+          0,
+          129.594,
+          40
+        ],
+        "fontSize": 34,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "0.382px",
+        "lineHeight": "41px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "title1",
+        "rect": [
+          0,
+          40,
+          56.875,
+          34
+        ],
+        "fontSize": 28,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "0.383px",
+        "lineHeight": "33.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "title2",
+        "rect": [
+          0,
+          74.5,
+          47.688,
+          26
+        ],
+        "fontSize": 22,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.258px",
+        "lineHeight": "26.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "title3",
+        "rect": [
+          0,
+          101,
+          44.359,
+          24
+        ],
+        "fontSize": 20,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.449px",
+        "lineHeight": "24px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "headline",
+        "rect": [
+          0,
+          125,
+          67.484,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "body",
+        "rect": [
+          0,
+          145.5,
+          38.438,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "callout",
+        "rect": [
+          0,
+          166,
+          48.297,
+          19
+        ],
+        "fontSize": 16,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.312px",
+        "lineHeight": "19.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "subheadline",
+        "rect": [
+          0,
+          185.5,
+          82.953,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "footnote",
+        "rect": [
+          0,
+          203.5,
+          51.219,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "caption1",
+        "rect": [
+          0,
+          219.5,
+          47.188,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "14.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "caption2",
+        "rect": [
+          0,
+          234,
+          45.734,
+          13
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "0.065px",
+        "lineHeight": "13.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 432,
+      "height": 279.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          294.063,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          72,
+          131.656,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          72,
+          152.188,
+          43.594,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Checked",
+        "rect": [
+          32,
+          183.156,
+          67.344,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          32,
+          221,
+          146.484,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          182.078,
+          221,
+          71.25,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          345.5,
+          53.766,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          345.5,
+          97.766,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "star.fill",
+        "rect": [
+          30,
+          135.516,
+          28,
+          27
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          336.5,
+          184.016,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      160
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          47.141,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "info.circle",
+        "rect": [
+          311,
+          44.5,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          345.5,
+          49.75,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 192
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          16,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          332.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          16,
+          25.938,
+          52.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          60.141,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          96.641,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          16,
+          117.172,
+          43.594,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-prominent-header": {
+    "root": [
+      0,
+      0,
+      390,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Prominent",
+        "rect": [
+          19,
+          7.422,
+          94.719,
+          24
+        ],
+        "fontSize": 20,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.449px",
+        "lineHeight": "25px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          55.141,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-sidebar": {
+    "root": [
+      0,
+      0,
+      320,
+      360
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      360
+    ],
+    "texts": [
+      {
+        "text": "Library",
+        "rect": [
+          24,
+          12.141,
+          54.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Recently Added",
+        "rect": [
+          62,
+          56.156,
+          123.219,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "color(srgb 0 0 0 / 0.8)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Artists",
+        "rect": [
+          62,
+          100.156,
+          49.172,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Albums",
+        "rect": [
+          62,
+          144.156,
+          57.219,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "clock",
+        "rect": [
+          25,
+          53.016,
+          26,
+          26
+        ]
+      },
+      {
+        "name": "person",
+        "rect": [
+          26,
+          98.016,
+          24,
+          24
+        ]
+      },
+      {
+        "name": "square.grid.2x2",
+        "rect": [
+          25.5,
+          142.016,
+          25,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 392
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-standard": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Edit",
+        "rect": [
+          20,
+          38.75,
+          29.219,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.563,
+          38.75,
+          34.859,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-items": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          38.75,
+          52.406,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          83.406,
+          38.75,
+          29.219,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.563,
+          38.75,
+          34.859,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          935.5,
+          33,
+          24,
+          29.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-back": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Back",
+        "rect": [
+          34.5,
+          38.75,
+          37.578,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          493.047,
+          38.75,
+          45.891,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          970.375,
+          38.75,
+          41.625,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.backward",
+        "rect": [
+          12,
+          37.5,
+          16.5,
+          23
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Large Title",
+        "rect": [
+          473.922,
+          38.75,
+          84.141,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Large Title",
+        "rect": [
+          20,
+          77.5,
+          165.891,
+          40
+        ],
+        "fontSize": 34,
+        "fontWeight": 700,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "0.382px",
+        "lineHeight": "41px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 216
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          461.359,
+          38.75,
+          82.266,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          554.875,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-rename": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          461.359,
+          38.75,
+          82.266,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          554.875,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "xmark",
+        "rect": [
+          715.109,
+          45,
+          9,
+          8
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu-open": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          461.359,
+          38.75,
+          82.266,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Rename",
+        "rect": [
+          406.984,
+          86,
+          61.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "color(srgb 0 0 0 / 0.96)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Duplicate",
+        "rect": [
+          406.984,
+          137.5,
+          71.922,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "color(srgb 0 0 0 / 0.96)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Move",
+        "rect": [
+          406.984,
+          181.5,
+          41.438,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "color(srgb 0 0 0 / 0.96)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          554.875,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          607.484,
+          88.5,
+          17.5,
+          15.5
+        ]
+      },
+      {
+        "name": "plus.square.on.square",
+        "rect": [
+          602.984,
+          138,
+          22,
+          19.5
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          601.984,
+          183,
+          23,
+          17.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-editor": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          38.75,
+          52.406,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Document",
+        "rect": [
+          81.906,
+          38.75,
+          82.266,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          970.375,
+          38.75,
+          41.625,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          175.422,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          433,
+          39,
+          17.5,
+          19.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          480.5,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          526.5,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          574,
+          35.5,
+          25,
+          28
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          487.016,
+          38.75,
+          57.969,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          989.5,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          943.5,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          896,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-space": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          487.016,
+          38.75,
+          57.969,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "italic",
+        "rect": [
+          996,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          932.5,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-overflow": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "A Rather Long Title Here",
+        "rect": [
+          419.297,
+          38.75,
+          193.406,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "folder",
+        "rect": [
+          982.5,
+          37,
+          29.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          927.5,
+          35.5,
+          25,
+          28
+        ]
+      },
+      {
+        "name": "camera",
+        "rect": [
+          866,
+          36.5,
+          31.5,
+          24.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          813.5,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          766,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          720,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          672.5,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "toolbar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "trash",
+        "rect": [
+          20,
+          8.5,
+          24,
+          28
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          503.875,
+          7.5,
+          24,
+          29.5
+        ]
+      },
+      {
+        "name": "square.and.pencil",
+        "rect": [
+          985,
+          8.5,
+          27,
+          26.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          182,
+          18.5,
+          35.766,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          395,
+          18.5,
+          42.125,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(142, 142, 147)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "3",
+        "rect": [
+          604,
+          5,
+          8.078,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          618,
+          18.5,
+          42.25,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(142, 142, 147)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Settings",
+        "rect": [
+          838.5,
+          18.5,
+          50.078,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(142, 142, 147)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "house.fill",
+        "rect": [
+          142.5,
+          12,
+          33.5,
+          28
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          361.5,
+          12.75,
+          27.5,
+          26.5
+        ]
+      },
+      {
+        "name": "folder.fill",
+        "rect": [
+          580,
+          13.5,
+          32,
+          25
+        ]
+      },
+      {
+        "name": "gear",
+        "rect": [
+          803.5,
+          11.5,
+          29,
+          29
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar-controller": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          406.734,
+          39,
+          47.188,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          484.922,
+          39,
+          54.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          570.453,
+          39,
+          54.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          492.406,
+          38.75,
+          47.188,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          270.625,
+          38.75,
+          29.219,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Home",
+        "rect": [
+          62,
+          100.141,
+          46.453,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          62,
+          144.141,
+          53.078,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          62,
+          188.141,
+          52.922,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "rectangle.line.horizontal.inset.top",
+        "rect": [
+          20,
+          37,
+          30.5,
+          24
+        ]
+      },
+      {
+        "name": "house",
+        "rect": [
+          22.75,
+          96.75,
+          30.5,
+          26.5
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          25,
+          141.5,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          23.25,
+          186.25,
+          29.5,
+          23.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar-hidden": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          434.734,
+          39,
+          47.188,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          512.922,
+          39,
+          54.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          598.453,
+          39,
+          54.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          379.234,
+          40,
+          24,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-double": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.922,
+          38.75,
+          62.141,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          633.203,
+          38.75,
+          85.578,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          20,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-triple": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.922,
+          38.75,
+          62.141,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Supplementary",
+        "rect": [
+          446.641,
+          38.75,
+          121.719,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          820.703,
+          38.75,
+          85.578,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          20,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-two-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          498.563,
+          637.5,
+          34.859,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "A message should be a short, complete sentence.",
+        "rect": [
+          426.484,
+          660.828,
+          179.031,
+          31
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          421.063,
+          725.656,
+          54.625,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "OK",
+        "rect": [
+          571.891,
+          725.656,
+          23.453,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-three-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          498.563,
+          601,
+          34.859,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          488.859,
+          624.328,
+          54.266,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Option",
+        "rect": [
+          490.375,
+          673.156,
+          51.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          491.375,
+          717.656,
+          49.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 59, 48)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          488.688,
+          762.156,
+          54.625,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "action-sheet-popover": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          502.531,
+          228.156,
+          27.938,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgb(130, 132, 130)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          489.359,
+          249.984,
+          54.266,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(130, 132, 130)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Action",
+        "rect": [
+          488.578,
+          307.578,
+          55.828,
+          24
+        ],
+        "fontSize": 20,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.4492px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          488.156,
+          365.078,
+          56.672,
+          24
+        ],
+        "fontSize": 20,
+        "fontWeight": 400,
+        "color": "rgb(255, 59, 48)",
+        "letterSpacing": "-0.4492px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-medium": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-form": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      160,
+      100,
+      44
+    ],
+    "texts": [
+      {
+        "text": "Menu",
+        "rect": [
+          68.656,
+          171.75,
+          42.688,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          68.5,
+          216,
+          39.766,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "color(srgb 0 0 0 / 0.96)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Share",
+        "rect": [
+          68.5,
+          260,
+          44,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "color(srgb 0 0 0 / 0.96)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          68.5,
+          304,
+          49.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(255, 59, 48)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "doc.on.doc",
+        "rect": [
+          265.5,
+          214.75,
+          21,
+          23
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          267.5,
+          259.25,
+          19,
+          22
+        ]
+      },
+      {
+        "name": "trash",
+        "rect": [
+          267,
+          304,
+          19.5,
+          20.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "content-unavailable": {
+    "root": [
+      0,
+      0,
+      390,
+      400
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      400
+    ],
+    "texts": [
+      {
+        "text": "No Favorites",
+        "rect": [
+          131.094,
+          192.578,
+          127.797,
+          26
+        ],
+        "fontSize": 22,
+        "fontWeight": 700,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.258px",
+        "lineHeight": "26.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Items you favorite appear here.",
+        "rect": [
+          88.906,
+          221.859,
+          212.188,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Browse",
+        "rect": [
+          166.969,
+          259.75,
+          56.047,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 122, 255)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.5px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star",
+        "rect": [
+          164,
+          119.75,
+          62,
+          57.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 432
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-320": {
+    "root": [
+      0,
+      0,
+      320,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          246.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          275.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-375": {
+    "root": [
+      0,
+      0,
+      375,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      375,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          301.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          330.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 391,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-414": {
+    "root": [
+      0,
+      0,
+      414,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      414,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          340.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          369.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 430,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-500": {
+    "root": [
+      0,
+      0,
+      500,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      500,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          426.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          455.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 516,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-600": {
+    "root": [
+      0,
+      0,
+      600,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      600,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          526.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          555.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 616,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-700": {
+    "root": [
+      0,
+      0,
+      700,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      700,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          626.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          655.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 716,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-834": {
+    "root": [
+      0,
+      0,
+      834,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      834,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          760.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          789.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 850,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-screen": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          17,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          51.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          95.156,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          958.219,
+          95.156,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          987.5,
+          53.766,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 1032,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "list-subtitle-lines": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Offline",
+        "rect": [
+          16,
+          4.641,
+          50.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          70.891,
+          4.641,
+          120.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          25.172,
+          47.953,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          67.328,
+          25.172,
+          63.703,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          16,
+          48.641,
+          200.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          220.609,
+          48.641,
+          86.016,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          69.172,
+          47.953,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          67.328,
+          69.172,
+          63.703,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          16,
+          92.141,
+          50.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          70.891,
+          92.141,
+          120.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          112.453,
+          58.313,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          78.313,
+          112.453,
+          77.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          16,
+          138.656,
+          200.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          220.609,
+          138.656,
+          86.016,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          158.969,
+          58.313,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          78.313,
+          158.969,
+          77.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes",
+        "rect": [
+          16,
+          185.172,
+          323.406,
+          42
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "between them",
+        "rect": [
+          97.563,
+          207.172,
+          108.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          227.484,
+          58.313,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          78.313,
+          227.484,
+          77.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          16,
+          254.188,
+          50.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          70.891,
+          254.188,
+          120.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          274.719,
+          47.953,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          67.328,
+          274.719,
+          63.703,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          16,
+          297.688,
+          50.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          70.891,
+          297.688,
+          120.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          317.813,
+          51.422,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          71.016,
+          317.813,
+          68.188,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          14.75,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          58.75,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          104,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          150.516,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          208.031,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          264.297,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          308.547,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-lines": {
+    "root": [
+      0,
+      0,
+      300,
+      241.547
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      241.546875
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          0.156,
+          294.969,
+          42
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          42.516,
+          294.969,
+          40.281
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "20.287px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          83.453,
+          295.531,
+          38
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          121.281,
+          284.734,
+          33
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "18px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails",
+        "rect": [
+          0,
+          155.672,
+          254.547,
+          54
+        ],
+        "fontSize": 22,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.258px",
+        "lineHeight": "28px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          210.047,
+          284.734,
+          30.516
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "15.514px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 274
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Issues (2)",
+        "rect": [
+          16,
+          25.938,
+          70.578,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          16,
+          52.141,
+          50.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          70.891,
+          52.141,
+          120.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          16,
+          72.453,
+          58.313,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          78.313,
+          72.453,
+          77.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Elevation",
+        "rect": [
+          16,
+          98.656,
+          68.688,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "chart clips",
+        "rect": [
+          89.047,
+          98.656,
+          79.031,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-8 ·",
+        "rect": [
+          16,
+          118.969,
+          58.234,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "To Do",
+        "rect": [
+          78.234,
+          118.969,
+          39.719,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Pages (2)",
+        "rect": [
+          16,
+          166.969,
+          68.5,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Release checklist",
+        "rect": [
+          16,
+          193.172,
+          131.484,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          16,
+          213.484,
+          77.563,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Design",
+        "rect": [
+          16,
+          239.688,
+          52.859,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "review notes",
+        "rect": [
+          73.219,
+          239.688,
+          96.297,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          16,
+          260,
+          77.563,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Projects",
+        "rect": [
+          16,
+          308,
+          58.969,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          16,
+          342.203,
+          86.234,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          64,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          110.516,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          205.031,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          251.547,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          361.5,
+          344.813,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          32,
+          39.141,
+          200.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          236.609,
+          39.141,
+          86.016,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          32,
+          59.453,
+          50.109,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          32,
+          116.016,
+          51.734,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          32,
+          150.172,
+          48.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          272.5,
+          150.172,
+          85.5,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          32,
+          194.172,
+          54.156,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          322.547,
+          194.172,
+          35.453,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          32,
+          238.172,
+          69.375,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          277.484,
+          238.172,
+          80.516,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          32,
+          304.531,
+          85.578,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          32,
+          338.688,
+          192.875,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          229.234,
+          338.688,
+          85.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          32,
+          376.531,
+          63.547,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          99.141,
+          376.531,
+          54.406,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          345.5,
+          51,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections-grouped-header": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          32,
+          39.141,
+          200.25,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          236.609,
+          39.141,
+          86.016,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          32,
+          59.453,
+          50.109,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          32,
+          116.016,
+          51.734,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          32,
+          150.172,
+          48.797,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          272.5,
+          150.172,
+          85.5,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          32,
+          194.172,
+          54.156,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          322.547,
+          194.172,
+          35.453,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          32,
+          238.172,
+          69.375,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          277.484,
+          238.172,
+          80.516,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          32,
+          304.531,
+          85.578,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          32,
+          338.688,
+          192.875,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          229.234,
+          338.688,
+          85.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          32,
+          376.531,
+          63.547,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          99.141,
+          376.531,
+          54.406,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          345.5,
+          51,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          16,
+          26.938,
+          52.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          62.141,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          98.969,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          16,
+          119.5,
+          43.594,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          150.797,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          313.719,
+          150.797,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          16,
+          187.938,
+          173.344,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          193.109,
+          187.938,
+          84.313,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          16,
+          238.547,
+          53.906,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          273.609,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          317.938,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          16,
+          355.047,
+          108.234,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 590,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.234px",
+        "lineHeight": "20px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          363.5,
+          153.563,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          352.5,
+          318.953,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          16,
+          32.5,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          67.844,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          104.672,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          16,
+          125.203,
+          43.594,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          156.5,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          313.719,
+          156.5,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          16,
+          196,
+          146.484,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          166.078,
+          196,
+          71.25,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          16,
+          241.703,
+          54.016,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          276.953,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          16,
+          321.281,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          16,
+          361.203,
+          91.125,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          363.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          352.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          32,
+          32.5,
+          51.391,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          67.844,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          104.672,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          32,
+          125.203,
+          43.594,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          156.5,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          297.719,
+          156.5,
+          41.781,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          32,
+          196,
+          146.484,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          182.078,
+          196,
+          71.25,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          32,
+          241.703,
+          54.016,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          276.953,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          32,
+          321.281,
+          32.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          32,
+          361.203,
+          91.125,
+          15
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.076px",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          347.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          336.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-cell-styles": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Default",
+        "rect": [
+          32,
+          47.141,
+          54.719,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          32,
+          83.969,
+          58.313,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary text",
+        "rect": [
+          32,
+          104.5,
+          85.375,
+          14
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value1",
+        "rect": [
+          32,
+          135.797,
+          49.234,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          314.469,
+          135.797,
+          43.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Value2",
+        "rect": [
+          32,
+          180.125,
+          51.609,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          314.469,
+          180.125,
+          43.531,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(60, 60, 67, 0.6)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Disclosure",
+        "rect": [
+          32,
+          47.141,
+          79.75,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Detail disclosure",
+        "rect": [
+          32,
+          91.469,
+          125.719,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Checkmark",
+        "rect": [
+          32,
+          135.797,
+          86.625,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      },
+      {
+        "text": "Detail button",
+        "rect": [
+          32,
+          180.125,
+          97.844,
+          20
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "-0.432px",
+        "lineHeight": "22px",
+        "fontFamily": "\"SF UI\", \"UIKit Text\", system-ui, -apple-system, \"system-ui\", \"Helvetica Neue\", Helvetica, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          347.5,
+          49.906,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          314.5,
+          88.984,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          347.5,
+          94.234,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          336.5,
+          136.813,
+          19,
+          18
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          333,
+          177.641,
+          26,
+          25
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "blur-grid": {
+    "root": [
+      0,
+      0,
+      360,
+      420
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      420
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          79.672,
+          236.594,
+          24.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          136.672,
+          236.594,
+          35.672,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          205.172,
+          236.594,
+          38.031,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          275.672,
+          236.594,
+          64.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar-paged": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          23.672,
+          236.594,
+          24.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          80.672,
+          236.594,
+          35.672,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          149.172,
+          236.594,
+          38.031,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          219.672,
+          236.594,
+          64.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Look Up",
+        "rect": [
+          316.172,
+          236.594,
+          56.828,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Translate",
+        "rect": [
+          405.672,
+          236.594,
+          62.875,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Share…",
+        "rect": [
+          501.172,
+          236.594,
+          51.391,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(0, 0, 0)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

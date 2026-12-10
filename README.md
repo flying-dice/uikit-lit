@@ -61,6 +61,22 @@ resolve: { conditions: ['source', 'module', 'browser', 'development|production']
 
 `<ui-window>` is the root of a trait hierarchy. It derives `userInterfaceIdiom`, size classes, display scale and safe areas from the device, renders the status bar and home indicator, and scopes presentations. Components also work without it; they then follow `prefers-color-scheme`.
 
+## Fleet theme (opt-in, CSS only)
+
+`src/themes/fleet.css` restyles the kit after JetBrains Fleet's Islands UI (a darker canvas with flat island surfaces, translucent
+controls, accent-blue toggles, tighter corners). It is one stylesheet, scoped to `theme="fleet"`, so the default UIKit look
+(and the parity harness) is untouched:
+
+```ts
+import 'uikit-lit/themes/fleet.css';
+```
+```html
+<ui-window theme="fleet" user-interface-style="dark"> … </ui-window>   <!-- or <html data-theme="fleet"> without a window -->
+```
+
+In Storybook, pick **Theme → Fleet** in the toolbar. The theme re-declares the `--ui-color-*`, `--ui-font-*` and `--ui-m-*` custom
+properties the window writes, and styles the kit's shadow `part`s; it cannot change geometry a component computes in TypeScript.
+
 ## Component map
 
 | Layer | Element | UIKit |

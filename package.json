@@ -21,7 +21,8 @@
       "source": "./src/tokens/index.ts",
       "types": "./dist/tokens/index.d.ts",
       "default": "./dist/tokens/index.js"
-    }
+    },
+    "./themes/fleet.css": "./src/themes/fleet.css"
   },
   "files": [
     "dist",

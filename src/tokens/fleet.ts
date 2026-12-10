@@ -73,7 +73,7 @@ export const fleetMetrics: Record<string, number | { phone: number; pad: number 
   stepperCornerRadius: 6,
   segmentedControlCornerRadius: 6, segmentedControlSelectedCornerRadius: 5,
   textFieldRoundedRectCornerRadius: 6, searchFieldCornerRadius: 6,
-  alertCornerRadius: 10, actionSheetCornerRadius: 12, menuCornerRadius: 10, popoverCornerRadius: 10,
+  alertCornerRadius: 10, actionSheetCornerRadius: 10, menuCornerRadius: 10, popoverCornerRadius: 10,
   sheetCornerRadius: 12, sheetRecededCornerRadius: 12,
 
   // Rows and lists

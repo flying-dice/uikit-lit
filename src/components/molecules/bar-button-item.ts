@@ -133,6 +133,9 @@ export class UIBarButtonItem extends UIControl {
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
     /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
     .item.image::after { content: ''; position: absolute; inset: 0 -10px; }
+    /* Fleet: an icon button in a navigation bar is a neutral circle */
+    :host([image-only][slot=leading]) .item.image, :host([image-only][slot=trailing]) .item.image,
+    :host([image-only][slot=leading-items]) .item.image, :host([image-only][slot=trailing-items]) .item.image { width: 40px; height: 40px; min-height: 40px; border-radius: 50%; background: var(--ui-color-secondary-system-fill); }
     :host([highlighted]) .item { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
     /* probe (nav-bar-items, nav-bar-back): a title item is as wide as its title in the semibold Done style
        ("Edit" 29.5 → 32.5), so switching styles doesn't move it; the title sits at the leading edge */

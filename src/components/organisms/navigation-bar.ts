@@ -121,6 +121,8 @@ export class UINavigationBar extends UIView {
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
       padding-inline-start: var(--ui-m-back-indicator-leading); transition: opacity 0.15s linear; }
     .back.icon-only { min-width: 44px; box-sizing: border-box; }
+    /* Fleet: an icon-only back button is a neutral circle like the other icon buttons */
+    .back.icon-only { justify-content: center; padding-inline-start: 0; width: 40px; min-width: 40px; height: 40px; margin-inline-start: 0; border-radius: 50%; background: var(--ui-color-secondary-system-fill); }
     /* probe (iPad, sidebar over the content): the back button collapses to its 44 pt chevron */
     .back { min-width: var(--ui-nav-back-min-width, 0px); box-sizing: border-box; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }

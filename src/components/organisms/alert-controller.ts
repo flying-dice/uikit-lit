@@ -4,8 +4,8 @@
  *                         is-enabled, preferred. (`style` is the CSS attribute, hence action-style.)
  *
  * preferred-style="alert": a Fleet dialog: a flat island card with a hairline ring, left-aligned semibold title and
- *   secondary message, and a right-aligned row of compact buttons (cancel first; the preferred action, or the last
- *   non-cancel one, is filled with the tint; destructive actions are filled red).
+ *   secondary message, and a full-width button group: two actions share the row 50/50, three or more stack (cancel first;
+ *   the preferred action, or the last non-cancel one, is filled with the tint; destructive actions are filled red).
  * preferred-style="actionSheet": phone → bottom sheet with separate cancel group;
  *   pad → popover anchored to `source` (cancel action omitted, as UIKit does).
  * Slot <ui-text-field>s for addTextField(configurationHandler:).
@@ -159,8 +159,9 @@ export class UIAlertController extends UIPresentedView {
     .card .fields { padding: 0 16px 12px; margin-top: 0; }
     .card .field-box { padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-color-separator); }
     .card ::slotted(ui-text-field) { height: 20px; }
-    .card .actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 4px 16px 16px; }
-    .card .action { flex: none; min-height: var(--ui-m-alert-button-height); min-width: 72px; padding: 0 14px; border-radius: 6px; ${sysFont(13, 'medium')};
+    .card .actions { flex-direction: row; gap: 8px; padding: 4px 16px 16px; }
+    .card .actions.stack { flex-direction: column; }
+    .card .action { flex: 1 1 0; min-width: 0; min-height: var(--ui-m-alert-button-height); padding: 0 14px; border-radius: 6px; ${sysFont(13, 'medium')};
       color: var(--ui-color-label); background: var(--ui-color-quaternary-system-fill); box-shadow: inset 0 0 0 1px var(--ui-color-separator); }
     .card .action::before, .card .action::after { display: none; }
     .card .action.primary { color: #fff; background: var(--ui-tint); box-shadow: none; }
@@ -295,15 +296,17 @@ export class UIAlertController extends UIPresentedView {
         ${this.message ? html`<div class="message" part="message">${this.message}</div>` : nothing}</div>` : nothing;
 
     if (this.preferredStyle === 'alert') {
-      // Fleet order: cancel first, then the other actions as added, so the primary button ends up on the trailing edge.
-      const ordered = [...actions.filter((a) => a.actionStyle === 'cancel'), ...actions.filter((a) => a.actionStyle !== 'cancel')];
+      // Fleet order: in a row, cancel first so the primary button ends up on the trailing edge; stacked, cancel last.
+      const cancels = actions.filter((a) => a.actionStyle === 'cancel');
+      const others = actions.filter((a) => a.actionStyle !== 'cancel');
+      const ordered = actions.length > 2 ? [...others, ...cancels] : [...cancels, ...others];
       const primary = this.preferredAction ?? [...ordered].reverse().find((a) => a.actionStyle === 'default') ?? null;
       return html`<div class="dim instant" part="dimming-view"></div>
         <div class="center"><div class="card" part="alert" style="transition:${t}">
           <div class="material surface"></div>
           <div class="body">${header}
           ${this.textFields.length ? html`<div class="fields"><div class="field-box"><slot></slot></div></div>` : html`<slot hidden></slot>`}
-          <div class="actions no-header" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: false, primary: a === primary }))}</div></div>
+          <div class="actions no-header ${actions.length > 2 ? 'stack' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: false, primary: a === primary }))}</div></div>
         </div></div>`;
     }
 

@@ -79,7 +79,7 @@ export const fleetMetrics: Record<string, number | { phone: number; pad: number 
   // Rows and lists
   listCellMinHeight: 32, listCellVerticalMargin: 6, listPlainHeaderHeight: 24, listInsetGroupedInset: 12,
   sidebarCellMinHeight: 28, sidebarCellHorizontalInset: 10,
-  menuRowMinHeight: 28, menuRowInsetH: 12, menuGroupSeparatorHeight: 6,
+  menuRowInsetH: 12, menuGroupSeparatorHeight: 6,
 
   // Buttons
   buttonMiniInsetV: 3, buttonMiniInsetH: 8, buttonSmallInsetV: 4, buttonSmallInsetH: 10,

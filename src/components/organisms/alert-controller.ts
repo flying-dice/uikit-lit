@@ -6,20 +6,16 @@
  * preferred-style="alert": a Fleet dialog: a flat island card with a hairline ring, left-aligned semibold title and
  *   secondary message, and a full-width button group: two actions share the row 50/50, three or more stack (cancel first;
  *   the preferred action, or the last non-cancel one, is filled with the tint; destructive actions are filled red).
- * preferred-style="actionSheet": phone → bottom sheet with separate cancel group;
- *   pad → popover anchored to `source` (cancel action omitted, as UIKit does).
+ * preferred-style="actionSheet": phone → a full-width bottom group of buttons on a flat island surface, with a separate
+ *   cancel group; pad → the same group as a popover anchored to `source` (cancel action omitted, as UIKit does).
  * Slot <ui-text-field>s for addTextField(configurationHandler:).
  * Events: actionTriggered { title, style, index }.
  */
-import { html, css, nothing, svg, unsafeCSS, type PropertyValues } from 'lit';
+import { html, css, nothing, svg, type PropertyValues } from 'lit';
 import { UIView, define, closestComposed } from '../../foundation/view.js';
-import { materialRecipe, fitLuminanceCurve } from '../../tokens/materials.js';
 import { transitionCSS } from '../../foundation/timing.js';
-import { ContinuousCorners } from '../../foundation/continuous-corners.js';
 import { styleFont, sysFont } from '../shared.js';
 import { UIPresentedView } from './presentation.js';
-import { metric } from '../../tokens/metrics.js';
-import { cssWeight, cssTracking } from '../../tokens/typography.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { UITextField } from '../atoms/text-field.js';
 import '../atoms/text-field.js';
@@ -72,7 +68,6 @@ export class UIAlertController extends UIPresentedView {
   severity: 'default' | 'critical' = 'default';
   /** popoverPresentationController.sourceView (pad action sheets) */
   source: HTMLElement | null = null;
-  private corners: ContinuousCorners[] = [];
 
   get actions(): UIAlertAction[] { return Array.from(this.querySelectorAll(':scope > ui-alert-action')); }
   get textFields(): UITextField[] { return Array.from(this.querySelectorAll(':scope > ui-text-field')); }
@@ -175,23 +170,25 @@ export class UIAlertController extends UIPresentedView {
       display: flex; flex-direction: column; gap: var(--ui-m-action-sheet-cancel-spacing); transform: translateY(100%); }
     :host([phase=shown]) .sheet { transform: translateY(0); }
     .group { position: relative; }
-    /* UIKit's action sheet buttons: 20 pt with the font's own tracking for that size (probe label widths) */
-    .group .action { min-height: var(--ui-m-action-sheet-button-height); font-size: var(--ui-m-action-sheet-button-font-size); letter-spacing: ${unsafeCSS(cssTracking(metric('actionSheetButtonFontSize', 'phone')))}; }
-    /* probe: title 14.67 below the group top, message 6.33 below the title, 24.67 above the first action */
-    .group .header { padding: 14.667px 16px 24.667px; }
-    .group .message { margin-top: 6.333px; }
-    .group .title { ${sysFont(13, 'semibold')}; color: var(--alert-secondary-label, var(--ui-color-secondary-label)); }
-    .group .message { ${sysFont(13)}; color: var(--alert-secondary-label, var(--ui-color-secondary-label)); }
-    /* probe: a title with no message sets as a single regular 13 pt line (15.67 pt) with 14 pt below it */
-    .group .header.title-only { padding-bottom: 14px; }
-    .group .header.title-only .title { ${sysFont(13)}; line-height: 15.667px; }
-    .cancel-group .action { font-weight: ${unsafeCSS(String(cssWeight.semibold))}; }
-    /* probe (pad popover): a soft centred halo outside the group (black at 0.2, 170 px blur; a box-shadow, so it is not drawn under the translucent material); the header sits 0.5 pt higher
-       and the message 0.5 pt closer to the title than a phone action sheet's. */
+    /* Fleet action sheet: the full-width group is a flat island; its actions are buttons on that surface, as in the alert. */
+    .group .material.surface { background: var(--ui-color-secondary-system-grouped-background); border-radius: var(--ui-m-action-sheet-corner-radius);
+      box-shadow: 0 0 0 1px var(--ui-color-separator), 0 12px 32px rgba(0,0,0,0.28); }
+    .group .header { padding: 16px 16px 12px; text-align: center; }
+    .group .title { ${sysFont(14, 'semibold')}; line-height: 20px; color: var(--ui-color-label); }
+    .group .message { ${sysFont(13)}; line-height: 18px; margin: 4px 0 0; color: var(--ui-color-secondary-label); }
+    .group .body { border-radius: var(--ui-m-action-sheet-corner-radius); overflow: hidden; }
+    /* The actions are plain rows on the island, separated by hairlines (as in a Fleet menu), not buttons on a second surface. */
+    .group .actions { flex-direction: column; gap: 0; padding: 0; }
+    .group .action { flex: none; min-height: 40px; padding: 0 16px; justify-content: center; border-radius: 0; ${sysFont(14)};
+      color: var(--ui-color-label); background: transparent; box-shadow: inset 0 1px 0 var(--ui-color-separator); }
+    .group .actions.no-header .action:first-child { box-shadow: none; }
+    .group .action::before, .group .action::after { display: none; }
+    .group .action.primary { color: var(--ui-tint); ${sysFont(14, 'semibold')}; }
+    .group .action.destructive { color: var(--ui-color-system-red); }
+    .group .action:active:not([disabled]) { background: var(--ui-color-quaternary-system-fill); }
+    .group .action[disabled] { color: var(--ui-color-tertiary-label); }
     .popover { position: absolute; width: var(--ui-m-action-sheet-popover-width); opacity: 0; transition: opacity 0.2s; }
-    .popover .halo { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 0 170px rgba(0,0,0,0.2); pointer-events: none; }
-    .popover .group .header { padding-top: 14.167px; }
-    .popover .group .message { margin-top: 5.833px; }
+    .popover .halo { display: none; }
     .popover .arrow { position: absolute; width: 32px; height: 13px; overflow: visible; fill: var(--alert-arrow-fill); }
     .popover .arrow.up { top: -12.5px; }
     .popover .arrow.down { bottom: -12.5px; transform: scaleY(-1); }
@@ -216,14 +213,6 @@ export class UIAlertController extends UIPresentedView {
     this.setAttribute('role', 'alertdialog');
     this.snapCardToPixels();
     requestAnimationFrame(() => this.snapCardToPixels()); // after the window's safe area / keyboard variables settle
-    this.corners.forEach((c) => c.detach());
-    this.corners = [];
-    const radius = metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
-    this.renderRoot.querySelectorAll<HTMLElement>('.group > .material, .group > .body').forEach((el) => {
-      const cc = new ContinuousCorners(el, radius, 'continuous');
-      cc.attach();
-      this.corners.push(cc);
-    });
   }
 
   /** probe: UIKit lays the centred alert out at a pixel-aligned origin (a card 213 pt tall in an 840 pt content height sits at
@@ -252,38 +241,8 @@ export class UIAlertController extends UIPresentedView {
     center.style.bottom = `${-delta}px`;
   }
 
-  /**
-   * probe: UIAlertController / action sheets use .systemMaterial (luminanceCurveMap 0.9, 0.83, 0.925, 0.815 at 0.75, colorSaturate 1.5,
-   * colorBrightness 0.1, gaussianBlur 29.5). The luminance remap, fitted as the affine map c' = a·c + b (materials.ts), is exactly
-   * a normal-blend overlay of grey K at alpha 1 - a (K = b / (1 - a)), the same maths as CSS contrast()·brightness() but painted as
-   * an ordinary layer. So the backdrop layer keeps blur and saturate (chroma restored by S / a, as materialCSS does) and the tint
-   * layer carries the remap: identical in a browser, and the tint still paints in engines whose screenshot path leaves
-   * backdrop-filter elements out (WebKit's, which the harness scores).
-   */
-  private materialLayers() {
-    const dark = this.traitCollection.isDark;
-    const m = materialRecipe('systemMaterial', dark);
-    const fit = fitLuminanceCurve(m.luminanceCurve ?? [], m.luminanceAmount ?? 1, m.brightness ?? 0, dark ? 0 : 1);
-    const a = fit.a;
-    // probe: the card over the dimmed backdrop (0.8 grey in light, black in dark) is 240 (light) and 32 (dark); the affine fit alone
-    // gives 243 and 34, so keep its slope and set the offset to the measured fill.
-    const [ref, measured] = dark ? [0, 32 / 255] : [0.8, 240 / 255];
-    const b = measured - a * ref;
-    const alpha = 1 - a;
-    const grey = Math.round((b / alpha) * 255);
-    const f = (x: number) => Math.round(x * 1000) / 1000;
-    const filter = `blur(${m.blurRadius}px) saturate(${f(Math.min(12, m.saturation / a))})`;
-    return html`<div class="material" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
-      <div class="material" style="background:rgba(${grey},${grey},${grey},${f(alpha)})"></div>`;
-  }
-
-  /** probe: the vibrant separator over the material draws 178 on a 240 card (light) and 98 on a 32 card (dark), a stronger line than separator (187, 63). */
-  private get separatorStyle() { return `--alert-separator:${this.traitCollection.isDark ? 'rgba(235,235,245,0.325)' : 'rgba(60,60,67,0.348)'}`; }
-
   private renderButton(a: UIAlertAction, i: number, opts: { bold: boolean; primary?: boolean }) {
-    // probe: in a dark action sheet UIKit re-maps the tint inside the material (systemBlue 10,132,255 draws 70,147,255; red is unchanged)
-    const tint = this.preferredStyle !== 'alert' && this.traitCollection.isDark && a.actionStyle !== 'destructive' && a.isEnabled ? 'color:color-mix(in srgb, var(--ui-tint) 67%, rgb(190,178,255))' : nothing;
-    return html`<button class="action ${opts.bold ? 'bold' : ''} ${opts.primary ? 'primary' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled} style=${tint}
+    return html`<button class="action ${opts.bold ? 'bold' : ''} ${opts.primary ? 'primary' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled}
       @click=${() => this.trigger(a, i)}>${a.title}</button>`;
   }
 
@@ -313,10 +272,10 @@ export class UIAlertController extends UIPresentedView {
     const pad = this.traitCollection.userInterfaceIdiom === 'pad' && this.traitCollection.horizontalSizeClass === 'regular';
     const main = actions.filter((a) => a.actionStyle !== 'cancel');
     const cancel = actions.find((a) => a.actionStyle === 'cancel');
-    const group = html`<div class="group" part="group" style="--alert-secondary-label:${this.traitCollection.isDark ? 'rgb(156,154,155)' : 'rgb(130,132,130)'}">
-        ${this.materialLayers()}
+    const group = html`<div class="group" part="group">
+        <div class="material surface"></div>
         <div class="body">${header}
-        <div class="actions ${header === nothing ? 'no-header' : ''}" style=${this.separatorStyle}>${main.map((a) => this.renderButton(a, actions.indexOf(a), { bold: a.preferred }))}</div></div>
+        <div class="actions ${header === nothing ? 'no-header' : ''}">${main.map((a) => this.renderButton(a, actions.indexOf(a), { bold: false, primary: a.preferred }))}</div></div>
       </div>`;
     if (pad) {
       const r = this.source?.getBoundingClientRect();
@@ -326,20 +285,20 @@ export class UIAlertController extends UIPresentedView {
       // the button), a 1 pt sourceRect has no inset. It goes above when it and its arrow fit there, else below.
       const inset = r && r.height >= 44 ? 11.5 : 0;
       const left = r && win ? Math.min(Math.max(19, r.left - win.left + r.width / 2 - 152 + (inset ? 3.7 : 0)), win.width - 19 - 304) : 40;
-      const height = (this.title || this.message ? 39.3 + (this.title ? 16 : 0) + (this.message ? 22.3 : 0) : 0) + main.length * 57;
+      const height = (this.title || this.message ? 28 + (this.title ? 20 : 0) + (this.message ? 22 : 0) : 0) + main.length * 40;
       const above = !!r && !!win && r.top - win.top + inset >= height + 13;
       const vertical = !r || !win ? 'top:80px' : above ? `bottom:${win.bottom - r.top - inset + 13}px` : `top:${r.bottom - win.top - inset + 13}px`;
       // The arrow: a 32 pt wide, 12.5 pt high 45-degree triangle with rounded tip and shoulders (UIKit frames), centred on the
       // source and filled with the group's resting colour (240 over the page in light, 32 in dark); it points down when the popover is above.
       const ax = r && win ? Math.min(Math.max(r.left - win.left + r.width / 2 - left, 13 + 16), 304 - 13 - 16) : 152;
       const arrow = svg`<svg class="arrow ${above ? 'down' : 'up'}" style="left:${ax - 16}px" viewBox="0 0 32 13"><path d="M0 13V12.5Q3.5 12.5 6 10L13.6 2.4Q16 0 18.4 2.4L26 10Q28.5 12.5 32 12.5V13Z"/></svg>`;
-      return html`<div class="popover" style="left:${left}px;${vertical};--alert-arrow-fill:${this.traitCollection.isDark ? 'rgb(31,32,32)' : 'rgb(244,245,245)'}"><div class="halo"></div>${r ? arrow : nothing}${group}</div>`;
+      return html`<div class="popover" style="left:${left}px;${vertical};--alert-arrow-fill:var(--ui-color-secondary-system-grouped-background)"><div class="halo"></div>${r ? arrow : nothing}${group}</div>`;
     }
     return html`<div class="dim instant" part="dimming-view" @click=${() => cancel && this.trigger(cancel, actions.indexOf(cancel))}></div>
       <div class="sheet" part="action-sheet" style="transition:transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)">
         ${group}
-        ${cancel ? html`<div class="group cancel-group"><!-- probe: _UIAlertControlleriOSActionSheetCancelBackgroundView is opaque secondarySystemGroupedBackground (white / elevated #2C2C2E) --><div class="material" style="background:var(--ui-color-secondary-system-grouped-background)"></div>
-          <div class="body"><div class="actions no-header" style=${this.separatorStyle}>${this.renderButton(cancel, actions.indexOf(cancel), { bold: true })}</div></div></div>` : nothing}
+        ${cancel ? html`<div class="group cancel-group"><div class="material surface"></div>
+          <div class="body"><div class="actions no-header">${this.renderButton(cancel, actions.indexOf(cancel), { bold: false })}</div></div></div>` : nothing}
       </div>`;
   }
 }

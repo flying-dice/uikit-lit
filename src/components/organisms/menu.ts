@@ -59,10 +59,10 @@ export class UIMenuView extends UIPresentedView {
     .material { position: absolute; inset: 0; border-radius: var(--ui-m-menu-corner-radius); background: var(--ui-color-secondary-system-grouped-background);
       box-shadow: 0 0 0 1px var(--ui-color-separator), 0 8px 28px rgba(0,0,0,0.28); }
     .clip { position: relative; max-height: calc(100vh - 80px); overflow-y: auto; padding: 4px; border-radius: var(--ui-m-menu-corner-radius); }
-    .title { padding: 6px 8px 4px; ${sysFont(11, 'medium')}; line-height: 14px; color: var(--ui-color-secondary-label); text-align: start; }
-    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--ui-m-menu-row-min-height);
-      padding: 0 8px; border-radius: 6px; ${sysFont(13)}; color: var(--ui-color-label); position: relative; cursor: default; }
-    .row:has(.subtitle) { padding-block: 4px; }
+    .title { padding: 8px 12px 4px; ${sysFont(13, 'medium')}; line-height: 18px; color: var(--ui-color-secondary-label); text-align: start; }
+    .row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px;
+      padding: 0 12px; border-radius: 8px; ${sysFont(17)}; color: var(--ui-color-label); position: relative; cursor: default; }
+    .row:has(.subtitle) { padding-block: 6px; }
     /* Hover only where a pointer hovers: on touch, :hover sticks to the last row tapped. */
     @media (hover: hover) { .row:hover { background: var(--ui-color-quaternary-system-fill); } }
     .row:active { background: var(--ui-color-quaternary-system-fill); }
@@ -70,11 +70,11 @@ export class UIMenuView extends UIPresentedView {
     .row[disabled] { color: var(--ui-color-tertiary-label); }
     .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     /* the icon leads the title; a checkmark column leads the icon */
-    .row > ui-image-view { flex: none; order: -1; width: 16px; }
-    .row .check { order: -2; width: 14px; flex: none; }
-    .row .check.lead { width: 14px; }
-    .row .subtitle { ${sysFont(12)}; color: var(--ui-color-secondary-label); }
-    .gap { height: 1px; margin: 4px -4px; background: var(--ui-color-separator); }
+    .row > ui-image-view { flex: none; order: -1; width: 22px; }
+    .row .check { order: -2; width: 18px; flex: none; }
+    .row .check.lead { width: 18px; }
+    .row .subtitle { ${sysFont(15)}; color: var(--ui-color-secondary-label); }
+    .gap { height: 1px; margin: 6px -4px; background: var(--ui-color-separator); }
     .sub { padding-inline-start: 12px; }
   `];
 
@@ -105,20 +105,20 @@ export class UIMenuView extends UIPresentedView {
         const open = this.expanded.has(e.identifier);
         // iOS 18: a submenu row leads with its chevron (turning down when open) and ends with the submenu's image.
         out.push(html`<button class="row" @click=${() => { const s = new Set(this.expanded); open ? s.delete(e.identifier) : s.add(e.identifier); this.expanded = s; }}>
-          <span class="check lead"><ui-image-view image="chevron.forward" point-size="12" symbol-weight="semibold" tint-color="label"
+          <span class="check lead"><ui-image-view image="chevron.forward" point-size="14" symbol-weight="semibold" tint-color="label"
             style="transition:transform .2s;transform:rotate(${open ? 90 : 0}deg)"></ui-image-view></span>
           <span class="text">${e.title}</span>
-          ${e.image ? html`<ui-image-view .image=${e.image} point-size="14" tint-color="label"></ui-image-view>` : nothing}</button>`);
+          ${e.image ? html`<ui-image-view .image=${e.image} point-size="17" tint-color="label"></ui-image-view>` : nothing}</button>`);
         if (open) out.push(html`<div class="sub">${this.renderElements(e.children, e, depth + 1)}</div>`);
         return;
       }
       // Deferred elements are resolved before presentation (resolveDeferredElements).
       if (e.kind === 'deferred' || e.isHidden) return;
       out.push(html`<button class="row ${e.isDestructive ? 'destructive' : ''}" ?disabled=${e.isDisabled} @click=${() => this.choose(e, parent)}>
-        ${anyChecked ? html`<span class="check">${e.state === 'on' ? html`<ui-image-view image="checkmark" point-size="13" symbol-weight="semibold" tint-color=${e.isDestructive ? 'systemRed' : 'label'}></ui-image-view>` : nothing}</span>` : nothing}
+        ${anyChecked ? html`<span class="check">${e.state === 'on' ? html`<ui-image-view image="checkmark" point-size="15" symbol-weight="semibold" tint-color=${e.isDestructive ? 'systemRed' : 'label'}></ui-image-view>` : nothing}</span>` : nothing}
         ${!anyChecked && depth === 0 && this.hasTopSubmenu ? html`<span class="check lead"></span>` : nothing}
         <span class="text"><span>${e.title}</span>${e.subtitle ? html`<span class="subtitle">${e.subtitle}</span>` : nothing}</span>
-        ${e.image ? html`<ui-image-view .image=${e.image} data-symbol=${typeof e.image === 'string' ? e.image : nothing} point-size="14" tint-color=${e.isDestructive ? 'systemRed' : e.isDisabled ? 'secondaryLabel' : 'label'}></ui-image-view>` : nothing}
+        ${e.image ? html`<ui-image-view .image=${e.image} data-symbol=${typeof e.image === 'string' ? e.image : nothing} point-size="17" tint-color=${e.isDestructive ? 'systemRed' : e.isDisabled ? 'secondaryLabel' : 'label'}></ui-image-view>` : nothing}
       </button>`);
     });
     return out;
@@ -132,7 +132,7 @@ export class UIMenuView extends UIPresentedView {
   }
   private get pullDownWidth() {
     const hasSubmenu = (this.menu?.children ?? []).some((c) => c.kind === 'menu' && !c.displaysInline);
-    return hasSubmenu ? 236 : 224;
+    return !this.alignment && hasSubmenu && this.traitCollection.horizontalSizeClass === 'regular' ? 262 : 250;
   }
 
   private position(): { left: number; top: number; origin: string } {

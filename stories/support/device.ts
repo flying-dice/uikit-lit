@@ -4,7 +4,6 @@
  * build their own window (fixtures, the simulator) set `parameters.deviceFrame = false`.
  */
 import { html, nothing, type TemplateResult } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Decorator } from '@storybook/web-components-vite';
 import { devices } from 'uikit-lit';
 
@@ -21,8 +20,6 @@ export interface DeviceGlobals {
   /** A key of deviceKeys. */
   device: string;
   appearance: 'light' | 'dark';
-  /** 'fleet' applies the opt-in Fleet stylesheet (src/themes/fleet.css); anything else is stock UIKit. */
-  theme?: string;
   zoom: string;
 }
 
@@ -37,7 +34,7 @@ export const withDevice: Decorator = (story, ctx) => {
   const w = d.width + 40, h = d.height + 40;
   return html`<div style="width:${w * zoom}px;height:${h * zoom}px">
     <div style="width:${w}px;height:${h}px;transform:scale(${zoom});transform-origin:top left">
-      <ui-window device=${device} user-interface-style=${g.appearance} theme=${ifDefined(g.theme === 'fleet' ? 'fleet' : undefined)} bezel>${story()}</ui-window></div></div>`;
+      <ui-window device=${device} user-interface-style=${g.appearance} bezel>${story()}</ui-window></div></div>`;
 };
 
 /** A zoom that fits the device in the canvas. */

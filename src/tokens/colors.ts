@@ -14,6 +14,7 @@
  *   SDK    – fixed value documented in the SDK header comments
  */
 import generated from './generated/colors.js';
+import { fleetColors } from './fleet.js';
 
 export type ColorVariant = 'light' | 'dark' | 'lightElevated' | 'darkElevated';
 
@@ -123,6 +124,10 @@ export const colors: Record<UIColorName, DynamicColorSpec> = (() => {
   const out = { ...provisionalColors } as Record<UIColorName, DynamicColorSpec>;
   const gen = generated as Record<string, Partial<DynamicColorSpec>>;
   for (const [name, spec] of Object.entries(gen)) {
+    if (name in out) out[name as UIColorName] = { ...out[name as UIColorName], ...spec } as DynamicColorSpec;
+  }
+  // Fleet last: the measured UIKit values above are the reference, these are the look.
+  for (const [name, spec] of Object.entries(fleetColors)) {
     if (name in out) out[name as UIColorName] = { ...out[name as UIColorName], ...spec } as DynamicColorSpec;
   }
   return out;

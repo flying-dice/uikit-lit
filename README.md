@@ -5,7 +5,8 @@ A mechanical port of **UIKit for iOS / iPadOS 18** to [Lit](https://lit.dev) web
 "Mechanical" here means two things, and both are enforced by tooling rather than by eye:
 
 1. **The API is UIKit's.** Class, property and enum-case names are taken from the iOS 18.6 SDK UIKit headers. `UIButton.Configuration.filled()` with `buttonSize = .large` is `<ui-button configuration="filled" button-size="large">`; `UICollectionLayoutListConfiguration(appearance: .insetGrouped)` is `<ui-collection-view list-appearance="insetGrouped">`; `UISplitViewController(style: .tripleColumn)` is `<ui-split-view-controller split-style="tripleColumn">`. Events use `UIControl.Event` and delegate method names (`valueChanged`, `primaryActionTriggered`, `didSelectItem`, `textDidChange`…).
-2. **The values are UIKit's.** A Swift probe app (`probe/`) runs the real UIKit components in iOS 18 simulators on GitHub's macOS runners and dumps their view/layer trees, resolved colors, fonts, materials and bezier paths. `harness/generate-tokens.ts` turns that dump into `src/tokens/generated/*`, which overrides every provisional value. Each metric carries its provenance — call `metricsProvenance('pad')` to see which numbers came from the probe and which are still estimates.
+2. **The values were UIKit's, and the look is now Fleet's.** The kit ships JetBrains Fleet's *Islands* look by default (see
+   [Look: Fleet](#look-fleet)); the UIKit values below are what it was measured against and remain the structural reference. A Swift probe app (`probe/`) runs the real UIKit components in iOS 18 simulators on GitHub's macOS runners and dumps their view/layer trees, resolved colors, fonts, materials and bezier paths. `harness/generate-tokens.ts` turns that dump into `src/tokens/generated/*`, which overrides every provisional value. Each metric carries its provenance — call `metricsProvenance('pad')` to see which numbers came from the probe and which are still estimates.
 
 UIKit's implementation is closed source, so nothing here is a line-by-line translation of Apple's code; what is ported mechanically is the public API surface and the measured output.
 
@@ -61,21 +62,24 @@ resolve: { conditions: ['source', 'module', 'browser', 'development|production']
 
 `<ui-window>` is the root of a trait hierarchy. It derives `userInterfaceIdiom`, size classes, display scale and safe areas from the device, renders the status bar and home indicator, and scopes presentations. Components also work without it; they then follow `prefers-color-scheme`.
 
-## Fleet theme (opt-in, CSS only)
+## Look: Fleet
 
-`src/themes/fleet.css` restyles the kit after JetBrains Fleet's Islands UI (a darker canvas with flat island surfaces, translucent
-controls, accent-blue toggles, tighter corners). It is one stylesheet, scoped to `theme="fleet"`, so the default UIKit look
-(and the parity harness) is untouched:
+The components, API and layout model are UIKit's; the styling is [JetBrains Fleet](https://www.jetbrains.com/fleet/)'s Islands UI:
+a near-black canvas with flat surfaces, hairline separators, translucent controls, accent-blue toggles, tight corners and a
+compact 14 pt body size. It is baked into the tokens, so geometry computed in TypeScript follows it too:
 
-```ts
-import 'uikit-lit/themes/fleet.css';
-```
-```html
-<ui-window theme="fleet" user-interface-style="dark"> … </ui-window>   <!-- or <html data-theme="fleet"> without a window -->
-```
+- `src/tokens/fleet.ts` holds the Fleet palette (light and dark) and metrics (radii, row heights, control sizes). They are applied
+  over the probe-generated UIKit tokens in `colors.ts` and `metrics.ts`.
+- Type is [Inter](https://rsms.me/inter/) (variable) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both SIL OFL, shipped in
+  `src/assets/fonts/`. Icons are [Phosphor](https://phosphoricons.com) (MIT), mapped onto SF Symbol names by
+  `scripts/sf-symbols/phosphor-map.ts`; `npm run symbols:refit` is not needed unless you change that map.
+- This is a breaking change from the UIKit look. The probe and `npm run regress` still run, but their baseline measures UIKit
+  parity and no longer applies.
 
-In Storybook, pick **Theme → Fleet** in the toolbar. The theme re-declares the `--ui-color-*`, `--ui-font-*` and `--ui-m-*` custom
-properties the window writes, and styles the kit's shadow `part`s; it cannot change geometry a component computes in TypeScript.
+Palette values come from Fleet's published dark theme; the light theme, the canvas shade and the semantic hues are close
+approximations, not extracted values.
+
+![Fleet look: settings and list, light and dark](docs/fleet/settings.png)
 
 ## Component map
 

@@ -5,6 +5,7 @@
  * UIPopoverPresentationController's default (systemBackground at elevated level).
  * In compact width UIKit adapts popovers to sheets — so does this (adaptive=false disables).
  */
+import { metric } from '../../tokens/metrics.js';
 import { html, css, nothing, svg, type PropertyValues } from 'lit';
 import { define, closestComposed } from '../../foundation/view.js';
 import { continuousRoundedRectPath } from '../../foundation/continuous-corners.js';
@@ -53,9 +54,9 @@ export class UIPopover extends UIPresentedView {
     .ov-shadow, .ov-material, .ov-content { opacity: 0; transition: opacity 0.2s ease; }
     :host([phase=shown]) .ov-shadow, :host([phase=shown]) .ov-material, :host([phase=shown]) .ov-content { opacity: 1; }
     /* UIKit's overlay dims the page around it with a wide soft shadow (measured against the shots: about 11% black at the edge, a 45 pt Gaussian reaching 45 pt past it). */
-    .ov-shadow { position: absolute; inset: 0; border-radius: 13px; box-shadow: 0 0 90px 45px rgba(0,0,0,0.11); }
-    .ov-material { position: absolute; inset: 0; border-radius: 13px; }
-    .ov-content { position: relative; overflow: hidden; border-radius: 13px; }
+    .ov-shadow { position: absolute; inset: 0; border-radius: var(--ui-m-popover-corner-radius); box-shadow: 0 8px 28px rgba(0,0,0,0.28); }
+    .ov-material { position: absolute; inset: 0; border-radius: var(--ui-m-popover-corner-radius); }
+    .ov-content { position: relative; overflow: hidden; border-radius: var(--ui-m-popover-corner-radius); }
     .shape { position: absolute; overflow: visible; z-index: -1; }
     .content { position: relative; overflow: auto; }
   `];
@@ -105,7 +106,7 @@ export class UIPopover extends UIPresentedView {
         <div class="pop overlay" part="popover" style="left:${oleft}px;top:${otop}px;width:${ow}px;height:${oh}px">
           <div class="ov-shadow"></div>
           <div class="ov-material" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
-          <div class="ov-material" style="background:${tint};box-shadow:0 0 0 0.5px rgba(0,0,0,0.05)"></div>
+          <div class="ov-material" style="background:${tint};box-shadow:0 0 0 1px var(--ui-color-separator)"></div>
           <div class="ov-content" style="width:${ow}px;height:${oh}px"><slot></slot></div>
         </div>`;
     }
@@ -118,7 +119,7 @@ export class UIPopover extends UIPresentedView {
     const tallSource = this.traitCollection.horizontalSizeClass === 'regular' && !!src && src.height >= 44 && !barButton;
     const gap = barButton || tallSource ? 0 : 4;
     const inset = barButton ? 11.5 : 0;
-    const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = 13;
+    const arrowH = regular ? 0 : 13; const arrowW = regular ? 0 : 36; const r = metric('popoverCornerRadius', this.traitCollection.metricIdiom);
     let dir: 'up' | 'down' = 'up';
     let ax = host.width / 2; let top = 80;
     if (src) {

@@ -2,7 +2,7 @@
 
 ## Fonts
 
-The kit's default faces are Inter (variable, `InterVariable*.woff2`) and JetBrains Mono (`JetBrainsMono*.woff2`), both
+The kit's default faces are Geist (variable, `GeistVariable*.woff2`, from Vercel) and JetBrains Mono (`JetBrainsMono*.woff2`), both
 unmodified and used under the SIL Open Font License 1.1. The open fallback fonts are Inter, Nunito, Roboto Mono and Source
 Serif 4, renamed (UIKit Text, UIKit Rounded, UIKit Mono, UIKit Serif) and modified, as the OFL allows. All licence texts are
 in `src/assets/fonts/OFL-*.txt`.

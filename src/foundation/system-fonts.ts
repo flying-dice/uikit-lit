@@ -29,19 +29,19 @@ const fallbackURLs: Record<string, string> = {
   'UIKitSerif.woff2': new URL('../assets/fonts/UIKitSerif.woff2', import.meta.url).href,
   'UIKitSerif-Italic.woff2': new URL('../assets/fonts/UIKitSerif-Italic.woff2', import.meta.url).href,
 };
-// Fleet's faces, used as shipped (SIL OFL 1.1, unmodified): Inter for the UI, JetBrains Mono for monospaced text.
+// Fleet's faces, used as shipped (SIL OFL 1.1, unmodified): Geist for the UI, JetBrains Mono for monospaced text.
 const fleetURLs = {
-  inter: new URL('../assets/fonts/InterVariable.woff2', import.meta.url).href,
-  interItalic: new URL('../assets/fonts/InterVariable-Italic.woff2', import.meta.url).href,
+  geist: new URL('../assets/fonts/GeistVariable.woff2', import.meta.url).href,
+  geistItalic: new URL('../assets/fonts/GeistVariable-Italic.woff2', import.meta.url).href,
   mono: new URL('../assets/fonts/JetBrainsMono.woff2', import.meta.url).href,
   monoItalic: new URL('../assets/fonts/JetBrainsMono-Italic.woff2', import.meta.url).href,
 };
-/** The @font-face rules for Fleet's Inter and JetBrains Mono (variable weight; Inter also varies in optical size). */
+/** The @font-face rules for Fleet's Geist and JetBrains Mono (variable weight). */
 export function fleetFontFaceCSS(): string {
   const face = (family: string, url: string, style: string, weights: string) =>
     `@font-face { font-family: "${family}"; src: url("${url}") format("woff2"); font-style: ${style}; font-weight: ${weights}; font-display: block; }`;
   return [
-    face('Inter', fleetURLs.inter, 'normal', '100 900'), face('Inter', fleetURLs.interItalic, 'italic', '100 900'),
+    face('Geist', fleetURLs.geist, 'normal', '100 900'), face('Geist', fleetURLs.geistItalic, 'italic', '100 900'),
     face('JetBrains Mono', fleetURLs.mono, 'normal', '100 800'), face('JetBrains Mono', fleetURLs.monoItalic, 'italic', '100 800'),
   ].join('\n');
 }
@@ -124,7 +124,7 @@ export async function loadSystemFonts(doc: Document | undefined = globalThis.doc
   const families = registeredURLs
     ? Object.entries(registeredURLs).flatMap(([family, styles]) => Object.keys(styles ?? {}).map((s) => [family, s] as const))
     : Object.entries(fallbackFonts.families as unknown as Record<string, FallbackFamily>).flatMap(([family, f]) => Object.keys(f.faces).map((s) => [family, s] as const));
-  await Promise.all([['Inter', 'normal'], ['Inter', 'italic'], ['JetBrains Mono', 'normal'], ['JetBrains Mono', 'italic']].map(([family, s]) => doc.fonts.load(`${s === 'italic' ? 'italic ' : ''}17px "${family}"`)));
+  await Promise.all([['Geist', 'normal'], ['Geist', 'italic'], ['JetBrains Mono', 'normal'], ['JetBrains Mono', 'italic']].map(([family, s]) => doc.fonts.load(`${s === 'italic' ? 'italic ' : ''}17px "${family}"`)));
   await Promise.all(families.map(([family, s]) => doc.fonts.load(`${s === 'italic' ? 'italic ' : ''}17px "${family}"`)));
 }
 

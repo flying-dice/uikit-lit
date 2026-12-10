@@ -202,7 +202,6 @@ export const AllControls: StoryObj = {
     <ui-progress-view progress="0.6"></ui-progress-view>
     ${caption('Text field')}
     <ui-text-field border-style="roundedRect" placeholder="Project name"></ui-text-field>
-    <ui-text-field border-style="roundedRect" placeholder="Project name" text="Mobile App"></ui-text-field>
     <ui-text-field border-style="roundedRect" placeholder="Project name" text="Focused" editing></ui-text-field>
     ${caption('Search bar')}
     <ui-search-bar placeholder="Search"></ui-search-bar>

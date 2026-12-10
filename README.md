@@ -70,7 +70,7 @@ compact 14 pt body size. It is baked into the tokens, so geometry computed in Ty
 
 - `src/tokens/fleet.ts` holds the Fleet palette (light and dark) and metrics (radii, row heights, control sizes). They are applied
   over the probe-generated UIKit tokens in `colors.ts` and `metrics.ts`.
-- Type is [Inter](https://rsms.me/inter/) (variable) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both SIL OFL, shipped in
+- Type is [Geist](https://vercel.com/font) (variable) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both SIL OFL, shipped in
   `src/assets/fonts/`. Icons are [Phosphor](https://phosphoricons.com) (MIT), mapped onto SF Symbol names by
   `scripts/sf-symbols/phosphor-map.ts`; `npm run symbols:refit` is not needed unless you change that map.
 - This is a breaking change from the UIKit look. The probe and `npm run regress` still run, but their baseline measures UIKit

@@ -104,7 +104,7 @@ const row = (...v: [number, number][]): Row =>
   Object.fromEntries(textStyles.map((s, i) => [s, v[i]])) as unknown as Row;
 
 /**
- * Fleet's type scale (Inter): a dense IDE scale rather than iOS's. UI text is 13-14 pt; titles step up from there.
+ * Fleet's type scale (Geist): a dense IDE scale rather than iOS's. UI text is 13-14 pt; titles step up from there.
  * [pointSize, line spacing]. The UIKit (iOS 18) scale was 34/28/22/20/17/17/16/15/13/12/11.
  */
 export const textStyleSizes: Row = row([26, 34], [22, 28], [18, 24], [16, 22], [14, 20], [14, 20], [13, 18], [13, 18], [12, 16], [11, 15], [10, 14]);
@@ -122,9 +122,9 @@ export const textStyleEmphasizedWeight: Record<UIFontTextStyle, UIFontWeightName
   footnote: 'semibold', caption1: 'medium', caption2: 'semibold',
 };
 
-/** Inter hhea (ascender 1984, descender -494, lineGap 0, unitsPerEm 2048): the UI face is Inter. (Names kept from the SF-era API.) */
-export const SF_ASCENDER = 1984 / 2048;
-export const SF_DESCENDER = 494 / 2048;
+/** Geist hhea (ascender 1005, descender -295, lineGap 0, unitsPerEm 1000): the UI face is Geist. (Names kept from the SF-era API.) */
+export const SF_ASCENDER = 1005 / 1000;
+export const SF_DESCENDER = 295 / 1000;
 
 /**
  * SF Pro tracking table (HIG, iOS/iPadOS), in points, keyed by point size.
@@ -174,7 +174,7 @@ const gen = generated as GeneratedTypography;
  * SF Mono has no table. The bundled web fonts leave 'trak' out, so the kit applies this as letter-spacing everywhere.
  */
 export function trackingFor(size: number, design: UIFontDesign = 'default'): number {
-  // Fleet sets Inter and JetBrains Mono at their default spacing: no SF 'trak' tracking.
+  // Fleet sets Geist and JetBrains Mono at their default spacing: no SF 'trak' tracking.
   if (design === 'default' || design === 'monospaced') return 0;
   const face = faces[systemFontFamily[design]].normal;
   if (!face) return interpolate({ ...provisionalTracking, ...(gen.tracking ?? {}) } as Record<number, number>, size);
@@ -196,7 +196,7 @@ type FallbackFamily = { trackingDelta: Record<string, number> | null };
  * CSS multiplies it by --ui-font-fallback, which registering the real fonts sets to 0.
  */
 export function fallbackTrackingDelta(size: number, design: UIFontDesign = 'default'): number {
-  if (design === 'default' || design === 'monospaced') return 0; // Inter / JetBrains Mono are used as drawn, not fitted to SF
+  if (design === 'default' || design === 'monospaced') return 0; // Geist / JetBrains Mono are used as drawn, not fitted to SF
   const t = (fallbackFonts.families as unknown as Record<string, FallbackFamily>)[fallbackFontFamily[design]]?.trackingDelta;
   return t ? Math.round(interpolate(Object.fromEntries(Object.entries(t).map(([k, v]) => [Number(k), v])), size) * 10000) / 10000 : 0;
 }
@@ -231,7 +231,7 @@ export function preferredFontMetrics(style: UIFontTextStyle, emphasized = false)
     tracking: trackingFor(size),
     source: 'HIG17 (provisional)',
   };
-  // The probe's UIKit metrics (generated/typography.ts) describe SF at iOS sizes; Fleet's scale is Inter's, so they no longer apply.
+  // The probe's UIKit metrics (generated/typography.ts) describe SF at iOS sizes; Fleet's scale is Geist's, so they no longer apply.
   const g = undefined as (Partial<FontMetrics> & { emphasizedWeight?: UIFontWeightName }) | undefined;
   if (!g) return base;
   const w = emphasized ? (g.emphasizedWeight ?? weight) : (g.weight ?? weight);
@@ -255,7 +255,7 @@ export function systemFontMetrics(size: number, weight: UIFontWeightName = 'regu
  * then the platform's own.
  */
 export const SYSTEM_FONT_STACK =
-  '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  '"Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const SYSTEM_FONT_STACK_ROUNDED =
   '"SF UI Rounded", "UIKit Rounded", ui-rounded, system-ui, -apple-system, sans-serif';
 export const SYSTEM_FONT_STACK_MONO =

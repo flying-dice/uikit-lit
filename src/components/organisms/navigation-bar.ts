@@ -121,6 +121,8 @@ export class UINavigationBar extends UIView {
     .back { all: unset; display: flex; align-items: center; height: 44px; color: var(--ui-tint); cursor: default; margin-inline-start: calc(-1 * var(--ui-m-navigation-bar-edge-inset));
       padding-inline-start: var(--ui-m-back-indicator-leading); transition: opacity 0.15s linear; }
     .back.icon-only { min-width: 44px; box-sizing: border-box; }
+    /* Fleet: an icon-only back button is a neutral circle like the other icon buttons */
+    .back.icon-only { justify-content: center; padding-inline-start: 0; width: 40px; min-width: 40px; height: 40px; margin-inline-start: 0; border-radius: 50%; background: var(--ui-color-secondary-system-fill); }
     /* probe (iPad, sidebar over the content): the back button collapses to its 44 pt chevron */
     .back { min-width: var(--ui-nav-back-min-width, 0px); box-sizing: border-box; }
     .back:active { opacity: ${behaviors.systemButtonHighlightAlpha}; transition: none; }
@@ -150,11 +152,11 @@ export class UINavigationBar extends UIView {
   private backgroundFor(kind: UIBarAppearanceBackground): { bg: string; shadow: string } {
     if (kind === 'transparent') return { bg: 'background: transparent;', shadow: 'transparent' };
     if (kind === 'opaque' || !this.isTranslucent) {
-      return { bg: `background: ${this.barTintColor ?? 'var(--ui-color-system-background)'};`, shadow: 'rgba(0,0,0,0.3)' };
+      return { bg: `background: ${this.barTintColor ?? 'var(--ui-color-system-background)'};`, shadow: 'var(--ui-color-separator)' };
     }
     const m = materialCSS('systemChromeMaterial', this.traitCollection.isDark);
     const tint = this.barTintColor ? `linear-gradient(${this.barTintColor}, ${this.barTintColor}), ` : '';
-    return { bg: `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${tint}${m.background};`, shadow: 'rgba(0,0,0,0.3)' };
+    return { bg: `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${tint}${m.background};`, shadow: 'var(--ui-color-separator)' };
   }
 
   protected override updated(changed: PropertyValues) {

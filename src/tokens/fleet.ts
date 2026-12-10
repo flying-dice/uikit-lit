@@ -73,7 +73,7 @@ export const fleetMetrics: Record<string, number | { phone: number; pad: number 
   stepperCornerRadius: 6,
   segmentedControlCornerRadius: 6, segmentedControlSelectedCornerRadius: 5,
   textFieldRoundedRectCornerRadius: 6, searchFieldCornerRadius: 6,
-  alertCornerRadius: 12, actionSheetCornerRadius: 12, menuCornerRadius: 10, popoverCornerRadius: 10,
+  alertCornerRadius: 10, actionSheetCornerRadius: 12, menuCornerRadius: 10, popoverCornerRadius: 10,
   sheetCornerRadius: 12, sheetRecededCornerRadius: 12,
 
   // Rows and lists
@@ -94,6 +94,6 @@ export const fleetMetrics: Record<string, number | { phone: number; pad: number 
   textFieldRoundedRectHeight: 28, searchFieldHeight: 28, searchBarHeight: 48, searchBarScopeBarHeight: 36,
 
   // Alerts and sheets
-  alertButtonHeight: 36, alertContentInsetTop: 16, alertContentInsetBottom: 16, alertWidth: 280,
+  alertButtonHeight: 36, alertContentInsetTop: 16, alertContentInsetBottom: 16, alertWidth: 320,
   actionSheetButtonHeight: 44, actionSheetButtonFontSize: 15,
 };

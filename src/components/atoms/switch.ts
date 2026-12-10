@@ -40,11 +40,11 @@ export class UISwitch extends UIControl {
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-block; flex: none; width: var(--ui-m-switch-width); height: var(--ui-m-switch-height); position: relative; touch-action: none; cursor: default; outline: none; }
-    .track { position: absolute; inset: 0; border-radius: 999px; transition: background-color 0.25s ease; }
+    .track { position: absolute; inset: 0; border-radius: 6px; transition: background-color 0.25s ease; }
     /* UIKit's thumb shadow never leaves the track (probe switch-on: no halo outside it), so the thumb sits in a track-sized clip */
-    .clip { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
-    .thumb { position: absolute; top: var(--ui-m-switch-thumb-inset); bottom: var(--ui-m-switch-thumb-inset); border-radius: 999px; background: var(--_thumb);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 3px 1px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04); }
+    .clip { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; }
+    .thumb { position: absolute; top: var(--ui-m-switch-thumb-inset); bottom: var(--ui-m-switch-thumb-inset); border-radius: 4px; background: var(--_thumb);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
     :host([disabled]) { opacity: 0.5; }
     :host(:focus-visible) .track { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: 2px; }
   `];
@@ -100,7 +100,7 @@ export class UISwitch extends UIControl {
   }
 
   protected override render() {
-    const onColor = cssColor(this.onTintColor, 'var(--ui-color-system-green)');
+    const onColor = cssColor(this.onTintColor, 'var(--ui-color-system-blue)');
     const thumb = cssColor(this.thumbTintColor, '#FFFFFF');
     // Thumb: 27pt circle; widens by 7pt while pressed (EST — probe captures pressed state).
     const d = 'calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset))';

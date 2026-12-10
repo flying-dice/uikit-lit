@@ -51,6 +51,7 @@
     "gallery:build": "tsx gallery/build-single.ts",
     "tokens:generate": "tsx harness/generate-tokens.ts",
     "symbols:extract": "tsx scripts/sf-symbols/extract.ts",
+    "symbols:refit": "tsx scripts/sf-symbols/refit-phosphor.ts",
     "harness:capture-web": "tsx harness/capture-web.ts",
     "harness:compare": "tsx harness/compare.ts",
     "regress": "node harness/regress.mjs",

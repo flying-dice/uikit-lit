@@ -11,6 +11,7 @@
  * component should read `probe:<fixture>` in `metricsProvenance()`.
  */
 import generated from './generated/metrics.js';
+import { fleetMetrics } from './fleet.js';
 
 export type Idiom = 'phone' | 'pad';
 type V = readonly [number, string];
@@ -205,6 +206,8 @@ type GenMetrics = Partial<Record<Idiom, Partial<Record<MetricName, [number, stri
 const gen = generated as GenMetrics;
 
 function leaf(name: MetricName, idiom: Idiom): V {
+  const fl = fleetMetrics[name];
+  if (fl !== undefined) return [typeof fl === 'number' ? fl : fl[idiom], 'Fleet'];
   const g = gen[idiom]?.[name];
   if (g !== undefined) return Array.isArray(g) ? [g[0], g[1]] : [g, 'probe'];
   const entry = shared[name] as V | Record<Idiom, V>;
@@ -235,7 +238,8 @@ export function metricsProvenance(idiom: Idiom): Record<MetricName, { value: num
  * lookup: the entry with the largest width ≤ the list width; below the table, the first entry.
  */
 export function listInsetForWidth(idiom: Idiom, width: number): number {
-  const table = (gen[idiom] as Record<string, unknown> | undefined)?.listInsetByWidth as [number, number][] | undefined;
+  // Fleet: a fixed island inset, not UIKit's width-stepped layout margins.
+  const table = undefined as [number, number][] | undefined;
   if (!table?.length) return metric('listInsetGroupedInset', idiom);
   let inset = table[0][1];
   for (const [w, v] of table) if (width + 0.5 >= w) inset = v;

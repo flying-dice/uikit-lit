@@ -73,7 +73,7 @@ export class UISearchBar extends UIView {
     /* probe: a standalone default-style bar draws a hairline separator on its top and bottom edges; one held in a
        navigation item (slot="search") sits on the navigation bar's own background and draws none. */
     :host(:not([slot])) { position: relative; }
-    :host(:not([slot]))::before, :host(:not([slot]))::after { content: ''; position: absolute; inset-inline: 0; height: var(--ui-hairline, 1px); background: var(--ui-color-separator); }
+    :host(:not([slot]))::before, :host(:not([slot]))::after { content: none; } /* Fleet: no UIKit hairlines above and below the bar */
     :host(:not([slot]))::before { top: 0; }
     :host(:not([slot]))::after { bottom: 0; }
     .row { display: flex; align-items: center; gap: 12px; }

@@ -3,8 +3,9 @@
  * <ui-alert-action>     — UIAlertAction: title, action-style (default | cancel | destructive),
  *                         is-enabled, preferred. (`style` is the CSS attribute, hence action-style.)
  *
- * preferred-style="alert": 270 pt centered card, continuous 14 pt corners, headline title,
- *   footnote message; 2 actions side by side, ≥3 stacked; cancel/preferred action semibold.
+ * preferred-style="alert": a Fleet dialog: a flat island card with a hairline ring, left-aligned semibold title and
+ *   secondary message, and a full-width button group: two actions share the row 50/50, three or more stack (cancel first;
+ *   the preferred action, or the last non-cancel one, is filled with the tint; destructive actions are filled red).
  * preferred-style="actionSheet": phone → bottom sheet with separate cancel group;
  *   pad → popover anchored to `source` (cancel action omitted, as UIKit does).
  * Slot <ui-text-field>s for addTextField(configurationHandler:).
@@ -117,7 +118,7 @@ export class UIAlertController extends UIPresentedView {
   static override styles = [UIPresentedView.baseStyles, UIPresentedView.presentationStyles, css`
     .center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ui-safe-area-top, 0) 0 max(var(--ui-safe-area-bottom, 0px), var(--ui-keyboard-height, 0px)); }
     /* clip-path and opacity create a CSS Backdrop Root, so they live on the material/body layers, never on an ancestor of the backdrop-filter. */
-    .card { width: var(--ui-m-alert-width); position: relative; transform: scale(1.2); }
+    .card { width: var(--ui-m-alert-width); position: relative; transform: scale(0.96); }
     :host([phase=shown]) .card, :host([phase=leaving]) .card { transform: scale(1); }
     .material, .body { opacity: 0; transition: opacity 0.25s ease; }
     :host([phase=shown]) .material, :host([phase=shown]) .body { opacity: 1; }
@@ -148,6 +149,25 @@ export class UIAlertController extends UIPresentedView {
     .action:active:not([disabled]) { background: var(--ui-color-quaternary-system-fill); }
     .action::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: var(--alert-separator, var(--ui-color-separator)); }
     .actions.row .action + .action::after { content: ''; position: absolute; left: calc(-1 * var(--ui-hairline)); top: 0; bottom: 0; width: var(--ui-hairline); background: var(--alert-separator, var(--ui-color-separator)); }
+
+    /* Fleet alert: a flat island surface, left-aligned text, a right-aligned row of compact buttons. */
+    .card .material.surface { background: var(--ui-color-secondary-system-grouped-background); border-radius: var(--ui-m-alert-corner-radius);
+      box-shadow: 0 0 0 1px var(--ui-color-separator), 0 12px 32px rgba(0,0,0,0.28); }
+    .card .header { padding: 16px 16px 12px; text-align: left; }
+    .card .title { ${sysFont(14, 'semibold')}; line-height: 20px; }
+    .card .message { ${sysFont(13)}; line-height: 18px; color: var(--ui-color-secondary-label); margin: 4px 0 0; }
+    .card .fields { padding: 0 16px 12px; margin-top: 0; }
+    .card .field-box { padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ui-color-separator); }
+    .card ::slotted(ui-text-field) { height: 20px; }
+    .card .actions { flex-direction: row; gap: 8px; padding: 4px 16px 16px; }
+    .card .actions.stack { flex-direction: column; }
+    .card .action { flex: 1 1 0; min-width: 0; min-height: var(--ui-m-alert-button-height); padding: 0 14px; border-radius: 6px; ${sysFont(13, 'medium')};
+      color: var(--ui-color-label); background: var(--ui-color-quaternary-system-fill); box-shadow: inset 0 0 0 1px var(--ui-color-separator); }
+    .card .action::before, .card .action::after { display: none; }
+    .card .action.primary { color: #fff; background: var(--ui-tint); box-shadow: none; }
+    .card .action.destructive { color: #fff; background: var(--ui-color-system-red); box-shadow: none; }
+    .card .action:active:not([disabled]) { filter: brightness(0.92); }
+    .card .action[disabled] { color: var(--ui-color-tertiary-label); background: var(--ui-color-quaternary-system-fill); box-shadow: inset 0 0 0 1px var(--ui-color-separator); }
 
     /* Action sheet (phone) */
     /* probe: the sheet sits directly on the bottom safe area (8 pt margin only without one) */
@@ -198,8 +218,8 @@ export class UIAlertController extends UIPresentedView {
     requestAnimationFrame(() => this.snapCardToPixels()); // after the window's safe area / keyboard variables settle
     this.corners.forEach((c) => c.detach());
     this.corners = [];
-    const radius = this.preferredStyle === 'alert' ? metric('alertCornerRadius', this.traitCollection.metricIdiom) : metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
-    this.renderRoot.querySelectorAll<HTMLElement>('.card > .material, .card > .body, .group > .material, .group > .body').forEach((el) => {
+    const radius = metric('actionSheetCornerRadius', this.traitCollection.metricIdiom);
+    this.renderRoot.querySelectorAll<HTMLElement>('.group > .material, .group > .body').forEach((el) => {
       const cc = new ContinuousCorners(el, radius, 'continuous');
       cc.attach();
       this.corners.push(cc);
@@ -260,35 +280,33 @@ export class UIAlertController extends UIPresentedView {
   /** probe: the vibrant separator over the material draws 178 on a 240 card (light) and 98 on a 32 card (dark), a stronger line than separator (187, 63). */
   private get separatorStyle() { return `--alert-separator:${this.traitCollection.isDark ? 'rgba(235,235,245,0.325)' : 'rgba(60,60,67,0.348)'}`; }
 
-  private renderButton(a: UIAlertAction, i: number, opts: { bold: boolean }) {
-    // probe: in a dark alert UIKit re-maps the tint inside the material (systemBlue 10,132,255 draws 70,147,255; red is unchanged)
-    const tint = this.traitCollection.isDark && a.actionStyle !== 'destructive' && a.isEnabled ? 'color:color-mix(in srgb, var(--ui-tint) 67%, rgb(190,178,255))' : nothing;
-    return html`<button class="action ${opts.bold ? 'bold' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled} style=${tint}
+  private renderButton(a: UIAlertAction, i: number, opts: { bold: boolean; primary?: boolean }) {
+    // probe: in a dark action sheet UIKit re-maps the tint inside the material (systemBlue 10,132,255 draws 70,147,255; red is unchanged)
+    const tint = this.preferredStyle !== 'alert' && this.traitCollection.isDark && a.actionStyle !== 'destructive' && a.isEnabled ? 'color:color-mix(in srgb, var(--ui-tint) 67%, rgb(190,178,255))' : nothing;
+    return html`<button class="action ${opts.bold ? 'bold' : ''} ${opts.primary ? 'primary' : ''} ${a.actionStyle === 'destructive' ? 'destructive' : ''}" ?disabled=${!a.isEnabled} style=${tint}
       @click=${() => this.trigger(a, i)}>${a.title}</button>`;
   }
 
   protected override render() {
     if (!this.isPresented && this.phase === 'hidden') return nothing;
     const actions = this.actions;
-    const hasPreferred = actions.some((a) => a.preferred);
-    const bold = (a: UIAlertAction) => a.preferred || (!hasPreferred && a.actionStyle === 'cancel');
     const t = transitionCSS('alert', 'opacity, transform');
     const header = (this.title || this.message) ? html`<div class="header ${this.title && !this.message ? 'title-only' : ''}" part="header">
         ${this.title ? html`<div class="title" part="title">${this.title}</div>` : nothing}
         ${this.message ? html`<div class="message" part="message">${this.message}</div>` : nothing}</div>` : nothing;
 
     if (this.preferredStyle === 'alert') {
-      // UIKit order: in a 2-button row the cancel action goes on the leading side; stacked → cancel last.
-      const row = actions.length === 2;
-      const ordered = row
-        ? [...actions].sort((a, b) => Number(b.actionStyle === 'cancel') - Number(a.actionStyle === 'cancel'))
-        : [...actions.filter((a) => a.actionStyle !== 'cancel'), ...actions.filter((a) => a.actionStyle === 'cancel')];
+      // Fleet order: in a row, cancel first so the primary button ends up on the trailing edge; stacked, cancel last.
+      const cancels = actions.filter((a) => a.actionStyle === 'cancel');
+      const others = actions.filter((a) => a.actionStyle !== 'cancel');
+      const ordered = actions.length > 2 ? [...others, ...cancels] : [...cancels, ...others];
+      const primary = this.preferredAction ?? [...ordered].reverse().find((a) => a.actionStyle === 'default') ?? null;
       return html`<div class="dim instant" part="dimming-view"></div>
         <div class="center"><div class="card" part="alert" style="transition:${t}">
-          ${this.materialLayers()}
+          <div class="material surface"></div>
           <div class="body">${header}
           ${this.textFields.length ? html`<div class="fields"><div class="field-box"><slot></slot></div></div>` : html`<slot hidden></slot>`}
-          <div class="actions ${row ? 'row' : ''} ${header === nothing ? 'no-header' : ''}" part="actions" style=${this.separatorStyle}>${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: bold(a) }))}</div></div>
+          <div class="actions no-header ${actions.length > 2 ? 'stack' : ''}" part="actions">${ordered.map((a) => this.renderButton(a, actions.indexOf(a), { bold: false, primary: a === primary }))}</div></div>
         </div></div>`;
     }
 

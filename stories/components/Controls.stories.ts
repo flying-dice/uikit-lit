@@ -174,3 +174,37 @@ bar.delegate = {
     .scopeButtonTitles=${a.scopeButtonTitles.split(',').map((s) => s.trim())} ?shows-scope-bar=${a.showsScopeBar}
     selected-scope-button-index=${a.selectedScopeButtonIndex}></ui-search-bar>`),
 };
+
+const caption = (text: string) => html`<ui-label font="footnote" text-color="secondaryLabel" text=${text}></ui-label>`;
+const row = (...items: unknown[]) => html`<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">${items}</div>`;
+
+export const AllControls: StoryObj = {
+  parameters: {
+    docs: {
+      description: {
+        story: `Every form control on one screen, in the Fleet look: buttons, switches, segmented control, slider, stepper, progress, text fields, search bar and date picker. Each one is the component documented in its own story above.`,
+      },
+    },
+  },
+  render: () => screen('Controls', html`
+    ${caption('Buttons')}
+    ${row(html`<ui-button configuration="filled" title="Filled"></ui-button>`, html`<ui-button configuration="tinted" title="Tinted"></ui-button>`,
+      html`<ui-button configuration="gray" title="Gray"></ui-button>`, html`<ui-button configuration="plain" title="Plain"></ui-button>`)}
+    ${row(html`<ui-button configuration="bordered" title="Bordered"></ui-button>`, html`<ui-button configuration="filled" title="Disabled" disabled></ui-button>`,
+      html`<ui-button configuration="filled" title="Add" image="plus"></ui-button>`)}
+    ${caption('Switch and stepper')}
+    ${row(html`<ui-switch on></ui-switch>`, html`<ui-switch></ui-switch>`, html`<ui-switch on disabled></ui-switch>`, html`<ui-stepper value="3"></ui-stepper>`)}
+    ${caption('Segmented control')}
+    <ui-segmented-control items="To Do, In Progress, Done" selected-segment-index="1"></ui-segmented-control>
+    ${caption('Slider')}
+    <ui-slider value="0.4" minimum-value-image="sun.min" maximum-value-image="sun.max"></ui-slider>
+    ${caption('Progress')}
+    <ui-progress-view progress="0.6"></ui-progress-view>
+    ${caption('Text field')}
+    <ui-text-field border-style="roundedRect" placeholder="Project name"></ui-text-field>
+    <ui-text-field border-style="roundedRect" placeholder="Project name" text="Focused" editing></ui-text-field>
+    ${caption('Search bar')}
+    <ui-search-bar placeholder="Search"></ui-search-bar>
+    ${caption('Date picker')}
+    <ui-date-picker preferred-date-picker-style="compact"></ui-date-picker>`),
+};

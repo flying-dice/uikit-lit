@@ -87,7 +87,7 @@ await test('UIColor resolves, alpha-wraps and stays dynamic in CSS', () => {
 // ── UIFont ───────────────────────────────────────────────────────────────────
 await test('UIFont text styles, weights and monospaced digits', () => {
   const body = UIFont.preferredFont('body');
-  assert.equal(body.pointSize, 17);
+  assert.equal(body.pointSize, 14); // Fleet's scale (UIKit's was 17)
   assert.equal(body.leading > 0, true);
   const emph = body.bold();
   assert.ok(emph.emphasized);

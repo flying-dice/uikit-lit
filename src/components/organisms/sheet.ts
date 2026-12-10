@@ -175,7 +175,7 @@ export class UISheet extends UIPresentedView {
     super.updated(changed);
     const card = this.renderRoot.querySelector('.card') as HTMLElement | null;
     if (card && !this.isFullScreen) {
-      const r = this.preferredCornerRadius ?? 10;
+      const r = this.preferredCornerRadius ?? metric('sheetCornerRadius', this.traitCollection.metricIdiom);
       const corners = this.isCompact ? 0b0011 : 0b1111;
       if (!this.corners) { this.corners = new ContinuousCorners(card, r, 'continuous', corners); this.corners.attach(); }
       else this.corners.update(r, 'continuous', corners);
@@ -268,7 +268,7 @@ export class UISheet extends UIPresentedView {
     const bottom = windowHeight >= metric('sheetLargeHeight', idiom) + 2 * metric('sheetBottomInset', idiom) ? metric('sheetBottomInset', idiom) : Math.max(margin, (windowHeight - large) / 2);
     const formFrame = `width:var(--ui-m-form-sheet-width);height:${height}px;top:auto;bottom:calc(${bottom}px + var(--ui-keyboard-height, 0px) / 2);transition:transform ${duration}ms ${easing}, height ${duration}ms ${easing}`;
     return html`<div class="dim" part="dimming-view" style="background:rgba(0,0,0,${this.dimmingAlpha(idiom)})" @click=${() => (this.isModalInPresentation ? this.attemptToDismiss() : this.dismiss())}></div>
-      <div class="halo" style="${formFrame};border-radius:${this.preferredCornerRadius ?? 10}px"></div>
+      <div class="halo" style="${formFrame};border-radius:${this.preferredCornerRadius ?? metric('sheetCornerRadius', this.traitCollection.metricIdiom)}px"></div>
       <div class="card center" part="sheet" style="${formFrame}">${grabber}
         <div class="content" part="content"><slot></slot></div></div>`;
   }

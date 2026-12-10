@@ -225,8 +225,10 @@ export class UIButton extends UIControl {
         fg = fgBase ?? 'var(--ui-color-white)'; bg = bgBase ?? tint; break;
       case 'tinted': case 'borderedTinted':
         fg = fgBase ?? tint; bg = bgBase ? `color-mix(in srgb, ${bgBase} ${behaviors.tintedBackgroundAlpha * 100}%, transparent)` : `color-mix(in srgb, ${tint} ${behaviors.tintedBackgroundAlpha * 100}%, transparent)`; break;
-      case 'gray': case 'bordered':
+      case 'gray':
         fg = fgBase ?? tint; bg = bgBase ?? 'var(--ui-color-secondary-system-fill)'; break;
+      case 'bordered': // Fleet: an outlined secondary button on the surface
+        fg = fgBase ?? 'var(--ui-color-label)'; bg = bgBase ?? 'transparent'; break;
       default:
         fg = fgBase ?? tint; bg = bgBase ?? 'transparent';
     }
@@ -242,7 +244,12 @@ export class UIButton extends UIControl {
       // Selected configuration buttons invert: filled background in tint, white foreground.
       bg = bgBase ?? tint; fg = 'var(--ui-color-white)';
     }
-    return { fg, bg, stroke: c.background.strokeColor ? cssColor(c.background.strokeColor) : null, strokeWidth: c.background.strokeWidth ?? 0 };
+    const outlined = c.style === 'bordered' && !c.background.strokeColor;
+    return {
+      fg, bg,
+      stroke: c.background.strokeColor ? cssColor(c.background.strokeColor) : outlined ? 'color-mix(in srgb, var(--ui-color-label) 22%, transparent)' : null,
+      strokeWidth: c.background.strokeWidth ?? (outlined ? 1 : 0),
+    };
   }
 
   private renderImage(name: string | null, symbolConfig: UIImageSymbolConfiguration | null, fg: string, textStyle: string) {

@@ -171,7 +171,8 @@ export class UITextField extends UIControl {
   protected renderBorder() {
     switch (this.borderStyle) {
       case 'roundedRect':
-        return html`<ui-shape part="border" .radius=${5} curve="continuous" fill="var(--ui-color-system-background)" stroke="color-mix(in srgb, var(--ui-color-label) 20%, transparent)" stroke-width="0.3333"></ui-shape>`;
+        // Fleet: a 1 px hairline border, and a 2 px accent ring while editing.
+        return html`<ui-shape part="border" .radius=${6} fill="var(--ui-color-system-background)" stroke=${this.isEditing ? 'var(--ui-tint)' : 'color-mix(in srgb, var(--ui-color-label) 22%, transparent)'} stroke-width=${this.isEditing ? 2 : 1}></ui-shape>`;
       case 'line': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-label)" stroke-width="1"></ui-shape>`;
       case 'bezel': return html`<ui-shape part="border" radius=${0} fill="var(--ui-color-system-background)" stroke="var(--ui-color-system-gray)" stroke-width="1"></ui-shape>`;
       default: return nothing;

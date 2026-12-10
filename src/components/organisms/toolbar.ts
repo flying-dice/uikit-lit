@@ -24,7 +24,7 @@ export class UIToolbar extends UIView {
   barTintColor: string | null = null;
 
   static override styles = [UIView.baseStyles, css`
-    :host { display: block; position: relative; z-index: 10; }
+    :host { display: block; position: relative; z-index: 10; --ui-bar-icon-size: 44px; --ui-bar-icon-width: 76px; --ui-bar-icon-fill: var(--ui-color-secondary-system-fill); }
     .bg { position: absolute; inset: 0; z-index: -1; }
     /* probe: the hairline is drawn just outside the bar (one device pixel above its top edge), not inside it. */
     .shadow { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: var(--ui-color-separator); }
@@ -56,9 +56,10 @@ export class UIToolbar extends UIView {
     if (items.length > 1) items[items.length - 1].setAttribute('toolbar-edge', 'trailing');
   };
 
-  /** Fleet: a flat surface instead of a blurred chrome material. */
+  /** Fleet: a light frosted bar with no hairline; its icon buttons are neutral circles. */
   private materialLayers() {
-    return html`<div class="bg" part="background" style="background:var(--ui-color-secondary-system-grouped-background)"></div>`;
+    return html`<div class="bg" part="background" style="-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)"></div>
+      <div class="bg" style="background:color-mix(in srgb, var(--ui-color-system-background) 78%, transparent)"></div>`;
   }
 
   protected override render() {
@@ -71,7 +72,7 @@ export class UIToolbar extends UIView {
     }
     this.setAttribute('role', 'toolbar');
     return html`${material ?? html`<div class="bg" part="background" style=${bg}></div>`}
-      ${kind !== 'transparent' ? html`<div class="shadow" part="shadow" style=${this.traitCollection.isDark ? 'background:rgba(255,255,255,0.15)' : ''}></div>` : null}
+      
       <div class="items" part="items"><slot @slotchange=${this.markEdgeItems}></slot></div>`;
   }
 }

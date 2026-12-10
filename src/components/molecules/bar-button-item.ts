@@ -133,6 +133,8 @@ export class UIBarButtonItem extends UIControl {
     .item { display: flex; align-items: center; justify-content: center; min-height: 44px; position: relative; color: var(--_fg); transition: opacity 0.15s linear; white-space: nowrap; }
     /* probe: image items are laid out at their natural width; the hit area extends beyond the glyph */
     .item.image::after { content: ''; position: absolute; inset: 0 -10px; }
+    /* Fleet: a bar may ask for round icon buttons (--ui-bar-icon-size / --ui-bar-icon-fill), as the toolbar does */
+    :host([image-only]) .item.image { width: var(--ui-bar-icon-width, var(--ui-bar-icon-size, auto)); height: var(--ui-bar-icon-size, auto); min-height: var(--ui-bar-icon-size, 44px); border-radius: 999px; background: var(--ui-bar-icon-fill, transparent); }
     /* Fleet: an icon button in a navigation bar is a neutral circle */
     :host([image-only][slot=leading]) .item.image, :host([image-only][slot=trailing]) .item.image,
     :host([image-only][slot=leading-items]) .item.image, :host([image-only][slot=trailing-items]) .item.image { width: 40px; height: 40px; min-height: 40px; border-radius: 50%; background: var(--ui-color-secondary-system-fill); }

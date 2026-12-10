@@ -114,7 +114,7 @@ export class UISegmentedControl extends UIControl {
       background: var(--ui-color-opaque-separator); opacity: 1; transition: opacity 0.2s; }
     .divider.hidden { opacity: 0; }
     .thumb { position: absolute; top: var(--ui-m-segmented-control-inset); bottom: var(--ui-m-segmented-control-inset); z-index: -1;
-      filter: drop-shadow(0 0 0.5px var(--ui-color-separator)) drop-shadow(0 1px 1px rgba(0,0,0,0.12)); }
+      filter: drop-shadow(0 0 0.5px var(--ui-color-separator)) drop-shadow(0 1px 1px rgba(0,0,0,0.06)); }
     /* probe: no shadow under the dark selection (the track reads 28,28,31 beside and below it) */
     .thumb.dark { filter: none; }
     .thumb.pressed { transform: scale(0.95); }

@@ -88,7 +88,7 @@ export const fleetMetrics: Record<string, number | { phone: number; pad: number 
 
   // Controls
   switchWidth: 34, switchHeight: 20, switchThumbInset: 2,
-  sliderHeight: 24, sliderTrackHeight: 4, sliderThumbSize: 16,
+  sliderHeight: 24, sliderTrackHeight: 3, sliderThumbSize: 16,
   stepperWidth: 68, stepperHeight: 24, stepperDividerHeight: 12,
   segmentedControlHeight: 26, segmentedControlFontSize: 12, segmentedControlDividerHeight: 12, segmentedControlSegmentPaddingH: 8,
   textFieldRoundedRectHeight: 28, searchFieldHeight: 28, searchBarHeight: 48, searchBarScopeBarHeight: 36,

@@ -23,7 +23,8 @@ export class UISearchTextField extends UITextField {
   `];
 
   protected override renderBorder() {
-    return html`<ui-shape part="background" .radius=${10} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>`;
+    // Fleet: the same bordered field as a text field, with the accent ring while editing.
+    return html`<ui-shape part="background" .radius=${6} fill="var(--ui-color-system-background)" stroke=${this.isEditing ? 'var(--ui-tint)' : 'color-mix(in srgb, var(--ui-color-label) 22%, transparent)'} stroke-width=${this.isEditing ? 2 : 1}></ui-shape>`;
   }
 
   protected override renderLeading() {

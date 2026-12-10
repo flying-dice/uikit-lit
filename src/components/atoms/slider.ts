@@ -46,7 +46,7 @@ export class UISlider extends UIControl {
     .track { position: absolute; left: 3px; right: 3px; top: 50%; height: var(--ui-m-slider-track-height); transform: translateY(-50%); border-radius: 999px; overflow: hidden; }
     .min { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; }
     .thumb { position: absolute; top: 50%; width: calc(var(--ui-m-slider-thumb-size) - 4px); height: calc(var(--ui-m-slider-thumb-size) - 4px); border-radius: 50%;
-      transform: translate(-50%, -50%); box-shadow: 0 0 0 1px var(--ui-color-separator), 0 1px 3px rgba(0,0,0,0.25); }
+      transform: translate(-50%, -50%); box-shadow: 0 0 0 1px var(--ui-color-separator), 0 1px 2px rgba(0,0,0,0.12); }
     :host([dir=rtl]) .thumb, :host(:dir(rtl)) .thumb { transform: translate(50%, -50%); }
     :host([disabled]) { opacity: 0.5; }
     ui-image-view { color: var(--ui-color-secondary-label); }

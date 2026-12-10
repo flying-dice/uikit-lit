@@ -5,7 +5,6 @@
  */
 import { html, css } from 'lit';
 import { UIView, define } from '../../foundation/view.js';
-import { materialRecipe } from '../../tokens/materials.js';
 import type { UITraitCollection } from '../../foundation/trait-collection.js';
 import type { UIBarAppearanceBackground } from './navigation-bar.js';
 import '../molecules/bar-button-item.js';
@@ -28,7 +27,7 @@ export class UIToolbar extends UIView {
     :host { display: block; position: relative; z-index: 10; }
     .bg { position: absolute; inset: 0; z-index: -1; }
     /* probe: the hairline is drawn just outside the bar (one device pixel above its top edge), not inside it. */
-    .shadow { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: rgba(0,0,0,0.3); }
+    .shadow { position: absolute; left: 0; right: 0; top: calc(-1 * var(--ui-hairline)); height: var(--ui-hairline); background: var(--ui-color-separator); }
     :host([bar-position=top]) .shadow, :host([bar-position=topAttached]) .shadow { top: auto; bottom: calc(-1 * var(--ui-hairline)); }
     /* probe (phone and pad toolbar fixtures): button glyphs centre 1.5 pt above the bar's middle; 3 px of bottom padding moves the centre line. */
     .items { height: var(--ui-m-toolbar-height); box-sizing: border-box; padding-bottom: 3px; display: flex; align-items: center; }
@@ -57,19 +56,9 @@ export class UIToolbar extends UIView {
     if (items.length > 1) items[items.length - 1].setAttribute('toolbar-edge', 'trailing');
   };
 
-  /**
-   * probe: systemChromeMaterial. The blur/saturate layer is separate from the tint layer so the tint still paints in engines whose
-   * screenshot path leaves backdrop-filter elements out (WebKit's, which the harness scores). The tint values are measured, over a
-   * white page (light) and a black one (dark): the bar fills 246,248,246 and 18,18,18. Dark is the recipe's luminance fit
-   * (a = 0.658, so an overlay of alpha 1 - a) with the offset taken from that measured fill.
-   */
+  /** Fleet: a flat surface instead of a blurred chrome material. */
   private materialLayers() {
-    const dark = this.traitCollection.isDark;
-    const m = materialRecipe('systemChromeMaterial', dark);
-    const filter = dark ? `blur(${m.blurRadius}px) saturate(3.041)` : `blur(${m.blurRadius}px) saturate(${m.saturation})`;
-    const tint = dark ? 'rgba(53,53,53,0.342)' : 'rgba(246,247,246,0.85)';
-    return html`<div class="bg" part="background" style="-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></div>
-      <div class="bg" style="background:${tint}"></div>`;
+    return html`<div class="bg" part="background" style="background:var(--ui-color-secondary-system-grouped-background)"></div>`;
   }
 
   protected override render() {

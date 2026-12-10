@@ -150,11 +150,11 @@ export class UINavigationBar extends UIView {
   private backgroundFor(kind: UIBarAppearanceBackground): { bg: string; shadow: string } {
     if (kind === 'transparent') return { bg: 'background: transparent;', shadow: 'transparent' };
     if (kind === 'opaque' || !this.isTranslucent) {
-      return { bg: `background: ${this.barTintColor ?? 'var(--ui-color-system-background)'};`, shadow: 'rgba(0,0,0,0.3)' };
+      return { bg: `background: ${this.barTintColor ?? 'var(--ui-color-system-background)'};`, shadow: 'var(--ui-color-separator)' };
     }
     const m = materialCSS('systemChromeMaterial', this.traitCollection.isDark);
     const tint = this.barTintColor ? `linear-gradient(${this.barTintColor}, ${this.barTintColor}), ` : '';
-    return { bg: `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${tint}${m.background};`, shadow: 'rgba(0,0,0,0.3)' };
+    return { bg: `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};background:${tint}${m.background};`, shadow: 'var(--ui-color-separator)' };
   }
 
   protected override updated(changed: PropertyValues) {

@@ -100,6 +100,9 @@ export class UITabBar extends UIView {
     .badge { position: absolute; top: var(--ui-m-tab-bar-badge-offset-y); inset-inline-start: calc(100% + var(--ui-m-tab-bar-badge-offset-x)); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; color: #fff;
       ${sysFont(13)}; line-height: 18px; text-align: center; }
     .item[disabled] { opacity: 0.4; }
+    /* Fleet: the selected item sits on a soft tint pill, its title semibold */
+    .item.selected::before { content: ''; position: absolute; inset: 1px 20px; border-radius: 12px; background: color-mix(in srgb, var(--ui-tint) 14%, transparent); z-index: -1; }
+    .item.selected .title { font-weight: 600; }
   `];
 
   protected override traitCollectionDidChange(_p: UITraitCollection) { this.requestUpdate(); }
@@ -169,15 +172,11 @@ export class UITabBar extends UIView {
     const kind = this.atScrollEdge ? 'transparent' : this.appearance;
     if (kind === 'opaque') bg = 'background: var(--ui-color-system-background);';
     else if (kind === 'default') {
-      // probe: systemChromeMaterial, as the toolbar: the blur layer is separate from the tint layer so the fill still paints in
-      // engines whose screenshot path leaves backdrop-filter elements out (WebKit's, which the harness scores). The tint is the
-      // bar's measured fill over white (247,248,247) and black (18,19,19).
-      const m = materialCSS('systemChromeMaterial', tc.isDark);
-      bg = `-webkit-backdrop-filter:${m.backdrop};backdrop-filter:${m.backdrop};`;
-      tint = tc.isDark ? 'rgba(53,53,53,0.342)' : 'rgba(246,247,246,0.85)';
+      // Fleet: a flat surface with a hairline above it, no blur.
+      tint = 'var(--ui-color-secondary-system-grouped-background)';
     }
-    const unsel = cssColor(this.unselectedItemTintColor, 'var(--ui-color-system-gray)');
-    return html`<div class="bg" part="background" style=${bg}></div>${tint ? html`<div class="bg" style="background:${tint}"></div>` : nothing}${kind !== 'transparent' ? html`<div class="shadow" part="shadow" style=${tc.isDark ? '--_shadow:rgba(255,255,255,0.15)' : ''}></div>` : nothing}
+    const unsel = cssColor(this.unselectedItemTintColor, 'var(--ui-color-secondary-label)');
+    return html`<div class="bg" part="background" style=${bg}></div>${tint ? html`<div class="bg" style="background:${tint}"></div>` : nothing}${kind !== 'transparent' ? html`<div class="shadow" part="shadow" style="--_shadow:var(--ui-color-separator)"></div>` : nothing}
       <div class="items" part="items"><slot></slot>${this.items.map((it, i) => {
         const selected = i === this.selectedIndex;
         const color = selected ? 'var(--ui-tint)' : unsel;
@@ -187,7 +186,7 @@ export class UITabBar extends UIView {
         const raw = selected && it.selectedImage ? it.selectedImage : it.image;
         // Symbol names take their .fill variant; UIImage objects are used as given.
         const image = typeof raw === 'string' && !/^(https?:|data:|\/|\.)/.test(raw) ? fillVariant(raw) : raw;
-        return html`<button class="item" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>
+        return html`<button class="item${selected ? ' selected' : ''}" role="tab" aria-selected=${selected} ?disabled=${!it.isEnabled} style="color:${color}" @click=${() => this.select(i)}>
           ${image ? html`<span class="img"><span class="imgbox"><ui-image-view .image=${image} point-size="18" symbol-weight="medium" symbol-scale="large" tint-color=${color}></ui-image-view>
             ${it.badgeValue != null ? badge(it.badgeValue, it.badgeColor) : nothing}</span></span>` : nothing}
           ${it.title ? html`<span class="title">${it.title}</span>` : nothing}</button>`;

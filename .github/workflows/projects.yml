@@ -1,7 +1,6 @@
 name: Projects (web)
 
-# The web mirror of the Projects app: no app-level CSS outside the MAPPING.md allowlist, the model and store unit
-# tests, and typechecks for the kit and the app. Cheap (Linux, a minute), so it runs on every relevant change.
+# Verify the Projects web mirror, the shared kit, and responsive keyboard focus in both browser engines.
 
 on:
   workflow_dispatch:
@@ -9,6 +8,7 @@ on:
     paths:
       - 'src/**'
       - 'test/**'
+      - 'harness/web/workspace-focus.html'
       - 'examples/projects/web/**'
       - 'package.json'
       - 'package-lock.json'
@@ -18,6 +18,7 @@ on:
     paths:
       - 'src/**'
       - 'test/**'
+      - 'harness/web/workspace-focus.html'
       - 'examples/projects/web/**'
       - 'package.json'
       - 'package-lock.json'
@@ -51,3 +52,7 @@ jobs:
         run: npm run projects:test
       - name: Kit tests (continuous corners, SF Symbols vs the UIKit probe)
         run: npm test
+      - name: Install browsers for workspace focus checks
+        run: npx --no-install playwright-core install --with-deps chromium webkit
+      - name: Verify responsive workspace focus
+        run: npm run test:workspace-focus

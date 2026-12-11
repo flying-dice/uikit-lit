@@ -209,7 +209,9 @@ logs a warning saying how to add it: add the name to `names.txt` (or use it in t
 **Custom symbols** register like an asset catalog's:
 - `UIImage.registerSymbolTemplate(name, svg)` takes an SF Symbols template (SF Symbols app → File → Export Template),
   with every weight and scale;
-- `UIImage.registerSymbols()` takes plain SVG;
+- `UIImage.registerSymbols()` takes inner SVG markup and a viewBox.
+- `UIImage.registerBundledSvgSymbols(sources)` takes trusted full SVG files imported as text. Pass an eager
+  Vite SVG import map to register by filename, or use an object keyed by the desired aliases.
 - `UIImage.registerSymbolProvider()` takes a function.
 
 ## Fonts

@@ -36,6 +36,24 @@ export function registerSymbols(glyphs: Record<string, { svg: string; viewBox: s
   }
 }
 
+/**
+ * Registers trusted SVG source imported by an app's build. An import path uses its filename without
+ * the .svg extension as the symbol name. Use explicit object keys to give imports other names.
+ */
+export function registerBundledSvgSymbols(sources: Readonly<Record<string, string>>) {
+  const parser = new DOMParser();
+  const symbols = Object.entries(sources).map(([key, source]) => {
+    const name = key.slice(key.lastIndexOf('/') + 1).replace(/\.svg$/, '');
+    const svg = parser.parseFromString(source, 'image/svg+xml').documentElement;
+    const viewBox = svg.getAttribute('viewBox');
+    if (svg.localName !== 'svg' || svg.namespaceURI !== 'http://www.w3.org/2000/svg' || !viewBox) {
+      throw new TypeError(`Bundled SVG symbol ${name} requires an SVG root with a viewBox`);
+    }
+    return [name, { viewBox, svg: `<g fill="currentColor">${svg.innerHTML}</g>` }] as const;
+  });
+  registerSymbols(Object.fromEntries(symbols));
+}
+
 /** A function that draws custom symbols by name (consulted after the bundled SF Symbols and registered symbols). */
 export function registerSymbolProvider(provider: (name: string) => SymbolGlyph | undefined) {
   providers.unshift(provider);

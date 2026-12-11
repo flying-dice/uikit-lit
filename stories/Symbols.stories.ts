@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { UIImage, UIImageSymbolConfiguration, sfSymbolNames, systemSymbolSource } from 'uikit-lit';
+import flag from '@phosphor-icons/core/assets/fill/flag-fill.svg?raw';
 
 /**
  * Every bundled SF Symbol, at UIKit's measured size for the weight and scale chosen in the controls (the dotted box is
@@ -39,5 +40,14 @@ export const AllSymbols: StoryObj<{ pointSize: number; weight: (typeof weights)[
           </div>`;
         })}
       </div>`;
+  },
+};
+
+export const BundledSymbol: StoryObj = {
+  parameters: { docs: { description: { story: 'Register a trusted SVG import by filename or a custom name with UIImage.registerBundledSvgSymbols.' } } },
+  render: () => {
+    UIImage.registerBundledSvgSymbols({ 'demo-flag': flag });
+    const symbol = UIImage.renderSymbol('demo-flag', UIImageSymbolConfiguration.withPointSize(24));
+    return html`<span style="color: #006970" data-testid="bundled-symbol">${unsafeHTML(symbol?.svg ?? '')}</span>`;
   },
 };

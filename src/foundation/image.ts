@@ -5,7 +5,7 @@ import type { UIFontTextStyle, UIFontWeightName } from '../tokens/typography.js'
 import { preferredFontMetrics } from '../tokens/typography.js';
 import type { UIColor } from './color.js';
 import type { UIImageAsset } from './graphics.js';
-import { customSymbolScaleFactor, hasSymbol, lookupCustomSymbol, registerSymbolProvider, registerSymbolTemplate, registerSymbols, symbolMarkup } from './symbols.js';
+import { customSymbolScaleFactor, hasSymbol, lookupCustomSymbol, registerBundledSvgSymbols, registerSymbolProvider, registerSymbolTemplate, registerSymbols, symbolMarkup } from './symbols.js';
 import { drawSFSymbol, hasSFSymbol } from './sf-symbols.js';
 import { UITraitCollection } from './trait-collection.js';
 
@@ -113,6 +113,7 @@ export class UIImage {
   }
 
   static registerSymbols = registerSymbols;
+  static registerBundledSvgSymbols = registerBundledSvgSymbols;
   static registerSymbolProvider = registerSymbolProvider;
   /** Register a custom symbol from an SF Symbols template (every weight and scale it contains). */
   static registerSymbolTemplate = registerSymbolTemplate;

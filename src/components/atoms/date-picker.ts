@@ -6,6 +6,8 @@
  * Compact: a tinted capsule with the formatted date; tapping it presents the inline calendar in a popover.
  * Inline: month header with previous / next, weekday symbols and a day grid; today in the tint colour, the selected
  * day on a tinted circle.
+ * Set touch-targets (touchTargets) on an inline picker for a static month label and 44 px touch targets.
+ * Allow at least 308 px of inline space for all seven date columns.
  */
 import { Calendar } from '../../foundation/calendar.js';
 import { html, css, nothing, type PropertyValues } from 'lit';
@@ -29,6 +31,7 @@ export class UIDatePicker extends UIControl {
     maximumDate: { attribute: false },
     preferredDatePickerStyle: { attribute: 'preferred-date-picker-style' },
     datePickerMode: { attribute: 'date-picker-mode' },
+    touchTargets: { type: Boolean, attribute: 'touch-targets', reflect: true },
     shownMonth: { state: true },
   };
   date: Date = dayStart(new Date());
@@ -36,6 +39,7 @@ export class UIDatePicker extends UIControl {
   maximumDate: Date | null = null;
   preferredDatePickerStyle: UIDatePickerStyle = 'automatic';
   datePickerMode: 'date' = 'date';
+  touchTargets = false;
   /** First day of the month the inline calendar shows. */
   shownMonth: Date = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   private calendarPopover: UIPopover | null = null;
@@ -90,6 +94,28 @@ export class UIDatePicker extends UIControl {
     .day.today { color: var(--ui-tint); }
     .day.selected .c { background: color-mix(in srgb, var(--ui-tint) 14%, transparent); color: var(--ui-tint); ${sysFont(20, 'semibold')}; }
     .day[disabled] { color: var(--ui-color-quaternary-label); }
+
+    :host([touch-targets]) { --cal-target: 44px; }
+    :host([touch-targets]) .cal { min-width: 0; }
+    :host([touch-targets]) :is(.head, .month) { height: var(--cal-target); }
+    :host([touch-targets]) .month {
+      width: auto;
+      inset-inline-end: calc(2 * var(--cal-target));
+      padding-inline-end: 8px;
+    }
+    :host([touch-targets]) .month .t {
+      display: block; height: auto; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    :host([touch-targets]) .nav { inset-inline-end: 0; }
+    :host([touch-targets]) .nav button { width: var(--cal-target); height: var(--cal-target); }
+    :host([touch-targets]) .cal .grid {
+      grid-template-columns: repeat(7, minmax(var(--cal-target), 1fr));
+      padding-inline: 0;
+      overflow-x: auto;
+    }
+    :host([touch-targets]) .day { min-height: var(--cal-target); }
+    :host([touch-targets]) button:focus-visible { outline: 2px solid var(--ui-tint); outline-offset: -2px; }
   `];
 
   private get style_(): 'compact' | 'inline' { return this.preferredDatePickerStyle === 'inline' ? 'inline' : 'compact'; }
@@ -149,19 +175,23 @@ export class UIDatePicker extends UIControl {
     const next = new Date(m.getFullYear(), m.getMonth() + 1, 1);
     const prevDisabled = !!this.minimumDate && new Date(m.getFullYear(), m.getMonth(), 0) < dayStart(this.minimumDate);
     const nextDisabled = !!this.maximumDate && next > dayStart(this.maximumDate);
+    const monthTitle = fmt.format(m);
     return html`<div class="cal" part="calendar">
-      <div class="head"><button class="month" aria-label="Show year picker"><span class="t">${fmt.format(m)}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>
+      <div class="head">
+        ${this.touchTargets
+          ? html`<span class="month" data-testid="date-picker-month" aria-live="polite"><span class="t">${monthTitle}</span></span>`
+          : html`<button class="month" aria-label="Show year picker"><span class="t">${monthTitle}<ui-image-view image="chevron.forward" point-size="15" symbol-weight="semibold" tint-color="tint" aria-hidden="true"></ui-image-view></span></button>`}
         <span class="nav">
-          <button aria-label="Previous Month" ?disabled=${prevDisabled} @click=${() => { this.shownMonth = prev; }}><ui-image-view image="chevron.backward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
-          <button aria-label="Next Month" ?disabled=${nextDisabled} @click=${() => { this.shownMonth = next; }}><ui-image-view image="chevron.forward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
+          <button data-testid="date-picker-previous" aria-label="Previous Month" ?disabled=${prevDisabled} @click=${() => { this.shownMonth = prev; }}><ui-image-view image="chevron.backward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
+          <button data-testid="date-picker-next" aria-label="Next Month" ?disabled=${nextDisabled} @click=${() => { this.shownMonth = next; }}><ui-image-view image="chevron.forward" point-size="20" symbol-weight="medium" tint-color="tint"></ui-image-view></button>
         </span></div>
-      <div class="grid" role="grid">
+      <div class="grid" role="grid" data-testid="date-picker-days">
         ${symbols.map((s) => html`<span class="wd">${s}</span>`)}
         ${Array.from({ length: lead }, () => html`<span></span>`)}
         ${Array.from({ length: days }, (_, i) => {
           const d = new Date(m.getFullYear(), m.getMonth(), i + 1);
           const cls = `day ${sameDay(d, today) ? 'today' : ''} ${sameDay(d, this.date) ? 'selected' : ''}`;
-          return html`<button class=${cls} role="gridcell" aria-label=${dayLabel.format(d)} aria-selected=${sameDay(d, this.date)} ?disabled=${!this.inRange(d)} @click=${() => this.pick(d)}><span class="c">${i + 1}</span></button>`;
+          return html`<button class=${cls} role="gridcell" data-testid="date-picker-day-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}" aria-label=${dayLabel.format(d)} aria-selected=${sameDay(d, this.date)} ?disabled=${!this.inRange(d)} @click=${() => this.pick(d)}><span class="c">${i + 1}</span></button>`;
         })}
       </div></div>`;
   }

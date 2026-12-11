@@ -75,6 +75,12 @@ picker.addEventListener('valueChanged', (e) => console.log(e.detail.date));
   render: (a) => screen('Date Picker', html`<ui-date-picker preferred-date-picker-style=${a.preferredDatePickerStyle}></ui-date-picker>`),
 };
 
+export const InlineTouchDatePicker: StoryObj = {
+  parameters: { docs: { description: { story: "The touch-targets attribute gives the inline calendar a static month label and at least 44 CSS pixels per arrow and date. Allow 308 CSS pixels for the seven date columns." } } },
+  render: () => screen('Date Picker with Touch Targets', html`
+    <ui-date-picker preferred-date-picker-style="inline" touch-targets .date=${new Date(2026, 11, 3)}></ui-date-picker>`),
+};
+
 export const StackView: StoryObj<{ axis: string; spacing: number; alignment: string; distribution: string }> = {
   args: { axis: 'horizontal', spacing: 8, alignment: 'center', distribution: 'fill' },
   argTypes: {

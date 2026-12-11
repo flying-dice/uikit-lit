@@ -1,0 +1,18 @@
+/* A 44px icon action with centered content at any toolbar size. */
+.ui-toolbar-icon {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+}
+ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; padding: 0 !important; }
+.ui-toolbar-icon--glass {
+  background: var(--ui-toolbar-glass-fill, var(--ui-color-secondary-system-fill));
+  border: 1px solid var(--ui-toolbar-glass-border, var(--ui-color-separator));
+  border-radius: 50%;
+  box-shadow: 0 4px 13px rgb(0 0 0 / 4%);
+}

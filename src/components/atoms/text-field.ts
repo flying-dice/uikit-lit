@@ -50,6 +50,7 @@ export class UITextField extends UIControl {
     ...UIControl.properties,
     text: {},
     placeholder: {},
+    maxLength: { type: Number, attribute: 'maxlength' },
     font: {},
     textColor: { attribute: 'text-color' },
     textAlignment: { attribute: 'text-alignment' },
@@ -68,6 +69,8 @@ export class UITextField extends UIControl {
   };
   text = '';
   placeholder: string | null = null;
+  /** Native input limit, measured in UTF-16 code units. */
+  maxLength: number | null = null;
   font: string | UIFont | null = 'body';
   textColor: string | UIColor | null = null;
   textAlignment: NSTextAlignment = 'natural';
@@ -198,10 +201,13 @@ export class UITextField extends UIControl {
 
   #tapStartsEditing = false;
 
+  protected get inputRole(): string | undefined { return undefined; }
+
   protected override render() {
     const autocap = { none: 'off', words: 'words', sentences: 'sentences', allCharacters: 'characters' }[this.autocapitalizationType];
     return html`${this.renderBorder()}${this.renderLeading()}
       <input part="input" .value=${this.text} placeholder=${this.placeholder ?? ''} type=${this.isSecureTextEntry ? 'password' : 'text'}
+        role=${this.inputRole ?? nothing} maxlength=${this.maxLength ?? nothing}
         inputmode=${inputMode[this.keyboardType]} enterkeyhint=${enterHint[this.returnKeyType] ?? 'enter'} autocapitalize=${autocap}
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
         @beforeinput=${this.onBeforeInput}

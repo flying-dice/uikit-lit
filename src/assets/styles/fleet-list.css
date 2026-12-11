@@ -1,0 +1,70 @@
+/* Fleet list building blocks for native links and buttons. Opt in with ui-list-* classes;
+   the app owns the row contents, actions and accessible name. */
+.ui-list { margin: 0; padding: 0; list-style: none; }
+.ui-list--grouped {
+  border-radius: 10px;
+  overflow: clip;
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-list--grouped > li + li { border-block-start: 1px solid var(--ui-list-separator, var(--ui-color-separator)); }
+.ui-list--spaced > li + li { margin-block-start: 2px; }
+
+.ui-list-row {
+  box-sizing: border-box;
+  display: flex; align-items: center; width: 100%; min-height: 44px; gap: 12px;
+  padding: 8px 12px; background: transparent; border: 0; text-align: start;
+  font: inherit; font-size: 17px; color: inherit; text-decoration: none;
+}
+.ui-list-row:hover { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
+.ui-list-row[aria-current=true] { color: var(--ui-list-selection-label, white); background: var(--ui-list-selection, var(--ui-tint)); }
+.ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-secondary, .ui-list-title ui-image-view) { color: inherit; }
+.ui-list-row--sidebar, .ui-list-row--card { border-radius: 10px; }
+.ui-list-row--sidebar { gap: 10px; padding-block: 7px; }
+.ui-list-row--sidebar .ui-list-title { flex: 1; }
+.ui-list-row--card {
+  padding-block: 6px; min-height: 52px;
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-list-row--card .ui-list-title { line-height: 20px; }
+.ui-list-row--card .ui-list-caption { line-height: 15px; font-size: 13px; }
+.ui-list-row--media { align-items: flex-start; min-height: 62px; padding: 10px 16px; }
+.ui-list-row--media .ui-list-icon-tile { margin-block-start: 2px; }
+.ui-list-row--media .ui-list-accessory { margin-block-start: 4px; }
+.ui-list--grouped-media > li + li { position: relative; border-block-start: 0; }
+.ui-list--grouped-media > li + li::before {
+  content: ''; position: absolute; inset: 0 0 auto 57px; height: 1px;
+  background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
+}
+
+.ui-list-media { display: inline-grid; place-items: center; flex: none; width: 24px; color: var(--ui-tint); }
+.ui-list-content { flex: 1; min-width: 0; }
+.ui-list-secondary { color: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
+.ui-list-title, .ui-list-caption {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ui-list-headline { display: flex; align-items: center; min-width: 0; gap: 5px; }
+.ui-list-caption { margin-block-start: 2px; font-size: 12px; }
+.ui-list-excerpt {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; font-size: 14px;
+}
+.ui-list-icon-tile {
+  display: grid; place-items: center; flex: none; width: 29px; height: 29px; border-radius: 6px;
+  background: var(--ui-icon-tile-fill); color: var(--ui-icon-tile-label);
+}
+
+/* A native checkbox with a compact mark inside a full-size touch target. */
+.ui-list-check {
+  position: relative; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px;
+  vertical-align: middle; cursor: pointer;
+}
+.ui-list-check:focus-within { outline: 2px solid var(--ui-tint); outline-offset: -2px; border-radius: 8px; }
+.ui-list-check::after {
+  content: ''; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--ui-list-secondary, var(--ui-color-secondary-label));
+  border-radius: 50%; pointer-events: none;
+}
+.ui-list-check:has(input:checked)::after {
+  content: '✓'; background: var(--ui-tint); border-color: var(--ui-tint); color: var(--ui-list-checkmark, white);
+  font: 650 12px/14px system-ui; text-align: center;
+}
+.ui-list-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

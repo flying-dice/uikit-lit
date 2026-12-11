@@ -94,6 +94,7 @@ export class UISegmentedControl extends UIControl {
       padding: 0 var(--ui-m-segmented-control-segment-padding-h); color: var(--ui-color-label); ${sysFont(13, 'regular')} }
     :host([apportions]) .track { grid-auto-columns: auto; }
     .seg.selected { ${sysFont(13, 'semibold')} }
+    .seg:focus-visible { outline: 2px solid var(--ui-tint); outline-offset: -2px; border-radius: var(--_r, 9px); }
     .seg[disabled] { color: var(--ui-color-tertiary-label); }
     .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* UIKit sizes the equal segments from the labels at one fixed weight (a 269 pt "Board" control is 269 pt with any
@@ -198,7 +199,8 @@ export class UISegmentedControl extends UIControl {
         const apportionedThumb = selected && this.apportionsSegmentWidthsByContent
           ? html`<div class="thumb" style="inset:var(--ui-m-segmented-control-inset)"><ui-shape radius="7" fill=${thumbFill}></ui-shape></div>` : nothing;
         return html`<button class="seg ${selected ? 'selected' : ''} ${this.pressedIndex === i ? 'pressed' : ''}" data-index=${i} role="tab" aria-selected=${selected}
-            ?disabled=${item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}>
+            ?disabled=${!this.effectivelyEnabled || item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}
+            @click=${(e: MouseEvent) => { if (e.detail === 0) this.select(i); }}>
           ${apportionedThumb}<span class="divider ${hideDivider ? 'hidden' : ''}"></span>
           ${item.image ? html`<ui-image-view .image=${item.image} point-size="13" symbol-weight=${selected ? 'semibold' : 'regular'} tint-color="label"></ui-image-view>` : nothing}
           ${item.title ? html`<span class="t" data-t=${item.title}><span>${item.title}</span></span>` : nothing}</button>`;

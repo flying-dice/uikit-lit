@@ -21,15 +21,19 @@
       "source": "./src/tokens/index.ts",
       "types": "./dist/tokens/index.d.ts",
       "default": "./dist/tokens/index.js"
-    }
+    },
+    "./components/*": "./dist/components/*.js",
+    "./styles/*": "./dist/assets/styles/*.css"
   },
   "files": [
     "dist",
     "src",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
     "./dist/index.js",
+    "./dist/assets/styles/*.css",
     "./dist/components/**/*.js",
     "./dist/foundation/shape.js",
     "./dist/foundation/view.js",
@@ -42,7 +46,8 @@
   ],
   "scripts": {
     "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null",
-    "build": "tsc -p tsconfig.json && mkdir -p dist/assets && cp -R src/assets/. dist/assets/",
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "prepack": "npm run build",
     "fonts:extract": "python3 scripts/fonts/extract.py",
     "fonts:fallback": "python3 scripts/fonts/fallback.py fetch && tsx scripts/fonts/fit-fallback.ts && python3 scripts/fonts/fallback.py build",
     "harness:font-widths": "tsx harness/font-widths.ts",

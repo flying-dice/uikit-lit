@@ -44,6 +44,7 @@ export class UINavigationBar extends UIView {
     largeTitleDisplayMode: { attribute: 'large-title-display-mode' },
     prefersLargeTitles: { type: Boolean, attribute: 'prefers-large-titles' },
     itemStyle: { attribute: 'item-style' },
+    titleLayout: { attribute: 'title-layout', reflect: true },
     appearance: {},
     scrollEdgeAppearance: { attribute: 'scroll-edge-appearance' },
     atScrollEdge: { type: Boolean, attribute: 'at-scroll-edge' },
@@ -74,6 +75,8 @@ export class UINavigationBar extends UIView {
   largeTitleDisplayMode: UINavigationItemLargeTitleDisplayMode = 'automatic';
   prefersLargeTitles = false;
   itemStyle: UINavigationItemStyle = 'navigator';
+  /** Use the available space between the leading and trailing actions for an inline title. */
+  titleLayout: 'centered' | 'between-items' = 'centered';
   appearance: UIBarAppearanceBackground = 'default';
   scrollEdgeAppearance: UIBarAppearanceBackground | null = null;
   atScrollEdge = false;
@@ -114,6 +117,11 @@ export class UINavigationBar extends UIView {
     .title-row { height: var(--ui-nav-title-row, 0px); }
     .title > * { pointer-events: auto; }
     .title span { overflow: hidden; text-overflow: ellipsis; }
+    :host([title-layout=between-items]) .title {
+      position: static; flex: 1; min-width: 0; max-width: none; width: auto; margin-inline: 0; height: 100%;
+    }
+    :host([title-layout=between-items]) :is(.leading, .trailing) { flex: none; }
+    :host([title-layout=between-items]) ::slotted([slot=title-view]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     :host([item-style=browser]) .title, :host([item-style=editor]) .title { position: static; transform: none; justify-content: flex-start; max-width: none; margin-inline: 8px 0; width: auto; flex: 0 1 auto; }
     .center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: var(--ui-m-navigation-bar-inter-item-spacing); align-items: center; height: 100%; }
     /* XCUITest frames (Projects parity): the back button's box starts at the bar's leading edge, its chevron
@@ -216,6 +224,13 @@ export class UINavigationBar extends UIView {
     if (!bar || !title || !leading || !trailing || this.itemStyle === 'browser' || this.itemStyle === 'editor') return;
     const width = bar.clientWidth;
     if (!width) return;
+    if (this.titleLayout === 'between-items') {
+      title.style.removeProperty('max-width');
+      title.style.removeProperty('inset-inline-start');
+      title.style.removeProperty('inset-inline-end');
+      title.style.removeProperty('margin-inline');
+      return;
+    }
     // Measure the items themselves (not their containers' padding), in the bar's unscaled coordinates.
     const barRect = bar.getBoundingClientRect();
     const scale = barRect.width / width || 1;

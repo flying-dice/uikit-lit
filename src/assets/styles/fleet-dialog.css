@@ -1,0 +1,32 @@
+/* Native dialogs keep platform focus, Escape, form submission and modal accessibility. */
+dialog.ui-sheet {
+  box-sizing: border-box;
+  color: var(--ui-sheet-label, var(--ui-color-label));
+  background: var(--ui-sheet-surface, var(--ui-color-system-background));
+  border: 1px solid var(--ui-sheet-separator, var(--ui-color-separator));
+  border-radius: 24px; width: min(var(--ui-sheet-max-width, 420px), calc(100% - 32px)); max-height: 90dvh;
+  padding: 16px; box-shadow: 0 8px 37px rgb(0 0 0 / 22%); overflow-wrap: anywhere;
+}
+dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; inset-inline: 0; margin-block: 0; max-height: calc(100dvh - 96px); }
+@media (width < 700px) {
+  dialog.ui-sheet--top, dialog.ui-sheet--form {
+    inset-block: max(24px, env(safe-area-inset-top)) auto; inset-inline: 0; margin-block: 0;
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  }
+}
+.ui-sheet::backdrop { background: rgb(0 0 0 / 28%); }
+.ui-sheet h2 { margin: 0 0 10px; font-size: 19px; }
+.ui-sheet-choices { display: grid; gap: 3px; }
+.ui-sheet-option {
+  background: var(--ui-sheet-fill, var(--ui-color-secondary-system-grouped-background)); border: 0;
+  border-radius: 10px; color: var(--ui-tint); width: 100%; padding: 9px 12px; min-height: 44px;
+  text-align: start; overflow-wrap: anywhere;
+}
+.ui-sheet-option.danger, .ui-sheet-error { color: var(--ui-sheet-danger, var(--ui-color-system-red)); }
+.ui-sheet-form input {
+  box-sizing: border-box;
+  width: 100%; border: 1px solid var(--ui-sheet-separator, var(--ui-color-separator)); border-radius: 10px;
+  background: var(--ui-sheet-fill, var(--ui-color-secondary-system-grouped-background)); padding: 9px 12px; min-height: 44px;
+}
+.ui-sheet-error:empty { display: none; }
+.ui-sheet-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }

@@ -266,3 +266,35 @@ npm run build
 npm run projects:test    # Projects (web) model and store tests
 npm run projects:check-css  # no app CSS in the Projects web app outside its allowlist
 ```
+
+### Styling native lists and dialogs
+
+For framework-owned native links, buttons and forms, import `dist/assets/styles/fleet-list.css` or
+`dist/assets/styles/fleet-dialog.css` from the kit build. The opt-in `ui-list-*` and `ui-sheet-*`
+classes use UIKit's tint and semantic colors and leave native semantics intact.
+Use `ui-list-row` on a link or button inside `ul.ui-list`, with `ui-list-content` for its text stack,
+`ui-list-media` for a leading glyph, and `ui-list-accessory` for a trailing accessory.
+Use `aria-current="true"` for the selected row. Optional layout modifiers are
+`ui-list--grouped`, `ui-list--spaced`, `ui-list-row--sidebar`, `ui-list-row--card` and
+`ui-list-row--media`. For state messaging use `ui-content-unavailable-view`.
+
+Import `uikit-lit/styles/fleet-workspace` for a responsive browser workspace.
+Use `ui-workspace` with `ui-workspace-pane` on the primary, list and detail children
+and `ui-workspace-scroll` on their scroll regions. The caller sets `show-primary`
+and `show-detail` to select the visible pane at narrower widths. Configure the
+column sizes through the `--ui-workspace-*-width` properties. Set
+`--ui-workspace-medium-list-width` for a separate intermediate width. Use
+`ui-workspace--two-pane` with list and detail only, `ui-workspace--hide-primary`
+to hide a docked primary pane, `ui-workspace--no-detail` for list-only routes,
+and `ui-workspace--compact-drawer` when the primary pane overlays the phone layout. Use
+`title-layout="between-items"` on a navigation bar to fit its title between
+the actions as the panes resize. The `ui-sheet--form` variant moves a form
+near the top on compact layouts, and `ui-sheet--top` places a quick picker
+near the top at every size.
+
+For a centered 44px icon target, import `uikit-lit/styles/fleet-toolbar`
+and apply `ui-toolbar-icon` to a native button or `ui-button`. Add
+`ui-toolbar-icon--glass` for the glass surface. The list and modal recipes
+are available at `uikit-lit/styles/fleet-list` and
+`uikit-lit/styles/fleet-dialog`. Search fields also accept
+`appearance="capsule"` for the rounded grouped variant.

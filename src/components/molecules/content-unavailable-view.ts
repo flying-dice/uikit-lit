@@ -27,6 +27,8 @@ export class UIContentUnavailableView extends UIView {
     buttonStyle: { attribute: 'button-style' },
     secondaryButtonTitle: { attribute: 'secondary-button-title' },
     alignment: {},
+    layout: { reflect: true },
+    headingLevel: { type: Number, attribute: "heading-level" },
   };
   configuration: 'empty' | 'loading' | 'search' | UIContentUnavailableConfiguration = 'empty';
   image: string | null = null;
@@ -37,6 +39,9 @@ export class UIContentUnavailableView extends UIView {
   buttonStyle: 'plain' | 'filled' | 'tinted' | 'gray' = 'plain';
   secondaryButtonTitle: string | null = null;
   alignment: 'center' | 'natural' = 'center';
+  /** Compact unavailable states fit in the pane of a multi-column workspace. */
+  layout: 'system' | 'compact' = 'system';
+  headingLevel: number | undefined;
 
   /** UIContentUnavailableView(configuration:) */
   constructor(configuration?: UIContentUnavailableConfiguration) {
@@ -54,7 +59,11 @@ export class UIContentUnavailableView extends UIView {
     :host([alignment=natural]) { align-items: flex-start; text-align: start; }
     .img { margin-bottom: calc(var(--ui-m-content-unavailable-image-to-text) + 0.83px); }
     .sec { margin-top: calc(var(--ui-m-content-unavailable-text-to-secondary) + 0.33px); }
+    :host([layout=compact]) { padding: 24px 16px; color: var(--ui-unavailable-secondary, var(--ui-color-secondary-label)); }
+    :host([layout=compact]) .img { margin-bottom: 10px; }
+    :host([layout=compact]) .sec { margin-top: 8px; overflow-wrap: anywhere; }
     .btn { margin-top: calc(var(--ui-m-content-unavailable-text-to-button) + 0.33px); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    :host([layout=compact]) .btn { margin-top: 16px; }
   `];
 
   #host: HTMLElement | null = null;
@@ -91,12 +100,19 @@ export class UIContentUnavailableView extends UIView {
       if (a) a.handler?.(a);
       else this.dispatchEvent(new CustomEvent('buttonTapped', { bubbles: true, composed: true }));
     };
+    const compact = this.layout === 'compact';
+    const titleStyle = compact
+      ? 'font:inherit;font-size:17px;font-weight:650;color:var(--ui-unavailable-heading,var(--ui-color-label))'
+      : `${fontDeclarations(cfg?.textProperties.font ?? (isLoading ? 'body' : 'title2.emphasized'))};color:${cssColor(cfg?.textProperties.color, `var(--ui-color-${isLoading ? 'secondary-label' : 'label'})`)}`;
+    const secondaryStyle = compact
+      ? 'font:inherit;font-size:15px;line-height:1.37'
+      : `${fontDeclarations(cfg?.secondaryTextProperties.font ?? 'subheadline')};color:${cssColor(cfg?.secondaryTextProperties.color, 'var(--ui-color-secondary-label)')};${this.traitCollection.horizontalSizeClass === 'regular' ? '' : 'max-width:342px'}`;
     return html`
       ${isLoading ? html`<ui-activity-indicator-view class="img" indicator-style="medium"></ui-activity-indicator-view>` : nothing}
-      ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} point-size="48" tint-color="secondaryLabel"></ui-image-view>` : nothing}
-      ${text ? html`<div part="text" style="${fontDeclarations(cfg?.textProperties.font ?? (isLoading ? 'body' : 'title2.emphasized'))};color:${cssColor(cfg?.textProperties.color, `var(--ui-color-${isLoading ? 'secondary-label' : 'label'})`)}">${text}</div>` : nothing}
-      ${secondaryText ? html`<div class="sec" part="secondary-text" style="${this.traitCollection.horizontalSizeClass === 'regular' ? '' : 'max-width:342px;'}${fontDeclarations(cfg?.secondaryTextProperties.font ?? 'subheadline')};color:${cssColor(cfg?.secondaryTextProperties.color, 'var(--ui-color-secondary-label)')}"><div style="${wrappingLineCSS(cfg?.secondaryTextProperties.font ?? 'subheadline', this.traitCollection)}">${secondaryText}</div></div>` : nothing}
-      ${buttonTitle || this.secondaryButtonTitle ? html`<div class="btn" style=${buttonTitle && buttonStyle !== 'plain' ? 'margin-top:var(--ui-m-content-unavailable-text-to-filled-button)' : nothing}>
+      ${image && !isLoading ? html`<ui-image-view class="img" part="image" .image=${image} .pointSize=${compact ? 44 : 48} tint-color=${compact ? 'var(--ui-unavailable-secondary, var(--ui-color-secondary-label))' : 'secondaryLabel'} aria-hidden="true"></ui-image-view>` : nothing}
+      ${text ? html`<div part="text" role=${this.headingLevel ? 'heading' : nothing} aria-level=${this.headingLevel ?? nothing} style=${titleStyle}>${text}</div>` : nothing}
+      ${secondaryText ? html`<div class="sec" part="secondary-text" style=${secondaryStyle}><div style=${compact ? '' : wrappingLineCSS(cfg?.secondaryTextProperties.font ?? 'subheadline', this.traitCollection)}>${secondaryText}</div></div>` : nothing}
+      ${buttonTitle || this.secondaryButtonTitle ? html`<div class="btn" style=${!compact && buttonTitle && buttonStyle !== 'plain' ? 'margin-top:var(--ui-m-content-unavailable-text-to-filled-button)' : nothing}>
         ${buttonTitle ? html`<ui-button configuration=${buttonStyle} .title=${buttonTitle} @primaryActionTriggered=${tapped}></ui-button>` : nothing}
         ${this.secondaryButtonTitle ? html`<ui-button configuration="plain" button-size="small" .title=${this.secondaryButtonTitle}></ui-button>` : nothing}</div>` : nothing}
       <slot></slot>`;

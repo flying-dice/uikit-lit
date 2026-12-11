@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Responsive workspace focus</title>
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-workspace.css">
+  </head>
+  <body>
+    <button type="button" data-testid="outside">Outside the workspace</button>
+    <p data-testid="outside-copy">Outside the tab order</p>
+    <main class="ui-workspace ui-workspace--no-detail ui-workspace--compact-drawer" data-testid="workspace">
+      <aside id="library" class="ui-workspace-primary ui-workspace-pane" aria-labelledby="library-heading">
+        <button class="ui-workspace-primary-back" type="button" data-testid="back">Back</button>
+        <h2 id="library-heading" data-testid="library-heading" tabindex="-1">Library</h2>
+        <button type="button" data-testid="library-item">All items</button>
+      </aside>
+      <section class="ui-workspace-list ui-workspace-pane" aria-labelledby="list-heading" data-testid="list">
+        <h1 id="list-heading">Items</h1>
+        <button class="ui-workspace-toggle" type="button" data-testid="opener" aria-controls="library" aria-expanded="false">Open library</button>
+        <button type="button" data-testid="refresh">Refresh</button>
+      </section>
+      <button class="ui-workspace-scrim" type="button" data-testid="scrim" aria-label="Close library" tabindex="-1"></button>
+    </main>
+    <script type="module">
+      import { observeWorkspaceBreakpointFocus } from '../../dist/index.js';
+
+      const get = id => document.querySelector(`[data-testid="${id}"]`);
+      const workspace = get('workspace');
+      const opener = get('opener');
+      const back = get('back');
+      const list = get('list');
+      const compact = matchMedia('(width < 700px)');
+      const wide = matchMedia('(width >= 900px)');
+
+      function showLibrary(open, moveFocus = true) {
+        workspace.classList.toggle('show-primary', open);
+        opener.setAttribute('aria-expanded', String(open));
+        list.inert = open;
+        if (moveFocus) (open ? back : opener).focus();
+      }
+      opener.addEventListener('click', () => showLibrary(true));
+      back.addEventListener('click', () => showLibrary(false));
+      get('scrim').addEventListener('click', () => showLibrary(false));
+      workspace.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && list.inert) showLibrary(false);
+      });
+
+      window.stopObserving = observeWorkspaceBreakpointFocus(workspace, {
+        breakpoints: [wide, compact],
+        onChange(breakpoint) {
+          if (breakpoint !== wide) return;
+          if (wide.matches && list.inert) {
+            showLibrary(false, false);
+            const heading = get('library-heading');
+            heading.replaceWith(heading.cloneNode(true));
+          }
+          workspace.dataset.wide = String(wide.matches);
+        },
+        fallback: () => wide.matches ? get('library-heading') : opener,
+      });
+      workspace.dataset.wide = String(wide.matches);
+    </script>
+  </body>
+</html>

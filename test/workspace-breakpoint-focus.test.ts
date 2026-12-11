@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { chromium, webkit, type Page } from 'playwright-core';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const settle = (page: Page) => page.evaluate(() => new Promise<void>(resolve => {
+  requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+}));
+const focused = (page: Page) => page.evaluate(() => (
+  document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName
+));
+const resize = async (page: Page, width: number) => {
+  await page.setViewportSize({ width, height: 800 });
+  await page.waitForFunction(wide => document.querySelector('[data-testid="workspace"]')
+    ?.getAttribute('data-wide') === String(wide), width >= 900);
+  await settle(page);
+};
+
+for (const engine of [chromium, webkit]) {
+  test(`${engine.name()} workspace breakpoint focus`, async t => {
+    const server = await createServer({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } });
+    t.after(() => server.close());
+    await server.listen();
+    const browser = await engine.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width: 834, height: 800 } });
+    const opener = page.getByTestId('opener');
+    const back = page.getByTestId('back');
+    const list = page.getByTestId('list');
+    await page.goto(new URL('harness/web/workspace-focus.html', server.resolvedUrls?.local[0]).href);
+    await page.getByTestId('workspace').waitFor();
+    await resize(page, 834);
+
+    await t.test('moves a hidden opener or Back to the visible, current Library heading', async () => {
+      await opener.focus();
+      await resize(page, 900);
+      assert.equal(await focused(page), 'library-heading');
+      assert.equal(await opener.isVisible(), false);
+
+      await resize(page, 899);
+      assert.equal(await focused(page), 'opener');
+      await opener.press('Enter');
+      assert.equal(await focused(page), 'back');
+      assert.equal(await list.getAttribute('inert'), '');
+      const previousHeading = await page.getByTestId('library-heading').elementHandle();
+      await resize(page, 1032);
+      assert.equal(await previousHeading?.evaluate(heading => heading.isConnected), false);
+      assert.equal(await page.getByTestId('library-heading').isVisible(), true);
+      assert.equal(await focused(page), 'library-heading');
+      assert.equal(await opener.getAttribute('aria-expanded'), 'false');
+      assert.equal(await list.getAttribute('inert'), null);
+    });
+
+    await t.test('keeps valid workspace focus and leaves navigation to the app', async () => {
+      await resize(page, 402);
+      await opener.press('Enter');
+      await resize(page, 834);
+      assert.equal(await focused(page), 'back');
+      await back.press('Escape');
+      assert.equal(await focused(page), 'opener');
+      await opener.press('Enter');
+      await page.getByTestId('library-item').focus();
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'library-item');
+
+      await page.getByTestId('refresh').focus();
+      await resize(page, 834);
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'refresh');
+    });
+
+    await t.test('preserves focus outside the workspace and respects purposeful blur', async () => {
+      await resize(page, 834);
+      await opener.press('Enter');
+      await page.getByTestId('outside').focus();
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'outside');
+      assert.equal(await opener.getAttribute('aria-expanded'), 'false');
+
+      await resize(page, 834);
+      await opener.focus();
+      await opener.blur();
+      assert.equal(await focused(page), 'BODY');
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'BODY');
+
+      await resize(page, 834);
+      await opener.focus();
+      await page.getByTestId('outside-copy').click();
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'BODY');
+    });
+
+    await t.test('cancels restoration on outside interaction during a breakpoint change', async () => {
+      await resize(page, 834);
+      await opener.focus();
+      await page.evaluate(() => {
+        matchMedia('(width >= 900px)').addEventListener('change', () => {
+          document.querySelector('[data-testid="outside-copy"]')?.dispatchEvent(
+            new PointerEvent('pointerdown', { bubbles: true, composed: true }),
+          );
+        }, { once: true });
+      });
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'BODY');
+    });
+
+    await t.test('handles a jump across both breakpoints and stops on cleanup', async () => {
+      await resize(page, 402);
+      await opener.press('Enter');
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'library-heading');
+      await resize(page, 402);
+      assert.equal(await focused(page), 'opener');
+      await opener.press('Enter');
+      await page.evaluate(() => {
+        matchMedia('(width >= 900px)').addEventListener('change', () => {
+          (window as Window & { stopObserving: () => void }).stopObserving();
+        }, { once: true });
+      });
+      await resize(page, 1032);
+      assert.equal(await focused(page), 'BODY');
+    });
+  });
+}

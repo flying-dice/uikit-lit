@@ -296,6 +296,11 @@ the actions as the panes resize. The `ui-sheet--form` variant moves a form
 near the top on compact layouts, and `ui-sheet--top` places a quick picker
 near the top at every size.
 
+Use `observeWorkspaceBreakpointFocus(workspace, { breakpoints, onChange, fallback })`
+with your existing media queries. Update navigation state in `onChange` and return a
+visible focus target, such as the docked pane heading, from `fallback`. The observer
+repairs lost workspace focus after the layout changes and returns a stop function.
+
 For a centered 44px icon target, import `uikit-lit/styles/fleet-toolbar`
 and apply `ui-toolbar-icon` to a native button or `ui-button`. Add
 `ui-toolbar-icon--glass` for the glass surface. The list and modal recipes

@@ -46,6 +46,7 @@
   ],
   "scripts": {
     "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null",
+    "test:workspace-focus": "npm run build && tsx --test test/workspace-breakpoint-focus.test.ts",
     "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "prepack": "npm run build",
     "fonts:extract": "python3 scripts/fonts/extract.py",

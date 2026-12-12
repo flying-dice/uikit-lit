@@ -210,11 +210,15 @@
   content: ''; position: absolute; inset: 0 var(--ui-list-separator-inset-end, 0px) auto var(--ui-list-separator-inset, 16px); height: 1px;
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
-.ui-list--inset-grouped .ui-list-row { padding: 10px 16px; border-radius: 0; font-size: 15px; line-height: 20px; }
+/* --ui-list-inset-grouped-row-padding: a card's rows on an island (the Pages phone card's 77 pt site rows). */
+.ui-list--inset-grouped .ui-list-row {
+  padding: var(--ui-list-inset-grouped-row-padding, 10px 16px); border-radius: 0; font-size: 15px; line-height: 20px;
+}
 
 /* A key and its value: the key in secondary text, the value at the trailing edge, wrapping. */
 .ui-list-row--value { align-items: baseline; justify-content: space-between; }
-.ui-list-key { flex: none; max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
+/* --ui-list-key-width gives a form's keys one column (a sheet's Name, Folder, Port), as wide as the longest key. */
+.ui-list-key { flex: none; width: var(--ui-list-key-width, auto); max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
 .ui-list-value { display: block; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
 .ui-list-value--mono { font-family: var(--fleet-font-family-mono, ui-monospace, monospace); font-size: 13px; line-height: 18px; }
 /* A menu picker as a value row's value (the iOS Form picker): a native select drawn as its choice in the tint with a

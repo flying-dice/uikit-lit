@@ -242,11 +242,55 @@ for (const engine of [chromium, webkit]) {
       assert.equal(Math.round((await box(page, 'action')).height), 34);
       assert.equal((await style(page, 'action', ['height'], '::before')).height, '44px');
       assert.equal((await style(page, 'danger', ['color'])).color, 'rgb(165, 36, 54)');
-      // The switch: 51 x 31, round, the tint when on.
+      // The switch as the cards draw it (Todos, Pages, Services, Containers): a 63 x 28 capsule, its thumb a 37 x 24
+      // capsule 2 in, the tint when on.
       const sw = await box(page, 'switch');
-      assert.deepEqual([Math.round(sw.width), Math.round(sw.height)], [51, 31]);
+      assert.deepEqual([Math.round(sw.width), Math.round(sw.height)], [63, 28]);
       assert.equal(await part(page, 'switch', 'track', 'background-color'), 'rgb(0, 99, 108)');
-      assert.ok(parseFloat(await part(page, 'switch', 'track', 'border-top-left-radius')) >= 15);
+      assert.ok(parseFloat(await part(page, 'switch', 'track', 'border-top-left-radius')) >= 14);
+      const thumb = await page.getByTestId('switch').evaluate((el) => {
+        const r = el.shadowRoot!.querySelector('[part=thumb]')!.getBoundingClientRect(); const h = el.getBoundingClientRect();
+        return { width: r.width, height: r.height, right: h.right - r.right, top: r.top - h.top };
+      });
+      assert.deepEqual([thumb.width, thumb.height, thumb.right, thumb.top].map(Math.round), [37, 24, 2, 2]);
+      assert.ok(parseFloat(await part(page, 'switch', 'thumb', 'border-top-left-radius')) >= 12);
+      await page.close();
+    });
+
+    await t.test('the switch is a 44 pt target past its 28 pt drawing; without fleet-base it stays UIKit\'s 51 x 31', async () => {
+      const page = await open('light');
+      const sw = await box(page, 'switch');
+      assert.equal((await style(page, 'switch', ['height'], '::before')).height, '44px');
+      // A press 7 pt above or below the drawn track hits the switch and toggles it; one 9 pt away does not.
+      const hit = (y: number) => page.evaluate(([x, py]) => (document.elementFromPoint(x, py) as HTMLElement | null)?.dataset.testid ?? null,
+        [sw.x + sw.width / 2, y] as const);
+      assert.equal(await hit(sw.y - 7), 'switch');
+      assert.equal(await hit(sw.y + sw.height + 7), 'switch');
+      assert.notEqual(await hit(sw.y - 9), 'switch');
+      const on = () => page.getByTestId('switch').getAttribute('aria-checked');
+      assert.equal(await on(), 'true');
+      await page.mouse.click(sw.x + sw.width / 2, sw.y - 7);
+      assert.equal(await on(), 'false');
+      // fleet-base styles only the document's switches: one in a shadow root keeps the kit's UISwitch drawing (the
+      // window's UISwitch metrics, 51 x 31 at UIKit's scale), a round thumb and no touch area past it.
+      const plain = await page.evaluate(async () => {
+        const host = document.createElement('div');
+        document.querySelector('ui-window')!.append(host);
+        const control = document.createElement('ui-switch') as HTMLElement & { updateComplete: Promise<unknown> };
+        control.setAttribute('on', '');
+        host.attachShadow({ mode: 'open' }).append(control);
+        await control.updateComplete;
+        const cs = getComputedStyle(control);
+        const [w, h, inset] = ['width', 'height', 'thumb-inset'].map((n) => parseFloat(cs.getPropertyValue(`--ui-m-switch-${n}`)));
+        const r = control.getBoundingClientRect();
+        const t = control.shadowRoot!.querySelector('[part=thumb]')!.getBoundingClientRect();
+        return {
+          drawn: [r.width, r.height, t.width, t.height, parseFloat(getComputedStyle(control, '::before').height)].map(Math.round),
+          metrics: [w, h, h - 2 * inset, h - 2 * inset, h].map(Math.round),
+        };
+      });
+      assert.deepEqual(plain.drawn, plain.metrics);
+      assert.notDeepEqual(plain.drawn.slice(0, 2), [63, 28]);
       await page.close();
     });
 

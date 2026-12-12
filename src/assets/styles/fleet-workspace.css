@@ -82,7 +82,8 @@
   .ui-workspace { grid-template-columns: minmax(0, 1fr); }
   .ui-workspace-primary, .ui-workspace-list { border-inline-end: 0; }
   .ui-workspace-compact-toggle { max-width: 34vw; }
-  .ui-workspace-detail-back { max-width: min(42vw, 165px); }
+  /* --ui-workspace-detail-back-inset moves the named Back button in from the pane's edge (Pages: 8, under the list's round buttons). */
+  .ui-workspace-detail-back { max-width: min(42vw, 165px); margin-inline-start: var(--ui-workspace-detail-back-inset, 0px); }
   .ui-workspace:not(.show-detail) .ui-workspace-detail,
   .ui-workspace.show-detail:not(.ui-workspace--no-detail) .ui-workspace-list,
   .ui-workspace.show-primary:not(.ui-workspace--compact-drawer) :is(.ui-workspace-detail, .ui-workspace-list),

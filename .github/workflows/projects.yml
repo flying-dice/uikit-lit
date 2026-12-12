@@ -56,3 +56,5 @@ jobs:
         run: npx --no-install playwright-core install --with-deps chromium webkit
       - name: Verify responsive workspace focus
         run: npm run test:workspace-focus
+      - name: Verify the Fleet app recipes
+        run: npm run test:fleet-app

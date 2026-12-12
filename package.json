@@ -45,7 +45,7 @@
     "./src/foundation/system-fonts.ts"
   ],
   "scripts": {
-    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null",
+    "test": "tsx test/bezier.test.ts > /dev/null && tsx test/sf-symbols.test.ts && tsx test/foundation.test.ts > /dev/null && tsx test/system.test.ts && tsx test/scroll-table.test.ts > /dev/null && tsx test/scenes.test.ts > /dev/null && tsx test/pickers.test.ts > /dev/null && tsx test/gestures.test.ts > /dev/null && tsx test/effects.test.ts > /dev/null && tsx test/navigation-extras.test.ts > /dev/null && tsx test/fleet-base.test.ts > /dev/null",
     "test:workspace-focus": "npm run build && tsx --test test/workspace-breakpoint-focus.test.ts",
     "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "prepack": "npm run build",
@@ -64,7 +64,8 @@
     "projects:check-css": "node examples/projects/web/check-no-app-css.mjs",
     "projects:test": "TSX_TSCONFIG_PATH=examples/projects/web/tsconfig.json node --import tsx --test examples/projects/web/Tests/*.test.ts",
     "storybook": "tsx scripts/generate-fixture-stories.ts && storybook dev -p 6006 --no-open",
-    "build-storybook": "tsx scripts/generate-fixture-stories.ts && storybook build -o storybook-static"
+    "build-storybook": "tsx scripts/generate-fixture-stories.ts && storybook build -o storybook-static",
+    "test:fleet-app": "npm run build && tsx --test test/fleet-app-recipes.test.ts"
   },
   "license": "MIT",
   "dependencies": {

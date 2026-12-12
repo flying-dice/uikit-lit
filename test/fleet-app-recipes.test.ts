@@ -1,0 +1,111 @@
+/**
+ * The fleet-base layer and the recipes it feeds, measured in Chromium and WebKit against the look the approved NeoCloud
+ * cards share (islands on a #f2f2f7 canvas, tinted washes, state pills, sentence-case sections, trailing values, the
+ * round switch in the accent): `npm run test:fleet-app`.
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { chromium, webkit, type Page } from 'playwright-core';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const style = (page: Page, id: string, props: string[], pseudo?: string) => page.getByTestId(id).evaluate(
+  (el, [names, p]) => Object.fromEntries((names as string[]).map((n) => [n, getComputedStyle(el, p as string | undefined).getPropertyValue(n)])),
+  [props, pseudo] as const);
+const part = (page: Page, id: string, name: string, prop: string) => page.getByTestId(id).evaluate(
+  (el, [n, p]) => getComputedStyle(el.shadowRoot!.querySelector(`[part=${n}]`)!).getPropertyValue(p), [name, prop] as const);
+const box = (page: Page, id: string) => page.getByTestId(id).evaluate((el) => {
+  const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right };
+});
+/** The colour a CSS colour value resolves to, as rgb(), in the page. */
+const resolve = (page: Page, color: string) => page.evaluate((c) => {
+  const probe = document.createElement('i'); probe.style.color = c; document.querySelector('ui-window')!.append(probe);
+  const value = getComputedStyle(probe).color; probe.remove(); return value;
+}, color);
+const channels = (rgb: string) => (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+const near = (a: string, b: string, tolerance = 3) => channels(a).every((v, i) => Math.abs(v - channels(b)[i]) <= tolerance);
+
+for (const engine of [chromium, webkit]) {
+  test(`${engine.name()} fleet app base and recipes`, async (t) => {
+    const server = await createServer({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } });
+    t.after(() => server.close());
+    await server.listen();
+    const browser = await engine.launch();
+    t.after(() => browser.close());
+    const url = new URL('harness/web/fleet-app.html', server.resolvedUrls?.local[0]).href;
+    const open = async (scheme: 'light' | 'dark') => {
+      const page = await browser.newPage({ colorScheme: scheme, viewport: { width: 480, height: 900 } });
+      await page.goto(url);
+      await page.waitForFunction(() => customElements.get('ui-switch') && document.querySelector('ui-switch')?.shadowRoot?.querySelector('[part=track]'));
+      return page;
+    };
+
+    for (const [scheme, canvas, island] of [['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)'], ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)']] as const) {
+      await t.test(`${scheme}: the cards' canvas and islands, and the base layer`, async () => {
+        const page = await open(scheme);
+        const body = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, margin: getComputedStyle(document.body).margin }));
+        assert.equal(body.bg, canvas);
+        assert.equal(body.margin, '0px');
+        assert.equal((await style(page, 'section-list', ['background-color']))['background-color'], island);
+        assert.equal(await page.getByTestId('hidden').isVisible(), false);
+        await page.keyboard.press('Tab');
+        assert.deepEqual(await style(page, 'back', ['outline-style', 'outline-width']), { 'outline-style': 'solid', 'outline-width': '2px' });
+        await page.close();
+      });
+    }
+
+    await t.test('selection, tones and controls follow the window tint', async () => {
+      const page = await open('light');
+      // The selected row: a 12 % wash of the tint over the island, the label and secondary text unchanged.
+      const row = await style(page, 'selected-row', ['background-color', 'color']);
+      assert.equal(row['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 12%, transparent)'));
+      assert.equal(row.color, 'rgb(16, 17, 22)');
+      assert.equal((await style(page, 'selected-secondary', ['color'])).color, 'rgb(81, 92, 112)');
+      // A pill and a tinted tile: the tone on a pale wash of it.
+      const pill = await style(page, 'pill', ['color', 'background-color', 'border-top-left-radius', 'font-weight']);
+      assert.equal(pill.color, 'rgb(0, 107, 80)');
+      assert.ok(near(pill['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 107 80) 13%, white)')));
+      assert.equal(pill['font-weight'], '600');
+      const tile = await style(page, 'tile', ['color', 'background-color']);
+      assert.equal(tile.color, 'rgb(165, 36, 54)');
+      assert.ok(near(tile['background-color'], await resolve(page, 'color-mix(in srgb, rgb(165 36 54) 13%, white)')));
+      assert.equal((await style(page, 'state', ['color'])).color, 'rgb(165, 36, 54)');
+      // Actions: the main one filled with the tint, the others tinted, 34 drawn and 44 to touch.
+      assert.equal((await style(page, 'action-main', ['background-color'])) ['background-color'], 'rgb(0, 99, 108)');
+      const action = await style(page, 'action', ['color', 'border-top-left-radius']);
+      assert.deepEqual(action, { color: 'rgb(0, 99, 108)', 'border-top-left-radius': '10px' });
+      assert.equal(Math.round((await box(page, 'action')).height), 34);
+      assert.equal((await style(page, 'action', ['height'], '::before')).height, '44px');
+      assert.equal((await style(page, 'danger', ['color'])).color, 'rgb(165, 36, 54)');
+      // The switch: 51 x 31, round, the tint when on.
+      const sw = await box(page, 'switch');
+      assert.deepEqual([Math.round(sw.width), Math.round(sw.height)], [51, 31]);
+      assert.equal(await part(page, 'switch', 'track', 'background-color'), 'rgb(0, 99, 108)');
+      assert.ok(parseFloat(await part(page, 'switch', 'track', 'border-top-left-radius')) >= 15);
+      await page.close();
+    });
+
+    await t.test('sections, values and titles', async () => {
+      const page = await open('light');
+      assert.deepEqual(await style(page, 'title', ['font-size', 'font-weight', 'line-height']), { 'font-size': '34px', 'font-weight': '700', 'line-height': '41px' });
+      assert.ok((await box(page, 'back')).height >= 44);
+      const header = await style(page, 'section-header', ['font-size', 'font-weight', 'text-transform', 'padding-left']);
+      assert.deepEqual(header, { 'font-size': '15px', 'font-weight': '600', 'text-transform': 'none', 'padding-left': '0px' });
+      const [h, list] = [await box(page, 'section-header'), await box(page, 'section-list')];
+      assert.equal(Math.round(list.y - (h.y + h.height)), 8);
+      assert.equal(Math.round(h.x), Math.round(list.x));
+      assert.deepEqual(await style(page, 'setting', ['padding-left', 'padding-top', 'font-size']), { 'padding-left': '16px', 'padding-top': '10px', 'font-size': '15px' });
+      assert.ok((await box(page, 'setting')).height >= 44);
+      assert.equal((await style(page, 'section-list', ['border-top-left-radius']))['border-top-left-radius'], '12px');
+      assert.deepEqual(await style(page, 'setting-2', ['left', 'height', 'content'], '::before'), { left: '16px', height: '1px', content: '""' });
+      assert.equal((await style(page, 'setting', ['content'], '::before')).content, 'none');
+      // A value sits at the island's trailing edge, inset 16, and keeps its line breaks.
+      const [value, island] = [await box(page, 'value'), await box(page, 'definition')];
+      assert.equal(Math.round(island.right - value.right), 16);
+      assert.deepEqual(await style(page, 'value', ['white-space', 'text-align']), { 'white-space': 'pre-line', 'text-align': 'end' });
+      assert.equal((await style(page, 'key', ['color'])).color, 'rgb(81, 92, 112)');
+      await page.close();
+    });
+  });
+}

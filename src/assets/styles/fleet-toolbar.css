@@ -16,3 +16,37 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
   border-radius: 50%;
   box-shadow: 0 4px 13px rgb(0 0 0 / 4%);
 }
+
+/* A pane title row: the title with its trailing actions on the same line. */
+.ui-title-bar {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 52px; padding-inline: 16px;
+}
+.ui-title-bar-title {
+  flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 34px; line-height: 41px; font-weight: 700;
+}
+.ui-title-bar-title--inline { font-size: 17px; line-height: 22px; font-weight: 600; }
+.ui-title-bar-title:focus { outline-offset: 2px; }
+.ui-title-bar-actions { display: flex; flex: none; align-items: center; gap: 8px; margin-inline-start: auto; }
+
+/* A text bar item, such as a named Back button: Body in the tint, a 44px target. */
+.ui-toolbar-back {
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px;
+  max-width: 100%; padding: 0 8px 0 0; border: 0; background: transparent; color: var(--ui-tint);
+  font: inherit; font-size: 17px; white-space: nowrap;
+}
+.ui-toolbar-back > span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Actions in one row: tinted buttons with a glyph and a label, 34px drawn, 44px to touch.
+   --prominent fills the main action with the tint; --danger and data-tone change the tone. */
+.ui-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-action-button {
+  box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 20%, var(--ui-list-surface, white));
+  color: var(--ui-tone, var(--ui-tint)); font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap;
+}
+.ui-action-button::before { content: ''; position: absolute; inset: -5px 0; }
+.ui-action-button--prominent { background: var(--ui-tone, var(--ui-tint)); color: var(--ui-list-surface, white); }
+.ui-action-button--danger { --ui-tone: var(--ui-action-danger, var(--ui-color-system-red)); }
+.ui-action-button:disabled { opacity: 0.5; }

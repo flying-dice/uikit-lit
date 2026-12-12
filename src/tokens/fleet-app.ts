@@ -1,0 +1,56 @@
+/**
+ * The Fleet app look the fifteen approved NeoCloud cards share, as data.
+ *
+ * Measured on the product owner's approved cards (neocloud-apps/design/2026-12-03-migration-review: Services,
+ * Containers, DNS, Processes, Notebooks, Todos and Notes): a #f2f2f7 canvas with white islands, slate secondary text,
+ * green / red / orange / purple state tones on pale washes. The cards are light only; dark values are the reviewed
+ * dark Fleet builds' palette (services-fleet-*-dark). The accent differs per app: apps set it on the window
+ * (`tint-color`), and these are the defaults. `assets/styles/fleet-base.css` publishes the values as `--fleet-*`
+ * custom properties and `test/fleet-base.test.ts` keeps the two equal.
+ */
+
+/** One colour in light and dark appearance, as CSS colour values. */
+export interface FleetAppColor { light: string; dark: string }
+
+/** Colours by their `--fleet-*` custom property name. */
+export const fleetAppColors = {
+  /** The default accent; each app's card has its own (`<ui-window tint-color>`). */
+  'tint': { light: '#0066cc', dark: '#409cff' },
+  'label': { light: '#101116', dark: '#f5f5fb' },
+  'label-secondary': { light: '#515c70', dark: '#babecd' },
+  'label-tertiary': { light: '#8e95a3', dark: '#7c8090' },
+  'separator': { light: '#e4e4eb', dark: '#3a3a44' },
+  /** Controls on an island: a switch's off track. */
+  'fill': { light: 'rgb(118 118 128 / 0.16)', dark: 'rgb(118 118 128 / 0.32)' },
+  /** The canvas: the window and its panes. */
+  'background-grouped': { light: '#f2f2f7', dark: '#1c1c22' },
+  /** An island: rows, search fields, round toolbar buttons. */
+  'background-grouped-row': { light: '#ffffff', dark: '#28282e' },
+  /** Menus, sheets and popovers. */
+  'background-elevated': { light: '#ffffff', dark: '#2c2c33' },
+  /** State tones (pills, tiles, state words). */
+  'green': { light: '#006b50', dark: '#86dfbc' },
+  'red': { light: '#a52436', dark: '#ffa4ae' },
+  'orange': { light: '#9c4e05', dark: '#ffbd7a' },
+  'purple': { light: '#5e53f5', dark: '#b8aefc' },
+} as const satisfies Record<string, FleetAppColor>;
+
+export type FleetAppColorName = keyof typeof fleetAppColors;
+
+/** One step of the type ramp: weight, size and line height. */
+export interface FleetAppFont { weight: 400 | 600 | 700; size: number; lineHeight: number; monospaced?: true }
+
+/** The cards' type ramp (the iOS sizes), by its `--fleet-font-*` custom property name. */
+export const fleetAppTypeRamp = {
+  'large-title': { weight: 700, size: 34, lineHeight: 41 },
+  'title3': { weight: 600, size: 20, lineHeight: 25 },
+  'headline': { weight: 600, size: 17, lineHeight: 22 },
+  'body': { weight: 400, size: 17, lineHeight: 22 },
+  'subheadline': { weight: 400, size: 15, lineHeight: 20 },
+  'subheadline-bold': { weight: 600, size: 15, lineHeight: 20 },
+  'footnote': { weight: 400, size: 13, lineHeight: 18 },
+  'mono': { weight: 400, size: 15, lineHeight: 20, monospaced: true },
+  'mono-small': { weight: 400, size: 13, lineHeight: 18, monospaced: true },
+} as const satisfies Record<string, FleetAppFont>;
+
+export type FleetAppFontName = keyof typeof fleetAppTypeRamp;

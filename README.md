@@ -307,3 +307,37 @@ and apply `ui-toolbar-icon` to a native button or `ui-button`. Add
 are available at `uikit-lit/styles/fleet-list` and
 `uikit-lit/styles/fleet-dialog`. Search fields also accept
 `appearance="capsule"` for the rounded grouped variant.
+
+### The Fleet app layer
+
+A browser app imports `uikit-lit/styles/fleet-base` before the other recipes and writes no
+reset, focus ring, window sizing, form-control defaults or colour tokens of its own. The base
+publishes the look the product owner's approved NeoCloud cards share (`src/tokens/fleet-app.ts`,
+measured on the Services, Containers, DNS, Processes, Notebooks, Todos and Notes cards; dark values
+from the reviewed dark Fleet builds): the canvas and islands (`--fleet-background-grouped`,
+`--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
+`--fleet-orange`, `--fleet-purple`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
+them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
+switch in the tint, and the workspace, sheet and toolbar surfaces.
+
+What differs between cards is a one-line app setting: the accent on the window
+(`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
+(`--ui-workspace-primary-width`, `--ui-workspace-list-width`, `--ui-workspace-medium-list-width`) and
+the tile size (`--ui-icon-tile-size`).
+
+| On the cards | Recipe |
+| --- | --- |
+| A pane's large title with round actions | `header.ui-title-bar` > `.ui-title-bar-title[--inline]` + `.ui-title-bar-actions` with `ui-toolbar-icon--glass` |
+| A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |
+| A state word in a reading | `.ui-list-state[data-tone]` |
+| A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |
+| A section heading over an island | `section.ui-section` > `.ui-section-header`, `ul.ui-list.ui-list--inset-grouped`, `.ui-section-footer[--error]` |
+| A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |
+| Two-line subtitle, one-line footnote with a glyph | `.ui-list-subtitle`, `.ui-list-footnote` |
+| Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |
+| A named Back button | `button.ui-toolbar-back` |
+| Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
+| An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
+
+`npm run test:fleet-app` measures the base and the recipes in Chromium and WebKit
+(`harness/web/fleet-app.html`); `test/fleet-base.test.ts` keeps the stylesheet equal to the token data.

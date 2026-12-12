@@ -15,9 +15,10 @@
   padding: 8px 12px; background: transparent; border: 0; text-align: start;
   font: inherit; font-size: 17px; color: inherit; text-decoration: none;
 }
-.ui-list-row:hover { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
+.ui-list-row:is(a, button):hover { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
 .ui-list-row[aria-current=true] { color: var(--ui-list-selection-label, white); background: var(--ui-list-selection, var(--ui-tint)); }
-.ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-secondary, .ui-list-title ui-image-view) { color: inherit; }
+.ui-list-row[aria-current=true] .ui-list-secondary { color: var(--ui-list-selection-secondary, inherit); }
+.ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, inherit); }
 .ui-list-row--sidebar, .ui-list-row--card { border-radius: 10px; }
 .ui-list-row--sidebar { gap: 10px; padding-block: 7px; }
 .ui-list-row--sidebar .ui-list-title { flex: 1; }
@@ -49,7 +50,8 @@
   overflow: hidden; overflow-wrap: anywhere; font-size: 14px;
 }
 .ui-list-icon-tile {
-  display: grid; place-items: center; flex: none; width: 29px; height: 29px; border-radius: 6px;
+  display: grid; place-items: center; flex: none;
+  width: var(--ui-icon-tile-size, 29px); height: var(--ui-icon-tile-size, 29px); border-radius: var(--ui-icon-tile-radius, 6px);
   background: var(--ui-icon-tile-fill); color: var(--ui-icon-tile-label);
 }
 
@@ -68,3 +70,71 @@
   font: 650 12px/14px system-ui; text-align: center;
 }
 .ui-list-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* The Fleet app look the approved cards share (with fleet-base). */
+
+/* State tones: set data-tone on a pill, a tinted tile or a state word. Without one they take the tint. */
+[data-tone=green] { --ui-tone: var(--fleet-green, var(--ui-color-system-green)); }
+[data-tone=red] { --ui-tone: var(--fleet-red, var(--ui-color-system-red)); }
+[data-tone=orange] { --ui-tone: var(--fleet-orange, var(--ui-color-system-orange)); }
+[data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
+[data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
+
+.ui-list-row--sidebar { font-size: 15px; }
+.ui-list-row--sidebar .ui-list-secondary { font-variant-numeric: tabular-nums; }
+.ui-list-row--sidebar[aria-current=true] .ui-list-title { font-weight: 600; }
+.ui-list-row--media .ui-list-title { font-weight: 600; }
+.ui-list-chevron { color: var(--ui-list-tertiary, var(--ui-color-tertiary-label)); }
+
+/* A pale tile in a tone, its glyph in the tone. */
+.ui-list-icon-tile--tinted {
+  --ui-icon-tile-radius: 10px;
+  background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 13%, var(--ui-list-surface, white));
+  color: var(--ui-tone, var(--ui-tint));
+}
+
+/* A state capsule: an optional glyph and the state in words, in its tone on a pale wash of it. */
+.ui-pill {
+  display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap;
+  color: var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label)));
+  background: color-mix(in srgb, var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label))) 13%, var(--ui-list-surface, white));
+}
+.ui-list-headline > .ui-pill { margin-inline-start: auto; }
+/* The state as a word in running text, in its tone. */
+.ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
+
+/* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
+.ui-section { display: grid; gap: 8px; min-width: 0; }
+.ui-section-header { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.ui-section-footer {
+  margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
+  color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+.ui-section-footer--error { color: var(--ui-section-error, var(--ui-color-system-red)); }
+.ui-list--inset-grouped {
+  border-radius: 12px; overflow: clip;
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-list--inset-grouped > * { position: relative; margin: 0; }
+.ui-list--inset-grouped > * + *::before {
+  content: ''; position: absolute; inset: 0 0 auto var(--ui-list-separator-inset, 16px); height: 1px;
+  background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
+}
+.ui-list--inset-grouped .ui-list-row { padding: 10px 16px; border-radius: 0; font-size: 15px; line-height: 20px; }
+
+/* A key and its value: the key in secondary text, the value at the trailing edge, wrapping. */
+.ui-list-row--value { align-items: baseline; justify-content: space-between; }
+.ui-list-key { flex: none; max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
+.ui-list-value { display: block; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
+.ui-list-value--mono { font-family: var(--fleet-font-family-mono, ui-monospace, monospace); font-size: 13px; line-height: 18px; }
+
+/* Row text below the title: a two-line subtitle and a one-line footnote with an optional leading glyph. */
+.ui-list-subtitle {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  margin-block-start: 2px; font-size: 15px; line-height: 20px;
+}
+.ui-list-footnote {
+  display: flex; align-items: center; gap: 5px; min-width: 0; margin-block-start: 2px;
+  font-size: 13px; line-height: 18px; white-space: nowrap;
+}
+.ui-list-footnote > span { overflow: hidden; text-overflow: ellipsis; }

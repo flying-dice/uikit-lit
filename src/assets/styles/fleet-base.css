@@ -1,0 +1,94 @@
+/* Fleet app base: what every NeoCloud browser app needs before its own composition.
+   Import it first (`uikit-lit/styles/fleet-base`), then the fleet-* recipes the app uses.
+
+   1. The look the approved NeoCloud cards share, as --fleet-* properties (canonical values in
+      src/tokens/fleet-app.ts; test/fleet-base.test.ts keeps them equal).
+   2. The kit recipes' hooks (--ui-list-*, --ui-workspace-*, --ui-sheet-*, ...) set from those tokens and the window's tint.
+   3. A base layer: box sizing, [hidden], margins, the window filling the viewport, form controls inheriting
+      the type, and the focus ring.
+
+   Each app sets its card's accent on the window: `<ui-window tint-color="light-dark(#00636c, #87d7d9)">`. */
+:root {
+  color-scheme: light dark;
+
+  --fleet-tint: light-dark(#0066cc, #409cff);
+  --fleet-label: light-dark(#101116, #f5f5fb);
+  --fleet-label-secondary: light-dark(#515c70, #babecd);
+  --fleet-label-tertiary: light-dark(#8e95a3, #7c8090);
+  --fleet-separator: light-dark(#e4e4eb, #3a3a44);
+  --fleet-fill: light-dark(rgb(118 118 128 / 0.16), rgb(118 118 128 / 0.32));
+  --fleet-background-grouped: light-dark(#f2f2f7, #1c1c22);
+  --fleet-background-grouped-row: light-dark(#ffffff, #28282e);
+  --fleet-background-elevated: light-dark(#ffffff, #2c2c33);
+  --fleet-green: light-dark(#006b50, #86dfbc);
+  --fleet-red: light-dark(#a52436, #ffa4ae);
+  --fleet-orange: light-dark(#9c4e05, #ffbd7a);
+  --fleet-purple: light-dark(#5e53f5, #b8aefc);
+
+  /* The type ramp in the kit's faces (SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_MONO) */
+  --fleet-font-family: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fleet-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fleet-font-large-title: 700 34px/41px var(--fleet-font-family);
+  --fleet-font-title3: 600 20px/25px var(--fleet-font-family);
+  --fleet-font-headline: 600 17px/22px var(--fleet-font-family);
+  --fleet-font-body: 400 17px/22px var(--fleet-font-family);
+  --fleet-font-subheadline: 400 15px/20px var(--fleet-font-family);
+  --fleet-font-subheadline-bold: 600 15px/20px var(--fleet-font-family);
+  --fleet-font-footnote: 400 13px/18px var(--fleet-font-family);
+  --fleet-font-mono: 400 15px/20px var(--fleet-font-family-mono);
+  --fleet-font-mono-small: 400 13px/18px var(--fleet-font-family-mono);
+}
+
+/* The recipes, drawn with the tokens. Declared on the window as well, so the washes follow its tint. */
+:root, ui-window {
+  --ui-wash: color-mix(in srgb, var(--ui-tint, var(--fleet-tint)) 12%, transparent);
+  --ui-list-surface: var(--fleet-background-grouped-row);
+  --ui-list-selection: var(--ui-wash);
+  --ui-list-selection-label: var(--fleet-label);
+  --ui-list-selection-secondary: var(--fleet-label-secondary);
+  --ui-list-selection-media: var(--ui-tint, var(--fleet-tint));
+  --ui-list-secondary: var(--fleet-label-secondary);
+  --ui-list-tertiary: var(--fleet-label-tertiary);
+  --ui-list-separator: var(--fleet-separator);
+  --ui-section-error: var(--fleet-red);
+  --ui-unavailable-heading: var(--fleet-label);
+  --ui-unavailable-secondary: var(--fleet-label-secondary);
+  --ui-search-field-fill: var(--fleet-background-grouped-row);
+  --ui-sheet-surface: var(--fleet-background-elevated);
+  --ui-sheet-label: var(--fleet-label);
+  --ui-sheet-fill: var(--fleet-background-grouped);
+  --ui-sheet-separator: var(--fleet-separator);
+  --ui-sheet-danger: var(--fleet-red);
+  --ui-workspace-surface: var(--fleet-background-grouped);
+  --ui-workspace-sidebar-surface: var(--fleet-background-grouped);
+  --ui-workspace-separator: var(--fleet-separator);
+  --ui-toolbar-glass-fill: var(--fleet-background-grouped-row);
+  --ui-toolbar-glass-border: var(--fleet-separator);
+  --ui-switch-on-tint: var(--ui-tint, var(--fleet-tint));
+  --ui-switch-off-tint: var(--fleet-fill);
+  --ui-action-danger: var(--fleet-red);
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: var(--fleet-background-grouped); color: var(--fleet-label);
+  font: var(--fleet-font-body); -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+h1, h2, h3, h4, h5, h6 { font: inherit; }
+ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label); }
+ui-image-view { flex: none; }
+/* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
+ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
+ui-search-text-field { --ui-m-search-field-height: 44px; }
+ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
+ui-switch::part(track) { border-radius: 999px; }
+ui-switch::part(thumb) { border-radius: 50%; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: var(--ui-tint, var(--fleet-tint)); }
+:focus-visible { outline: 2px solid var(--ui-tint, var(--fleet-tint)); outline-offset: -2px; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

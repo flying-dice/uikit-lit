@@ -100,7 +100,8 @@ export class UISwitch extends UIControl {
   }
 
   protected override render() {
-    const onColor = cssColor(this.onTintColor, 'var(--ui-color-system-blue)');
+    // An app layer can give every switch its tracks (fleet-base: the window's tint, and its fill when off).
+    const onColor = cssColor(this.onTintColor, 'var(--ui-switch-on-tint, var(--ui-color-system-blue))');
     const thumb = cssColor(this.thumbTintColor, '#FFFFFF');
     // Thumb: 27pt circle; widens by 7pt while pressed (EST — probe captures pressed state).
     const d = 'calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset))';
@@ -109,7 +110,7 @@ export class UISwitch extends UIControl {
       ? `calc(100% - var(--ui-m-switch-thumb-inset) - ${width})`
       : 'var(--ui-m-switch-thumb-inset)';
     const t = transitionCSS('switchToggle', 'left, width');
-    return html`<div class="track" part="track" style="background:${this.isOn ? onColor : 'var(--ui-color-secondary-system-fill)'}"></div>
+    return html`<div class="track" part="track" style="background:${this.isOn ? onColor : 'var(--ui-switch-off-tint, var(--ui-color-secondary-system-fill))'}"></div>
       <div class="clip"><div class="thumb" part="thumb" style="--_thumb:${thumb};width:${width};inset-inline-start:${left};transition:${t.replace(/left/g, 'inset-inline-start')}"></div></div>`;
   }
 }

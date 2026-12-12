@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fleet app base and recipes</title>
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-base.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-list.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-toolbar.css">
+  </head>
+  <body>
+    <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
+      <main data-testid="pane" style="display: grid; gap: 24px; padding: 8px 16px 24px; max-width: 420px">
+        <header class="ui-title-bar" data-testid="title-bar">
+          <h1 class="ui-title-bar-title" data-testid="title">Items</h1>
+          <div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="button" data-testid="back">Back</button></div>
+        </header>
+        <p hidden data-testid="hidden">Hidden</p>
+        <div class="ui-action-bar">
+          <button class="ui-action-button ui-action-button--prominent" type="button" data-testid="action-main">Start</button>
+          <button class="ui-action-button" type="button" data-testid="action">Restart</button>
+          <button class="ui-action-button ui-action-button--danger" type="button" data-testid="danger">Remove</button>
+        </div>
+        <ul class="ui-list ui-list--grouped">
+          <li><button class="ui-list-row ui-list-row--media" type="button" aria-current="true" data-testid="selected-row">
+            <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="red" data-testid="tile"></span>
+            <span class="ui-list-content"><span class="ui-list-title">index-worker</span>
+              <span class="ui-list-subtitle ui-list-secondary" data-testid="selected-secondary">Exited with code 1</span></span>
+            <span class="ui-pill" data-tone="green" data-testid="pill">Running</span>
+          </button></li>
+        </ul>
+        <section class="ui-section">
+          <h2 class="ui-section-header" data-testid="section-header">Settings</h2>
+          <ul class="ui-list ui-list--inset-grouped" data-testid="section-list">
+            <li class="ui-list-row" data-testid="setting"><span class="ui-list-content">Start Automatically</span><ui-switch data-testid="switch" on></ui-switch></li>
+            <li class="ui-list-row" data-testid="setting-2"><span class="ui-list-content">State</span><span class="ui-list-state" data-tone="red" data-testid="state">Failed</span></li>
+          </ul>
+          <p class="ui-section-footer ui-section-footer--error" data-testid="footer">This manager does not change settings.</p>
+        </section>
+        <dl class="ui-list ui-list--inset-grouped" data-testid="definition">
+          <div class="ui-list-row ui-list-row--value" data-testid="value-row">
+            <dt class="ui-list-key" data-testid="key">Program</dt><dd class="ui-list-value ui-list-value--mono" data-testid="value">/usr/bin/a&#10;--flag</dd>
+          </div>
+        </dl>
+      </main>
+    </ui-window>
+    <script type="module">
+      import '../../dist/components/templates/window.js';
+      import '../../dist/components/atoms/switch.js';
+    </script>
+  </body>
+</html>

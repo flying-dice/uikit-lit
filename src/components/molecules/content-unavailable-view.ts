@@ -64,6 +64,8 @@ export class UIContentUnavailableView extends UIView {
     :host([layout=compact]) .sec { margin-top: 8px; overflow-wrap: anywhere; }
     .btn { margin-top: calc(var(--ui-m-content-unavailable-text-to-button) + 0.33px); display: flex; flex-direction: column; gap: 8px; align-items: center; }
     :host([layout=compact]) .btn { margin-top: 16px; }
+    /* A slotted control (an app's own button, with its own test id) sits where the configured button would. */
+    :host([layout=compact]) ::slotted(*) { margin-top: 16px; }
   `];
 
   #host: HTMLElement | null = null;

@@ -65,7 +65,7 @@
         </section>
         <div style="width: 120px">
           <section class="ui-section" data-testid="narrow-section">
-            <ul class="ui-list"><li><button class="ui-list-row ui-list-row--sidebar" type="button">
+            <ul class="ui-list"><li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="default-sidebar-row">
               <span class="ui-list-title">a-long-account-name@example.test</span><span class="ui-list-secondary">3</span>
             </button></li></ul>
           </section>
@@ -84,6 +84,7 @@
               <div class="ui-action-bar" style="width: 200px"><span class="ui-pill"><span>v1.2.0</span></span>
                 <button class="ui-pill" data-tone="tint" type="button" data-testid="tag-pill"><span>engineering-release-validation-notes</span></button></div>
             </div></li>
+            <li class="ui-list-row"><button class="ui-pill" data-tone="tint" type="button" data-testid="short-pill"><span>ui</span></button></li>
           </ul>
           <ui-segmented-control items="Preview,Source" selected-segment-index="0" data-testid="segmented"></ui-segmented-control>
           <article class="ui-prose" data-testid="prose" style="width: 240px">
@@ -116,10 +117,12 @@
         <div data-testid="hooks" style="--ui-list-selection: rgb(238 161 11 / 18%); --ui-list-island-radius: 24px;
           --ui-list-media-row-padding: 18px 20px; --ui-list-media-row-min-height: 70px; --ui-list-separator-inset: 102px;
           --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px;
+          --ui-list-subtitle-font-size: 13px; --ui-list-subtitle-line-height: 18px; --ui-title-bar-padding-top: 6px; --ui-list-sidebar-row-gap: 4px;
           --ui-list-sidebar-row-min-height: 52px; --ui-list-sidebar-row-padding: 7px 20px; --ui-list-sidebar-font-size: 17px;
           --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px; --ui-list-check-radius: 4px">
           <label class="ui-list-check" data-testid="hooked-check"><input type="checkbox" aria-label="Done"></label>
-          <article class="ui-prose" style="--ui-prose-line-height: 25px"><p data-testid="hooked-prose-p">A checklist for the release.</p></article>
+          <article class="ui-prose" style="--ui-prose-line-height: 25px; --ui-prose-heading-gap: 10px"><p data-testid="hooked-prose-p">A checklist for the release.</p>
+            <h2 data-testid="hooked-prose-h2">Before publishing</h2></article>
           <ul class="ui-list ui-list--plain" style="--ui-list-plain-font-size: 17px; --ui-list-plain-line-height: 22px">
             <li><button class="ui-list-row" type="button" data-testid="hooked-plain-row">Launch brief</button></li></ul>
           <ui-navigation-bar title-layout="between-items" data-testid="nav-bar"><h2 slot="title-view">All Notes</h2>
@@ -155,6 +158,12 @@
         <div style="font-size: 28px; font-weight: 700" data-testid="editor-page">
           <textarea class="ui-editor" rows="1" aria-label="Note title" data-testid="editor">Launch demo notes</textarea>
         </div>
+        <textarea class="ui-editor ui-editor--mono" rows="2" aria-label="File text" data-testid="mono-editor"># Release check</textarea>
+        <header class="ui-title-bar ui-workspace-pane-header" data-testid="pane-header"><h2 class="ui-title-bar-title ui-title-bar-title--inline">Skill</h2></header>
+        <dialog class="ui-sheet ui-sheet--full-screen" aria-label="Editor" data-testid="full-sheet">
+          <header class="ui-title-bar ui-title-bar--centered" data-testid="full-sheet-bar"><button class="ui-toolbar-back" type="button">Cancel</button>
+            <h2 class="ui-title-bar-title">SKILL.md</h2><div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="button">Save</button></div></header>
+        </dialog>
         <section class="ui-workspace-pane ui-workspace-pane--plain" data-testid="plain-sidebar">
           <ul class="ui-list"><li><button class="ui-list-row ui-list-row--card" type="button" data-testid="plain-card">
             <span class="ui-list-title">Scheduled</span></button></li></ul>

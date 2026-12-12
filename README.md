@@ -329,11 +329,11 @@ the tile size (`--ui-icon-tile-size`). Any other value a card shows differently 
 whose default is today's look: the selection (`--ui-list-selection`, a translucent colour), the island radius
 (`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
-lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
-(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
-height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
+lines and type (`--ui-list-subtitle-lines`, `--ui-list-subtitle-font-size`, `--ui-list-subtitle-line-height`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
+(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-row-gap`, `--ui-list-sidebar-font-size`), the title bar's
+height and how low its contents sit (`--ui-title-bar-height`, `--ui-title-bar-padding-top`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
 plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
-reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`), a sheet's padding and its navigation bar's offset and gap (`--ui-sheet-padding`, `--ui-sheet-header-offset`, `--ui-sheet-header-gap`), a tinted action's drawn size (`--ui-action-button-height`, `--ui-action-button-font-size`, `--ui-action-button-line-height`, `--ui-action-button-padding`, `--ui-action-bar-gap`; its hit area stays 44 pt tall), a conversation's card titles, toned-card wash and hairline, actions, plan steps and done colour (`--ui-chat-card-title-font`, `--ui-chat-card-wash`, `--ui-chat-card-wash-border`, `--ui-chat-action-height`, `--ui-chat-action-font-size`, `--ui-chat-action-line-height`, `--ui-chat-action-gap`, `--ui-chat-step-font`, `--ui-chat-step-done`) and where a navigation bar puts a title between its items
+reading leading and the space over its subheadings (`--ui-prose-line-height`, `--ui-prose-heading-gap`), a segmented control's touch area past its drawn height (`--ui-segmented-control-touch-outset`, 6 pt on the 32 pt capsule), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`), a sheet's padding and its navigation bar's offset and gap (`--ui-sheet-padding`, `--ui-sheet-header-offset`, `--ui-sheet-header-gap`), a tinted action's drawn size (`--ui-action-button-height`, `--ui-action-button-font-size`, `--ui-action-button-line-height`, `--ui-action-button-padding`, `--ui-action-bar-gap`; its hit area stays 44 pt tall), a conversation's card titles, toned-card wash and hairline, actions, plan steps and done colour (`--ui-chat-card-title-font`, `--ui-chat-card-wash`, `--ui-chat-card-wash-border`, `--ui-chat-action-height`, `--ui-chat-action-font-size`, `--ui-chat-action-line-height`, `--ui-chat-action-gap`, `--ui-chat-step-font`, `--ui-chat-step-done`) and where a navigation bar puts a title between its items
 (`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
@@ -342,14 +342,16 @@ reading leading (`--ui-prose-line-height`), the console island's colour, rim and
 | A navigation bar's inline title centred between leading items and actions | `header.ui-title-bar.ui-title-bar--centered` (leading children first, then the title, then `.ui-title-bar-actions`) |
 | A short status in the round glass (a count at a pane's foot) | `.ui-toolbar-capsule.ui-toolbar-icon--glass` |
 | A reading pane on white beside grouped panes | `.ui-workspace-detail.ui-workspace-detail--plain` |
-| Text typed straight onto the page (a note, a Markdown source) | `textarea.ui-editor` (borderless, transparent, the surrounding type; the container shows focus) |
+| Text typed straight onto the page (a note, a Markdown source) | `textarea.ui-editor` (borderless, transparent, the surrounding type; the container shows focus); `.ui-editor--mono` for a source in the monospaced type |
+| A sheet that covers the window (Skills' full-screen editor) | `dialog.ui-sheet.ui-sheet--full-screen` (its title bar on the sheet's 20 pt inset) |
+| A pane's head ending in a hairline beside the other panes (from 700) | `.ui-workspace-pane-header` on the title bar, or on the block of the bar and the count or search under it |
 | A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |
 | A state word in a reading | `.ui-list-state[data-tone]` |
 | A pill or state word in the accent (a tag, an issue type) | `data-tone="tint"` |
 | A blue tile or pill beside the accent (Notebooks' research tag) | `data-tone="blue"` |
 | A sidebar's group label in footnote capitals (TAGS) | `.ui-section-header.ui-section-header--caps` |
 | Task items in rendered Markdown, `==marked==` text | `li` > `label.ui-list-check` inside `.ui-prose` (no bullet, 44 pt rows, the box in line with the text); `mark` |
-| A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` |
+| A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` (drawn 32 pt, a 44 pt target) |
 | A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |
 | A section heading over an island | `section.ui-section` > `.ui-section-header`, `ul.ui-list.ui-list--inset-grouped`, `.ui-section-footer[--error]` |
 | A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |
@@ -365,7 +367,7 @@ reading leading (`--ui-prose-line-height`), the console island's colour, rim and
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
 | A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |
 | Rendered Markdown: Title 2 heading, Body, Headline subheadings, Subheadline lists, code and tables scrolling sideways | `.ui-prose` (`uikit-lit/styles/fleet-prose`) |
-| A tag in the accent, which may be a button, cut with an ellipsis | `button.ui-pill[data-tone=tint]` > `span` |
+| A tag in the accent, which may be a button, cut with an ellipsis | `button.ui-pill[data-tone=tint]` > `span` (drawn 24 pt, a 44 pt target) |
 | A status or problem on a pale wash of its tone | `.ui-callout[data-tone]` > `.ui-callout-title` (glyph and heading in the tone) + details |
 | Any pane on white with its cards, islands and search on the canvas fill (a white sidebar, a reading pane, a board) | `.ui-workspace-pane.ui-workspace-pane--plain` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |

@@ -9,7 +9,8 @@
 .ui-prose > :last-child { margin-block-end: 0; }
 .ui-prose h1 { font: 700 22px/28px var(--fleet-font-family, system-ui); }
 .ui-prose :is(h2, h3, h4, h5, h6) { font: var(--fleet-font-headline, 600 17px/22px system-ui); }
-.ui-prose * + :is(h2, h3, h4, h5, h6) { margin-block-start: 16px; }
+/* The space over a subheading: 16 by default; the Skills card sets its headings on the paragraphs' 10 (--ui-prose-heading-gap). */
+.ui-prose * + :is(h2, h3, h4, h5, h6) { margin-block-start: var(--ui-prose-heading-gap, 16px); }
 .ui-prose :is(ul, ol) { padding-inline-start: 20px; font: var(--fleet-font-subheadline, 400 15px/20px system-ui); }
 .ui-prose li + li, .ui-prose li > :is(ul, ol) { margin-block-start: 2px; }
 .ui-prose li > p { margin: 0; }

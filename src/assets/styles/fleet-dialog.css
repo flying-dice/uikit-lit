@@ -23,6 +23,13 @@ dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; in
     max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
   }
 }
+/* A sheet that covers the window (the Skills prototype's full-screen editor): no rim, corners or shadow, its contents
+   20 in, and a title bar in it on that inset. */
+dialog.ui-sheet.ui-sheet--full-screen {
+  inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 20px 12px;
+  border: 0; border-radius: 0; box-shadow: none;
+}
+.ui-sheet--full-screen .ui-title-bar { padding-inline: 0; }
 .ui-sheet::backdrop { background: rgb(0 0 0 / 28%); }
 /* A sheet's own heading; a title bar in a sheet (Cancel, title, confirm) keeps the title bar's type. */
 .ui-sheet h2:not(.ui-title-bar-title) { margin: 0 0 10px; font-size: 19px; }

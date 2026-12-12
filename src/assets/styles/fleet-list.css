@@ -22,7 +22,7 @@
 .ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, inherit); }
 .ui-list-row--sidebar, .ui-list-row--card { border-radius: 10px; }
 .ui-list-row--sidebar {
-  gap: 10px; min-height: var(--ui-list-sidebar-row-min-height, 44px); padding: var(--ui-list-sidebar-row-padding, 7px 12px);
+  gap: var(--ui-list-sidebar-row-gap, 10px); min-height: var(--ui-list-sidebar-row-min-height, 44px); padding: var(--ui-list-sidebar-row-padding, 7px 12px);
 }
 .ui-list-row--sidebar .ui-list-title { flex: 1; }
 .ui-list-row--card {
@@ -121,8 +121,13 @@
   color: var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label)));
   background: color-mix(in srgb, var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label))) 13%, var(--ui-list-surface, white));
 }
-/* A pill may be a button or a link (a tag that filters the list). Its text in a span is cut to the row with an ellipsis. */
+/* A pill may be a button or a link (a tag that filters the list). Its text in a span is cut to the row with an ellipsis.
+   It keeps the card's 24 pt capsule but is a 44 pt target (HIG): the press area reaches past the drawn capsule. */
 .ui-pill > span { overflow: hidden; text-overflow: ellipsis; }
+:is(button, a).ui-pill { position: relative; }
+:is(button, a).ui-pill::before {
+  content: ''; position: absolute; inset-block: min(0px, calc((100% - 44px) / 2)); inset-inline: min(0px, calc((100% - 44px) / 2));
+}
 .ui-list-headline > .ui-pill { margin-inline-start: auto; }
 /* A callout: a status or problem on a pale wash of its tone, its heading in the tone with an optional glyph, details
    in secondary text below (the Pages server status, the Telemetry trace failure, the Agents permission request).
@@ -200,10 +205,12 @@
 }
 .ui-console [data-tone] { color: var(--ui-tone); }
 
-/* Row text below the title: a two-line subtitle and a one-line footnote with an optional leading glyph. */
+/* Row text below the title: a two-line subtitle and a one-line footnote with an optional leading glyph.
+   The subtitle is Subheadline by default; --ui-list-subtitle-font-size and --ui-list-subtitle-line-height set a card's
+   Footnote 13/18 (the Skills card's descriptions). */
 .ui-list-subtitle {
   display: -webkit-box; -webkit-line-clamp: var(--ui-list-subtitle-lines, 2); -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
-  margin-block-start: 2px; font-size: 15px; line-height: 20px;
+  margin-block-start: 2px; font-size: var(--ui-list-subtitle-font-size, 15px); line-height: var(--ui-list-subtitle-line-height, 20px);
 }
 .ui-list-footnote {
   display: flex; align-items: center; gap: 5px; min-width: 0; margin-block-start: 2px;

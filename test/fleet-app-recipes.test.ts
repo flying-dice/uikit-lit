@@ -390,6 +390,64 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('the Skills card: footnote subtitles, a lowered bar, 44 pt tags and capsule, a pane hairline, a full-screen sheet', async () => {
+      const page = await open('light');
+      // Defaults stay: Subheadline subtitles, the bar's contents centred, 10 pt sidebar gaps, 16 pt over a subheading.
+      assert.deepEqual(await style(page, 'selected-secondary', ['font-size', 'line-height']), { 'font-size': '15px', 'line-height': '20px' });
+      assert.equal((await style(page, 'title-bar', ['padding-top']))['padding-top'], '0px');
+      assert.equal((await style(page, 'default-sidebar-row', ['column-gap']))['column-gap'], '10px');
+      // The card's values through the hooks: Footnote 13/18 descriptions, titles 6 low on the bar, narrower sidebar gaps,
+      // subheadings on the paragraphs' 10.
+      assert.deepEqual(await style(page, 'hooked-subtitle', ['font-size', 'line-height']), { 'font-size': '13px', 'line-height': '18px' });
+      assert.equal((await style(page, 'hooked-bar', ['padding-top']))['padding-top'], '6px');
+      assert.equal((await style(page, 'hooked-sidebar-row', ['column-gap']))['column-gap'], '4px');
+      const [para, heading] = [await box(page, 'hooked-prose-p'), await box(page, 'hooked-prose-h2')];
+      assert.equal(Math.round(heading.y - (para.y + para.height)), 10);
+      // A tag button keeps its 24 pt capsule and is a 44 pt target, a short one 44 wide too.
+      const hit = (x: number, y: number) => page.evaluate(([px, py]) => {
+        const el = document.elementFromPoint(px, py); return (el?.closest('[data-testid]') as HTMLElement | null)?.dataset.testid ?? null;
+      }, [x, y]);
+      await page.getByTestId('tag-pill').scrollIntoViewIfNeeded();
+      const tag = await box(page, 'tag-pill');
+      assert.equal(Math.round(tag.height), 24);
+      assert.equal(await hit(tag.x + 20, tag.y - 9), 'tag-pill');
+      assert.equal(await hit(tag.x + 20, tag.y + tag.height + 9), 'tag-pill');
+      const short = await box(page, 'short-pill');
+      assert.ok(short.width < 44, JSON.stringify(short));
+      const middle = short.x + short.width / 2;
+      assert.equal(await hit(middle - 21, short.y + 12), 'short-pill');
+      assert.equal(await hit(middle + 21, short.y + 12), 'short-pill');
+      // The capsule segmented control: drawn 32, touched 44; a press above a segment chooses it. The default control is not enlarged.
+      await page.waitForFunction(() => document.querySelector('[data-testid=capsule]')?.shadowRoot?.querySelectorAll('.seg').length === 3);
+      await page.getByTestId('capsule').scrollIntoViewIfNeeded();
+      const capsule = await box(page, 'capsule');
+      assert.equal(Math.round(capsule.height), 32);
+      const issues = capsule.x + capsule.width / 2;
+      assert.equal(await hit(issues, capsule.y - 5), 'capsule');
+      assert.equal(await hit(issues, capsule.y + capsule.height + 5), 'capsule');
+      await page.mouse.click(issues, capsule.y - 5);
+      assert.equal(await page.getByTestId('capsule').evaluate((el) => (el as unknown as { selectedSegmentIndex: number }).selectedSegmentIndex), 1);
+      await page.getByTestId('segmented').scrollIntoViewIfNeeded();
+      const plain = await box(page, 'segmented');
+      assert.notEqual(await hit(plain.x + plain.width / 4, plain.y - 3), 'segmented');
+      // A Markdown source in the monospaced type.
+      assert.deepEqual(await style(page, 'mono-editor', ['font-size', 'line-height', 'border-top-width']), { 'font-size': '15px', 'line-height': '20px', 'border-top-width': '0px' });
+      assert.match((await style(page, 'mono-editor', ['font-family']))['font-family'], /JetBrains Mono/);
+      // A pane's head: no hairline in the compact stack, the workspace separator beside other panes.
+      assert.equal((await style(page, 'pane-header', ['border-bottom-width']))['border-bottom-width'], '0px');
+      await page.setViewportSize({ width: 1032, height: 900 });
+      assert.deepEqual(await style(page, 'pane-header', ['border-bottom-width', 'border-bottom-color']),
+        { 'border-bottom-width': '1px', 'border-bottom-color': 'rgb(228, 228, 235)' });
+      // A full-screen sheet covers the window without rim or corners; its bar sits on the sheet's 20 pt inset.
+      await page.getByTestId('full-sheet').evaluate((el) => (el as HTMLDialogElement).showModal());
+      const sheet = await box(page, 'full-sheet');
+      assert.deepEqual([sheet.x, sheet.y, sheet.width, sheet.height], [0, 0, 1032, 900]);
+      assert.deepEqual(await style(page, 'full-sheet', ['border-top-width', 'border-top-left-radius', 'padding-left', 'box-shadow']),
+        { 'border-top-width': '0px', 'border-top-left-radius': '0px', 'padding-left': '20px', 'box-shadow': 'none' });
+      assert.equal((await style(page, 'full-sheet-bar', ['padding-left']))['padding-left'], '0px');
+      await page.close();
+    });
+
     await t.test('a Kit button draws one focus ring, around its shape', async () => {
       const page = await open('light');
       await page.getByTestId('shaped-button').evaluate(async (el) => {

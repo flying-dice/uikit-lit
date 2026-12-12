@@ -86,6 +86,9 @@ export class UISegmentedControl extends UIControl {
     /* min-height too: Auto Layout measures a view with an inline height of auto, which overrides this :host height but
        not a min-height (a segmented control in a self-sizing cell is 32 pt in UIKit, not its text's 16). */
     :host { display: inline-flex; height: var(--ui-m-segmented-control-height); min-height: var(--ui-m-segmented-control-height); position: relative; user-select: none; -webkit-user-select: none; min-width: 0; }
+    /* A touch area past the drawn control (--ui-segmented-control-touch-outset above and below, 0 by default): the 32 pt capsule
+       of the NeoCloud cards stays drawn at 32 and is a 44 pt target. A press there presses the segment under it. */
+    :host::before { content: ''; position: absolute; inset: calc(-1 * var(--ui-segmented-control-touch-outset, 0px)) 0; }
     /* probe: segments sit edge to edge, 1 pt apart (the divider column); only the selection is inset. A grid of
        minmax(0, 1fr) columns sizes every segment to the widest at intrinsic size (UIKit's equal widths) and still
        shrinks below that when the control is given a width. */
@@ -164,8 +167,19 @@ export class UISegmentedControl extends UIControl {
     e.preventDefault();
   }
 
+  /** A press on the touch area outside the drawn control (the host's ::before) presses the segment above or below it. */
+  private onHostPointerDown = (e: PointerEvent) => {
+    if (e.composedPath()[0] !== this) return;
+    const segments = [...this.renderRoot.querySelectorAll<HTMLButtonElement>('.seg')];
+    const i = segments.findIndex((seg) => { const r = seg.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+    if (i >= 0 && !segments[i].disabled) this.down(i, e);
+  };
+  override connectedCallback() { super.connectedCallback(); this.addEventListener('pointerdown', this.onHostPointerDown); }
+
   private ro?: ResizeObserver;
-  override disconnectedCallback() { super.disconnectedCallback(); this.ro?.disconnect(); this.ro = undefined; }
+  override disconnectedCallback() {
+    super.disconnectedCallback(); this.removeEventListener('pointerdown', this.onHostPointerDown); this.ro?.disconnect(); this.ro = undefined;
+  }
   /** probe: UIKit lays segments out on whole points: every segment but the last is floor((W - dividers) / n) wide (the
       360 pt control is 89, 89, 89, 90) and the selection is its segment inset by 2 pt on each side. */
   private layoutSegments() {

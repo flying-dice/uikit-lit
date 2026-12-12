@@ -39,6 +39,9 @@ export const fleetAppColors = {
   'highlight': { light: 'rgb(255 204 0 / 0.3)', dark: 'rgb(255 204 0 / 0.3)' },
   /** Kinds told apart by colour: Agents' program tiles, and the teal accents of the Notebooks, DNS, Services and Telemetry cards. */
   'teal': { light: '#00788a', dark: '#72d6e0' },
+  /** Two more kinds told apart by colour: the Telemetry card's Host (mint, the darker green-blue) and Backend (violet) layers. */
+  'mint': { light: '#0c6d70', dark: '#6fd0d2' },
+  'violet': { light: '#813fb3', dark: '#d0a2f2' },
   /** Program output on a dark island (Containers' logs, Terminal): the same navy in both appearances. */
   'console': { light: '#12192b', dark: '#12192b' },
 } as const satisfies Record<string, FleetAppColor>;
@@ -59,8 +62,12 @@ export const fleetAppTypeRamp = {
   'subheadline': { weight: 400, size: 15, lineHeight: 20 },
   'subheadline-bold': { weight: 600, size: 15, lineHeight: 20 },
   'footnote': { weight: 400, size: 13, lineHeight: 18 },
+  /** Caption 1: the smallest text on the cards (the Telemetry card's trace ID, set in the mono face). */
+  'caption': { weight: 400, size: 12, lineHeight: 16 },
   'mono': { weight: 400, size: 15, lineHeight: 20, monospaced: true },
   'mono-small': { weight: 400, size: 13, lineHeight: 18, monospaced: true },
+  /** A monospaced name as a reading's large title (the Telemetry card's call, notes.search). */
+  'mono-large-title': { weight: 400, size: 34, lineHeight: 41, monospaced: true },
 } as const satisfies Record<string, FleetAppFont>;
 
 export type FleetAppFontName = keyof typeof fleetAppTypeRamp;

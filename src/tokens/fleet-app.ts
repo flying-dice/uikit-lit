@@ -56,6 +56,8 @@ export const fleetAppTypeRamp = {
   'large-title': { weight: 700, size: 34, lineHeight: 41 },
   /** A detail pane's item title under its tile (the DNS, Keychain and Skills cards). */
   'title1': { weight: 700, size: 28, lineHeight: 34 },
+  /** An inspector's item name beside its tile (the Containers, Processes and Services cards: about 22 pt, semibold). */
+  'title2': { weight: 600, size: 22, lineHeight: 28 },
   'title3': { weight: 600, size: 20, lineHeight: 25 },
   'headline': { weight: 600, size: 17, lineHeight: 22 },
   'body': { weight: 400, size: 17, lineHeight: 22 },

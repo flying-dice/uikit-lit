@@ -29,7 +29,7 @@
   display: flex; align-items: center; gap: 10px; min-width: 0; margin: 6px 0 0;
   font: var(--fleet-font-headline, inherit); --ui-icon-tile-size: 28px;
 }
-.ui-chat-author > :not(.ui-list-icon-tile) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-chat-author > :not(.ui-list-icon-tile, ui-icon-tile) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* The agent's words: Body, kept as written and selectable. */
 .ui-chat-text { margin: 0; font: var(--fleet-font-body, inherit); white-space: pre-wrap; user-select: text; }

@@ -320,21 +320,118 @@ from the reviewed dark Fleet builds): the canvas and islands (`--fleet-backgroun
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
 `--fleet-orange`, `--fleet-purple`, and `--fleet-blue`, `--fleet-teal`, `--fleet-mint` and `--fleet-violet` for kinds told apart by colour, as `data-tone` values too), marked text (`--fleet-highlight`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`, from Large Title to Caption, with monospaced steps such as `--fleet-font-mono-large-title`). It sets the recipes' hooks from
 them: a 12 % tint wash for selection with the labels unchanged, white search fields, the cards' 63 × 28
-switch in the tint (a 37 × 24 capsule thumb, a 44 pt target; without fleet-base `ui-switch` stays UIKit's 51 × 31), the capsule segmented control, 44 pt bar-item targets, and the workspace, sheet and toolbar surfaces.
+switch in the tint (a 37 × 24 capsule thumb, a 44 pt target; without fleet-base `ui-switch` stays UIKit's 51 × 31), the capsule segmented control, 44 pt targets for controls drawn smaller (every segmented control, capsule buttons, one-line text fields, links in `.ui-prose`), 44 pt bar-item targets, the iPad cards' 56 pt pane bars from 700, and the workspace, sheet and toolbar surfaces.
 
-What differs between cards is a one-line app setting: the accent on the window
-(`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
-(`--ui-workspace-primary-width`, `--ui-workspace-list-width`, `--ui-workspace-medium-list-width`) and
-the tile size (`--ui-icon-tile-size`). Any other value a card shows differently is a one-line variable too, a hook
-whose default is today's look: the selection (`--ui-list-selection`, a translucent colour), the island radius
-(`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
-`--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
-lines and type (`--ui-list-subtitle-lines`, `--ui-list-subtitle-font-size`, `--ui-list-subtitle-line-height`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
-(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-row-gap`, `--ui-list-sidebar-font-size`) and their counts (`--ui-list-sidebar-count-font-size`, `--ui-list-sidebar-count-color`), the space inside a section (`--ui-section-gap`, 8), a pane foot's inset (`--ui-workspace-pane-foot-padding`), the title bar's
-height and how low its contents sit (`--ui-title-bar-height`, which a `ui-navigation-bar` takes too, `--ui-title-bar-padding-top`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
-plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), a row's inset (`--ui-list-row-padding`, 8 × 12), a card row's corners (`--ui-list-card-radius`, 10), the task box's corners (`--ui-list-check-radius`), a value row's key column, island rows' inset and the detail Back's inset (`--ui-list-key-width`, `--ui-list-inset-grouped-row-padding`, `--ui-workspace-detail-back-inset`), a footnote's spacing (`--ui-list-footnote-glyph-width`, `--ui-list-footnote-gap` between items, `--ui-list-footnote-glyph-gap` from a glyph to its words: compact by default, 24 and 16 for the iOS list Label of the Todos and Notes cards),
-reading leading and the space over its subheadings (`--ui-prose-line-height`, `--ui-prose-heading-gap`), a segmented control's touch area past its drawn height (`--ui-segmented-control-touch-outset`, 6 pt on the 32 pt capsule), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`), a sheet's padding and its navigation bar's offset and gap (`--ui-sheet-padding`, `--ui-sheet-header-offset`, `--ui-sheet-header-gap`), a tinted action's drawn size (`--ui-action-button-height`, `--ui-action-button-font-size`, `--ui-action-button-line-height`, `--ui-action-button-padding`, `--ui-action-bar-gap`; its hit area stays 44 pt tall), a conversation's card titles, toned-card wash and hairline, actions, plan steps and done colour (`--ui-chat-card-title-font`, `--ui-chat-card-wash`, `--ui-chat-card-wash-border`, `--ui-chat-action-height`, `--ui-chat-action-font-size`, `--ui-chat-action-line-height`, `--ui-chat-action-gap`, `--ui-chat-step-font`, `--ui-chat-step-done`) and where a navigation bar puts a title between its items
-(`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
+What differs between cards is a one-line app setting: a hook, a custom property whose default is the look most cards
+share. An app sets it on an ancestor such as `.ui-workspace` (or on the element itself) to its card's measurement; it
+never restyles the recipes. Each hook is listed once, under the recipe that reads it.
+
+**Window and panes** (`fleet-base`, `fleet-workspace`)
+- The accent: `<ui-window tint-color="light-dark(#00636c, #87d7d9)">`.
+- `--ui-workspace-primary-width`: the sidebar's width from 900 (280).
+- `--ui-workspace-list-width`: the list pane's width (300).
+- `--ui-workspace-medium-list-width`: the list pane's width from 700 to 899 (the list width).
+- `--ui-workspace-overlay-width`: the overlay sidebar's width below 900 (280).
+- `--ui-workspace-detail-back-inset`: the detail Back's inset from the pane's edge below 700 (0; Pages 8).
+- `--ui-workspace-pane-foot-padding`: a pane foot's inset (8px 16px).
+- `--ui-sidebar-padding`: `.ui-sidebar-content`'s inset (4px 12px 12px).
+- `--ui-detail-stack-gap`: the space between an inspector's groups in `.ui-detail-stack` (16).
+- `--ui-detail-stack-padding`: `.ui-detail-stack`'s inset (4px 16px 24px).
+
+**Title bars** (`fleet-toolbar`)
+- `--ui-title-bar-height`: the bar's height (52 below 700, 56 from 700, the iPad cards'). A `ui-navigation-bar` takes it too (50 by default).
+- `--ui-title-bar-padding-top`: how far the bar's contents sit below its centre line (0 below 700; from 700, 61 minus the bar's height, so they stay centred 30.5 down: 5 on the 56 pt bar).
+- `--ui-title-bar-large-title-offset`: how much lower a pane's top large title sits than a bar's contents (14).
+- `--ui-navigation-bar-title-alignment`: where a navigation bar puts a title between its items (`start` for the iPad cards' leading pane titles).
+
+**Rows and islands** (`fleet-list`)
+- `--ui-list-selection`: the selected row's wash (a 12 % tint).
+- `--ui-list-island-radius`: an island's corners (10 grouped, 12 inset-grouped).
+- `--ui-list-row-padding`: a plain row's inset (8px 12px).
+- `--ui-list-media-row-padding`: a media row's inset (10px 16px).
+- `--ui-list-media-row-min-height`: a media row's height (62).
+- `--ui-list-inset-grouped-row-padding`: an island row's inset (10px 16px).
+- `--ui-list-inset-grouped-row-min-height`: an island row's and a value row's height (44; Todos' detail 52, Keychain's credentials 57.5).
+- `--ui-list-separator-inset`: where a separator starts (16 on an island; the text column in a media list).
+- `--ui-list-separator-inset-end`: where a separator stops short of the trailing edge (0).
+- `--ui-list-subtitle-lines`: a subtitle's lines (2).
+- `--ui-list-subtitle-font-size`, `--ui-list-subtitle-line-height`: a subtitle's type (15/20; Skills 13/18).
+- `--ui-list-plain-font-size`, `--ui-list-plain-line-height`: a plain list's row text (15/20; Notebooks 17/22).
+- `--ui-list-card-radius`: a card row's corners (10).
+- `--ui-list-check-radius`: the task box's corners (round).
+- `--ui-list-key-width`: a value row's key column (auto).
+- `--ui-list-footnote-glyph-width`: the column a footnote's glyph is centred in (auto; Todos 24).
+- `--ui-list-footnote-gap`: the space between a footnote's items (5).
+- `--ui-list-footnote-glyph-gap`: the space from a footnote's glyph to its words (the footnote gap).
+
+**Sidebar rows** (`fleet-list`)
+- `--ui-list-sidebar-row-min-height`: a sidebar row's height (44).
+- `--ui-list-sidebar-row-padding`: a sidebar row's inset (7px 12px).
+- `--ui-list-sidebar-row-gap`: the space between its glyph, title and count (10).
+- `--ui-list-sidebar-font-size`: its title's size (15).
+- `--ui-list-sidebar-count-font-size`: its count's size (the row's).
+- `--ui-list-sidebar-count-color`: its count's colour (secondary).
+
+**A list pane's head and column** (`fleet-list`)
+- `--ui-list-header-padding`: `.ui-list-header`'s inset (0 16px 8px).
+- `--ui-list-header-gap`: the space between its count and its search field (8).
+- `--ui-list-stack-gap`: the space between the groups in `.ui-list-stack` (8).
+- `--ui-list-stack-padding`: `.ui-list-stack`'s inset (0 16px 24px).
+
+**Tiles and an inspector's header** (`fleet-list`, `ui-icon-tile`)
+- `--ui-icon-tile-size`: a tile's size (29; also where media-row separators start).
+- `--ui-icon-tile-radius`: a tile's corners (10 tinted, 6 plain).
+- `--ui-inspector-tile-size`: the tile's size in `.ui-inspector-header` (52; Containers 54, Processes 48).
+- `--ui-inspector-tile-radius`: its corners (12; Containers 14).
+- `--ui-inspector-title-font`: the item's name (Title 2, `--fleet-font-title2`; stacked, Title 1).
+- `--ui-inspector-header-gap`: the space between the tile, the name and the pill (12; stacked, 8).
+
+**Sections and callouts** (`fleet-list`)
+- `--ui-section-gap`: the space inside a section, between its heading, rows and footnote (8).
+- `--ui-section-header-inset`: a section heading's inset (0).
+- `--ui-section-header-font-size`, `--ui-section-header-line-height`: a section heading's type (15/20; Headline 17/22 on Notebooks and Skills).
+- `--ui-callout-secondary`: a callout's detail colour (secondary; Telemetry its tone).
+- `--ui-callout-font-size`: a callout's detail size (13; Telemetry 15), its line 5 taller.
+
+**Reading** (`fleet-prose`)
+- `--ui-prose-line-height`: the paragraphs' leading (22; Notebooks 25).
+- `--ui-prose-heading-gap`: the space over a subheading (16; Skills 10).
+
+**Controls** (`fleet-base`, `fleet-toolbar`)
+- `--ui-segmented-control-touch-outset`: a segmented control's touch area above and below its drawing (reaching 44 pt by default).
+- `--ui-text-field-height`: a rounded-rect field's drawn height inside its 44 pt target (28; Todos 35 on the iPhone, 32 on the iPad).
+- `--ui-text-field-touch-height`: a field's touch area, centred on its text (44).
+- `--ui-switch-touch-outset`: the switch's touch area above and below its drawing (8, so 44).
+- `--ui-action-button-height`: a tinted action's drawn height (34; `--large` 52); its hit area stays at least 44 tall.
+- `--ui-action-button-font-size`, `--ui-action-button-line-height`: its type (15/20; `--large` 17/22).
+- `--ui-action-button-padding`: its inset (12; `--large` 20).
+- `--ui-action-bar-gap`: the space between actions (8).
+
+**Program output and touch keys** (`fleet-list`, `fleet-toolbar`)
+- `--ui-console-surface`: the console island's colour (`--fleet-console`).
+- `--ui-console-border`: its rim (none; Terminal a hairline).
+- `--ui-console-font`: its type (`--fleet-font-mono-small`).
+- `--ui-key-fill`: a touch key's fill (`--fleet-fill`).
+
+**Sheets** (`fleet-dialog`)
+- `--ui-sheet-surface`: a sheet's colour (`--fleet-background-elevated`).
+- `--ui-sheet-max-width`: a sheet's width (420).
+- `--ui-sheet-padding`: a sheet's inset (16).
+- `--ui-sheet-header-offset`: the space above a sheet's navigation bar (0; Terminal 8).
+- `--ui-sheet-header-gap`: the space under it (0; Terminal 4).
+
+**A conversation** (`fleet-chat`)
+- `--ui-chat-inset`, `--ui-chat-gap`: the transcript's inset and the space between its items.
+- `--ui-chat-card-title-font`: a plan's or request's title.
+- `--ui-chat-card-wash`, `--ui-chat-card-wash-border`: a toned card's wash and hairline (Agents `#fff5ec`, `#ffe5ce`).
+- `--ui-chat-action-height`, `--ui-chat-action-font-size`, `--ui-chat-action-line-height`, `--ui-chat-action-gap`: a card's actions (Agents 29, 13/18, 6).
+- `--ui-chat-step-font`: a plan step's type (Agents 13/18).
+- `--ui-chat-step-done`: a done step's colour.
+
+Symbols the cards draw that the kit's measured set lacks (state circles, `point.3.connected.trianglepath.dotted`,
+`macwindow`, `cube`, `desktopcomputer`, `externaldrive`, `internaldrive`, `circle.dashed`, `waveform`, `bookmark`):
+call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the shared Phosphor drawings for the names
+`hasSFSymbol` does not know (an app's own registration wins). Register only what remains in the app.
 
 | On the cards | Recipe |
 | --- | --- |
@@ -353,8 +450,16 @@ reading leading and the space over its subheadings (`--ui-prose-line-height`, `-
 | A blue tile or pill beside the accent (Notebooks' research tag) | `data-tone="blue"` |
 | A sidebar's group label in footnote capitals (TAGS) | `.ui-section-header.ui-section-header--caps` |
 | Task items in rendered Markdown, `==marked==` text | `li` > `label.ui-list-check` inside `.ui-prose` (no bullet, 44 pt rows, the box in line with the text); `mark` |
-| A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` (drawn 32 pt, a 44 pt target) |
-| A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |
+| A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` (drawn 32 pt; every segmented control is a 44 pt target and one Tab stop, its selected segment) |
+| A pale tile with a glyph in a tone | `<ui-icon-tile image="cube.fill" point-size="28" data-tone="green">` (`uikit-lit/components/atoms/icon-tile.js`; size and corners from `--ui-icon-tile-size` and `--ui-icon-tile-radius` on it or an ancestor), or the markup `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` > `ui-image-view[tint-color=currentColor]` |
+| An inspector's header: the tile, the name in Title 2 with a reading line, the state pill at the trailing edge (Containers, Processes, Services) | `header.ui-inspector-header` > `ui-icon-tile` + `.ui-list-content` > `.ui-inspector-header-title` + `.ui-list-footnote` + `.ui-pill[data-tone]`; `--stacked` puts the tile over a Title 1 name (DNS, Keychain) |
+| An inspector's groups in one column, 16 apart (Containers, Processes, Services) | `.ui-detail-stack` |
+| A list pane's count or summary and its search field, under its title | `.ui-list-header` > `p.ui-list-header-summary` + `ui-search-text-field` (either order) |
+| The list's groups and captions in its scroll region, 8 apart and 16 in | `.ui-workspace-scroll.ui-list-stack` |
+| A sidebar's rows 12 in from its pane | `.ui-sidebar-content` around the sidebar's lists |
+| A large capsule action under an inspector; destructive (DNS's Delete Name, Keychain's Delete Item, 52 tall) | `button.ui-action-button.ui-action-button--large[.ui-action-button--danger]` > `ui-image-view` + words |
+| Text in the monospaced face at its own size (an image name, an issue key, a path) | `.ui-mono` (fleet-base); `--fleet-font-mono*` where the card sets the size too |
+| A pane's large title at its top edge, its round actions in the row (Containers, Processes, Services) | `.ui-workspace-pane` > `header.ui-title-bar:first-child` > `.ui-title-bar-title` (14 lower than a bar's contents: `--ui-title-bar-large-title-offset`) |
 | A section heading over an island | `section.ui-section` > `.ui-section-header`, `ul.ui-list.ui-list--inset-grouped`, `.ui-section-footer[--error]` |
 | A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |
 | A menu picker as a row's value (the iOS Form picker: a choice in the tint with a chevron) | `.ui-list-row--value` > `label.ui-list-key` + `span.ui-list-picker` > native `select` |

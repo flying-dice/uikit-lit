@@ -94,6 +94,10 @@ export class UITextField extends UIControl {
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: flex; align-items: center; position: relative; min-width: 0; cursor: text; }
+    /* A touch area past the drawn field (--ui-text-field-touch-height tall, centred; none by default): an app layer can
+       draw a one-line field at its text's height (a value row's field) and still make it a 44 pt target. A press there
+       starts editing, as a tap anywhere in a UITextField does. */
+    :host::before { content: ''; position: absolute; inset-inline: 0; inset-block: min(0px, calc((100% - var(--ui-text-field-touch-height, 0px)) / 2)); }
     :host([border-style=roundedRect]) { height: var(--ui-m-text-field-rounded-rect-height); padding: 0 var(--ui-m-text-field-rounded-rect-inset-h); }
     :host([border-style=line]), :host([border-style=bezel]) { height: 30px; padding: 0 7px; }
     input { all: unset; flex: 1; min-width: 0; height: 100%; caret-color: transparent; -webkit-user-select: text; user-select: text; }
@@ -108,9 +112,21 @@ export class UITextField extends UIControl {
     .clear { all: unset; display: flex; align-items: center; padding-inline-start: 6px; cursor: default; }
     .side { display: flex; align-items: center; }
     ::slotted(*) { flex: none; }
+    /* The text, the clear button and the side views stay over the touch area, so a press on them reaches them. */
+    input, .clear, .side { position: relative; }
   `];
 
   get inputElement(): HTMLInputElement | null { return this.renderRoot.querySelector('input'); }
+  /** A press on the field outside its input (its touch area, its padding) starts editing there. */
+  #onHostPointerDown = (e: PointerEvent) => {
+    if (e.composedPath()[0] !== this || !this.effectivelyEnabled) return;
+    const input = this.inputElement;
+    if (!input || this.shadowRoot?.activeElement === input) return;
+    e.preventDefault();
+    input.focus();
+  };
+  override connectedCallback() { super.connectedCallback(); this.addEventListener('pointerdown', this.#onHostPointerDown); }
+  override disconnectedCallback() { super.disconnectedCallback(); this.removeEventListener('pointerdown', this.#onHostPointerDown); }
   /** -[UIResponder becomeFirstResponder] */
   override becomeFirstResponder() { this.inputElement?.focus(); return true; }
   /** -[UIResponder resignFirstResponder] */

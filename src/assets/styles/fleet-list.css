@@ -37,7 +37,7 @@
 .ui-list-row--media {
   align-items: flex-start; min-height: var(--ui-list-media-row-min-height, 62px); padding: var(--ui-list-media-row-padding, 10px 16px);
 }
-.ui-list-row--media .ui-list-icon-tile { margin-block-start: 2px; }
+.ui-list-row--media :is(.ui-list-icon-tile, ui-icon-tile) { margin-block-start: 2px; }
 .ui-list-row--media .ui-list-accessory { margin-block-start: 4px; }
 .ui-list--grouped-media > li + li { position: relative; border-block-start: 0; }
 .ui-list--grouped-media > li + li::before,
@@ -210,13 +210,18 @@
   content: ''; position: absolute; inset: 0 var(--ui-list-separator-inset-end, 0px) auto var(--ui-list-separator-inset, 16px); height: 1px;
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
-/* --ui-list-inset-grouped-row-padding: a card's rows on an island (the Pages phone card's 77 pt site rows). */
+/* --ui-list-inset-grouped-row-padding: a card's rows on an island (the Pages phone card's 77 pt site rows).
+   --ui-list-inset-grouped-row-min-height: the island rows' and value rows' height, 44 by default (the Todos detail card's
+   52, Keychain's 57.5 credential rows, Services' 44 settings). */
 .ui-list--inset-grouped .ui-list-row {
   padding: var(--ui-list-inset-grouped-row-padding, 10px 16px); border-radius: 0; font-size: 15px; line-height: 20px;
+  min-height: var(--ui-list-inset-grouped-row-min-height, 44px);
 }
 
 /* A key and its value: the key in secondary text, the value at the trailing edge, wrapping. */
-.ui-list-row--value { align-items: baseline; justify-content: space-between; }
+.ui-list-row--value { align-items: baseline; justify-content: space-between; min-height: var(--ui-list-inset-grouped-row-min-height, 44px); }
+/* A field as the value (a form's Name, a service's Description): it fills the row after the key. */
+.ui-list-row--value > ui-text-field { flex: 1; min-width: 0; }
 /* --ui-list-key-width gives a form's keys one column (a sheet's Name, Folder, Port), as wide as the longest key. */
 .ui-list-key { flex: none; width: var(--ui-list-key-width, auto); max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
 .ui-list-value { display: block; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
@@ -267,4 +272,48 @@
    the words it labels, the footnote's gap by default (the Notes card's folder sits 18 from its glyph, its time 10 before). */
 .ui-list-footnote > ui-image-view + * {
   margin-inline-start: calc(var(--ui-list-footnote-glyph-gap, var(--ui-list-footnote-gap, 5px)) - var(--ui-list-footnote-gap, 5px));
+}
+
+/* An inspector's header (the Containers, Processes and Services cards): the item's tile, its name in Title 2 (about 22 pt
+   on the cards) with a reading line under it, and its state pill at the trailing edge, all from the top.
+   <header class="ui-inspector-header"><ui-icon-tile image="cube.fill" point-size="28"></ui-icon-tile>
+     <div class="ui-list-content"><h3 class="ui-inspector-header-title">app-gateway</h3>
+       <p class="ui-list-footnote ui-list-secondary"><span>caddy:2.9</span></p></div>
+     <span class="ui-pill" data-tone="green">Running</span></header>
+   Per-card hooks: --ui-inspector-tile-size (52) and --ui-inspector-tile-radius (12) size the tile (the Containers card's
+   54 and 14, Processes' 48), --ui-inspector-title-font the name, --ui-inspector-header-gap the space between them (12).
+   --stacked puts the tile over the name, in Title 1 (the DNS and Keychain cards' detail heroes). */
+.ui-inspector-header { display: flex; align-items: flex-start; gap: var(--ui-inspector-header-gap, 12px); min-width: 0; }
+.ui-inspector-header > :is(.ui-list-icon-tile, ui-icon-tile) {
+  --ui-icon-tile-size: var(--ui-inspector-tile-size, 52px); --ui-icon-tile-radius: var(--ui-inspector-tile-radius, 12px);
+}
+.ui-inspector-header-title {
+  margin: 0; min-width: 0; overflow-wrap: anywhere;
+  font: var(--ui-inspector-title-font, var(--fleet-font-title2, 600 22px/28px system-ui));
+}
+.ui-inspector-header > .ui-list-content { flex: 1; min-width: 0; }
+.ui-inspector-header > .ui-pill { margin-inline-start: auto; }
+.ui-inspector-header--stacked { flex-direction: column; gap: var(--ui-inspector-header-gap, 8px); }
+.ui-inspector-header--stacked .ui-inspector-header-title { font: var(--ui-inspector-title-font, var(--fleet-font-title1, 700 28px/34px system-ui)); }
+
+/* A list pane's head under its title: a count or summary line and the search field, 16 in and 8 apart, in either order
+   (Containers, Processes, Services, DNS, Keychain, Pages, Skills, Notebooks, Telemetry). The field fills the width.
+   <div class="ui-list-header"><p class="ui-list-header-summary">7 containers · 4 running</p>
+     <ui-search-text-field appearance="grouped" placeholder="Find a container"></ui-search-text-field></div>
+   Per-card hooks: --ui-list-header-padding (0 16px 8px) and --ui-list-header-gap (8px). */
+.ui-list-header {
+  box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-list-header-gap, 8px);
+  min-width: 0; padding: var(--ui-list-header-padding, 0 16px 8px);
+}
+.ui-list-header > ui-search-text-field { display: flex; }
+/* The count or summary in Subheadline, secondary (Keychain's "6 items", DNS's "5 names, 6 addresses", Skills' "3 skills"). */
+.ui-list-header-summary {
+  margin: 0; min-width: 0; font: var(--fleet-font-subheadline, 400 15px/20px system-ui);
+  color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+/* The list's own column in its scroll region: groups and captions 8 apart, 16 in, 24 clear of the end (the Containers,
+   Processes and Services lists). Per-card hooks: --ui-list-stack-gap (8px), --ui-list-stack-padding (0 16px 24px). */
+.ui-list-stack {
+  box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start;
+  gap: var(--ui-list-stack-gap, 8px); padding: var(--ui-list-stack-padding, 0 16px 24px);
 }

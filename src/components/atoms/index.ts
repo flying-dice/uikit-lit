@@ -19,3 +19,4 @@ export * from './picker-view.js';
 export * from './color-well.js';
 export * from './refresh-control.js';
 export * from './calendar-view.js';
+export * from './icon-tile.js';

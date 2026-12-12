@@ -29,10 +29,37 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 .ui-toolbar-capsule:has(> :is(button, ui-button)) { padding: 0; }
 
 /* A pane title row: the title with its trailing actions on the same line. --ui-title-bar-height is the bar's height and
-   --ui-title-bar-padding-top lowers its contents inside it (the iPad cards' pane titles sit 6 pt low on a 57 pt bar). */
+   --ui-title-bar-padding-top lowers its contents inside it. Compact (below 700) the bar is 52 with its contents centred.
+   From 700 it is the iPad cards' bar: 56 tall with its contents 5 lower, so a title or round button is centred 30.5 down
+   and a pane head's hairline sits at 55-56 (measured on the Todos, Notes, Notebooks, Pages, Skills, Agents, Telemetry and
+   Projects cards: inline titles' baselines 35.8-37.5, round buttons centred 29-32, and the Skills, Pages and Notebooks
+   detail bars' rules at 54.6-56.3). From 700 the default padding keeps the contents centred 30.5 down whatever height a
+   card sets (61 minus the height, at least 0): a taller or shorter bar moves only its bottom edge. */
 .ui-title-bar {
-  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: var(--ui-title-bar-height, 52px); padding-inline: 16px;
-  padding-block-start: var(--ui-title-bar-padding-top, 0px);
+  --_bar-height: 52px; --_bar-padding-top: 0px;
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: var(--ui-title-bar-height, var(--_bar-height));
+  padding-inline: 16px; padding-block-start: var(--ui-title-bar-padding-top, var(--_bar-padding-top));
+}
+@media (width >= 700px) {
+  /* Panes only: a sheet's bar keeps 52 (no card draws a sheet). */
+  .ui-title-bar:not(dialog .ui-title-bar) {
+    --_bar-height: 56px; --_bar-padding-top: max(0px, calc(61px - var(--ui-title-bar-height, var(--_bar-height))));
+  }
+}
+/* A pane's large title at its top edge, with its round actions in the same row (the Containers, Processes and Services
+   cards' list titles on the iPhone and iPad and their inspector titles on the iPad): the cards draw it
+   --ui-title-bar-large-title-offset (14) lower than a bar's contents, its baseline 52 under the pane's top edge on the
+   iPhone and 56 on the iPad. A large title under another bar (DNS, Keychain, Todos, Agents) keeps the bar's placement.
+   The detail Back is hidden from 700, so there the title after it is at the top edge too. */
+.ui-workspace-pane > .ui-title-bar:first-child:not(.ui-title-bar--centered):has(> .ui-title-bar-title:not(.ui-title-bar-title--inline)) {
+  min-height: calc(var(--ui-title-bar-height, var(--_bar-height)) + var(--ui-title-bar-large-title-offset, 14px));
+  padding-block-start: calc(var(--ui-title-bar-padding-top, var(--_bar-padding-top)) + var(--ui-title-bar-large-title-offset, 14px));
+}
+@media (width >= 700px) {
+  .ui-workspace-pane > .ui-workspace-detail-back:first-child + .ui-title-bar:not(.ui-title-bar--centered):has(> .ui-title-bar-title:not(.ui-title-bar-title--inline)) {
+    min-height: calc(var(--ui-title-bar-height, var(--_bar-height)) + var(--ui-title-bar-large-title-offset, 14px));
+    padding-block-start: calc(var(--ui-title-bar-padding-top, var(--_bar-padding-top)) + var(--ui-title-bar-large-title-offset, 14px));
+  }
 }
 .ui-title-bar-title {
   flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -95,6 +122,12 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
   line-height: var(--ui-action-button-line-height, 20px); font-weight: 500; white-space: nowrap;
 }
 .ui-action-button::before { content: ''; position: absolute; inset: min(0px, (var(--ui-action-button-height, 34px) - 44px) / 2) 0; }
+/* The cards' large capsule under an inspector (DNS's Delete Name, Keychain's Delete Item: 52 tall, Body type, 20 in, the
+   glyph 8 from the words); with --danger, the destructive capsule. Still a 44 pt target (it is taller). */
+.ui-action-button--large {
+  --ui-action-button-height: 52px; --ui-action-button-font-size: 17px; --ui-action-button-line-height: 22px;
+  --ui-action-button-padding: 20px; gap: 8px; font-weight: 400;
+}
 .ui-action-button--prominent { background: var(--ui-tone, var(--ui-tint)); color: var(--ui-list-surface, white); }
 .ui-action-button--danger { --ui-tone: var(--ui-action-danger, var(--ui-color-system-red)); }
 /* A refusal beside them: no capsule, the label in the label colour and Headline weight (the Agents permission request's Decline). */

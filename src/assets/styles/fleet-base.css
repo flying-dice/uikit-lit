@@ -36,6 +36,7 @@
   --fleet-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fleet-font-large-title: 700 34px/41px var(--fleet-font-family);
   --fleet-font-title1: 700 28px/34px var(--fleet-font-family);
+  --fleet-font-title2: 600 22px/28px var(--fleet-font-family);
   --fleet-font-title3: 600 20px/25px var(--fleet-font-family);
   --fleet-font-headline: 600 17px/22px var(--fleet-font-family);
   --fleet-font-body: 400 17px/22px var(--fleet-font-family);
@@ -112,8 +113,19 @@ ui-text-field[border-style=roundedRect]::part(border) {
 ui-switch::part(track), ui-switch::part(thumb) { border-radius: 999px; }
 /* The capsule segmented control and its capsule selection (the Skills, Notebooks, Projects and Containers cards). */
 ui-segmented-control::part(background), ui-segmented-control::part(selection) { border-radius: 999px; overflow: hidden; }
-/* The 32 pt capsule of the Projects, Notebooks and Skills cards (Containers draws a shorter one), a 44 pt target to touch. */
-ui-segmented-control.ui-segmented-control--capsule { --ui-m-segmented-control-height: 32px; --ui-segmented-control-touch-outset: 6px; }
+/* Every segmented control is a 44 pt target to touch at whatever height it is drawn: the touch area reaches past the
+   drawn control above and below, and a press there presses the segment it is over. */
+ui-segmented-control { --ui-segmented-control-touch-outset: max(0px, calc((44px - var(--ui-m-segmented-control-height, 32px)) / 2)); }
+/* The 32 pt capsule of the Projects, Notebooks and Skills cards (Containers draws a shorter one). */
+ui-segmented-control.ui-segmented-control--capsule { --ui-m-segmented-control-height: 32px; }
+/* Buttons drawn shorter than 44 pt (a medium or small capsule: Keychain's Show, Services' Restart Policy, Processes' sort)
+   keep their drawing and reach 44 pt to touch, centred on it. */
+ui-button[corner-style=capsule]::before {
+  content: ''; position: absolute; inset-block: min(0px, calc((100% - 44px) / 2)); inset-inline: min(0px, calc((100% - 44px) / 2));
+}
+/* A one-line text field drawn shorter than 44 pt (a field in a value row: Services' Description) is a 44 pt target: a press
+   just above or below its text starts editing. A rounded-rect field is already 44 tall. */
+ui-text-field { --ui-text-field-touch-height: 44px; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
@@ -133,3 +145,6 @@ ui-button:focus-visible { outline: none; }
 .ui-editor:focus, .ui-editor:focus-visible { outline: none; }
 /* A source typed in the monospaced type (a Markdown file's text, a configuration). */
 .ui-editor--mono { font: var(--fleet-font-mono); }
+/* Text in the monospaced face at the size and weight it already has (an image name, an issue key, a file path, a call):
+   the face only; use a --fleet-font-mono* token where the card also sets the size. */
+.ui-mono { font-family: var(--fleet-font-family-mono); }

@@ -31,6 +31,12 @@
 }
 .ui-prose hr { height: 1px; border: 0; background: var(--ui-list-separator, var(--ui-color-separator)); }
 .ui-prose img { max-width: 100%; height: auto; }
+/* A link in the text (an inline link, a #tag that filters, a wikilink) keeps its line but is a 44 pt target: its press
+   area reaches past the words, centred on them, at least 44 tall and 44 wide (the Notebooks card's 22-24 pt links). */
+.ui-prose a { position: relative; }
+.ui-prose a::before {
+  content: ''; position: absolute; inset-block: min(0px, calc((100% - 44px) / 2)); inset-inline: min(0px, calc((100% - 44px) / 2));
+}
 /* Marked text (`==highlight==`) on a pale yellow, the text unchanged. */
 .ui-prose mark { color: inherit; background: var(--fleet-highlight, rgb(255 204 0 / 30%)); }
 /* Task items (a .ui-list-check in the item): no bullet, a 44 pt row each, the box in line with the reading text

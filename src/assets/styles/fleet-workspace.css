@@ -47,6 +47,17 @@
   padding: var(--ui-workspace-pane-foot-padding, 8px 16px);
 }
 .ui-workspace-pane-foot--centered { justify-content: center; }
+/* A sidebar's content under its title: its rows 12 in from the pane (4 under the bar, 12 clear of the end), so a selected
+   row's rounded wash stands clear of the pane's edges (the Containers, Processes, Services, Keychain and Pages cards).
+   Per-card hook: --ui-sidebar-padding (4px 12px 12px; DNS 4px 11px 12px). */
+.ui-sidebar-content { box-sizing: border-box; min-width: 0; padding: var(--ui-sidebar-padding, 4px 12px 12px); }
+/* An inspector's or reading's content: one column of groups 16 apart, 16 in, 24 clear of the end (the Containers,
+   Processes and Services inspectors). Per-card hooks: --ui-detail-stack-gap (16px) and --ui-detail-stack-padding
+   (4px 16px 24px; Keychain 20 / 4px 20px 24px, DNS 24 / 26px 22px 24px, Pages 19 / 26px 20px 24px). */
+.ui-detail-stack {
+  box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0;
+  gap: var(--ui-detail-stack-gap, 16px); padding: var(--ui-detail-stack-padding, 4px 16px 24px);
+}
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 

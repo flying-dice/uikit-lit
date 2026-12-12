@@ -81,6 +81,15 @@ export class UISegmentedControl extends UIControl {
   /** probe: a segmented control in a self-sizing cell is 32 pt tall but its cell is 47 pt (8 + 31 + 8): the frame extends 1 pt below the alignment rect. */
   get alignmentRectInsets() { return { top: 0, leading: 0, bottom: 1, trailing: 0 }; }
   protected override get handlesOwnTracking() { return true; }
+  /** The segments are the Tab stops (the selected one, the ARIA tabs pattern), so one Tab reaches the selection: the
+      control itself is not a stop of its own before it. Focusing the control focuses that segment. */
+  protected override get hostIsTabStop() { return false; }
+  override focus(options?: FocusOptions) {
+    const sel = this.isMomentary ? -1 : this.selectedSegmentIndex;
+    const i = this.rovingIndex(sel);
+    const segment = this.renderRoot.querySelector<HTMLElement>(`[data-index="${i}"]`);
+    if (segment) segment.focus(options); else super.focus(options);
+  }
 
   static override styles = [UIControl.baseStyles, css`
     /* min-height too: Auto Layout measures a view with an inline height of auto, which overrides this :host height but

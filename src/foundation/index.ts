@@ -52,3 +52,4 @@ export * from './calendar-selection.js';
 export * from './view-property-animator.js';
 export * from './dynamic-animator.js';
 export * from './blur-effect.js';
+export * from './fleet-symbols.js';

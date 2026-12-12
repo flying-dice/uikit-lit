@@ -545,7 +545,7 @@ for (const engine of [chromium, webkit]) {
       const middle = short.x + short.width / 2;
       assert.equal(await hit(middle - 21, short.y + 12), 'short-pill');
       assert.equal(await hit(middle + 21, short.y + 12), 'short-pill');
-      // The capsule segmented control: drawn 32, touched 44; a press above a segment chooses it. The default control is not enlarged.
+      // The capsule segmented control: drawn 32, touched 44; a press above a segment chooses it.
       await page.waitForFunction(() => document.querySelector('[data-testid=capsule]')?.shadowRoot?.querySelectorAll('.seg').length === 3);
       await page.getByTestId('capsule').scrollIntoViewIfNeeded();
       const capsule = await box(page, 'capsule');
@@ -555,9 +555,10 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await hit(issues, capsule.y + capsule.height + 5), 'capsule');
       await page.mouse.click(issues, capsule.y - 5);
       assert.equal(await page.getByTestId('capsule').evaluate((el) => (el as unknown as { selectedSegmentIndex: number }).selectedSegmentIndex), 1);
+      // The default control is a 44 pt target past its drawing too.
       await page.getByTestId('segmented').scrollIntoViewIfNeeded();
       const plain = await box(page, 'segmented');
-      assert.notEqual(await hit(plain.x + plain.width / 4, plain.y - 3), 'segmented');
+      assert.equal(await hit(plain.x + plain.width / 4, plain.y - (44 - plain.height) / 2 + 1), 'segmented');
       // A Markdown source in the monospaced type.
       assert.deepEqual(await style(page, 'mono-editor', ['font-size', 'line-height', 'border-top-width']), { 'font-size': '15px', 'line-height': '20px', 'border-top-width': '0px' });
       assert.match((await style(page, 'mono-editor', ['font-family']))['font-family'], /JetBrains Mono/);
@@ -864,6 +865,221 @@ for (const engine of [chromium, webkit]) {
       // The Terminal Session sheet's bar sits 8 pt down with 4 pt under it.
       assert.deepEqual(await measure('--ui-sheet-header-offset: 8px; --ui-sheet-header-gap: 4px'),
         { padding: '16px', left: 1, right: 1, top: 9, gap: 4, height: 52, content: 17, position: 'sticky' });
+      await page.close();
+    });
+
+    await t.test('large titles sit as the cards place them, and from 700 the bar is the iPad cards\' 56 with its contents 5 lower', async () => {
+      const page = await open('light');
+      const top = async (id: string, of: string) => (await box(page, id)).y - (await box(page, of)).y;
+      // Compact: a pane's top large title is 14 lower than a bar's contents (its box 19.5 down, the iPhone cards' baseline
+      // about 52 down); one under another bar, or after the shown detail Back, keeps the bar's placement.
+      assert.equal(Math.round((await box(page, 'lt-bar')).height), 66);
+      assert.equal(await top('lt-title', 'lt-bar'), 19.5);
+      const compactBaseline = await top('lt-baseline', 'lt-bar');
+      assert.ok(compactBaseline >= 50 && compactBaseline <= 54, `baseline ${compactBaseline}`);
+      assert.equal(await top('lt-action', 'lt-bar'), 14 + 4);
+      assert.equal(Math.round((await box(page, 'under-bar')).height), 52);
+      assert.equal(await top('under-title', 'under-bar'), 5.5);
+      assert.equal(Math.round((await box(page, 'detail-bar')).height), 52);
+      assert.equal(Math.round((await box(page, 'inline-bar')).height), 52);
+      // Regular width: every pane bar is 56 with its contents 5 lower (a title or round button centred 30.5 down), and a
+      // pane head's hairline is its last pixel row (55-56, as the Skills, Pages and Notebooks cards draw it).
+      await page.setViewportSize({ width: 1032, height: 900 });
+      assert.equal(Math.round((await box(page, 'inline-bar')).height), 56);
+      assert.equal((await style(page, 'inline-bar', ['border-bottom-width']))['border-bottom-width'], '1px');
+      const title = await box(page, 'inline-title');
+      assert.equal(await top('inline-title', 'inline-bar'), 5 + (50 - title.height) / 2);
+      assert.equal(await top('inline-action', 'inline-bar'), 5 + 3);
+      // The top large title: the iPad cards' baseline about 56 down (its box 24 down).
+      assert.equal(Math.round((await box(page, 'lt-bar')).height), 70);
+      assert.equal(await top('lt-title', 'lt-bar'), 24);
+      const regularBaseline = await top('lt-baseline', 'lt-bar');
+      assert.ok(regularBaseline >= 54 && regularBaseline <= 58, `baseline ${regularBaseline}`);
+      // Under a 56 pt bar (DNS, Keychain, Todos, Agents): the cards' baseline 96-102 under the pane's top.
+      const underBaseline = (await box(page, 'under-baseline')).y - (await box(page, 'under-buttons')).y;
+      assert.ok(underBaseline >= 96 && underBaseline <= 101, `baseline ${underBaseline}`);
+      // The detail Back is hidden from 700, so the inspector's title is at its pane's top edge.
+      assert.equal(await top('detail-title', 'detail-bar'), 24);
+      // A sheet's bar keeps 52 (no card draws one), and the hooks still set any bar.
+      const sheetBar = await page.evaluate(() => {
+        const sheet = document.querySelector<HTMLDialogElement>('[data-testid=bar-sheet]')!; sheet.show();
+        const h = sheet.querySelector('header')!.getBoundingClientRect().height; sheet.close(); return h;
+      });
+      assert.equal(sheetBar, 52);
+      // A card's own bar height moves only the bar's bottom edge: its contents stay centred 30.5 down (the 60 pt bars the
+      // Notes, Agents, Telemetry and Todos builds set).
+      await page.getByTestId('inline-pane').evaluate((el) => el.setAttribute('style', '--ui-title-bar-height: 60px'));
+      assert.equal(Math.round((await box(page, 'inline-bar')).height), 60);
+      assert.equal(await top('inline-action', 'inline-bar'), 1 + (59 - 1 - 44) / 2);
+      await page.getByTestId('lt-pane').evaluate((el) => el.setAttribute('style', '--ui-title-bar-large-title-offset: 0px; --ui-title-bar-height: 60px; --ui-title-bar-padding-top: 0px'));
+      assert.equal(Math.round((await box(page, 'lt-bar')).height), 60);
+      assert.equal(await top('lt-title', 'lt-bar'), 9.5);
+      await page.close();
+    });
+
+    await t.test('44 pt targets keep their drawing: segmented controls, short capsules, links in reading text, fields in rows', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => document.querySelector('[data-testid=plain-segmented]')?.shadowRoot?.querySelector('[role=tab]')
+        && document.querySelector('[data-testid=medium-capsule]')?.shadowRoot && document.querySelector('[data-testid=row-field]')?.shadowRoot?.querySelector('input'));
+      const hit = (x: number, y: number) => page.evaluate(([px, py]) => {
+        let el = document.elementFromPoint(px, py) as HTMLElement | null;
+        while (el && !el.dataset.testid) el = el.parentElement;
+        return el?.dataset.testid ?? null;
+      }, [x, y] as const);
+      // Each is drawn as before and reaches 44 pt to touch, centred on its drawing; 2 pt further out misses it.
+      for (const id of ['plain-segmented', 'medium-capsule', 'small-capsule', 'prose-link', 'row-field']) {
+        await page.getByTestId(id).scrollIntoViewIfNeeded();
+        const b = await box(page, id);
+        assert.ok(b.height < 44, `${id} is drawn ${b.height} tall`);
+        const reach = (44 - b.height) / 2;
+        const x = b.x + b.width / 2;
+        assert.equal(await hit(x, b.y - reach + 1), id, `${id} above`);
+        assert.equal(await hit(x, b.y + b.height + reach - 1), id, `${id} below`);
+        assert.notEqual(await hit(x, b.y - reach - 2), id, `${id} beyond`);
+      }
+      // The default control keeps its drawn 26 pt (the Containers card's Logs and Details).
+      await page.getByTestId('plain-segmented').scrollIntoViewIfNeeded();
+      assert.equal(Math.round((await box(page, 'plain-segmented')).height), 26);
+      // A press in the reach does what a press on the control does: the segment under it, the field starts editing.
+      const seg = await box(page, 'plain-segmented');
+      await page.mouse.click(seg.x + seg.width / 4, seg.y - 5);
+      assert.equal(await page.getByTestId('plain-segmented').evaluate((el) => (el as unknown as { selectedSegmentIndex: number }).selectedSegmentIndex), 0);
+      await page.getByTestId('row-field').scrollIntoViewIfNeeded();
+      const field = await box(page, 'row-field');
+      await page.mouse.click(field.x + field.width / 2, field.y - 8);
+      assert.equal(await page.getByTestId('row-field').evaluate((el) => el.shadowRoot!.activeElement?.localName ?? null), 'input');
+      // The reach stays under what it surrounds: a press on the text reaches the input, one on a segment the segment.
+      const inner = (id: string) => page.getByTestId(id).evaluate((el) => {
+        const r = el.getBoundingClientRect(); const hitEl = el.shadowRoot!.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return (hitEl?.closest('input, [role=tab]') as HTMLElement | null)?.localName ?? null;
+      });
+      assert.equal(await inner('row-field'), 'input');
+      await page.getByTestId('list-search').scrollIntoViewIfNeeded();
+      assert.equal(await inner('list-search'), 'input');
+      await page.getByTestId('plain-segmented').scrollIntoViewIfNeeded();
+      assert.equal(await inner('plain-segmented'), 'button');
+      // Without fleet-base (a control in a shadow root), the segmented control and field have no reach past their drawing.
+      const plain = await page.evaluate(async () => {
+        const host = document.createElement('div');
+        document.querySelector('ui-window')!.append(host);
+        const root = host.attachShadow({ mode: 'open' });
+        const segmented = document.createElement('ui-segmented-control') as HTMLElement & { updateComplete: Promise<unknown>; items: unknown };
+        segmented.items = 'A,B';
+        const text = document.createElement('ui-text-field') as HTMLElement & { updateComplete: Promise<unknown> };
+        root.append(segmented, text);
+        await segmented.updateComplete; await text.updateComplete;
+        return [segmented, text].map((el) => Math.round(parseFloat(getComputedStyle(el, '::before').height) - el.getBoundingClientRect().height));
+      });
+      assert.deepEqual(plain, [0, 0]);
+      await page.close();
+    });
+
+    await t.test('a segmented control is one Tab stop: its selected segment', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => document.querySelector('[data-testid=plain-segmented]')?.shadowRoot?.querySelector('[role=tab]'));
+      assert.equal(await page.getByTestId('plain-segmented').getAttribute('tabindex'), null);
+      await page.getByTestId('before-tabs').focus();
+      await page.keyboard.press('Tab');
+      const focused = () => page.evaluate(() => {
+        const a = document.activeElement as HTMLElement | null;
+        return { host: a?.dataset.testid ?? null, segment: (a?.shadowRoot?.activeElement as HTMLElement | null)?.dataset.index ?? null };
+      });
+      assert.deepEqual(await focused(), { host: 'plain-segmented', segment: '1' });
+      // Shift-Tab leaves it in one step too; focusing the control focuses its selected segment.
+      await page.keyboard.press('Shift+Tab');
+      assert.equal((await focused()).host, 'before-tabs');
+      await page.getByTestId('plain-segmented').evaluate((el) => (el as HTMLElement).focus());
+      assert.deepEqual(await focused(), { host: 'plain-segmented', segment: '1' });
+      await page.close();
+    });
+
+    await t.test('island rows take a card\'s height; the icon tile; an inspector\'s header and the large destructive capsule', async () => {
+      const page = await open('light');
+      // Island and value rows: 44 by default, the hook's value on a card.
+      assert.equal((await style(page, 'value-row', ['min-height']))['min-height'], '44px');
+      assert.equal((await style(page, 'setting', ['min-height']))['min-height'], '44px');
+      assert.equal(Math.round((await box(page, 'tall-value')).height * 2) / 2, 57.5);
+      assert.equal(Math.round((await box(page, 'tall-row')).height * 2) / 2, 57.5);
+      // A field as a value fills the row after its key.
+      const [row, field] = [await box(page, 'field-row'), await box(page, 'row-field')];
+      assert.ok(Math.abs(field.right - (row.right - 16)) <= 1, JSON.stringify({ row, field }));
+      // The icon tile: 29 pt, 10 pt corners, a 13 % wash of the tint with the glyph in it; a tone and the hooks.
+      await page.waitForFunction(() => document.querySelector('[data-testid=icon-tile-hooked]')?.shadowRoot?.querySelector('ui-image-view'));
+      const tile = await style(page, 'icon-tile', ['width', 'height', 'border-top-left-radius', 'color', 'background-color']);
+      assert.deepEqual([tile.width, tile.height, tile['border-top-left-radius'], tile.color], ['29px', '29px', '10px', 'rgb(0, 99, 108)']);
+      assert.equal(tile['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 13%, transparent)'));
+      const hooked = await style(page, 'icon-tile-hooked', ['width', 'border-top-left-radius', 'color']);
+      assert.deepEqual(hooked, { width: '54px', 'border-top-left-radius': '14px', color: 'rgb(0, 107, 80)' });
+      assert.equal(await page.getByTestId('icon-tile').getAttribute('aria-hidden'), 'true');
+      const glyph = await page.getByTestId('icon-tile-hooked').evaluate((el) => {
+        const g = el.shadowRoot!.querySelector('ui-image-view')!; const r = g.getBoundingClientRect(); const t = el.getBoundingClientRect();
+        return { pointSize: (g as unknown as { pointSize: number }).pointSize, dx: r.x + r.width / 2 - (t.x + t.width / 2), dy: r.y + r.height / 2 - (t.y + t.height / 2) };
+      });
+      assert.equal(glyph.pointSize, 28);
+      assert.ok(Math.abs(glyph.dx) <= 1 && Math.abs(glyph.dy) <= 1, JSON.stringify(glyph));
+      // The inspector's header: a 52 pt tile, the name in Title 2 beside it from the top, the pill at the trailing edge.
+      const [header, itile, name, pill] = await Promise.all(['inspector', 'inspector-tile', 'inspector-title', 'inspector-pill'].map((id) => box(page, id)));
+      assert.deepEqual([itile.width, itile.height, itile.y - header.y, name.y - header.y, pill.y - header.y], [52, 52, 0, 0, 0]);
+      assert.equal(name.x - (itile.x + itile.width), 12);
+      assert.ok(Math.abs(pill.right - header.right) <= 0.5);
+      assert.deepEqual(await style(page, 'inspector-title', ['font-size', 'line-height', 'font-weight']), { 'font-size': '22px', 'line-height': '28px', 'font-weight': '600' });
+      assert.match((await style(page, 'mono', ['font-family']))['font-family'], /^"?JetBrains Mono"?, ui-monospace/);
+      // Stacked (DNS, Keychain): the tile over the name, in Title 1, the card's tile size through the hooks.
+      const [stile, sname] = [await box(page, 'stacked-tile'), await box(page, 'stacked-title')];
+      assert.deepEqual([stile.width, sname.y - (stile.y + stile.height), sname.x - stile.x], [54, 8, 0]);
+      assert.equal((await style(page, 'stacked-tile', ['border-top-left-radius']))['border-top-left-radius'], '14px');
+      assert.deepEqual(await style(page, 'stacked-title', ['font-size', 'font-weight']), { 'font-size': '28px', 'font-weight': '700' });
+      // The large destructive capsule (DNS, Keychain): 52 tall, Body, 20 in, in the red on its wash.
+      const destructive = await style(page, 'destructive', ['height', 'font-size', 'padding-left', 'color', 'border-top-left-radius']);
+      assert.deepEqual(destructive, { height: '52px', 'font-size': '17px', 'padding-left': '20px', color: 'rgb(165, 36, 54)', 'border-top-left-radius': '999px' });
+      // The detail stack: groups 16 apart, 4 16 24 in.
+      assert.deepEqual(await style(page, 'detail-stack', ['row-gap', 'padding-top', 'padding-left', 'padding-bottom']),
+        { 'row-gap': '16px', 'padding-top': '4px', 'padding-left': '16px', 'padding-bottom': '24px' });
+      await page.close();
+    });
+
+    await t.test('a list pane\'s head, its stack and a sidebar\'s content', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => document.querySelector('[data-testid=list-search]')?.shadowRoot?.querySelector('input'));
+      const [pane, header, summary, search] = await Promise.all(['list-pane', 'list-header', 'list-summary', 'list-search'].map((id) => box(page, id)));
+      // The count in Subheadline, secondary; the search field 8 under it filling the width; both 16 in.
+      assert.deepEqual(await style(page, 'list-summary', ['font-size', 'line-height', 'color']), { 'font-size': '15px', 'line-height': '20px', color: 'rgb(81, 92, 112)' });
+      assert.deepEqual([summary.x - pane.x, search.x - pane.x, pane.right - search.right, search.y - (summary.y + summary.height)], [16, 16, 16, 8]);
+      assert.equal(Math.round(search.height), 44);
+      assert.equal(Math.round(header.y + header.height - (search.y + search.height)), 8);
+      assert.deepEqual(await style(page, 'list-stack', ['row-gap', 'padding-left', 'padding-bottom']), { 'row-gap': '8px', 'padding-left': '16px', 'padding-bottom': '24px' });
+      // A sidebar's rows 12 in from its pane, 4 under its top.
+      const [side, sideRow] = [await box(page, 'sidebar-pane'), await box(page, 'sidebar-row')];
+      assert.deepEqual([sideRow.x - side.x, side.right - sideRow.right, sideRow.y - side.y], [12, 12, 4]);
+      await page.close();
+    });
+
+    await t.test('the symbols several apps registered draw from the kit once registerFleetSymbols() runs', async () => {
+      const page = await open('light');
+      const result = await page.evaluate(async () => {
+        const { registerFleetSymbols, fleetSymbolSources } = await import('/dist/foundation/fleet-symbols.js');
+        const { hasSymbol, registerSymbols } = await import('/dist/foundation/symbols.js');
+        const before = hasSymbol('point.3.connected.trianglepath.dotted');
+        // An app's own drawing for a name wins.
+        registerSymbols({ waveform: { svg: '<rect width="10" height="10"/>', viewBox: '0 0 10 10' } });
+        const registered = registerFleetSymbols();
+        const view = document.createElement('ui-image-view') as HTMLElement & { updateComplete: Promise<unknown> };
+        view.setAttribute('image', 'play.circle.fill');
+        document.querySelector('ui-window')!.append(view);
+        await view.updateComplete;
+        const drawn = !!view.shadowRoot?.querySelector('svg path');
+        view.remove();
+        return { before, registered, names: Object.keys(fleetSymbolSources), after: Object.keys(fleetSymbolSources).every((n) => hasSymbol(n)), drawn };
+      });
+      assert.equal(result.before, false);
+      assert.ok(result.after);
+      assert.ok(result.drawn);
+      assert.ok(!result.registered.includes('waveform'));
+      assert.deepEqual(result.registered, result.names.filter((n: string) => n !== 'waveform'));
+      for (const name of ['point.3.connected.trianglepath.dotted', 'play.circle.fill', 'pause.circle.fill', 'stop.circle.fill',
+        'questionmark.circle.fill', 'macwindow', 'cube', 'desktopcomputer', 'externaldrive', 'circle.dashed', 'bookmark', 'play.circle']) {
+        assert.ok(result.names.includes(name), name);
+      }
       await page.close();
     });
 

@@ -175,7 +175,10 @@ export class UIControl extends UIView {
     if (changed.has('isEnabled') || changed.has('disabled')) {
       // aria-disabled takes "true" (an empty value means false to assistive technology).
       if (this.effectivelyEnabled) this.removeAttribute('aria-disabled'); else this.setAttribute('aria-disabled', 'true');
-      if (!this.hasAttribute('tabindex') || changed.has('disabled') || changed.has('isEnabled')) this.tabIndex = this.effectivelyEnabled ? 0 : -1;
+      if (!this.hostIsTabStop) this.removeAttribute('tabindex');
+      else if (!this.hasAttribute('tabindex') || changed.has('disabled') || changed.has('isEnabled')) this.tabIndex = this.effectivelyEnabled ? 0 : -1;
     }
   }
+  /** Whether the control itself is a Tab stop. A control whose parts take focus (a segmented control's segments) is not. */
+  protected get hostIsTabStop(): boolean { return true; }
 }

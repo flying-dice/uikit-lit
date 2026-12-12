@@ -300,6 +300,74 @@
             <button class="ui-composer-send" type="button" aria-label="Stop" data-testid="composer-send"></button>
           </form>
         </section>
+        <!-- Large titles at a pane's top edge, under another bar and after the detail Back; a pane head's inline bar. -->
+        <section class="ui-workspace-pane" data-testid="lt-pane">
+          <header class="ui-title-bar" data-testid="lt-bar"><h1 class="ui-title-bar-title" data-testid="lt-title">Containers<i
+            data-testid="lt-baseline" style="display: inline-block; width: 0; height: 0"></i></h1>
+            <div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Add" data-testid="lt-action"></button></div></header>
+        </section>
+        <section class="ui-workspace-pane" data-testid="under-pane">
+          <header class="ui-title-bar" data-testid="under-buttons"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Back"></button></header>
+          <header class="ui-title-bar" data-testid="under-bar"><h1 class="ui-title-bar-title" data-testid="under-title">Names<i
+            data-testid="under-baseline" style="display: inline-block; width: 0; height: 0"></i></h1></header>
+        </section>
+        <section class="ui-workspace-pane" data-testid="detail-pane">
+          <button class="ui-toolbar-back ui-workspace-detail-back" type="button" data-testid="detail-back">Containers</button>
+          <header class="ui-title-bar" data-testid="detail-bar"><h2 class="ui-title-bar-title" data-testid="detail-title">Container</h2></header>
+        </section>
+        <section class="ui-workspace-pane" data-testid="inline-pane">
+          <header class="ui-title-bar ui-workspace-pane-header" data-testid="inline-bar"><h2 class="ui-title-bar-title ui-title-bar-title--inline"
+            data-testid="inline-title">Skill</h2><div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button"
+            aria-label="More" data-testid="inline-action"></button></div></header>
+        </section>
+        <dialog class="ui-sheet" aria-label="New" data-testid="bar-sheet"><header class="ui-title-bar ui-sheet-header" data-testid="sheet-bar">
+          <h2 class="ui-title-bar-title">New Site</h2></header></dialog>
+        <!-- 44 pt targets drawn smaller: a segmented control, medium and small capsules, a link in reading text, a field in a value row. -->
+        <div style="display: grid; justify-items: start; gap: 32px; padding-block: 16px">
+          <button type="button" data-testid="before-tabs">Before</button>
+          <ui-segmented-control items="Logs,Details" selected-segment-index="1" style="width: 240px" data-testid="plain-segmented"></ui-segmented-control>
+          <ui-button configuration="tinted" button-size="medium" corner-style="capsule" title="Show" data-testid="medium-capsule"></ui-button>
+          <ui-button configuration="tinted" button-size="small" corner-style="capsule" title="Show" data-testid="small-capsule"></ui-button>
+          <article class="ui-prose" style="width: 240px"><p>Confirm owners in the <a href="#tag" data-testid="prose-link">#launch</a> brief.</p></article>
+          <ul class="ui-list ui-list--inset-grouped" style="width: 360px"><li class="ui-list-row ui-list-row--value" data-testid="field-row">
+            <span class="ui-list-key">Description</span><ui-text-field text="Refreshes the workspace" text-alignment="right"
+              accessibility-label="Description" data-testid="row-field"></ui-text-field></li></ul>
+        </div>
+        <!-- Island rows at a card's height (the Keychain card's 57.5 pt credential rows). -->
+        <ul class="ui-list ui-list--inset-grouped" style="--ui-list-inset-grouped-row-min-height: 57.5px" data-testid="tall-island">
+          <li class="ui-list-row ui-list-row--value" data-testid="tall-value"><span class="ui-list-key">Account</span><span class="ui-list-value">maya@example.test</span></li>
+          <li class="ui-list-row" data-testid="tall-row">Password</li>
+        </ul>
+        <!-- The icon tile, an inspector's header, the large destructive capsule, the list head and stacks, a sidebar's content. -->
+        <div style="display: flex; gap: 12px">
+          <ui-icon-tile image="cube.fill" data-testid="icon-tile"></ui-icon-tile>
+          <ui-icon-tile image="cube.fill" point-size="28" data-tone="green" style="--ui-icon-tile-size: 54px; --ui-icon-tile-radius: 14px"
+            data-testid="icon-tile-hooked"></ui-icon-tile>
+        </div>
+        <section class="ui-detail-stack" style="width: 400px" data-testid="detail-stack">
+          <header class="ui-inspector-header" data-testid="inspector">
+            <ui-icon-tile image="cube.fill" point-size="28" data-testid="inspector-tile"></ui-icon-tile>
+            <div class="ui-list-content"><h3 class="ui-inspector-header-title" data-testid="inspector-title">app-gateway</h3>
+              <p class="ui-list-footnote ui-list-secondary"><span class="ui-mono" data-testid="mono">caddy:2.9</span></p></div>
+            <span class="ui-pill" data-tone="green" data-testid="inspector-pill">Running</span>
+          </header>
+          <header class="ui-inspector-header ui-inspector-header--stacked" style="--ui-inspector-tile-size: 54px; --ui-inspector-tile-radius: 14px" data-testid="stacked">
+            <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="stacked-tile"></span>
+            <h2 class="ui-inspector-header-title" data-testid="stacked-title">git.example.test</h2>
+          </header>
+          <div class="ui-action-bar"><button class="ui-action-button ui-action-button--large ui-action-button--danger" type="button"
+            data-testid="destructive">Delete Item</button></div>
+        </section>
+        <section class="ui-workspace-list ui-workspace-pane" style="width: 360px" data-testid="list-pane">
+          <div class="ui-list-header" data-testid="list-header"><p class="ui-list-header-summary" data-testid="list-summary">6 items</p>
+            <ui-search-text-field appearance="grouped" placeholder="Search items" data-testid="list-search"></ui-search-text-field></div>
+          <div class="ui-list-stack" data-testid="list-stack"><p class="ui-list-header-summary">7 containers · 4 running</p>
+            <ul class="ui-list ui-list--grouped" data-testid="list-stack-list"><li class="ui-list-row">app-gateway</li></ul></div>
+        </section>
+        <nav class="ui-workspace-primary ui-workspace-pane" style="display: flex; width: 240px" data-testid="sidebar-pane">
+          <div class="ui-sidebar-content" data-testid="sidebar-content"><ul class="ui-list"><li><button class="ui-list-row ui-list-row--sidebar"
+            type="button" aria-current="true" data-testid="sidebar-row"><span class="ui-list-title">All Items</span></button></li></ul></div>
+        </nav>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
         <div class="ui-key-row" role="group" aria-label="Terminal keys" data-testid="key-row">
           <button class="ui-key" type="button" data-testid="touch-key">Esc</button><button class="ui-key" type="button">Tab</button>
@@ -327,6 +395,8 @@
       import '../../dist/components/atoms/text-field.js';
       import '../../dist/components/atoms/image-view.js';
       import '../../dist/components/atoms/activity-indicator-view.js';
+      import '../../dist/components/atoms/search-text-field.js';
+      import '../../dist/components/atoms/icon-tile.js';
     </script>
   </body>
 </html>

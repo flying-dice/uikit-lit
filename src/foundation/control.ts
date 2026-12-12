@@ -123,7 +123,7 @@ export class UIControl extends UIView {
         this.sendActions(inside ? 'touchDragEnter' : 'touchDragExit');
       }
     };
-    const up = () => {
+    const up = (ev?: PointerEvent) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
@@ -134,7 +134,7 @@ export class UIControl extends UIView {
         this.sendActions('touchUpInside');
         if (this.firesPrimaryActionOnTouchUp) {
           this.sendActions('primaryActionTriggered');
-          this.swallowGhostClick();
+          if (ev) this.swallowGhostClick(ev.clientX, ev.clientY);
         }
       } else this.sendActions('touchUpOutside');
     };
@@ -146,15 +146,18 @@ export class UIControl extends UIView {
 
   /**
    * The browser delivers a click after pointerup. When the primary action opened something under the pointer (a sheet,
-   * a pane, a menu), that click would land on the new content. Swallow a click that arrives promptly outside this control.
+   * a pane, a menu), that click would land on the new content. Swallow only that click: the next one, promptly, at the
+   * pointer-up's position and outside this control. Any other click (elsewhere, or later) goes through and disarms it.
    */
-  private swallowGhostClick() {
+  private swallowGhostClick(x: number, y: number) {
     const swallow = (ev: MouseEvent) => {
+      window.removeEventListener('click', swallow, { capture: true });
       if (ev.composedPath().includes(this)) return;
+      if (Math.abs(ev.clientX - x) > 8 || Math.abs(ev.clientY - y) > 8) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
     };
-    window.addEventListener('click', swallow, { capture: true, once: true });
+    window.addEventListener('click', swallow, { capture: true });
     setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 400);
   }
 

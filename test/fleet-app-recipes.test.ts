@@ -119,6 +119,30 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a prompt real click elsewhere goes through after an action that removes its control', async () => {
+      const page = await open('light');
+      await page.evaluate(async () => {
+        const w = window as unknown as { otherClicks: number };
+        w.otherClicks = 0;
+        const button = document.createElement('ui-button') as HTMLElement & Record<string, unknown>;
+        button.title = 'Show';
+        button.dataset.testid = 'vanishing';
+        button.style.cssText = 'position:fixed;inset:200px auto auto 20px';
+        button.addEventListener('primaryActionTriggered', () => button.remove());
+        const other = document.createElement('button');
+        other.textContent = 'Other row';
+        other.dataset.testid = 'other';
+        other.style.cssText = 'position:fixed;inset:400px auto auto 20px';
+        other.addEventListener('click', () => { w.otherClicks++; });
+        document.querySelector('ui-window')!.append(button, other);
+        await (button as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+      });
+      await page.getByTestId('vanishing').click();
+      await page.getByTestId('other').click();
+      assert.equal(await page.evaluate(() => (window as unknown as { otherClicks: number }).otherClicks), 1);
+      await page.close();
+    });
+
     await t.test('markup strings set as properties convert like attributes (Svelte, Vue)', async () => {
       const page = await open('light');
       const result = await page.evaluate(async () => {

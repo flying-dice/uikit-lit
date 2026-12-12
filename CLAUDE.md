@@ -58,3 +58,11 @@ UIKit for the web: Lit web components that implement UIKit's API with UIKit nami
 - Never commit `apple-assets/` (real SF fonts and symbols), `probe-out/`, `boards/uikit-parity/evidence/`, parity PNGs, `.claude/worktrees/` or `node_modules`. The committed kit uses open stand-ins.
 - No functional keyboard. The window reserves the keyboard's height and draws a non-interactive skeleton.
 - No app CSS (`npm run projects:check-css`). Fix the kit instead.
+
+## Before you push: run CI locally
+Run `npm run ci` before every push. The GitHub workflows call the same `scripts/ci.py`, so it runs exactly what CI runs: the Projects (web) check, then the Storybook build, cheapest step first, stopping at the first failure. It ends with a “Ran locally” summary: the commit, then each step as pass, FAIL or skipped with the reason. `npm run ci -- --job check` or `--job storybook` runs one job. The UIKit probe (`probe.yml`) needs Xcode and iOS simulators, so it runs only on GitHub.
+- **On Windows**, the host run covers install, typechecks, tests and the Storybook build. Run the Linux browser tests (Chromium **and** WebKit, as CI does) in WSL 2. Use a clone in the Linux file system (`git clone -c core.autocrlf=input <url> ~/src/uikit-lit`) so files keep LF line endings: a CRLF checkout breaks scripts with `bash\r`. If WSL lacks Playwright’s system libraries and you can’t install them with sudo, run `npm run ci -- --docker`. The browser tests then run in the official Playwright image that matches the locked `playwright-core`.
+- **Push once.** If CI still fails, reproduce the failure locally before you fix it. Don’t debug by pushing.
+- **A red push holds the deployment.** The apps pin the Kit by commit. The hourly vos-dev updater installs an app’s GitHub release only if the tag’s commit is the app’s `main` HEAD and push CI for `release.yml` and `browser.yml` succeeded on it. Svelte apps also need the built release assets. So a red push means the deployment doesn’t update.
+- **Declare the CI environment once.** Node is in `.nvmrc`, Python (which runs `scripts/ci.py`) in `.python-version`, and the browser engine in `package-lock.json`. The workflows keep only triggers, permissions, secrets, artifacts and the Pages deployment.
+- **Boy-scout.** Process fixes a change runs into, such as a flaky step, a missing pin or a stale instruction, stay in that change.

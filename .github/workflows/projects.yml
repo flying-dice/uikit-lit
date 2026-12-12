@@ -13,6 +13,9 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/projects.yml'
+      - 'scripts/ci.py'
+      - '.nvmrc'
+      - '.python-version'
   push:
     branches: [main]
     paths:
@@ -23,6 +26,9 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/projects.yml'
+      - 'scripts/ci.py'
+      - '.nvmrc'
+      - '.python-version'
 
 permissions:
   contents: read
@@ -39,22 +45,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - name: No app CSS outside the allowlist
-        run: npm run projects:check-css
-      - name: Kit typecheck
-        run: npm run typecheck
-      - name: App typecheck
-        run: npx tsc -p examples/projects/web/tsconfig.json --noEmit
-      - name: Model and store tests
-        run: npm run projects:test
-      - name: Kit tests (continuous corners, SF Symbols vs the UIKit probe)
-        run: npm test
-      - name: Install browsers for workspace focus checks
-        run: npx --no-install playwright-core install --with-deps chromium webkit
-      - name: Verify responsive workspace focus
-        run: npm run test:workspace-focus
-      - name: Verify the Fleet app recipes
-        run: npm run test:fleet-app
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version-file: .python-version
+      # Every command lives in scripts/ci.py; run the same checks locally with npm run ci.
+      - name: Check the kit, the Projects app and workspace focus in Chromium and WebKit
+        run: python3 scripts/ci.py --job check --with-deps

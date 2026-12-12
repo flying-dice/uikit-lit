@@ -134,7 +134,8 @@
    switch's width (63) for a ui-switch, 44 for anything else (a button, a spinner in its place). */
 .ui-list-trailing { position: relative; --_trailing-width: var(--ui-list-trailing-width, 44px); }
 .ui-list-trailing:has(> ui-switch.ui-list-trailing-control) { --_trailing-width: var(--ui-list-trailing-width, 63px); }
-.ui-list-trailing > .ui-list-row {
+/* Doubled so a list recipe's row padding (plain, inset-grouped) cannot take the control's column back. */
+.ui-list-trailing.ui-list-trailing > .ui-list-row {
   padding-inline-end: calc(var(--ui-list-trailing-inset, 16px) + var(--_trailing-width) + var(--ui-list-trailing-gap, 4px));
 }
 .ui-list-trailing > .ui-list-trailing-control {

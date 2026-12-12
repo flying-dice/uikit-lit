@@ -194,6 +194,14 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a trailing control keeps its column inside plain and inset-grouped lists', async () => {
+      const page = await open('light');
+      for (const id of ['plain-trailing-row', 'inset-trailing-row']) {
+        assert.equal((await style(page, id, ['padding-right']))['padding-right'], '83px', id);
+      }
+      await page.close();
+    });
+
     await t.test('markup strings set as properties convert like attributes (Svelte, Vue)', async () => {
       const page = await open('light');
       const result = await page.evaluate(async () => {

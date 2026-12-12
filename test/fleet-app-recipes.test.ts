@@ -626,13 +626,16 @@ for (const engine of [chromium, webkit]) {
       });
       // By default the window is the dynamic viewport's height, as before.
       assert.equal(await height(), 800);
+      // Let the resize to 800 settle before following, so its late event can't publish a stale height.
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.evaluate(async () => {
         const { followVisualViewport } = await import('/dist/foundation/visual-viewport.js');
         (window as unknown as { stopFollowing: () => void }).stopFollowing = followVisualViewport();
       });
       assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-window-height')), '');
       await page.setViewportSize({ width: 480, height: 600 });
-      await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--ui-window-height') === `${visualViewport!.height}px`);
+      await page.waitForFunction(() => visualViewport!.height === 600
+        && document.documentElement.style.getPropertyValue('--ui-window-height') === '600px');
       assert.equal(await height(), 600);
       // A keyboard's shorter visible height, as the helper publishes it, sizes the window.
       await page.evaluate(() => document.documentElement.style.setProperty('--ui-window-height', '420px'));

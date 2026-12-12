@@ -316,7 +316,7 @@ publishes the look the product owner's approved NeoCloud cards share (`src/token
 measured on the Services, Containers, DNS, Processes, Notebooks, Todos and Notes cards; dark values
 from the reviewed dark Fleet builds): the canvas and islands (`--fleet-background-grouped`,
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
-`--fleet-orange`, `--fleet-purple`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
+`--fleet-orange`, `--fleet-purple`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
 them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
 switch in the tint, and the workspace, sheet and toolbar surfaces.
 
@@ -335,12 +335,12 @@ the tile size (`--ui-icon-tile-size`).
 | A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |
 | Two-line subtitle, one-line footnote with a glyph | `.ui-list-subtitle`, `.ui-list-footnote` |
 | Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |
-| A named Back button | `button.ui-toolbar-back` |
+| A named Back button | `button.ui-toolbar-back` (`--footnote` for a small action at a sidebar's foot; dimmed when disabled) |
+| Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
-| A white list pane between grey panes, its search field on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
 

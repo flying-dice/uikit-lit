@@ -33,6 +33,8 @@ export const fleetAppColors = {
   'red': { light: '#a52436', dark: '#ffa4ae' },
   'orange': { light: '#9c4e05', dark: '#ffbd7a' },
   'purple': { light: '#5e53f5', dark: '#b8aefc' },
+  /** Program output on a dark island (Containers' logs, Terminal): the same navy in both appearances. */
+  'console': { light: '#12192b', dark: '#12192b' },
 } as const satisfies Record<string, FleetAppColor>;
 
 export type FleetAppColorName = keyof typeof fleetAppColors;

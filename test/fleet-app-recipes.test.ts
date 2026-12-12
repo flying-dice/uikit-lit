@@ -162,5 +162,17 @@ for (const engine of [chromium, webkit]) {
       assert.equal((await style(page, 'toast-action', ['color'])).color, 'rgb(0, 99, 108)');
       await page.close();
     });
+
+    for (const [scheme, surface] of [['light', 'rgb(18, 25, 43)'], ['dark', 'rgb(18, 25, 43)']] as const) {
+      await t.test(`${scheme}: program output on its dark island, tones drawn in the dark appearance`, async () => {
+        const page = await open(scheme);
+        const output = await style(page, 'console', ['background-color', 'color', 'font-size', 'white-space', 'border-top-left-radius']);
+        assert.deepEqual(output, { 'background-color': surface, color: 'rgb(245, 245, 251)', 'font-size': '13px',
+          'white-space': 'pre-wrap', 'border-top-left-radius': '12px' });
+        assert.equal((await style(page, 'console-level', ['color'])).color, 'rgb(134, 223, 188)');
+        assert.equal((await style(page, 'console-time', ['color'])).color, 'rgb(186, 190, 205)');
+        await page.close();
+      });
+    }
   });
 }

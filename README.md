@@ -495,6 +495,7 @@ call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the
 | Keys a touch screen lacks under a terminal (Esc, Tab, Ctrl, arrows), a held modifier in the tint | `.ui-key-row` > `button.ui-key[aria-pressed]` (always below 700 pt; from 700 only where the device reports a coarse pointer, so a desktop with a mouse hides them) |
 | A sheet's navigation bar (Cancel, title, Done) across its top edge, kept in view as it scrolls | `header.ui-title-bar.ui-sheet-header` as the sheet's (or its form's) first child |
 | A window an on-screen keyboard shortens instead of covering (a terminal, a composer) | call `followVisualViewport()` (`uikit-lit/foundation`) once; `.ui-workspace` takes its height from `--ui-window-height`, `100dvh` until the keyboard first resizes the view |
+| Panes that fill the phone's screen under the status bar and home indicator | nothing: each `.ui-workspace` pane reaches the window's top and bottom edges with its own surface, its content padded clear of the safe areas; `--ui-safe-area-top`/`--ui-safe-area-bottom` stand in for the device's insets where a host knows better (and in tests) |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
 | A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |

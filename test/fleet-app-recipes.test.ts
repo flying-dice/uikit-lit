@@ -1121,6 +1121,28 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a pane reaches the window edges under the safe areas, its content clear of them', async () => {
+      const page = await open('light');
+      await page.setViewportSize({ width: 390, height: 844 });
+      const r = await page.evaluate(() => {
+        const ws = document.createElement('main');
+        ws.className = 'ui-workspace ui-workspace--no-detail show-primary';
+        ws.style.cssText = '--ui-safe-area-top: 47px; --ui-safe-area-bottom: 34px';
+        ws.innerHTML = '<aside class="ui-workspace-primary ui-workspace-pane"><div class="ui-workspace-scroll"><p style="margin:0">Row</p></div></aside>';
+        document.querySelector('ui-window')!.append(ws);
+        const pane = ws.querySelector('aside')!, scroll = ws.querySelector('.ui-workspace-scroll')!;
+        const out = { ws: ws.getBoundingClientRect().toJSON(), pane: pane.getBoundingClientRect().toJSON(),
+          scroll: scroll.getBoundingClientRect().toJSON() };
+        ws.remove();
+        return out;
+      });
+      assert.equal(r.pane.top, r.ws.top);
+      assert.equal(r.pane.bottom, r.ws.bottom);
+      assert.equal(r.scroll.top, r.ws.top + 47);
+      assert.equal(r.scroll.bottom, r.ws.bottom - 34);
+      await page.close();
+    });
+
     await t.test('the window follows the visual viewport, so an on-screen keyboard shortens it instead of covering it', async () => {
       const page = await open('light');
       await page.setViewportSize({ width: 480, height: 800 });

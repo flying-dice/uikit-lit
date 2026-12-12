@@ -91,14 +91,14 @@ h1, h2, h3, h4, h5, h6 { font: inherit; }
 /* NeoCloud apps use the cards' iOS text sizes for Kit controls too (body 17), not Fleet's dense IDE scale. */
 ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label); --ui-text-scale: ios; }
 ui-image-view { flex: none; }
-/* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
+/* The cards' controls: a 44 pt search field on an island, and the switch in the accent as the cards draw it (iOS 26): a
+   63 x 28 capsule with a 37 x 24 capsule thumb, measured on the Todos, Pages, Services and Containers cards, a 44 pt target. */
 ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
 /* A bar's items are 44 pt touch targets (HIG), their glyph or title centred in the bar's 44 pt item row. */
 ui-navigation-bar ui-button { min-width: 44px; min-height: 44px; }
 ui-search-text-field { --ui-m-search-field-height: 44px; }
-ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
-ui-switch::part(track) { border-radius: 999px; }
-ui-switch::part(thumb) { border-radius: 50%; }
+ui-switch { --ui-m-switch-width: 63px; --ui-m-switch-height: 28px; --ui-switch-thumb-width: 37px; --ui-switch-touch-outset: 8px; }
+ui-switch::part(track), ui-switch::part(thumb) { border-radius: 999px; }
 /* The capsule segmented control and its capsule selection (the Skills, Notebooks, Projects and Containers cards). */
 ui-segmented-control::part(background), ui-segmented-control::part(selection) { border-radius: 999px; overflow: hidden; }
 /* The 32 pt capsule of the Projects, Notebooks and Skills cards (Containers draws a shorter one). */

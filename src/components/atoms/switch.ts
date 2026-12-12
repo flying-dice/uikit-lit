@@ -45,6 +45,9 @@ export class UISwitch extends UIControl {
     .clip { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; }
     .thumb { position: absolute; top: var(--ui-m-switch-thumb-inset); bottom: var(--ui-m-switch-thumb-inset); border-radius: 4px; background: var(--_thumb);
       box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+    /* A touch area past the drawn switch (--ui-switch-touch-outset above and below, 0 by default): an app layer can draw the
+       switch shorter than 44 pt (the NeoCloud cards' 63 x 28) and keep a 44 pt target. A press there presses the switch. */
+    :host::before { content: ''; position: absolute; inset: calc(-1 * var(--ui-switch-touch-outset, 0px)) 0; }
     :host([disabled]) { opacity: 0.5; }
     :host(:focus-visible) .track { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: 2px; }
   `];
@@ -103,8 +106,9 @@ export class UISwitch extends UIControl {
     // An app layer can give every switch its tracks (fleet-base: the window's tint, and its fill when off).
     const onColor = cssColor(this.onTintColor, 'var(--ui-switch-on-tint, var(--ui-color-system-blue))');
     const thumb = cssColor(this.thumbTintColor, '#FFFFFF');
-    // Thumb: 27pt circle; widens by 7pt while pressed (EST — probe captures pressed state).
-    const d = 'calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset))';
+    // Thumb: 27pt circle; widens by 7pt while pressed (EST — probe captures pressed state). An app layer can draw a wider
+    // capsule thumb with --ui-switch-thumb-width (the NeoCloud cards' 37 pt); by default it is as wide as it is tall.
+    const d = 'var(--ui-switch-thumb-width, calc(var(--ui-m-switch-height) - 2 * var(--ui-m-switch-thumb-inset)))';
     const width = this.pressed ? `calc(${d} + 7px)` : d;
     const left = this.isOn
       ? `calc(100% - var(--ui-m-switch-thumb-inset) - ${width})`

@@ -319,8 +319,8 @@ measured on the Services, Containers, DNS, Processes, Notebooks, Todos and Notes
 from the reviewed dark Fleet builds): the canvas and islands (`--fleet-background-grouped`,
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
 `--fleet-orange`, `--fleet-purple`, and `--fleet-blue` and `--fleet-teal` for kinds told apart by colour), marked text (`--fleet-highlight`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
-them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
-switch in the tint, the capsule segmented control, 44 pt bar-item targets, and the workspace, sheet and toolbar surfaces.
+them: a 12 % tint wash for selection with the labels unchanged, white search fields, the cards' 63 × 28
+switch in the tint (a 37 × 24 capsule thumb, a 44 pt target; without fleet-base `ui-switch` stays UIKit's 51 × 31), the capsule segmented control, 44 pt bar-item targets, and the workspace, sheet and toolbar surfaces.
 
 What differs between cards is a one-line app setting: the accent on the window
 (`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
@@ -331,7 +331,7 @@ whose default is today's look: the selection (`--ui-list-selection`, a transluce
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
 lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
 (`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
-height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
+height (`--ui-title-bar-height`), rows on an island (`--ui-list-inset-grouped-row-padding`), a form's key column (`--ui-list-key-width`), the phone's named Back button's inset (`--ui-workspace-detail-back-inset`), the switch's thumb and touch area (`--ui-switch-thumb-width`, `--ui-switch-touch-outset`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
 plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
 reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`), a sheet's padding and its navigation bar's offset and gap (`--ui-sheet-padding`, `--ui-sheet-header-offset`, `--ui-sheet-header-gap`) and where a navigation bar puts a title between its items
 (`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.

@@ -445,6 +445,30 @@ for (const engine of [chromium, webkit]) {
       assert.equal(Math.round(pill.height), 44);
       assert.ok(pill.width > 44);
       assert.deepEqual([Math.round(round.width), Math.round(round.height)], [44, 44]);
+      // Bar buttons in one capsule: no padding of their own, so the capsule is as wide as its two 44 pt buttons.
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=button-capsule] ui-button')]
+        .every((b) => b.getBoundingClientRect().width >= 44));
+      const capsule = await style(page, 'button-capsule', ['padding-left', 'padding-right']);
+      assert.deepEqual(capsule, { 'padding-left': '0px', 'padding-right': '0px' });
+      assert.equal((await style(page, 'status-capsule', ['padding-left']))['padding-left'], '10px');
+      // The phone bar's title is centred when it fits between Back and the capsule, at the leading side when it does
+      // not, and centred again once the bar is wide enough (it does not keep the leading placement).
+      const titleCentre = async () => { const [b, t] = [await box(page, 'default-nav-bar'), await box(page, 'phone-bar-title')];
+        return { bar: b.x + b.width / 2, title: t.x + t.width / 2 }; };
+      const resizeBar = (width: number) => page.getByTestId('phone-bar-frame').evaluate(async (el, w) => {
+        (el as HTMLElement).style.width = `${w}px`;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await (el.firstElementChild as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+      }, width);
+      await resizeBar(360);
+      let centres = await titleCentre();
+      assert.ok(Math.abs(centres.bar - centres.title) <= 1, `centred at 360: ${JSON.stringify(centres)}`);
+      await resizeBar(250);
+      centres = await titleCentre();
+      assert.ok(centres.title < centres.bar - 5, `leading at 250: ${JSON.stringify(centres)}`);
+      await resizeBar(393);
+      centres = await titleCentre();
+      assert.ok(Math.abs(centres.bar - centres.title) <= 1, `centred again at 393: ${JSON.stringify(centres)}`);
       // A plain detail pane is the island colour.
       assert.equal((await style(page, 'plain-detail', ['background-color']))['background-color'], 'rgb(255, 255, 255)');
       await page.close();
@@ -535,6 +559,10 @@ for (const engine of [chromium, webkit]) {
         { 'font-size': '13px', 'text-transform': 'uppercase', color: 'rgb(81, 92, 112)' });
       // A card's values, each a one-line variable on an ancestor (the Notes card's here).
       assert.equal((await style(page, 'hooked-bar', ['min-height']))['min-height'], '60px');
+      // A navigation bar is 50 pt, and takes the same bar-height hook (the iPad Notebooks card's 60 pt bars).
+      await page.waitForFunction(() => document.querySelector('[data-testid=nav-bar]')?.shadowRoot?.querySelector('[part=bar]'));
+      assert.equal(await part(page, 'default-nav-bar', 'bar', 'height'), '50px');
+      assert.equal(await part(page, 'nav-bar', 'bar', 'height'), '60px');
       assert.equal((await style(page, 'hooked-header', ['padding-left']))['padding-left'], '20px');
       assert.equal((await style(page, 'hooked-list', ['border-top-left-radius']))['border-top-left-radius'], '24px');
       assert.deepEqual(await style(page, 'hooked-open', ['padding-top', 'padding-left', 'min-height']),

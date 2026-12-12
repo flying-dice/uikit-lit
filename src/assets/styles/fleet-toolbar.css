@@ -25,6 +25,8 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
   min-width: 44px; min-height: 44px; padding: 0 10px; white-space: nowrap;
   font-size: 13px; line-height: 18px; color: var(--ui-list-secondary, var(--ui-color-secondary-label));
 }
+/* Bar buttons sharing one capsule (the iPhone cards' Bookmark and More): the capsule is as wide as its 44 pt buttons. */
+.ui-toolbar-capsule:has(> :is(button, ui-button)) { padding: 0; }
 
 /* A pane title row: the title with its trailing actions on the same line. --ui-title-bar-height is the bar's height and
    --ui-title-bar-padding-top lowers its contents inside it (the iPad cards' pane titles sit 6 pt low on a 57 pt bar). */

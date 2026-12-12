@@ -139,6 +139,17 @@
           <span class="ui-toolbar-capsule ui-toolbar-icon--glass" data-testid="status-capsule">6 Notes</span>
           <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Note" data-testid="round"></button>
         </footer>
+        <!-- The iPhone Notebooks card's bar: Back, the centred title, and Bookmark and More in one glass capsule. -->
+        <div data-testid="phone-bar-frame" style="width: 300px">
+          <ui-navigation-bar appearance="transparent" data-testid="default-nav-bar">
+            <ui-button slot="leading" class="ui-toolbar-icon ui-toolbar-icon--glass" configuration="plain" image="chevron.backward" aria-label="Back"></ui-button>
+            <h2 slot="title-view" data-testid="phone-bar-title">Notebooks</h2>
+            <div slot="trailing" class="ui-toolbar-capsule ui-toolbar-icon--glass" data-testid="button-capsule">
+              <ui-button configuration="plain" image="bookmark" aria-label="Bookmark"></ui-button>
+              <ui-button configuration="plain" image="ellipsis" aria-label="More"></ui-button>
+            </div>
+          </ui-navigation-bar>
+        </div>
         <div data-testid="hooks" style="--ui-list-selection: rgb(238 161 11 / 18%); --ui-list-island-radius: 24px;
           --ui-list-media-row-padding: 18px 20px; --ui-list-media-row-min-height: 70px; --ui-list-separator-inset: 102px;
           --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px;

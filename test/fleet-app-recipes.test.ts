@@ -313,6 +313,15 @@ for (const engine of [chromium, webkit]) {
       assert.ok((await box(page, 'toast')).height >= 44);
       assert.ok((await box(page, 'toast-action')).height >= 44);
       assert.equal((await style(page, 'toast-action', ['color'])).color, 'rgb(0, 99, 108)');
+      // The toast sits 24 over the window's foot; the top toast 12 under its top, centred, with the same look.
+      const foot = await box(page, 'toast');
+      assert.equal(Math.round(foot.y + foot.height), 900 - 24);
+      const top = await box(page, 'toast-top');
+      assert.equal(Math.round(top.y), 12);
+      assert.ok(Math.abs(top.x + top.width / 2 - 240) <= 1, `centre ${top.x + top.width / 2}`);
+      assert.ok(top.height >= 44);
+      assert.deepEqual(await style(page, 'toast-top', ['background-color', 'border-top-left-radius', 'position']),
+        { 'background-color': 'rgb(255, 255, 255)', 'border-top-left-radius': '14px', position: 'fixed' });
       await page.close();
     });
 

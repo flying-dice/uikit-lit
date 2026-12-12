@@ -26,9 +26,11 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
   font-size: 13px; line-height: 18px; color: var(--ui-list-secondary, var(--ui-color-secondary-label));
 }
 
-/* A pane title row: the title with its trailing actions on the same line. */
+/* A pane title row: the title with its trailing actions on the same line. --ui-title-bar-height is the bar's height and
+   --ui-title-bar-padding-top lowers its contents inside it (the iPad cards' pane titles sit 6 pt low on a 57 pt bar). */
 .ui-title-bar {
   box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: var(--ui-title-bar-height, 52px); padding-inline: 16px;
+  padding-block-start: var(--ui-title-bar-padding-top, 0px);
 }
 .ui-title-bar-title {
   flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

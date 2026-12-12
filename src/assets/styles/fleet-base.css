@@ -101,8 +101,8 @@ ui-switch::part(track) { border-radius: 999px; }
 ui-switch::part(thumb) { border-radius: 50%; }
 /* The capsule segmented control and its capsule selection (the Skills, Notebooks, Projects and Containers cards). */
 ui-segmented-control::part(background), ui-segmented-control::part(selection) { border-radius: 999px; overflow: hidden; }
-/* The 32 pt capsule of the Projects, Notebooks and Skills cards (Containers draws a shorter one). */
-ui-segmented-control.ui-segmented-control--capsule { --ui-m-segmented-control-height: 32px; }
+/* The 32 pt capsule of the Projects, Notebooks and Skills cards (Containers draws a shorter one), a 44 pt target to touch. */
+ui-segmented-control.ui-segmented-control--capsule { --ui-m-segmented-control-height: 32px; --ui-segmented-control-touch-outset: 6px; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
@@ -120,3 +120,5 @@ ui-button:focus-visible { outline: none; }
   color: inherit; font: inherit; letter-spacing: inherit; resize: none; overflow-wrap: anywhere; white-space: pre-wrap;
 }
 .ui-editor:focus, .ui-editor:focus-visible { outline: none; }
+/* A source typed in the monospaced type (a Markdown file's text, a configuration). */
+.ui-editor--mono { font: var(--fleet-font-mono); }

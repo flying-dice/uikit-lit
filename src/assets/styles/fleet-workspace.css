@@ -32,6 +32,11 @@
   --ui-list-surface: var(--ui-workspace-plain-fill, var(--ui-color-secondary-system-background));
   --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
 }
+/* A pane's head (its title bar, or the bar with a count or search under it) ends in the iPad cards' hairline where the
+   panes stand side by side (Skills, Notebooks, Pages); the compact stack draws none. */
+@media (width >= 700px) {
+  .ui-workspace-pane-header { border-block-end: 1px solid var(--ui-workspace-separator, var(--ui-color-separator)); }
+}
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 

@@ -276,6 +276,57 @@ for (const engine of [chromium, webkit]) {
         await page.close();
       });
     }
+    await t.test('a centred bar title, a glass status capsule and a plain detail pane', async () => {
+      const page = await open('light');
+      // The inline title sits on the bar's centre beside a leading button, in headline type.
+      const [bar, title] = [await box(page, 'centered-bar'), await box(page, 'centered-title')];
+      assert.ok(Math.abs((bar.x + bar.width / 2) - (title.x + title.width / 2)) <= 1);
+      assert.deepEqual(await style(page, 'centered-title', ['font-size', 'font-weight', 'line-height']),
+        { 'font-size': '17px', 'font-weight': '600', 'line-height': '22px' });
+      // A long title truncates between the leading button and the actions, which keep their 44 pt.
+      const [leading, long, action] = [await box(page, 'centered-long-leading'), await box(page, 'centered-long-title'), await box(page, 'centered-action')];
+      assert.equal(Math.round(leading.width), 44);
+      assert.equal(Math.round(action.width), 44);
+      assert.ok(long.x >= leading.right && long.right <= action.x, JSON.stringify({ leading, long, action }));
+      assert.equal((await style(page, 'centered-long-title', ['text-overflow']))['text-overflow'], 'ellipsis');
+      // The status capsule: the round glass, 44 tall, as wide as its footnote words in secondary text.
+      const statusCapsule = await style(page, 'status-capsule', ['border-top-left-radius', 'font-size', 'color', 'background-color']);
+      assert.deepEqual(statusCapsule, { 'border-top-left-radius': '999px', 'font-size': '13px', color: 'rgb(81, 92, 112)', 'background-color': 'rgb(255, 255, 255)' });
+      const [pill, round] = [await box(page, 'status-capsule'), await box(page, 'round')];
+      assert.equal(Math.round(pill.height), 44);
+      assert.ok(pill.width > 44);
+      assert.deepEqual([Math.round(round.width), Math.round(round.height)], [44, 44]);
+      // A plain detail pane is the island colour.
+      assert.equal((await style(page, 'plain-detail', ['background-color']))['background-color'], 'rgb(255, 255, 255)');
+      await page.close();
+    });
+
+    await t.test('per-card hooks keep the defaults and take a card value', async () => {
+      const page = await open('light');
+      // Defaults: a 52 pt bar, 10 pt grouped islands, 10 x 16 media rows, a two-line subtitle, 44 pt sidebar rows.
+      assert.equal((await style(page, 'title-bar', ['min-height']))['min-height'], '52px');
+      assert.deepEqual(await style(page, 'selected-row', ['padding-top', 'padding-left', 'min-height']),
+        { 'padding-top': '10px', 'padding-left': '16px', 'min-height': '62px' });
+      assert.equal((await style(page, 'selected-secondary', ['-webkit-line-clamp']))['-webkit-line-clamp'], '2');
+      assert.equal((await style(page, 'media-row-2', ['right'], '::before')).right, '0px');
+      // A card's values, each a one-line variable on an ancestor (the Notes card's here).
+      assert.equal((await style(page, 'hooked-bar', ['min-height']))['min-height'], '60px');
+      assert.equal((await style(page, 'hooked-header', ['padding-left']))['padding-left'], '20px');
+      assert.equal((await style(page, 'hooked-list', ['border-top-left-radius']))['border-top-left-radius'], '24px');
+      assert.deepEqual(await style(page, 'hooked-open', ['padding-top', 'padding-left', 'min-height']),
+        { 'padding-top': '18px', 'padding-left': '20px', 'min-height': '70px' });
+      assert.equal((await style(page, 'hooked-open', ['background-color']))['background-color'], await resolve(page, 'rgb(238 161 11 / 18%)'));
+      assert.equal((await style(page, 'hooked-subtitle', ['-webkit-line-clamp']))['-webkit-line-clamp'], '1');
+      assert.deepEqual(await style(page, 'hooked-row-2', ['left', 'right'], '::before'), { left: '102px', right: '20px' });
+      assert.deepEqual(await style(page, 'hooked-sidebar-row', ['min-height', 'padding-left', 'font-size']),
+        { 'min-height': '52px', 'padding-left': '20px', 'font-size': '17px' });
+      assert.equal((await style(page, 'hooked-sidebar-2', ['left'], '::before')).left, '102px');
+      // The editor: no border, fill or ring of its own, in the type of the page around it.
+      await page.getByTestId('editor').focus();
+      assert.deepEqual(await style(page, 'editor', ['border-top-width', 'background-color', 'outline-style', 'font-size', 'font-weight', 'resize']),
+        { 'border-top-width': '0px', 'background-color': 'rgba(0, 0, 0, 0)', 'outline-style': 'none', 'font-size': '28px', 'font-weight': '700', resize: 'none' });
+      await page.close();
+    });
 
     for (const [scheme, surface] of [['light', 'rgb(18, 25, 43)'], ['dark', 'rgb(18, 25, 43)']] as const) {
       await t.test(`${scheme}: program output on its dark island, tones drawn in the dark appearance`, async () => {

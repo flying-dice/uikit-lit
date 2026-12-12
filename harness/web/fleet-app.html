@@ -94,6 +94,44 @@
             <span>Docker · This Mac</span></p>
         </section>
         <ui-segmented-control class="ui-segmented-control--capsule" items="Board,Issues,Pages" selected-segment-index="0" data-testid="capsule"></ui-segmented-control>
+        <header class="ui-title-bar ui-title-bar--centered" data-testid="centered-bar">
+          <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Show Folders" data-testid="centered-leading"></button>
+          <h2 class="ui-title-bar-title" data-testid="centered-title">All Notes</h2>
+        </header>
+        <header class="ui-title-bar ui-title-bar--centered" data-testid="centered-long-bar">
+          <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Back" data-testid="centered-long-leading"></button>
+          <h2 class="ui-title-bar-title" data-testid="centered-long-title">Quarterly-planning-roadmap-reviews-and-retrospectives-2026</h2>
+          <div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="More" data-testid="centered-action"></button></div>
+        </header>
+        <footer style="display: flex; justify-content: space-between">
+          <span class="ui-toolbar-capsule ui-toolbar-icon--glass" data-testid="status-capsule">6 Notes</span>
+          <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Note" data-testid="round"></button>
+        </footer>
+        <div data-testid="hooks" style="--ui-list-selection: rgb(238 161 11 / 18%); --ui-list-island-radius: 24px;
+          --ui-list-media-row-padding: 18px 20px; --ui-list-media-row-min-height: 70px; --ui-list-separator-inset: 102px;
+          --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px;
+          --ui-list-sidebar-row-min-height: 52px; --ui-list-sidebar-row-padding: 7px 20px; --ui-list-sidebar-font-size: 17px">
+          <header class="ui-title-bar ui-title-bar--centered" data-testid="hooked-bar"><h2 class="ui-title-bar-title">All Notes</h2></header>
+          <section class="ui-section">
+            <h2 class="ui-section-header" data-testid="hooked-header">Today</h2>
+            <ul class="ui-list ui-list--grouped ui-list--grouped-media" data-testid="hooked-list">
+              <li><button class="ui-list-row ui-list-row--media" type="button" aria-current="true" data-testid="hooked-open">
+                <span class="ui-list-content"><span class="ui-list-title">Studio access</span>
+                  <span class="ui-list-subtitle" data-testid="hooked-subtitle">The side entrance opens at eight.</span></span></button></li>
+              <li data-testid="hooked-row-2"><button class="ui-list-row ui-list-row--media" type="button">
+                <span class="ui-list-content"><span class="ui-list-title">Saturday market</span></span></button></li>
+            </ul>
+          </section>
+          <ul class="ui-list ui-list--grouped-media" data-testid="hooked-sidebar">
+            <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="hooked-sidebar-row">
+              <span class="ui-list-media"></span><span class="ui-list-title">Work</span><span class="ui-list-secondary">2</span></button></li>
+            <li data-testid="hooked-sidebar-2"><button class="ui-list-row ui-list-row--sidebar" type="button">
+              <span class="ui-list-media"></span><span class="ui-list-title">Home</span></button></li>
+          </ul>
+        </div>
+        <div style="font-size: 28px; font-weight: 700" data-testid="editor-page">
+          <textarea class="ui-editor" rows="1" aria-label="Note title" data-testid="editor">Launch demo notes</textarea>
+        </div>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>

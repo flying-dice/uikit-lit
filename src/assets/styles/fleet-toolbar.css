@@ -16,13 +16,19 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 .ui-toolbar-icon--glass {
   background: var(--ui-toolbar-glass-fill, var(--ui-color-secondary-system-fill));
   border: 1px solid var(--ui-toolbar-glass-border, var(--ui-color-separator));
-  border-radius: 50%;
+  border-radius: 999px;
   box-shadow: 0 4px 13px rgb(0 0 0 / 4%);
+}
+/* A short status in the same round glass, as wide as its words (with --glass): Notes' "6 Notes" at the list's foot. */
+.ui-toolbar-capsule {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: 44px; min-height: 44px; padding: 0 10px; white-space: nowrap;
+  font-size: 13px; line-height: 18px; color: var(--ui-list-secondary, var(--ui-color-secondary-label));
 }
 
 /* A pane title row: the title with its trailing actions on the same line. */
 .ui-title-bar {
-  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 52px; padding-inline: 16px;
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: var(--ui-title-bar-height, 52px); padding-inline: 16px;
 }
 .ui-title-bar-title {
   flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -31,6 +37,14 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 .ui-title-bar-title--inline { font-size: 17px; line-height: 22px; font-weight: 600; }
 .ui-title-bar-title:focus { outline-offset: 2px; }
 .ui-title-bar-actions { display: flex; flex: none; align-items: center; gap: 8px; margin-inline-start: auto; }
+/* A navigation bar's inline title, centred on the bar whatever stands either side of it (the Notes, Todos, Agents
+   panes and the Projects, Pages, Skills and Notebooks phones): leading items at the start, the actions at the end. */
+.ui-title-bar--centered { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; }
+.ui-title-bar--centered > * { grid-row: 1; grid-column: 1; justify-self: start; }
+.ui-title-bar--centered > .ui-title-bar-title {
+  grid-column: 2; justify-self: center; max-width: 100%; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600;
+}
+.ui-title-bar--centered > .ui-title-bar-actions { grid-column: 3; justify-self: end; margin-inline-start: 0; }
 
 /* A text bar item, such as a named Back button: Body in the tint, a 44px target. */
 .ui-toolbar-back {

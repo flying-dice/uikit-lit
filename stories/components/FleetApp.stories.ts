@@ -132,3 +132,52 @@ import 'uikit-lit/styles/fleet-dialog';
   render: (a) => html`<iframe title="Plain list pane and toast" style="width:402px;height:420px;border:0;border-radius:12px"
     srcdoc=${`<!doctype html><style>${base}${list}${toolbar}${workspace}${dialog}:root{color-scheme:${a.appearance}}</style>${plainMarkup}`}></iframe>`,
 };
+
+const notesMarkup = `<ui-window tint-color="light-dark(#764800, #ffcb71)" draws-system-chrome="false">
+  <main class="ui-workspace ui-workspace--two-pane" style="height:100dvh">
+    <section class="ui-workspace-list ui-workspace-pane">
+      <header class="ui-title-bar ui-title-bar--centered">
+        <button class="ui-toolbar-icon ui-toolbar-icon--glass ui-workspace-toggle" type="button" aria-label="Show Folders"></button>
+        <h1 class="ui-title-bar-title">All Notes</h1>
+      </header>
+      <div class="ui-workspace-scroll"></div>
+      <footer style="display:flex;justify-content:space-between;padding:8px 12px 14px">
+        <span class="ui-toolbar-capsule ui-toolbar-icon--glass">6 Notes</span>
+        <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Note"></button>
+      </footer>
+    </section>
+    <section class="ui-workspace-detail ui-workspace-detail--plain ui-workspace-pane">
+      <header class="ui-title-bar ui-title-bar--centered">
+        <h2 class="ui-title-bar-title">Note</h2>
+        <div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Note actions"></button></div>
+      </header>
+    </section>
+  </main>
+</ui-window>`;
+
+export const FleetCentredBarCapsuleAndReadingPane: StoryObj<{ appearance: 'light' | 'dark' }> = {
+  name: 'Centred bar title, status capsule and a reading pane',
+  args: { appearance: 'light' },
+  argTypes: { appearance: { control: 'inline-radio', options: ['light', 'dark'], description: 'color-scheme of the frame' } },
+  parameters: {
+    docs: {
+      description: {
+        story: `A navigation bar's inline title centred whatever stands beside it (Notes, Todos, Agents; the Projects, Pages,
+Skills and Notebooks phones), a short status in the round glass at a pane's foot (Notes' note count), and a reading pane
+on white beside the grouped list (Notes, Notebooks, Skills, Pages, Agents).
+
+\`\`\`html
+<header class="ui-title-bar ui-title-bar--centered">
+  <button class="ui-toolbar-icon ui-toolbar-icon--glass ui-workspace-toggle" aria-label="Show Folders">…</button>
+  <h1 class="ui-title-bar-title">All Notes</h1>
+  <div class="ui-title-bar-actions">…</div>
+</header>
+<span class="ui-toolbar-capsule ui-toolbar-icon--glass">6 Notes</span>
+<section class="ui-workspace-detail ui-workspace-detail--plain ui-workspace-pane">…</section>
+\`\`\``,
+      },
+    },
+  },
+  render: (a) => html`<iframe title="Centred bar title, status capsule and reading pane" style="width:720px;height:420px;border:0;border-radius:12px"
+    srcdoc=${`<!doctype html><style>${base}${list}${toolbar}${workspace}:root{color-scheme:${a.appearance}}</style>${notesMarkup}`}></iframe>`,
+};

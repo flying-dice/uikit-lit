@@ -103,3 +103,10 @@ a { color: var(--ui-tint, var(--fleet-tint)); }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* Words for assistive technology only, such as the "Site is" before a state (the Agents, Notes, Todos and Pages builds). */
 .ui-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A borderless editor: text typed straight onto the page (a note's title and body, a Markdown source), in the type
+   it inherits. The caret shows where typing goes; a container that needs a ring draws it with :focus-within. */
+.ui-editor {
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+  color: inherit; font: inherit; letter-spacing: inherit; resize: none; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.ui-editor:focus, .ui-editor:focus-visible { outline: none; }

@@ -1,8 +1,9 @@
 /* Fleet list building blocks for native links and buttons. Opt in with ui-list-* classes;
    the app owns the row contents, actions and accessible name. */
 .ui-list { margin: 0; padding: 0; list-style: none; }
+/* Per-card values are hooks with today's value as the default (README, "The Fleet app layer"). */
 .ui-list--grouped {
-  border-radius: 10px;
+  border-radius: var(--ui-list-island-radius, 10px);
   overflow: clip;
   background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
 }
@@ -20,7 +21,9 @@
 .ui-list-row[aria-current=true] .ui-list-secondary { color: var(--ui-list-selection-secondary, inherit); }
 .ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, inherit); }
 .ui-list-row--sidebar, .ui-list-row--card { border-radius: 10px; }
-.ui-list-row--sidebar { gap: 10px; padding-block: 7px; }
+.ui-list-row--sidebar {
+  gap: 10px; min-height: var(--ui-list-sidebar-row-min-height, 44px); padding: var(--ui-list-sidebar-row-padding, 7px 12px);
+}
 .ui-list-row--sidebar .ui-list-title { flex: 1; }
 .ui-list-row--card {
   padding-block: 6px; min-height: 52px;
@@ -28,13 +31,17 @@
 }
 .ui-list-row--card .ui-list-title { line-height: 20px; }
 .ui-list-row--card .ui-list-caption { line-height: 15px; font-size: 13px; }
-.ui-list-row--media { align-items: flex-start; min-height: 62px; padding: 10px 16px; }
+.ui-list-row--media {
+  align-items: flex-start; min-height: var(--ui-list-media-row-min-height, 62px); padding: var(--ui-list-media-row-padding, 10px 16px);
+}
 .ui-list-row--media .ui-list-icon-tile { margin-block-start: 2px; }
 .ui-list-row--media .ui-list-accessory { margin-block-start: 4px; }
 .ui-list--grouped-media > li + li { position: relative; border-block-start: 0; }
 .ui-list--grouped-media > li + li::before {
-  /* From the text column: the row's 16px inset, the tile and the 12px gap (set --ui-icon-tile-size on the list). */
-  content: ''; position: absolute; inset: 0 0 auto calc(var(--ui-icon-tile-size, 29px) + 28px); height: 1px;
+  /* From the text column: the row's 16px inset, the tile and the 12px gap (set --ui-icon-tile-size on the list),
+     or --ui-list-separator-inset; --ui-list-separator-inset-end stops it short of the trailing edge. */
+  content: ''; position: absolute; height: 1px;
+  inset: 0 var(--ui-list-separator-inset-end, 0px) auto var(--ui-list-separator-inset, calc(var(--ui-icon-tile-size, 29px) + 28px));
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
 
@@ -83,7 +90,7 @@
    Notebooks' tags, Projects' In Progress lane). */
 [data-tone=tint] { --ui-tone: var(--ui-tint, var(--fleet-tint, var(--ui-color-system-blue))); }
 
-.ui-list-row--sidebar { font-size: 15px; }
+.ui-list-row--sidebar { font-size: var(--ui-list-sidebar-font-size, 15px); }
 .ui-list-row--sidebar .ui-list-secondary { font-variant-numeric: tabular-nums; }
 .ui-list-row--sidebar[aria-current=true] .ui-list-title { font-weight: 600; }
 .ui-list-row--media .ui-list-title { font-weight: 600; }
@@ -126,19 +133,19 @@
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
 .ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.ui-section-header { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.ui-section-header { margin: 0; padding-inline: var(--ui-section-header-inset, 0px); font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .ui-section-footer {
   margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
   color: var(--ui-list-secondary, var(--ui-color-secondary-label));
 }
 .ui-section-footer--error { color: var(--ui-section-error, var(--ui-color-system-red)); }
 .ui-list--inset-grouped {
-  border-radius: 12px; overflow: clip;
+  border-radius: var(--ui-list-island-radius, 12px); overflow: clip;
   background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
 }
 .ui-list--inset-grouped > * { position: relative; margin: 0; }
 .ui-list--inset-grouped > * + *::before {
-  content: ''; position: absolute; inset: 0 0 auto var(--ui-list-separator-inset, 16px); height: 1px;
+  content: ''; position: absolute; inset: 0 var(--ui-list-separator-inset-end, 0px) auto var(--ui-list-separator-inset, 16px); height: 1px;
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
 .ui-list--inset-grouped .ui-list-row { padding: 10px 16px; border-radius: 0; font-size: 15px; line-height: 20px; }
@@ -161,7 +168,7 @@
 
 /* Row text below the title: a two-line subtitle and a one-line footnote with an optional leading glyph. */
 .ui-list-subtitle {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: var(--ui-list-subtitle-lines, 2); -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
   margin-block-start: 2px; font-size: 15px; line-height: 20px;
 }
 .ui-list-footnote {

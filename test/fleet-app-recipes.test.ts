@@ -163,6 +163,22 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    for (const [scheme, canvas, island] of [['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)'], ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)']] as const) {
+      await t.test(`${scheme}: a plain detail pane with its islands on the canvas, and a callout in its tone`, async () => {
+        const page = await open(scheme);
+        assert.equal((await style(page, 'plain-detail', ['background-color']))['background-color'], island);
+        assert.equal((await style(page, 'plain-detail-island', ['background-color']))['background-color'], canvas);
+        // The callout: an 8 % wash of its tone over what it sits on, the heading in the tone, details in secondary text.
+        const green = scheme === 'light' ? 'rgb(0 107 80)' : 'rgb(134 223 188)';
+        const callout = await style(page, 'callout', ['background-color', 'border-top-left-radius', 'font-size']);
+        assert.equal(callout['background-color'], await resolve(page, `color-mix(in srgb, ${green} 8%, transparent)`));
+        assert.deepEqual([callout['border-top-left-radius'], callout['font-size']], ['12px', '13px']);
+        const title = await style(page, 'callout-title', ['color', 'font-weight', 'font-size']);
+        assert.deepEqual(title, { color: await resolve(page, green), 'font-weight': '600', 'font-size': '15px' });
+        await page.close();
+      });
+    }
+
     for (const [scheme, surface] of [['light', 'rgb(18, 25, 43)'], ['dark', 'rgb(18, 25, 43)']] as const) {
       await t.test(`${scheme}: program output on its dark island, tones drawn in the dark appearance`, async () => {
         const page = await open(scheme);

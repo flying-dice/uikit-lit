@@ -105,6 +105,17 @@
   background: color-mix(in srgb, var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label))) 13%, var(--ui-list-surface, white));
 }
 .ui-list-headline > .ui-pill { margin-inline-start: auto; }
+/* A callout: a status or problem on a pale wash of its tone, its heading in the tone with an optional glyph, details
+   in secondary text below (the Pages server status, the Telemetry trace failure, the Agents permission request). */
+.ui-callout {
+  display: grid; gap: 2px; min-width: 0; margin: 0; padding: 12px 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 8%, transparent);
+  color: var(--ui-list-secondary, var(--ui-color-secondary-label)); font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
+}
+.ui-callout-title {
+  display: flex; align-items: center; gap: 8px; margin: 0; min-width: 0;
+  color: var(--ui-tone, var(--ui-tint)); font-size: 15px; line-height: 20px; font-weight: 600;
+}
 /* The state as a word in running text, in its tone. */
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
 

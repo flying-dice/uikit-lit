@@ -339,10 +339,13 @@ the tile size (`--ui-icon-tile-size`).
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
+| A detail pane on white beside the list, its islands on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |
+| A status or problem on a pale wash of its tone | `.ui-callout[data-tone]` > `.ui-callout-title` (glyph and heading in the tone) + details |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
+| Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |
 
 `npm run test:fleet-app` measures the base and the recipes in Chromium and WebKit
 (`harness/web/fleet-app.html`); `test/fleet-base.test.ts` keeps the stylesheet equal to the token data.

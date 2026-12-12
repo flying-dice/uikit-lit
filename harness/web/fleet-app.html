@@ -51,6 +51,31 @@
             <dt class="ui-list-key" data-testid="key">Program</dt><dd class="ui-list-value ui-list-value--mono" data-testid="value">/usr/bin/a&#10;--flag</dd>
           </div>
         </dl>
+        <!-- A task list (the Todos card): leading completion controls, hairlines over the first row and under the last, and
+             the iOS list Label's glyph column in a footnote. -->
+        <ul class="ui-list ui-list--grouped-media ui-list--separator-above ui-list--separator-below" data-testid="task-list"
+          style="--ui-list-separator-inset: 108px; --ui-list-separator-inset-end: 16px; --ui-list-footnote-glyph-width: 24px; --ui-list-footnote-gap: 16px">
+          <li class="ui-list-task" data-testid="task-1">
+            <button class="ui-list-task-check" type="button" role="checkbox" aria-checked="false" aria-label="Complete Send the venue deposit"
+              data-testid="task-check"><ui-image-view image="circle" point-size="22" tint-color="currentColor"></ui-image-view></button>
+            <button class="ui-list-row" type="button" data-testid="task-row"><span class="ui-list-content">
+              <span class="ui-list-title">Send the venue deposit</span>
+              <span class="ui-list-footnote ui-list-secondary"><ui-image-view image="calendar" point-size="17" tint-color="currentColor"
+                data-testid="label-glyph"></ui-image-view><span data-testid="label-text">Yesterday</span></span></span></button>
+          </li>
+          <li class="ui-list-task" data-testid="task-2">
+            <button class="ui-list-task-check" type="button" role="checkbox" aria-checked="true" aria-label="Restore Review the checklist">
+              <ui-image-view image="checkmark.circle.fill" point-size="22" tint-color="currentColor"></ui-image-view></button>
+            <button class="ui-list-row" type="button"><span class="ui-list-content"><span class="ui-list-title">Review the checklist</span></span></button>
+          </li>
+        </ul>
+        <p class="ui-list-footnote ui-list-secondary" data-testid="compact-footnote"><ui-image-view image="calendar" point-size="13"
+          tint-color="currentColor" data-testid="compact-glyph"></ui-image-view><span data-testid="compact-text">This Mac</span></p>
+        <div style="display: grid; gap: 8px">
+          <ui-text-field border-style="roundedRect" placeholder="New todo" accessibility-label="Default field" data-testid="rounded-field"></ui-text-field>
+          <ui-text-field border-style="roundedRect" placeholder="New todo" accessibility-label="New todo" style="--ui-text-field-height: 35px"
+            data-testid="composer-field-35"></ui-text-field>
+        </div>
         <section class="ui-workspace-list ui-workspace-list--plain" data-testid="plain-pane">
           <ul class="ui-list ui-list--plain ui-list--grouped-media">
             <li><button class="ui-list-row ui-list-row--media" type="button" data-testid="plain-row">
@@ -240,6 +265,7 @@
       import '../../dist/components/atoms/segmented-control.js';
       import '../../dist/components/organisms/navigation-bar.js';
       import '../../dist/components/atoms/text-view.js';
+      import '../../dist/components/atoms/text-field.js';
       import '../../dist/components/atoms/image-view.js';
       import '../../dist/components/atoms/activity-indicator-view.js';
     </script>

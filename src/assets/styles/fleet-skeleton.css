@@ -1,0 +1,91 @@
+/* Loading skeletons: placeholders in the shape of the content that is on its way, so nothing moves when it lands
+   (with fleet-base and fleet-list; opt in with `uikit-lit/styles/fleet-skeleton` after them). Instead of a "Loading …"
+   line that the rows then push away, draw the rows themselves with the real row recipes (.ui-list-row and its
+   variants, .ui-list-content, .ui-list-title, .ui-list-footnote, .ui-list-icon-tile, a title bar, a detail stack)
+   and put a placeholder where each text, glyph or tile will be. The row's geometry is the recipe's, so the real row
+   that replaces it takes the same box.
+
+   <div class="ui-skeleton" aria-busy="true">
+     <p class="ui-visually-hidden" role="status">Loading agents</p>
+     <ul class="ui-list ui-list--plain" aria-hidden="true">
+       <li><div class="ui-list-row ui-list-row--media">
+         <span class="ui-list-icon-tile ui-skeleton-tile"></span>
+         <span class="ui-list-content"><span class="ui-list-title ui-skeleton-text" style="--ui-skeleton-width: 60%"></span>
+           <span class="ui-list-footnote ui-skeleton-text" style="--ui-skeleton-width: 40%"></span></span></div></li>
+     </ul>
+   </div>
+
+   - .ui-skeleton: the region that is loading (aria-busy="true"), holding one visually hidden status, so a screen reader
+     hears "Loading agents" once, and the placeholders under aria-hidden="true". Put it on the element the content goes
+     in (a scroll region, a .ui-detail-stack, a .ui-list-stack), or on a block wrapper there. It appears after a short
+     pause, so a fast answer never flashes it (--ui-skeleton-delay, 150 ms; no pause under reduced motion).
+   - .ui-skeleton-text: one line of the text it stands for, as tall as that text's line (1lh), a rounded bar centred in
+     it. Put it on the text's own element (.ui-list-title, .ui-list-footnote, .ui-section-header, .ui-title-bar-title)
+     or inside it; one per line (a two-line subtitle holds two). --ui-skeleton-width is the bar's length (100%).
+   - .ui-skeleton-glyph: a glyph's place (a sidebar row's .ui-list-media), a round mark --ui-skeleton-glyph-size (20).
+   - .ui-skeleton-tile: a tile's place (.ui-list-icon-tile), at the tile's size and corners (--ui-icon-tile-size and
+     --ui-icon-tile-radius; 10, a tinted tile's).
+   - .ui-skeleton-block: anything else with a known size (a bubble, a card, a field): --ui-skeleton-height (44) by
+     --ui-skeleton-width (100%), its corners --ui-skeleton-block-radius (10).
+
+   The look is iOS's redacted placeholder: the system fill (--fleet-fill, light and dark), rounded bars and a slow,
+   faint shine passing across; under prefers-reduced-motion: reduce the fill stays still. Hooks: --ui-skeleton-fill,
+   --ui-skeleton-shine, --ui-skeleton-radius (a bar's corners, 4), --ui-skeleton-bar-height (a bar's height, 0.75em),
+   --ui-skeleton-duration (one pass of the shine, 1.6 s). How many rows to draw is the app's markup: about as many as
+   the pane usually shows. */
+
+.ui-skeleton { user-select: none; -webkit-user-select: none; animation: ui-skeleton-appear 0.2s ease-out var(--ui-skeleton-delay, 150ms) backwards; }
+@keyframes ui-skeleton-appear { from { opacity: 0; } }
+
+/* A line of text: its element keeps its line's height and draws a bar instead of words. Doubled, so the text recipe's
+   own display (a footnote's flex, a subtitle's clamped box, a title's block) gives way. */
+.ui-skeleton-text.ui-skeleton-text {
+  display: flex; align-items: center; box-sizing: border-box; min-block-size: 1lh;
+  inline-size: 100%; max-inline-size: 100%; overflow: visible;
+}
+/* The bar: --ui-skeleton-width of the line (a percentage), or a length where the text sizes its container (a bubble). */
+.ui-skeleton-text::before {
+  content: ''; flex: 0 1 auto; inline-size: var(--ui-skeleton-width, 100%); min-inline-size: 0; block-size: var(--ui-skeleton-bar-height, 0.75em);
+  border-radius: var(--ui-skeleton-radius, 4px);
+}
+
+/* A glyph's place: a round mark centred in the glyph's column, on its line. */
+.ui-skeleton-glyph { display: inline-grid; place-items: center; flex: none; min-block-size: 1lh; }
+.ui-skeleton-glyph::before {
+  content: ''; inline-size: var(--ui-skeleton-glyph-size, 20px); block-size: var(--ui-skeleton-glyph-size, 20px);
+  max-inline-size: 100%; border-radius: 50%;
+}
+
+/* A tile's place, at the tile's size and corners (a tinted tile's 10 by default). */
+.ui-skeleton-tile.ui-skeleton-tile {
+  display: block; flex: none; box-sizing: border-box;
+  inline-size: var(--ui-icon-tile-size, 29px); block-size: var(--ui-icon-tile-size, 29px); border-radius: var(--ui-icon-tile-radius, 10px);
+}
+
+/* Anything else of a known size. */
+.ui-skeleton-block {
+  display: block; box-sizing: border-box; max-inline-size: 100%;
+  inline-size: var(--ui-skeleton-width, 100%); block-size: var(--ui-skeleton-height, 44px);
+  border-radius: var(--ui-skeleton-block-radius, 10px);
+}
+
+/* The paint: the system fill, and a faint shine passing from the leading edge to the trailing one. */
+:is(.ui-skeleton-text, .ui-skeleton-glyph)::before, .ui-skeleton-tile.ui-skeleton-tile, .ui-skeleton-block {
+  background-color: var(--ui-skeleton-fill, var(--fleet-fill, var(--ui-color-tertiary-system-fill, rgb(118 118 128 / 0.16))));
+  background-image: linear-gradient(100deg, transparent 35%,
+    var(--ui-skeleton-shine, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08))) 50%, transparent 65%);
+  background-size: 200% 100%; background-repeat: no-repeat; background-position: 150% 0;
+  animation: ui-skeleton-shine var(--ui-skeleton-duration, 1.6s) linear infinite;
+}
+@keyframes ui-skeleton-shine { to { background-position: -50% 0; } }
+:dir(rtl) :is(.ui-skeleton-text, .ui-skeleton-glyph)::before, :dir(rtl) :is(.ui-skeleton-tile.ui-skeleton-tile, .ui-skeleton-block) {
+  animation-direction: reverse;
+}
+
+/* Reduced motion: no shine, no fade; the fill stays still. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton { animation: none; }
+  :is(.ui-skeleton-text, .ui-skeleton-glyph)::before, .ui-skeleton-tile.ui-skeleton-tile, .ui-skeleton-block {
+    animation: none; background-image: none;
+  }
+}

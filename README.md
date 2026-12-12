@@ -447,6 +447,64 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-chat-step-font`: a plan step's type (Agents 13/18).
 - `--ui-chat-step-done`: a done step's colour.
 
+**Loading skeletons** (`fleet-skeleton`)
+
+While a pane's data is on its way, draw the rows it will show instead of a "Loading …" line, so nothing moves when the
+data lands. Import `uikit-lit/styles/fleet-skeleton` after the other recipes. A skeleton row is the real row recipe (the
+same classes and the same hooks, on a `div`, not a button) with a placeholder where each text, glyph or tile will be: its
+geometry is the recipe's, so the real row takes the same box. The region that is loading carries `aria-busy="true"` and one
+visually hidden status naming what is loading; the placeholders are `aria-hidden="true"`. Draw about as many rows as the
+pane usually shows. Error and empty states stay `ui-content-unavailable-view`: a skeleton is only for loading.
+
+```html
+<!-- A plain media list (Agents, DNS, Skills): a tile, a title and a footnote -->
+<div class="ui-skeleton" aria-busy="true">
+  <p class="ui-visually-hidden" role="status">Loading agents</p>
+  <ul class="ui-list ui-list--plain" aria-hidden="true">
+    <li><div class="ui-list-row ui-list-row--media"><span class="ui-list-icon-tile ui-skeleton-tile"></span>
+      <span class="ui-list-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 60%"></span></span>
+        <span class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 80%"></span></span></span></div></li>
+  </ul>
+</div>
+<!-- A two-line subtitle: one placeholder per line -->
+<span class="ui-list-subtitle"><span class="ui-skeleton-text"></span><span class="ui-skeleton-text" style="--ui-skeleton-width: 70%"></span></span>
+<!-- Island rows (settings, values) -->
+<ul class="ui-list ui-list--inset-grouped" aria-hidden="true">
+  <li class="ui-list-row"><span class="ui-list-content ui-skeleton-text" style="--ui-skeleton-width: 50%"></span></li>
+</ul>
+<!-- Sidebar rows: the glyph's column and the title -->
+<li><div class="ui-list-row ui-list-row--sidebar"><span class="ui-list-media ui-skeleton-glyph"></span>
+  <span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 55%"></span></span></div></li>
+<!-- An inspector: the bar's title, then the stack itself busy (a grid: the status is out of its flow) -->
+<header class="ui-title-bar"><h2 class="ui-title-bar-title" aria-hidden="true"><span class="ui-skeleton-text" style="--ui-skeleton-width: 4em"></span></h2></header>
+<div class="ui-detail-stack ui-skeleton" aria-busy="true">
+  <p class="ui-visually-hidden" role="status">Loading the container</p>
+  <header class="ui-inspector-header" aria-hidden="true"><span class="ui-list-icon-tile ui-skeleton-tile"></span>
+    <div class="ui-list-content"><p class="ui-inspector-header-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 50%"></span></p>
+      <p class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 30%"></span></p></div></header>
+  <section class="ui-section" aria-hidden="true"><p class="ui-section-header"><span class="ui-skeleton-text" style="--ui-skeleton-width: 25%"></span></p>
+    <div class="ui-list ui-list--inset-grouped"><div class="ui-list-row"><span class="ui-list-content ui-skeleton-text"></span></div></div></section>
+</div>
+<!-- Anything else of a known size (a bubble, a card) -->
+<span class="ui-skeleton-block" style="--ui-skeleton-height: 36px; --ui-skeleton-width: 12em"></span>
+```
+
+- `.ui-skeleton`: the busy region (on the element the content goes in, such as a scroll region, `.ui-detail-stack` or
+  `.ui-list-stack`, or a block wrapper there). It fades in after `--ui-skeleton-delay` (150 ms), so a fast answer never
+  flashes it.
+- `.ui-skeleton-text`: one line of the text it replaces, as tall as that text's line, with a rounded bar centred in it.
+  Put it inside the text's own element (`.ui-list-title`, `.ui-list-footnote`, `.ui-section-header`, `.ui-title-bar-title`)
+  or on it; one per line. `--ui-skeleton-width`: the bar's length, a percentage of the line (100%), or a length where the
+  text sizes its container (a bubble, a bar title).
+- `.ui-skeleton-glyph`: a glyph's place (a sidebar row's `.ui-list-media`), a round mark `--ui-skeleton-glyph-size` (20) across.
+- `.ui-skeleton-tile`: a tile's place (`.ui-list-icon-tile`), at `--ui-icon-tile-size` with `--ui-icon-tile-radius` (10, a tinted tile's).
+- `.ui-skeleton-block`: `--ui-skeleton-height` (44) by `--ui-skeleton-width` (100%), corners `--ui-skeleton-block-radius` (10).
+- `--ui-skeleton-fill`: the placeholders' colour (`--fleet-fill`, the system fill, light and dark).
+- `--ui-skeleton-shine`: the faint highlight that passes across them (white at 55 % in light, 8 % in dark); under
+  `prefers-reduced-motion: reduce` there is no shine and no fade, only the still fill.
+- `--ui-skeleton-radius`, `--ui-skeleton-bar-height`, `--ui-skeleton-duration`: a bar's corners (4), height (0.75 em) and
+  one pass of the shine (1.6 s).
+
 Symbols the cards draw that the kit's measured set lacks (state circles, `point.3.connected.trianglepath.dotted`,
 `macwindow`, `cube`, `desktopcomputer`, `externaldrive`, `internaldrive`, `circle.dashed`, `waveform`, `bookmark`):
 call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the shared Phosphor drawings for the names
@@ -504,7 +562,8 @@ call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the
 | A status or problem on a pale wash of its tone | `.ui-callout[data-tone]` > `.ui-callout-title` (glyph and heading in the tone) + details |
 | Any pane on white with its cards, islands and search on the canvas fill (a white sidebar, a reading pane, a board) | `.ui-workspace-pane.ui-workspace-pane--plain` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
-| An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
+| An empty or failed pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
+| A pane whose data is loading: the rows it will show, as placeholders that take the real rows' boxes | `.ui-skeleton[aria-busy=true]` > `.ui-visually-hidden[role=status]` + the row recipes `[aria-hidden=true]` with `.ui-skeleton-text`, `.ui-skeleton-glyph`, `.ui-skeleton-tile`, `.ui-skeleton-block` (`uikit-lit/styles/fleet-skeleton`; see Loading skeletons) |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action`; `.ui-toast--top` when the window's foot holds controls still in use (Calculator's keypad) |
 | Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |

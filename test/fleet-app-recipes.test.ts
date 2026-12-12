@@ -1458,6 +1458,123 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a loading skeleton takes the box of the row it stands for, so nothing moves when the rows land', async () => {
+      const page = await open('light');
+      const same = async (real: string, skeleton: string, keys: (keyof Awaited<ReturnType<typeof box>>)[], label: string) => {
+        const [a, b] = [await box(page, real), await box(page, skeleton)];
+        for (const key of keys) assert.ok(Math.abs(a[key] - b[key]) <= 0.5, `${label} ${key}: ${a[key]} vs ${b[key]}`);
+      };
+      // Pairs sit in the same grid row: compare their heights, and their insets from the pair's own left edge.
+      const inset = async (outer: string, inner: string) => { const [o, i] = [await box(page, outer), await box(page, inner)]; return { x: i.x - o.x, y: i.y - o.y }; };
+      const sameInset = async (pairs: [string, string, string, string][]) => {
+        for (const [realOuter, realInner, skelOuter, skelInner] of pairs) {
+          const [a, b] = [await inset(realOuter, realInner), await inset(skelOuter, skelInner)];
+          assert.ok(Math.abs(a.x - b.x) <= 0.5 && Math.abs(a.y - b.y) <= 0.5, `${skelInner}: ${JSON.stringify(a)} vs ${JSON.stringify(b)}`);
+        }
+      };
+      // A plain media row on the Agents sidebar's hooks (48 tall, 4 x 10 inside, a 34 pt tile): one title, one footnote.
+      await same('real-media', 'skeleton-media', ['height', 'width'], 'media row');
+      assert.equal((await box(page, 'skeleton-media')).height, 48);
+      await sameInset([['real-media', 'real-media-tile', 'skeleton-media', 'skeleton-media-tile'],
+        ['real-media', 'real-media-content', 'skeleton-media', 'skeleton-media-content']]);
+      await same('real-media-tile', 'skeleton-media-tile', ['width', 'height'], 'tile');
+      // The default media row with a two-line subtitle on a grouped island.
+      await same('real-two-line', 'skeleton-two-line', ['height'], 'two-line row');
+      await sameInset([['real-two-line', 'real-two-line-tile', 'skeleton-two-line', 'skeleton-two-line-tile']]);
+      // Island rows, one line each: the row's height, the text's inset, and the second row under the first's separator.
+      await same('real-inset', 'skeleton-inset', ['height'], 'inset row');
+      await same('real-inset-2', 'skeleton-inset-2', ['height'], 'inset row 2');
+      await sameInset([['real-inset', 'real-inset-content', 'skeleton-inset', 'skeleton-inset-content'],
+        ['real-inset', 'real-inset-2', 'skeleton-inset', 'skeleton-inset-2']]);
+      // A sidebar row: its glyph's column and its title where the real ones are.
+      await same('real-sidebar', 'skeleton-sidebar', ['height'], 'sidebar row');
+      await sameInset([['real-sidebar', 'real-sidebar-title', 'skeleton-sidebar', 'skeleton-sidebar-title']]);
+      // The mark is centred where the glyph is, in the same column.
+      const [glyph, mark] = [await box(page, 'real-sidebar-glyph'), await box(page, 'skeleton-sidebar-glyph')];
+      const [row, skeletonRow] = [await box(page, 'real-sidebar'), await box(page, 'skeleton-sidebar')];
+      assert.equal(glyph.width, mark.width);
+      assert.ok(Math.abs(glyph.x - row.x - (mark.x - skeletonRow.x)) <= 0.5);
+      assert.ok(Math.abs(glyph.y + glyph.height / 2 - row.y - (mark.y + mark.height / 2 - skeletonRow.y)) <= 0.5, JSON.stringify([glyph, mark]));
+      // An inspector: the bar, the header and the section of value rows.
+      await same('real-detail-bar', 'skeleton-detail-bar', ['height'], 'detail bar');
+      await same('real-detail-header', 'skeleton-detail-header', ['height', 'width'], 'inspector header');
+      await same('real-detail-section', 'skeleton-detail-section', ['height'], 'detail section');
+      await sameInset([['real-detail', 'real-detail-stack', 'skeleton-detail', 'skeleton-detail-stack'],
+        ['real-detail', 'real-detail-header', 'skeleton-detail', 'skeleton-detail-header'],
+        ['real-detail', 'real-detail-section', 'skeleton-detail', 'skeleton-detail-section']]);
+      // The bar is the line's length the app asks for, centred on the line, in rounded corners; a block takes its size.
+      const title = await page.getByTestId('skeleton-title').evaluate((el) => {
+        const bar = getComputedStyle(el, '::before'); const line = el.getBoundingClientRect();
+        return { line: line.height, lineWidth: line.width, width: Number.parseFloat(bar.width), height: Number.parseFloat(bar.height), radius: bar.borderTopLeftRadius };
+      });
+      assert.equal(title.line, 20);
+      assert.ok(Math.abs(title.width - title.lineWidth * 0.6) <= 0.5, JSON.stringify(title));
+      assert.ok(Math.abs(title.height - 15 * 0.75) <= 0.01, JSON.stringify(title));
+      assert.equal(title.radius, '4px');
+      const block = await box(page, 'skeleton-block');
+      assert.deepEqual([block.width, block.height], [120, 36]);
+      // In a container as wide as its contents, the bar's length is the contents' width.
+      assert.equal((await box(page, 'skeleton-fit')).width, 100 + 28);
+      await page.close();
+    });
+
+    await t.test('a loading skeleton shines, and stands still under reduced motion', async () => {
+      const read = async (page: Page, id: string, pseudo?: string) => {
+        const s = await style(page, id, ['animation-name', 'background-image'], pseudo);
+        return { name: s['animation-name'], image: s['background-image'] === 'none' ? 'none' : 'gradient' };
+      };
+      const paint = async (page: Page) => ({
+        text: await read(page, 'skeleton-title', '::before'), glyph: await read(page, 'skeleton-sidebar-glyph', '::before'),
+        tile: await read(page, 'skeleton-media-tile'), block: await read(page, 'skeleton-block'),
+        region: (await style(page, 'skeleton-media-region', ['animation-name']))['animation-name'],
+      });
+      const page = await open('light');
+      assert.deepEqual(await paint(page), {
+        text: { name: 'ui-skeleton-shine', image: 'gradient' }, glyph: { name: 'ui-skeleton-shine', image: 'gradient' },
+        tile: { name: 'ui-skeleton-shine', image: 'gradient' }, block: { name: 'ui-skeleton-shine', image: 'gradient' }, region: 'ui-skeleton-appear',
+      });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.deepEqual(await paint(page), {
+        text: { name: 'none', image: 'none' }, glyph: { name: 'none', image: 'none' },
+        tile: { name: 'none', image: 'none' }, block: { name: 'none', image: 'none' }, region: 'none',
+      });
+      // Still drawn: the fill stays.
+      assert.notEqual(await page.getByTestId('skeleton-media-tile').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+      await page.close();
+    });
+
+    await t.test('a loading skeleton is busy, says what is loading once, and hides its placeholders', async () => {
+      const page = await open('light');
+      const region = page.getByTestId('skeleton-media-region');
+      assert.equal(await region.getAttribute('aria-busy'), 'true');
+      // One status, read but not drawn; the rows are not in the accessibility tree.
+      assert.equal(await region.ariaSnapshot(), '- status: Loading agents');
+      assert.equal(await page.getByRole('status').filter({ hasText: 'Loading agents' }).count(), 1);
+      const status = await box(page, 'skeleton-status');
+      assert.ok(status.width <= 1 && status.height <= 1, JSON.stringify(status));
+      assert.equal(await page.getByTestId('skeleton-media-list').getAttribute('aria-hidden'), 'true');
+      assert.equal((await page.getByTestId('skeleton-media-list').textContent())!.trim(), '');
+      // The detail's: the stack is busy, its status read, the header and section hidden.
+      assert.equal(await page.getByTestId('skeleton-detail-stack').ariaSnapshot(), '- status: Loading the container');
+      await page.close();
+    });
+
+    for (const [scheme, fill] of [['light', 'rgba(118, 118, 128, 0.16)'], ['dark', 'rgba(118, 118, 128, 0.32)']] as const) {
+      await t.test(`${scheme}: a loading skeleton is drawn in the system fill`, async () => {
+        const page = await open(scheme);
+        for (const [id, pseudo] of [['skeleton-title', '::before'], ['skeleton-sidebar-glyph', '::before'], ['skeleton-media-tile'], ['skeleton-block']]) {
+          assert.equal((await style(page, id, ['background-color'], pseudo))['background-color'], fill, id);
+        }
+        // The shine is white, stronger on the light fill than on the dark one.
+        const shine = await page.getByTestId('skeleton-block').evaluate((el) => getComputedStyle(el).backgroundImage);
+        assert.match(shine, scheme === 'light' ? /rgba\(255, 255, 255, 0\.55\)/ : /rgba\(255, 255, 255, 0\.08\)/);
+        // A card's own fill is a hook.
+        await page.getByTestId('skeleton-block').evaluate((el) => (el as HTMLElement).style.setProperty('--ui-skeleton-fill', 'rgb(1, 2, 3)'));
+        assert.equal(await page.getByTestId('skeleton-block').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(1, 2, 3)');
+        await page.close();
+      });
+    }
+
     await t.test('pane widths keep the 1032 window\'s proportions as it widens, capped only past 1600', async () => {
       const page = await open('light');
       await inject(page, `

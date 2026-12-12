@@ -5,6 +5,7 @@ import list from '../../src/assets/styles/fleet-list.css?raw';
 import toolbar from '../../src/assets/styles/fleet-toolbar.css?raw';
 import workspace from '../../src/assets/styles/fleet-workspace.css?raw';
 import dialog from '../../src/assets/styles/fleet-dialog.css?raw';
+import skeleton from '../../src/assets/styles/fleet-skeleton.css?raw';
 
 /**
  * The Fleet app layer for framework-owned browser apps: `fleet-base` (the look the approved NeoCloud cards share, the
@@ -180,4 +181,52 @@ on white beside the grouped list (Notes, Notebooks, Skills, Pages, Agents).
   },
   render: (a) => html`<iframe title="Centred bar title, status capsule and reading pane" style="width:720px;height:420px;border:0;border-radius:12px"
     srcdoc=${`<!doctype html><style>${base}${list}${toolbar}${workspace}:root{color-scheme:${a.appearance}}</style>${notesMarkup}`}></iframe>`,
+};
+
+const skeletonRow = (title: number, footnote: number) => `<li><div class="ui-list-row ui-list-row--media">
+        <span class="ui-list-icon-tile ui-skeleton-tile"></span>
+        <span class="ui-list-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width:${title}%"></span></span>
+          <span class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width:${footnote}%"></span></span></span></div></li>`;
+const skeletonMarkup = `<ui-window tint-color="light-dark(#6155f5, #b8aefc)" draws-system-chrome="false">
+  <section class="ui-workspace-list ui-workspace-pane" style="height:100dvh;--ui-icon-tile-size:34px;--ui-list-media-row-min-height:48px;--ui-list-media-row-padding:4px 10px">
+    <header class="ui-title-bar"><h1 class="ui-title-bar-title">Agents</h1></header>
+    <div class="ui-workspace-scroll ui-sidebar-content">
+      <div class="ui-skeleton" aria-busy="true">
+        <p class="ui-visually-hidden" role="status">Loading agents</p>
+        <ul class="ui-list ui-list--plain ui-list--spaced" aria-hidden="true">${skeletonRow(60, 80)}${skeletonRow(45, 70)}${skeletonRow(55, 60)}</ul>
+      </div>
+    </div>
+  </section>
+</ui-window>`;
+
+export const FleetLoadingSkeleton: StoryObj<{ appearance: 'light' | 'dark' }> = {
+  name: 'Loading skeleton rows',
+  args: { appearance: 'light' },
+  argTypes: { appearance: { control: 'inline-radio', options: ['light', 'dark'], description: 'color-scheme of the frame' } },
+  parameters: {
+    docs: {
+      description: {
+        story: `While a pane's data loads, draw the rows it will show (the real row recipes on a \`div\`) with placeholders where
+the text, glyphs and tiles go, so the real rows take the same boxes. The region is busy, says once what is loading, and hides
+its placeholders. The shine stops under reduced motion.
+
+\`\`\`js
+import 'uikit-lit/styles/fleet-skeleton';
+\`\`\`
+
+\`\`\`html
+<div class="ui-skeleton" aria-busy="true">
+  <p class="ui-visually-hidden" role="status">Loading agents</p>
+  <ul class="ui-list ui-list--plain" aria-hidden="true">
+    <li><div class="ui-list-row ui-list-row--media"><span class="ui-list-icon-tile ui-skeleton-tile"></span>
+      <span class="ui-list-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 60%"></span></span>
+        <span class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 80%"></span></span></span></div></li>
+  </ul>
+</div>
+\`\`\``,
+      },
+    },
+  },
+  render: (a) => html`<iframe title="Loading skeleton rows" style="width:320px;height:360px;border:0;border-radius:12px"
+    srcdoc=${`<!doctype html><style>${base}${list}${toolbar}${workspace}${skeleton}:root{color-scheme:${a.appearance}}</style>${skeletonMarkup}`}></iframe>`,
 };

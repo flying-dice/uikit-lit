@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-dialog.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-prose.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-chat.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-skeleton.css">
   </head>
   <body>
     <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
@@ -400,6 +401,80 @@
         <div style="--ui-console-surface: #0c1119; --ui-console-border: 1px solid #1f2632; --ui-console-font: 400 17px/24px monospace; --ui-key-fill: #262b36" data-testid="hooked-terminal">
           <div class="ui-console" data-testid="hooked-console">sam@atlas ~ %</div>
           <div class="ui-key-row"><button class="ui-key" type="button" data-testid="hooked-key">Esc</button></div>
+        </div>
+        <!-- Loading skeletons (fleet-skeleton): each real row beside the skeleton row that stands for it, in the same column. -->
+        <div style="display: grid; grid-template-columns: 200px 200px; gap: 12px; align-items: start" data-testid="skeleton-fixtures">
+          <!-- A plain media list (the Agents sidebar's hooks): a tile, a title and a footnote. -->
+          <ul class="ui-list ui-list--plain ui-list--spaced" style="--ui-icon-tile-size: 34px; --ui-list-media-row-min-height: 48px; --ui-list-media-row-padding: 4px 10px">
+            <li><button class="ui-list-row ui-list-row--media" type="button" data-testid="real-media">
+              <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="real-media-tile"></span>
+              <span class="ui-list-content" data-testid="real-media-content"><span class="ui-list-title">Release reviewer</span>
+                <span class="ui-list-footnote ui-list-secondary"><span>Container · ghcr.io/example/reviewer</span></span></span></button></li></ul>
+          <div class="ui-skeleton" aria-busy="true" data-testid="skeleton-media-region">
+            <p class="ui-visually-hidden" role="status" data-testid="skeleton-status">Loading agents</p>
+            <ul class="ui-list ui-list--plain ui-list--spaced" aria-hidden="true" data-testid="skeleton-media-list"
+              style="--ui-icon-tile-size: 34px; --ui-list-media-row-min-height: 48px; --ui-list-media-row-padding: 4px 10px">
+              <li><div class="ui-list-row ui-list-row--media" data-testid="skeleton-media">
+                <span class="ui-list-icon-tile ui-skeleton-tile" data-testid="skeleton-media-tile"></span>
+                <span class="ui-list-content" data-testid="skeleton-media-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 60%" data-testid="skeleton-title"></span></span>
+                  <span class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 80%"></span></span></span></div></li>
+              <li><div class="ui-list-row ui-list-row--media">
+                <span class="ui-list-icon-tile ui-skeleton-tile"></span>
+                <span class="ui-list-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 45%"></span></span>
+                  <span class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 70%"></span></span></span></div></li></ul>
+          </div>
+          <!-- The default media row on a grouped island: a tile, a title and a two-line subtitle. -->
+          <ul class="ui-list ui-list--grouped ui-list--grouped-media">
+            <li><button class="ui-list-row ui-list-row--media" type="button" data-testid="real-two-line">
+              <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="real-two-line-tile"></span>
+              <span class="ui-list-content"><span class="ui-list-title">index-worker</span>
+                <span class="ui-list-subtitle ui-list-secondary">Refreshes the workspace search index every night and after each import of new files.</span></span></button></li></ul>
+          <ul class="ui-list ui-list--grouped ui-list--grouped-media" aria-hidden="true">
+            <li><div class="ui-list-row ui-list-row--media" data-testid="skeleton-two-line">
+              <span class="ui-list-icon-tile ui-skeleton-tile" data-testid="skeleton-two-line-tile"></span>
+              <span class="ui-list-content"><span class="ui-list-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 40%"></span></span>
+                <span class="ui-list-subtitle"><span class="ui-skeleton-text"></span><span class="ui-skeleton-text" style="--ui-skeleton-width: 70%"></span></span></span></div></li></ul>
+          <!-- One-line island rows (a settings list), the placeholder on the text's own element. -->
+          <ul class="ui-list ui-list--inset-grouped">
+            <li class="ui-list-row" data-testid="real-inset"><span class="ui-list-content" data-testid="real-inset-content">Start Automatically</span></li>
+            <li class="ui-list-row" data-testid="real-inset-2"><span class="ui-list-content">Restart Policy</span></li></ul>
+          <ul class="ui-list ui-list--inset-grouped" aria-hidden="true">
+            <li class="ui-list-row" data-testid="skeleton-inset"><span class="ui-list-content ui-skeleton-text" style="--ui-skeleton-width: 50%" data-testid="skeleton-inset-content"></span></li>
+            <li class="ui-list-row" data-testid="skeleton-inset-2"><span class="ui-list-content ui-skeleton-text" style="--ui-skeleton-width: 35%"></span></li></ul>
+          <!-- Sidebar rows: a glyph, a title and a count. -->
+          <ul class="ui-list ui-list--spaced">
+            <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="real-sidebar"><span class="ui-list-media" data-testid="real-sidebar-glyph"><ui-image-view
+              image="tray" point-size="17" tint-color="currentColor"></ui-image-view></span><span class="ui-list-title" data-testid="real-sidebar-title">All Items</span><span class="ui-list-secondary">12</span></button></li></ul>
+          <ul class="ui-list ui-list--spaced" aria-hidden="true">
+            <li><div class="ui-list-row ui-list-row--sidebar" data-testid="skeleton-sidebar"><span class="ui-list-media ui-skeleton-glyph" data-testid="skeleton-sidebar-glyph"></span><span class="ui-list-title"
+              data-testid="skeleton-sidebar-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 55%"></span></span></div></li></ul>
+          <!-- An inspector: its title bar, then the header and a section of value rows in the detail stack. -->
+          <section class="ui-workspace-detail ui-workspace-pane" style="width: 200px" data-testid="real-detail">
+            <header class="ui-title-bar" data-testid="real-detail-bar"><h2 class="ui-title-bar-title">web</h2></header>
+            <div class="ui-detail-stack" data-testid="real-detail-stack">
+              <header class="ui-inspector-header" data-testid="real-detail-header"><span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+                <div class="ui-list-content"><h3 class="ui-inspector-header-title">web</h3>
+                  <p class="ui-list-footnote ui-list-secondary"><span>caddy:2.9</span></p></div></header>
+              <section class="ui-section" data-testid="real-detail-section"><h3 class="ui-section-header">Settings</h3>
+                <dl class="ui-list ui-list--inset-grouped"><div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">Image</dt><dd class="ui-list-value">caddy:2.9</dd></div>
+                  <div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">Ports</dt><dd class="ui-list-value">443</dd></div></dl></section>
+            </div>
+          </section>
+          <section class="ui-workspace-detail ui-workspace-pane" style="width: 200px" data-testid="skeleton-detail">
+            <header class="ui-title-bar" data-testid="skeleton-detail-bar"><h2 class="ui-title-bar-title" aria-hidden="true"><span class="ui-skeleton-text" style="--ui-skeleton-width: 4em"></span></h2></header>
+            <div class="ui-detail-stack ui-skeleton" aria-busy="true" data-testid="skeleton-detail-stack">
+              <p class="ui-visually-hidden" role="status">Loading the container</p>
+              <header class="ui-inspector-header" aria-hidden="true" data-testid="skeleton-detail-header"><span class="ui-list-icon-tile ui-skeleton-tile"></span>
+                <div class="ui-list-content"><p class="ui-inspector-header-title"><span class="ui-skeleton-text" style="--ui-skeleton-width: 50%"></span></p>
+                  <p class="ui-list-footnote"><span class="ui-skeleton-text" style="--ui-skeleton-width: 30%"></span></p></div></header>
+              <section class="ui-section" aria-hidden="true" data-testid="skeleton-detail-section"><p class="ui-section-header"><span class="ui-skeleton-text" style="--ui-skeleton-width: 25%"></span></p>
+                <div class="ui-list ui-list--inset-grouped"><div class="ui-list-row"><span class="ui-list-content ui-skeleton-text" style="--ui-skeleton-width: 60%"></span></div>
+                  <div class="ui-list-row"><span class="ui-list-content ui-skeleton-text" style="--ui-skeleton-width: 40%"></span></div></div></section>
+            </div>
+          </section>
+          <span class="ui-skeleton-block" style="--ui-skeleton-width: 120px; --ui-skeleton-height: 36px" data-testid="skeleton-block"></span>
+          <!-- A container as wide as its words (a bubble, a bar item): the bar's length sets its width. -->
+          <div style="justify-self: end; display: inline-flex; padding: 8px 14px" data-testid="skeleton-fit"><span class="ui-skeleton-text" style="--ui-skeleton-width: 100px"></span></div>
         </div>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>

@@ -403,7 +403,8 @@ for (const engine of [chromium, webkit]) {
       assert.equal((await style(page, 'media-row-2', ['right'], '::before')).right, '0px');
       // A card's values, each a one-line variable on an ancestor (the Notes card's here).
       assert.equal((await style(page, 'hooked-bar', ['min-height']))['min-height'], '60px');
-      assert.equal((await style(page, 'hooked-header', ['padding-left']))['padding-left'], '20px');
+      assert.deepEqual(await style(page, 'hooked-header', ['padding-left', 'font-size', 'line-height']),
+        { 'padding-left': '20px', 'font-size': '20px', 'line-height': '25px' });
       assert.equal((await style(page, 'hooked-list', ['border-top-left-radius']))['border-top-left-radius'], '24px');
       assert.deepEqual(await style(page, 'hooked-open', ['padding-top', 'padding-left', 'min-height']),
         { 'padding-top': '18px', 'padding-left': '20px', 'min-height': '70px' });
@@ -413,6 +414,21 @@ for (const engine of [chromium, webkit]) {
       assert.deepEqual(await style(page, 'hooked-sidebar-row', ['min-height', 'padding-left', 'font-size']),
         { 'min-height': '52px', 'padding-left': '20px', 'font-size': '17px' });
       assert.equal((await style(page, 'hooked-sidebar-2', ['left'], '::before')).left, '102px');
+      // A callout's details: secondary 13 pt by default, the Telemetry card's 15 pt in the tone through its hooks.
+      assert.deepEqual(await style(page, 'callout', ['color', 'font-size', 'line-height']),
+        { color: 'rgb(81, 92, 112)', 'font-size': '13px', 'line-height': '18px' });
+      assert.deepEqual(await style(page, 'hooked-callout', ['color', 'font-size', 'line-height']),
+        { color: await resolve(page, 'rgb(165 36 54)'), 'font-size': '15px', 'line-height': '20px' });
+      // A menu picker in a value row: the choice at the trailing edge in the tint, a bare 44 pt target, the row 44 tall.
+      const picker = await style(page, 'picker', ['appearance', 'background-color', 'border-top-width', 'color', 'text-align']);
+      assert.deepEqual(picker, { appearance: 'none', 'background-color': 'rgba(0, 0, 0, 0)', 'border-top-width': '0px',
+        color: 'rgb(0, 99, 108)', 'text-align': 'end' });
+      const [pickerRow, select] = [await box(page, 'picker-row'), await box(page, 'picker')];
+      assert.ok(select.height >= 44 && select.width >= 44, JSON.stringify(select));
+      assert.ok(Math.abs(select.right - (pickerRow.right - 16)) <= 1, JSON.stringify({ pickerRow, select }));
+      assert.equal(Math.round(pickerRow.height), 44);
+      await page.getByTestId('picker').selectOption('Warn');
+      assert.equal(await page.getByTestId('picker').inputValue(), 'Warn');
       // The editor: no border, fill or ring of its own, in the type of the page around it.
       await page.getByTestId('editor').focus();
       assert.deepEqual(await style(page, 'editor', ['border-top-width', 'background-color', 'outline-style', 'font-size', 'font-weight', 'resize']),

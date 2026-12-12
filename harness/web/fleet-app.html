@@ -110,7 +110,7 @@
         </footer>
         <div data-testid="hooks" style="--ui-list-selection: rgb(238 161 11 / 18%); --ui-list-island-radius: 24px;
           --ui-list-media-row-padding: 18px 20px; --ui-list-media-row-min-height: 70px; --ui-list-separator-inset: 102px;
-          --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px;
+          --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px; --ui-section-header-font-size: 20px;
           --ui-list-sidebar-row-min-height: 52px; --ui-list-sidebar-row-padding: 7px 20px; --ui-list-sidebar-font-size: 17px">
           <header class="ui-title-bar ui-title-bar--centered" data-testid="hooked-bar"><h2 class="ui-title-bar-title">All Notes</h2></header>
           <section class="ui-section">
@@ -123,6 +123,14 @@
                 <span class="ui-list-content"><span class="ui-list-title">Saturday market</span></span></button></li>
             </ul>
           </section>
+          <p class="ui-callout" data-tone="red" style="--ui-callout-secondary: var(--fleet-red); --ui-callout-font-size: 15px"
+            data-testid="hooked-callout"><strong class="ui-callout-title">Something in this trace failed.</strong>
+            <span>query_index timed out.</span></p>
+          <ul class="ui-list ui-list--inset-grouped" data-testid="picker-list">
+            <li class="ui-list-row ui-list-row--value" data-testid="picker-row"><label class="ui-list-key" for="picker">Show</label>
+              <span class="ui-list-picker" data-testid="picker-wrap"><select id="picker" data-testid="picker">
+                <option>Debug</option><option selected>Info</option><option>Warn</option><option>Error</option></select></span></li>
+          </ul>
           <ul class="ui-list ui-list--grouped-media" data-testid="hooked-sidebar">
             <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="hooked-sidebar-row">
               <span class="ui-list-media"></span><span class="ui-list-title">Work</span><span class="ui-list-secondary">2</span></button></li>

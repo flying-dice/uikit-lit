@@ -29,6 +29,7 @@
   --fleet-font-family: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fleet-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fleet-font-large-title: 700 34px/41px var(--fleet-font-family);
+  --fleet-font-title1: 700 28px/34px var(--fleet-font-family);
   --fleet-font-title3: 600 20px/25px var(--fleet-font-family);
   --fleet-font-headline: 600 17px/22px var(--fleet-font-family);
   --fleet-font-body: 400 17px/22px var(--fleet-font-family);
@@ -62,6 +63,7 @@
   --ui-workspace-surface: var(--fleet-background-grouped);
   --ui-workspace-sidebar-surface: var(--fleet-background-grouped);
   --ui-workspace-separator: var(--fleet-separator);
+  --ui-workspace-plain-surface: var(--fleet-background-grouped-row);
   --ui-toolbar-glass-fill: var(--fleet-background-grouped-row);
   --ui-toolbar-glass-border: var(--fleet-separator);
   --ui-switch-on-tint: var(--ui-tint, var(--fleet-tint));
@@ -83,6 +85,8 @@ ui-image-view { flex: none; }
 /* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
 ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
 ui-search-text-field { --ui-m-search-field-height: 44px; }
+/* On a plain (island-coloured) list pane the search field takes the canvas instead. */
+.ui-workspace-list--plain { --ui-search-field-fill: var(--fleet-background-grouped); }
 ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
 ui-switch::part(track) { border-radius: 999px; }
 ui-switch::part(thumb) { border-radius: 50%; }

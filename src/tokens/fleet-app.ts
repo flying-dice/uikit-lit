@@ -43,6 +43,8 @@ export interface FleetAppFont { weight: 400 | 600 | 700; size: number; lineHeigh
 /** The cards' type ramp (the iOS sizes), by its `--fleet-font-*` custom property name. */
 export const fleetAppTypeRamp = {
   'large-title': { weight: 700, size: 34, lineHeight: 41 },
+  /** A detail pane's item title under its tile (the DNS, Keychain and Skills cards). */
+  'title1': { weight: 700, size: 28, lineHeight: 34 },
   'title3': { weight: 600, size: 20, lineHeight: 25 },
   'headline': { weight: 600, size: 17, lineHeight: 22 },
   'body': { weight: 400, size: 17, lineHeight: 22 },

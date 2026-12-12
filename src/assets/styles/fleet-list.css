@@ -85,6 +85,10 @@
 .ui-list-row--media .ui-list-title { font-weight: 600; }
 .ui-list-chevron { color: var(--ui-list-tertiary, var(--ui-color-tertiary-label)); }
 
+/* Rows straight on a plain pane, without an island: 15 pt titles, inset 10, the open row's wash rounded
+   (the DNS, Keychain, Skills and Telemetry cards). With .ui-list--grouped-media the separators start at the text. */
+.ui-list--plain .ui-list-row { padding-inline: 10px; border-radius: 10px; font-size: 15px; line-height: 20px; }
+
 /* A pale tile in a tone, its glyph in the tone: a wash over whatever it sits on, so it still shows on a selected row. */
 .ui-list-icon-tile--tinted {
   --ui-icon-tile-radius: 10px;
@@ -104,7 +108,7 @@
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
-.ui-section { display: grid; gap: 8px; min-width: 0; }
+.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .ui-section-header { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .ui-section-footer {
   margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;

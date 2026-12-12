@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-base.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-list.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-toolbar.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-workspace.css">
   </head>
   <body>
     <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
@@ -42,6 +43,25 @@
             <dt class="ui-list-key" data-testid="key">Program</dt><dd class="ui-list-value ui-list-value--mono" data-testid="value">/usr/bin/a&#10;--flag</dd>
           </div>
         </dl>
+        <section class="ui-workspace-list ui-workspace-list--plain" data-testid="plain-pane">
+          <ul class="ui-list ui-list--plain ui-list--grouped-media">
+            <li><button class="ui-list-row ui-list-row--media" type="button" data-testid="plain-row">
+              <span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+              <span class="ui-list-content"><span class="ui-list-title">assets.example.test</span></span>
+            </button></li>
+            <li><button class="ui-list-row ui-list-row--media" type="button" aria-current="true" data-testid="plain-open">
+              <span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+              <span class="ui-list-content"><span class="ui-list-title">git.example.test</span></span>
+            </button></li>
+          </ul>
+        </section>
+        <div style="width: 120px">
+          <section class="ui-section" data-testid="narrow-section">
+            <ul class="ui-list"><li><button class="ui-list-row ui-list-row--sidebar" type="button">
+              <span class="ui-list-title">a-long-account-name@example.test</span><span class="ui-list-secondary">3</span>
+            </button></li></ul>
+          </section>
+        </div>
       </main>
     </ui-window>
     <script type="module">

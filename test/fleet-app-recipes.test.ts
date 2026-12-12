@@ -59,6 +59,26 @@ for (const engine of [chromium, webkit]) {
       });
     }
 
+    await t.test('markup strings set as properties convert like attributes (Svelte, Vue)', async () => {
+      const page = await open('light');
+      const result = await page.evaluate(async () => {
+        const button = document.createElement('ui-button') as HTMLElement & Record<string, unknown>;
+        const segmented = document.createElement('ui-segmented-control') as HTMLElement & Record<string, unknown>;
+        button.configuration = 'filled';
+        segmented.items = 'Logs,Details';
+        document.querySelector('ui-window')!.append(button, segmented);
+        await (button as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+        await (segmented as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+        const configuration = button.configuration as { style?: string } | string;
+        return {
+          configuration: typeof configuration === 'string' ? configuration : configuration?.style,
+          items: Array.isArray(segmented.items) ? (segmented.items as { title: string }[]).map((i) => i.title) : segmented.items,
+        };
+      });
+      assert.deepEqual(result, { configuration: 'filled', items: ['Logs', 'Details'] });
+      await page.close();
+    });
+
     await t.test('selection, tones and controls follow the window tint', async () => {
       const page = await open('light');
       // The selected row: a 12 % wash of the tint over the island, the label and secondary text unchanged.

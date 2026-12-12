@@ -233,11 +233,34 @@ export class UIView extends LitElement {
   /** unregisterForTraitChanges(_:) */
   unregisterForTraitChanges(registration: UITraitChangeRegistration) { this.#traitRegistrations.delete(registration); }
 
+  /**
+   * Frameworks that set properties rather than attributes (Svelte, Vue) hand a markup string such as
+   * `configuration="filled"` or `items="Logs,Details"` straight to the property. Run the attribute
+   * converter on it so the property gets the same value the attribute would have produced.
+   */
+  private convertStringProperties(changed: PropertyValues) {
+    const ctor = this.constructor as typeof LitElement;
+    for (const key of changed.keys()) {
+      const value = (this as Record<PropertyKey, unknown>)[key];
+      if (typeof value !== 'string') continue;
+      const options = ctor.getPropertyOptions(key);
+      const converter = options?.converter;
+      if (converter && typeof converter === 'object' && converter.fromAttribute) {
+        (this as Record<PropertyKey, unknown>)[key] = converter.fromAttribute(value, options.type);
+      } else if (options?.type === Boolean) {
+        (this as Record<PropertyKey, unknown>)[key] = value !== 'false';
+      } else if (options?.type === Number && value.trim() !== '') {
+        (this as Record<PropertyKey, unknown>)[key] = Number(value);
+      }
+    }
+  }
+
   /** Override point mirroring -traitCollectionDidChange:. */
   protected traitCollectionDidChange(_previous: UITraitCollection) {}
 
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
+    this.convertStringProperties(changed);
     if (changed.has('tintColor') || changed.has('tintAdjustmentMode') || changed.has('overrideUserInterfaceStyle') || changed.has('traitOverrides')) {
       this.recomputeTraits();
     }

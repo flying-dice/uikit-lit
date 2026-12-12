@@ -170,6 +170,7 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await gap('spaced-1', 'spaced-2'), 2);
       assert.equal(await gap('gap-1', 'gap-2'), 12);
       assert.equal((await style(page, 'media-tint', ['color'])).color, await resolve(page, 'var(--ui-tint)'));
+      // The hook's colour holds on the open row too (the DNS card's selected Names glyph).
       assert.equal((await style(page, 'media-label', ['color'])).color, await resolve(page, 'var(--fleet-label)'));
       const [media, title] = [await box(page, 'first-line-media'), await box(page, 'first-line-title')];
       assert.ok(Math.abs((media.y + media.height / 2) - (title.y + title.height / 2)) <= 1.5, JSON.stringify({ media, title }));

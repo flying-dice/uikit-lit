@@ -56,7 +56,6 @@
   --ui-list-selection: var(--ui-wash);
   --ui-list-selection-label: var(--fleet-label);
   --ui-list-selection-secondary: var(--fleet-label-secondary);
-  --ui-list-selection-media: var(--ui-tint, var(--fleet-tint));
   --ui-list-secondary: var(--fleet-label-secondary);
   --ui-list-tertiary: var(--fleet-label-tertiary);
   --ui-list-separator: var(--fleet-separator);

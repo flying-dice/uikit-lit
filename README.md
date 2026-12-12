@@ -372,7 +372,7 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-inspector-header-align`: the tile against the name (top; the Skills card centres it).
 - `--ui-workspace-pane-foot-fill`: a bar behind a pane foot (none; the Todos and Agents cards fill it).
 - `.ui-workspace-pane-header--always`: the pane header's rule on a phone too.
-- `--ui-list-media-color`: a row glyph's colour (the tint; the DNS and Services sidebars draw theirs in the label colour).
+- `--ui-list-media-color`: a row glyph's colour, on the open row too (the tint; the DNS and Services sidebars draw theirs in the label colour). `--ui-list-selection-media` overrides it on the open row only.
 - `.ui-list-row--media-first-line`: a row whose text wraps keeps its glyph on the first line.
 - `--ui-list-sidebar-font-size`: its title's size (15).
 - `--ui-list-sidebar-count-font-size`: its count's size (the row's).

@@ -21,7 +21,7 @@
 .ui-list-row:is(a, button):hover { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
 .ui-list-row[aria-current=true] { color: var(--ui-list-selection-label, white); background: var(--ui-list-selection, var(--ui-tint)); }
 .ui-list-row[aria-current=true] .ui-list-secondary { color: var(--ui-list-selection-secondary, inherit); }
-.ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, inherit); }
+.ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, var(--ui-list-media-color, var(--ui-tint))); }
 .ui-list-row--sidebar { border-radius: 10px; }
 /* --ui-list-card-radius: a card row's corners (the Telemetry card's Try It island rounds them 20). */
 .ui-list-row--card { border-radius: var(--ui-list-card-radius, 10px); }

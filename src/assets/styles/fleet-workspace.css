@@ -38,6 +38,15 @@
 @media (width >= 700px) {
   .ui-workspace-pane-header { border-block-end: 1px solid var(--ui-workspace-separator, var(--ui-color-separator)); }
 }
+/* A pane's foot: its actions under the scroll region, at the pane's corners (the Notes card's note count and New Note), or
+   centred with --centered (its New Folder). --ui-workspace-pane-foot-padding is a card's inset. With --compact-floating the
+   foot floats over the bottom of the list in a compact window, only its controls taking the pointer (the Notes iPhone
+   card); the app pads the scroll region's end so its last row scrolls clear. */
+.ui-workspace-pane-foot {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: var(--ui-workspace-pane-foot-padding, 8px 16px);
+}
+.ui-workspace-pane-foot--centered { justify-content: center; }
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 
@@ -92,4 +101,7 @@
   :is(.ui-workspace-detail-back, .ui-workspace-compact-toggle) { display: inline-flex; }
   .ui-workspace-compact-accessory { display: block; }
   .ui-workspace-compact-only { display: grid; min-height: 100%; place-items: center; }
+  .ui-workspace-pane:has(> .ui-workspace-pane-foot--compact-floating) { position: relative; }
+  .ui-workspace-pane-foot--compact-floating { position: absolute; inset: auto 0 0; pointer-events: none; }
+  .ui-workspace-pane-foot--compact-floating > * { pointer-events: auto; }
 }

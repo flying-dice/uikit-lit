@@ -180,6 +180,41 @@
               <span class="ui-list-media"></span><span class="ui-list-title">Home</span></button></li>
           </ul>
         </div>
+        <!-- Sidebar counts, footnotes, section spacing and pane feet: the defaults, then the Notes card's values. -->
+        <ul class="ui-list" style="--ui-list-sidebar-font-size: 17px">
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="count-row">
+            <span class="ui-list-title">Work</span><span class="ui-list-secondary" data-testid="count">2</span></button></li>
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" aria-current="true">
+            <span class="ui-list-title">All Notes</span><span class="ui-list-secondary" data-testid="count-open">6</span></button></li>
+        </ul>
+        <p class="ui-list-footnote ui-list-secondary" data-testid="footnote"><span data-testid="footnote-time">09:12</span>
+          <ui-image-view image="folder" point-size="13" tint-color="currentColor" data-testid="footnote-glyph"></ui-image-view><span data-testid="footnote-name">Work</span></p>
+        <div data-testid="notes-hooks" style="--ui-list-sidebar-font-size: 17px; --ui-list-sidebar-count-font-size: 12px;
+          --ui-list-sidebar-count-color: var(--ui-list-tertiary); --ui-list-footnote-gap: 10px; --ui-list-footnote-glyph-gap: 18px;
+          --ui-section-gap: 11px; --ui-workspace-pane-foot-padding: 0 27px 24px">
+          <ul class="ui-list">
+            <li><button class="ui-list-row ui-list-row--sidebar" type="button">
+              <span class="ui-list-title">Work</span><span class="ui-list-secondary" data-testid="hooked-count">2</span></button></li>
+            <li><button class="ui-list-row ui-list-row--sidebar" type="button" aria-current="true">
+              <span class="ui-list-title">All Notes</span><span class="ui-list-secondary" data-testid="hooked-count-open">6</span></button></li>
+          </ul>
+          <p class="ui-list-footnote ui-list-secondary"><span data-testid="hooked-footnote-time">09:12</span>
+            <ui-image-view image="folder" point-size="13" tint-color="currentColor" data-testid="hooked-footnote-glyph"></ui-image-view><span data-testid="hooked-footnote-name">Work</span></p>
+          <section class="ui-section"><h2 class="ui-section-header" data-testid="gap-header">Pinned</h2>
+            <ul class="ui-list ui-list--grouped" data-testid="gap-list"><li class="ui-list-row">Launch demo notes</li></ul></section>
+          <section class="ui-workspace-list ui-workspace-pane" style="height: 240px" data-testid="foot-pane">
+            <div class="ui-workspace-scroll" data-testid="foot-scroll"><div style="height: 600px"></div></div>
+            <footer class="ui-workspace-pane-foot ui-workspace-pane-foot--compact-floating" data-testid="foot">
+              <span class="ui-toolbar-capsule ui-toolbar-icon--glass" data-testid="foot-count">6 Notes</span>
+              <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Note" data-testid="foot-compose"></button>
+            </footer>
+          </section>
+        </div>
+        <section class="ui-workspace-pane" style="width: 240px" data-testid="centered-foot-pane">
+          <footer class="ui-workspace-pane-foot ui-workspace-pane-foot--centered" data-testid="centered-foot">
+            <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Folder" data-testid="foot-new-folder"></button>
+          </footer>
+        </section>
         <div style="font-size: 28px; font-weight: 700" data-testid="editor-page">
           <textarea class="ui-editor" rows="1" aria-label="Note title" data-testid="editor">Launch demo notes</textarea>
         </div>

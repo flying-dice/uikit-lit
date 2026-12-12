@@ -4,7 +4,12 @@
    `uikit-lit/styles/fleet-chat` after fleet-list and fleet-toolbar; put it on a plain detail pane
    (`.ui-workspace-detail--plain`), whose cards take the canvas fill. Long content never widens the pane: prose wraps
    anywhere, a command scrolls sideways inside its card. Values another card could set differently are hooks:
-   --ui-chat-inset (the transcript's and composer's side inset, 16), --ui-chat-gap (14) and --ui-chat-card-radius (16). */
+   --ui-chat-inset (the transcript's and composer's side inset, 16), --ui-chat-gap (14) and --ui-chat-card-radius (16);
+   a card's title (--ui-chat-card-title-font, Headline) and a toned card's wash and hairline (--ui-chat-card-wash,
+   --ui-chat-card-wash-border, 8 % and 20 % of its tone); its actions' drawn height (--ui-chat-action-height, 34), label size
+   (--ui-chat-action-font-size, 15; --ui-chat-action-line-height, 20) and spacing (--ui-chat-action-gap, 8), their hit area
+   staying 44 tall; a plan step's type (--ui-chat-step-font, Subheadline) and its done glyph's colour
+   (--ui-chat-step-done, --fleet-green). */
 
 /* The transcript: one column, its items 14 apart, 20 below the bar, inset like the composer. */
 .ui-chat {
@@ -37,15 +42,20 @@
   background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
 }
 .ui-chat-card[data-tone] {
-  background: color-mix(in srgb, var(--ui-tone) 8%, var(--ui-workspace-plain-surface, transparent));
-  border-color: color-mix(in srgb, var(--ui-tone) 20%, transparent);
+  background: var(--ui-chat-card-wash, color-mix(in srgb, var(--ui-tone) 8%, var(--ui-workspace-plain-surface, transparent)));
+  border-color: var(--ui-chat-card-wash-border, color-mix(in srgb, var(--ui-tone) 20%, transparent));
 }
 .ui-chat-card-title {
   display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0;
-  font: var(--fleet-font-headline, inherit); color: var(--fleet-label, inherit);
+  font: var(--ui-chat-card-title-font, var(--fleet-font-headline, inherit)); color: var(--fleet-label, inherit);
 }
-/* Its actions stay in the tint (a button's own data-tone still applies), 6 more below the text. */
-.ui-chat-card > .ui-action-bar { margin-block-start: 6px; --ui-tone: initial; }
+/* Its actions stay in the tint (a button's own data-tone still applies), 6 more below the text, drawn at the chat's
+   action size. */
+.ui-chat-card > .ui-action-bar {
+  margin-block-start: 6px; --ui-tone: initial;
+  --ui-action-bar-gap: var(--ui-chat-action-gap, 8px); --ui-action-button-height: var(--ui-chat-action-height, 34px);
+  --ui-action-button-font-size: var(--ui-chat-action-font-size, 15px); --ui-action-button-line-height: var(--ui-chat-action-line-height, 20px);
+}
 
 /* What a request is about: whole and monospaced, scrolling sideways inside its card, never cut or wrapped. */
 .ui-chat-command {
@@ -53,13 +63,13 @@
   font: var(--fleet-font-mono-small, 400 13px/18px ui-monospace, monospace); color: var(--ui-list-secondary, var(--ui-color-secondary-label));
 }
 
-/* A plan's steps in Subheadline, 26 apart: li[data-state] > ui-image-view[tint-color=currentColor] + span. The glyph is in
+/* A plan's steps in Subheadline (--ui-chat-step-font), 26 apart: li[data-state] > ui-image-view[tint-color=currentColor] + span. The glyph is in
    the state's colour (done green, in progress the tint, to do tertiary gray), the step's words in the label colour. */
-.ui-chat-steps { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fleet-font-subheadline, inherit); }
+.ui-chat-steps { display: grid; margin: 0; padding: 0; list-style: none; font: var(--ui-chat-step-font, var(--fleet-font-subheadline, inherit)); }
 .ui-chat-steps > li {
   display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 26px; color: var(--ui-list-tertiary, var(--ui-color-tertiary-label));
 }
-.ui-chat-steps > [data-state=done] { color: var(--fleet-green, var(--ui-color-system-green)); }
+.ui-chat-steps > [data-state=done] { color: var(--ui-chat-step-done, var(--fleet-green, var(--ui-color-system-green))); }
 .ui-chat-steps > [data-state=active] { color: var(--ui-tint); }
 .ui-chat-steps > li > :not(ui-image-view) { min-width: 0; color: var(--fleet-label, CanvasText); }
 

@@ -333,7 +333,7 @@ lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary
 (`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
 height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
 plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
-reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`) and where a navigation bar puts a title between its items
+reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`), a tinted action's drawn size (`--ui-action-button-height`, `--ui-action-button-font-size`, `--ui-action-button-line-height`, `--ui-action-button-padding`, `--ui-action-bar-gap`; its hit area stays 44 pt tall), a conversation's card titles, toned-card wash and hairline, actions, plan steps and done colour (`--ui-chat-card-title-font`, `--ui-chat-card-wash`, `--ui-chat-card-wash-border`, `--ui-chat-action-height`, `--ui-chat-action-font-size`, `--ui-chat-action-line-height`, `--ui-chat-action-gap`, `--ui-chat-step-font`, `--ui-chat-step-done`) and where a navigation bar puts a title between its items
 (`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
@@ -372,7 +372,7 @@ reading leading (`--ui-prose-line-height`), the console island's colour, rim and
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
 | Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |
 | A refusal beside tinted actions, without a capsule (Agents' Decline) | `button.ui-action-button.ui-action-button--plain` |
-| A conversation with an agent (Agents): opt in with `uikit-lit/styles/fleet-chat` on a plain detail pane | `.ui-chat` transcript (`--ui-chat-inset`, `--ui-chat-gap`) |
+| A conversation with an agent (Agents): opt in with `uikit-lit/styles/fleet-chat` on a plain detail pane | `.ui-chat` transcript (`--ui-chat-inset`, `--ui-chat-gap`, and the card, action and step hooks above) |
 | A person's message at the trailing edge on the tint's wash | `p.ui-chat-bubble` |
 | The agent's tile and name over its reply, and its words | `.ui-chat-author` > `.ui-list-icon-tile--tinted` + `span`; `.ui-chat-text` |
 | A plan or a request as a card in the transcript; a request on a wash of its tone with a hairline | `section.ui-chat-card[data-tone]` > `.ui-chat-card-title`, `pre.ui-chat-command` (scrolls sideways), `.ui-action-bar` (kept in the tint) |

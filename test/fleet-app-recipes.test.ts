@@ -48,6 +48,10 @@ for (const engine of [chromium, webkit]) {
         assert.equal(body.bg, canvas);
         assert.equal(body.margin, '0px');
         assert.equal((await style(page, 'section-list', ['background-color']))['background-color'], island);
+        // A plain list pane takes the island colour; its search field the canvas.
+        const plain = await style(page, 'plain-pane', ['background-color', '--ui-search-field-fill']);
+        assert.equal(plain['background-color'], island);
+        assert.equal(await resolve(page, plain['--ui-search-field-fill']), canvas);
         assert.equal(await page.getByTestId('hidden').isVisible(), false);
         await page.keyboard.press('Tab');
         assert.deepEqual(await style(page, 'back', ['outline-style', 'outline-width']), { 'outline-style': 'solid', 'outline-width': '2px' });
@@ -105,6 +109,19 @@ for (const engine of [chromium, webkit]) {
       assert.equal(Math.round(island.right - value.right), 16);
       assert.deepEqual(await style(page, 'value', ['white-space', 'text-align']), { 'white-space': 'pre-line', 'text-align': 'end' });
       assert.equal((await style(page, 'key', ['color'])).color, 'rgb(81, 92, 112)');
+      // A section keeps a long one-line row to its column; the row truncates.
+      assert.equal(Math.round((await box(page, 'narrow-section')).width), 120);
+      await page.close();
+    });
+
+    await t.test('rows on a plain pane', async () => {
+      const page = await open('light');
+      // Inset 10 with a rounded wash for the open row; the separator starts at the text, as on the cards.
+      assert.deepEqual(await style(page, 'plain-open', ['padding-left', 'border-top-left-radius', 'font-size']),
+        { 'padding-left': '10px', 'border-top-left-radius': '10px', 'font-size': '15px' });
+      assert.equal((await style(page, 'plain-open', ['background-color']))['background-color'],
+        await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 12%, transparent)'));
+      assert.equal((await style(page, 'plain-row', ['background-color']))['background-color'], 'rgba(0, 0, 0, 0)');
       await page.close();
     });
   });

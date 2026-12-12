@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-toolbar.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-workspace.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-dialog.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-prose.css">
   </head>
   <body>
     <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
@@ -70,6 +71,22 @@
             <li data-testid="media-row-2"><button class="ui-list-row ui-list-row--media" type="button"><span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
               <span class="ui-list-content"><span class="ui-list-title">printer.example.test</span></span></button></li>
           </ul>
+        </section>
+        <section class="ui-workspace-detail ui-workspace-detail--plain" data-testid="plain-detail">
+          <ul class="ui-list ui-list--inset-grouped" data-testid="plain-detail-island">
+            <li class="ui-list-row"><div class="ui-list-content">
+              <div class="ui-action-bar" style="width: 200px"><span class="ui-pill"><span>v1.2.0</span></span>
+                <button class="ui-pill" data-tone="tint" type="button" data-testid="tag-pill"><span>engineering-release-validation-notes</span></button></div>
+            </div></li>
+          </ul>
+          <ui-segmented-control items="Preview,Source" selected-segment-index="0" data-testid="segmented"></ui-segmented-control>
+          <article class="ui-prose" data-testid="prose" style="width: 240px">
+            <h1 data-testid="prose-h1">Release check</h1>
+            <p data-testid="prose-p">Confirm the version, evidence and published link.</p>
+            <h2 data-testid="prose-h2">Before publishing</h2>
+            <ul><li data-testid="prose-li">Confirm the tag matches the release.</li></ul>
+            <pre data-testid="prose-pre"><code>a-line-of-code-far-wider-than-the-reading-column-so-it-scrolls</code></pre>
+          </article>
         </section>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
       </main>

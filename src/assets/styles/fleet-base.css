@@ -101,6 +101,8 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--ui-tint, var(--fleet-tint)); }
 :focus-visible { outline: 2px solid var(--ui-tint, var(--fleet-tint)); outline-offset: -2px; }
+/* A Kit button draws its own ring around its shape (the Calculator card's round keys, the round glass icons). */
+ui-button:focus-visible { outline: none; }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* Words for assistive technology only, such as the "Site is" before a state (the Agents, Notes, Todos and Pages builds). */
 .ui-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

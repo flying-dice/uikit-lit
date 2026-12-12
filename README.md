@@ -330,7 +330,10 @@ whose default is today's look: the selection (`--ui-list-selection`, a transluce
 (`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
 lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
-(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
+(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`) and their counts
+(`--ui-list-sidebar-count-font-size`, `--ui-list-sidebar-count-color`), a footnote's spacing (`--ui-list-footnote-gap` between
+items, `--ui-list-footnote-glyph-gap` from a glyph to its words), the space inside a section (`--ui-section-gap`, 8), a pane
+foot's inset (`--ui-workspace-pane-foot-padding`), the title bar's
 height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
 plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
 reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`) and where a navigation bar puts a title between its items
@@ -341,6 +344,7 @@ reading leading (`--ui-prose-line-height`), the console island's colour, rim and
 | A pane's large title with round actions | `header.ui-title-bar` > `.ui-title-bar-title[--inline]` + `.ui-title-bar-actions` with `ui-toolbar-icon--glass` |
 | A navigation bar's inline title centred between leading items and actions | `header.ui-title-bar.ui-title-bar--centered` (leading children first, then the title, then `.ui-title-bar-actions`) |
 | A short status in the round glass (a count at a pane's foot) | `.ui-toolbar-capsule.ui-toolbar-icon--glass` |
+| A pane's actions under its list, at its corners or centred; floating over the list's end on a phone (Notes) | `footer.ui-workspace-pane-foot[--centered \| --compact-floating]` after the pane's `.ui-workspace-scroll` |
 | A reading pane on white beside grouped panes | `.ui-workspace-detail.ui-workspace-detail--plain` |
 | Text typed straight onto the page (a note, a Markdown source) | `textarea.ui-editor` (borderless, transparent, the surrounding type; the container shows focus) |
 | A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |

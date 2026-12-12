@@ -94,7 +94,15 @@
 [data-tone=tint] { --ui-tone: var(--ui-tint, var(--fleet-tint, var(--ui-color-system-blue))); }
 
 .ui-list-row--sidebar { font-size: var(--ui-list-sidebar-font-size, 15px); }
-.ui-list-row--sidebar .ui-list-secondary { font-variant-numeric: tabular-nums; }
+/* A sidebar row's trailing count: the row's size in the secondary colour by default. --ui-list-sidebar-count-font-size and
+   --ui-list-sidebar-count-color set a card's own (the Notes card's caption-size counts in a light grey, selected or not). */
+.ui-list-row--sidebar .ui-list-secondary {
+  font-variant-numeric: tabular-nums; font-size: var(--ui-list-sidebar-count-font-size, inherit);
+  color: var(--ui-list-sidebar-count-color, var(--ui-list-secondary, var(--ui-color-secondary-label)));
+}
+.ui-list-row--sidebar[aria-current=true] .ui-list-secondary {
+  color: var(--ui-list-sidebar-count-color, var(--ui-list-selection-secondary, inherit));
+}
 .ui-list-row--sidebar[aria-current=true] .ui-list-title { font-weight: 600; }
 .ui-list-row--media .ui-list-title { font-weight: 600; }
 .ui-list-chevron { color: var(--ui-list-tertiary, var(--ui-color-tertiary-label)); }
@@ -142,7 +150,9 @@
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
-.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+/* --ui-section-gap: the space between a section's heading, rows and footnote (the Telemetry card sets its trace logs right
+   under their heading). */
+.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-section-gap, 8px); min-width: 0; }
 .ui-section-header {
   margin: 0; padding-inline: var(--ui-section-header-inset, 0px); overflow-wrap: anywhere; font-weight: 600;
   /* Subheadline by default; a card with Headline section titles (Notebooks' Related note, Skills' groups) sets 17/22. */
@@ -206,7 +216,12 @@
   margin-block-start: 2px; font-size: 15px; line-height: 20px;
 }
 .ui-list-footnote {
-  display: flex; align-items: center; gap: 5px; min-width: 0; margin-block-start: 2px;
+  display: flex; align-items: center; gap: var(--ui-list-footnote-gap, 5px); min-width: 0; margin-block-start: 2px;
   font-size: 13px; line-height: 18px; white-space: nowrap;
 }
 .ui-list-footnote > span { overflow: hidden; text-overflow: ellipsis; }
+/* --ui-list-footnote-gap spaces a footnote's items (a time, then a folder); --ui-list-footnote-glyph-gap spaces a glyph from
+   the words it labels, the footnote's gap by default (the Notes card's folder sits 18 from its glyph, its time 10 before). */
+.ui-list-footnote > ui-image-view + * {
+  margin-inline-start: calc(var(--ui-list-footnote-glyph-gap, var(--ui-list-footnote-gap, 5px)) - var(--ui-list-footnote-gap, 5px));
+}

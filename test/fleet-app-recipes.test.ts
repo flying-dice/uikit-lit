@@ -460,6 +460,53 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('sidebar counts, footnote spacing, section spacing and pane feet (the Notes card)', async () => {
+      const page = await open('light');
+      const secondary = await resolve(page, 'var(--fleet-label-secondary)');
+      const tertiary = await resolve(page, 'var(--fleet-label-tertiary)');
+      // Counts: the row's size in the secondary colour by default, selected or not.
+      assert.deepEqual(await style(page, 'count', ['font-size', 'color', 'font-variant-numeric']),
+        { 'font-size': '17px', color: secondary, 'font-variant-numeric': 'tabular-nums' });
+      assert.deepEqual(await style(page, 'count-open', ['font-size', 'color']), { 'font-size': '17px', color: secondary });
+      // The Notes card's caption-size light grey, on the open row too.
+      assert.deepEqual(await style(page, 'hooked-count', ['font-size', 'color']), { 'font-size': '12px', color: tertiary });
+      assert.deepEqual(await style(page, 'hooked-count-open', ['font-size', 'color']), { 'font-size': '12px', color: tertiary });
+      // Footnotes: 5 between every item by default; the card's 10 between items and 18 from a glyph to its words.
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid$=footnote-glyph]').length === 2);
+      const spacing = async (prefix: string) => {
+        const [time, glyph, name] = [await box(page, `${prefix}footnote-time`), await box(page, `${prefix}footnote-glyph`), await box(page, `${prefix}footnote-name`)];
+        return [Math.round(glyph.x - time.right), Math.round(name.x - glyph.right)];
+      };
+      assert.deepEqual(await spacing(''), [5, 5]);
+      assert.deepEqual(await spacing('hooked-'), [10, 18]);
+      // Sections: 8 from the heading to its rows by default (the section above), the card's 11 through the hook.
+      const [header, list] = [await box(page, 'gap-header'), await box(page, 'gap-list')];
+      assert.equal(Math.round(list.y - (header.y + header.height)), 11);
+      assert.equal(await page.getByTestId('section-header').evaluate((el) => getComputedStyle(el.parentElement!).rowGap), '8px');
+      // A pane's foot: its controls at the corners, or centred; 8 x 16 in by default.
+      const [centredPane, folder] = [await box(page, 'centered-foot-pane'), await box(page, 'foot-new-folder')];
+      assert.ok(Math.abs(folder.x + folder.width / 2 - (centredPane.x + centredPane.width / 2)) <= 1, JSON.stringify({ centredPane, folder }));
+      assert.deepEqual(await style(page, 'centered-foot', ['padding-top', 'padding-left']), { 'padding-top': '8px', 'padding-left': '16px' });
+      // Compact: it floats over the bottom of the list at the card's inset, only its controls taking the pointer.
+      const floating = async () => {
+        const [pane, scroll, count, compose] = [await box(page, 'foot-pane'), await box(page, 'foot-scroll'), await box(page, 'foot-count'), await box(page, 'foot-compose')];
+        return { pane, scroll, count, compose };
+      };
+      let g = await floating();
+      assert.equal(Math.round(g.scroll.y + g.scroll.height), Math.round(g.pane.y + g.pane.height), 'the list runs under the foot');
+      assert.equal(Math.round(g.count.x - g.pane.x), 27);
+      assert.equal(Math.round(g.pane.right - g.compose.right), 27);
+      assert.equal(Math.round(g.pane.y + g.pane.height - (g.compose.y + g.compose.height)), 24);
+      assert.equal((await style(page, 'foot', ['pointer-events']))['pointer-events'], 'none');
+      assert.equal((await style(page, 'foot-compose', ['pointer-events']))['pointer-events'], 'auto');
+      // Wider: the foot is under the list, which ends above it.
+      await page.setViewportSize({ width: 800, height: 900 });
+      g = await floating();
+      assert.equal((await style(page, 'foot', ['position'])).position, 'static');
+      assert.ok(g.scroll.y + g.scroll.height <= g.count.y, JSON.stringify(g));
+      await page.close();
+    });
+
     for (const [scheme, canvas, island, blue, teal, orange] of [
       ['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)', 'rgb(21 91 163)', 'rgb(0 120 138)', 'rgb(156 78 5)'],
       ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)', 'rgb(130 186 255)', 'rgb(114 214 224)', 'rgb(255 189 122)']] as const) {

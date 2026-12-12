@@ -246,7 +246,8 @@ export class UINavigationBar extends UIView {
     const symmetric = Math.max(0, width - 2 * side - 12);
     // UIKit centres the title when it fits between the items symmetrically; when it does not it takes the room between the
     // leading edge (or leading items) and the trailing items, truncated to it (probe nav-bar-groups-overflow).
-    title.style.cssText = title.style.cssText.replace(/(max-width|inset-inline-start|inset-inline-end|margin-inline):[^;]*;?/g, '');
+    // Start from the centred title each time (the browser may keep a leading placement as the inset-inline shorthand).
+    for (const name of ['max-width', 'inset-inline', 'inset-inline-start', 'inset-inline-end', 'margin-inline']) title.style.removeProperty(name);
     title.style.maxWidth = 'none';
     const natural = title.getBoundingClientRect().width / scale;
     if (natural > symmetric && trailingLeft < width && leadingRight < trailingLeft) {

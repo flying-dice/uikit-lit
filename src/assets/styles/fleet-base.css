@@ -92,7 +92,8 @@ h1, h2, h3, h4, h5, h6 { font: inherit; }
 ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label); --ui-text-scale: ios; }
 ui-image-view { flex: none; }
 /* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
-ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
+/* A navigation bar is 50 pt; a card's taller bar (the iPad cards' 60) is the same one-line hook as the title bar's. */
+ui-navigation-bar { --ui-m-navigation-bar-height: var(--ui-title-bar-height, 50px); }
 /* A bar's items are 44 pt touch targets (HIG), their glyph or title centred in the bar's 44 pt item row. */
 ui-navigation-bar ui-button { min-width: 44px; min-height: 44px; }
 ui-search-text-field { --ui-m-search-field-height: 44px; }

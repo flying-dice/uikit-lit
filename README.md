@@ -318,7 +318,7 @@ publishes the look the product owner's approved NeoCloud cards share (`src/token
 measured on the Services, Containers, DNS, Processes, Notebooks, Todos and Notes cards; dark values
 from the reviewed dark Fleet builds): the canvas and islands (`--fleet-background-grouped`,
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
-`--fleet-orange`, `--fleet-purple`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
+`--fleet-orange`, `--fleet-purple`, and `--fleet-blue` and `--fleet-teal` for kinds told apart by colour), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
 them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
 switch in the tint, the capsule segmented control, and the workspace, sheet and toolbar surfaces.
 
@@ -329,7 +329,7 @@ the tile size (`--ui-icon-tile-size`). Any other value a card shows differently 
 whose default is today's look: the selection (`--ui-list-selection`, a translucent colour), the island radius
 (`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
-lines (`--ui-list-subtitle-lines`), section headers' inset (`--ui-section-header-inset`), sidebar rows
+lines (`--ui-list-subtitle-lines`), section headers' inset (`--ui-section-header-inset`) and size (`--ui-section-header-font-size`), sidebar rows
 (`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`) and the title bar's
 height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
@@ -363,6 +363,14 @@ height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-w
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
 | Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |
+| A refusal beside tinted actions, without a capsule (Agents' Decline) | `button.ui-action-button.ui-action-button--plain` |
+| A conversation with an agent (Agents): opt in with `uikit-lit/styles/fleet-chat` on a plain detail pane | `.ui-chat` transcript (`--ui-chat-inset`, `--ui-chat-gap`) |
+| A person's message at the trailing edge on the tint's wash | `p.ui-chat-bubble` |
+| The agent's tile and name over its reply, and its words | `.ui-chat-author` > `.ui-list-icon-tile--tinted` + `span`; `.ui-chat-text` |
+| A plan or a request as a card in the transcript; a request on a wash of its tone with a hairline | `section.ui-chat-card[data-tone]` > `.ui-chat-card-title`, `pre.ui-chat-command` (scrolls sideways), `.ui-action-bar` (kept in the tint) |
+| A plan's steps with done / in progress / to do glyphs | `ul.ui-chat-steps` > `li[data-state=done\|active\|todo]` > `ui-image-view[tint-color=currentColor]` + `span` |
+| Working…, a note, a quiet row of tool calls | `.ui-chat-status` (`ui-activity-indicator-view color="currentColor"`), `.ui-chat-note`, `.ui-chat-tools` |
+| The composer: a band, a capsule field and the round send or stop button | `.ui-composer` > `textarea.ui-composer-field` + `button.ui-composer-send` (a `.ui-section-footer` in it sits above) |
 
 `npm run test:fleet-app` measures the base and the recipes in Chromium and WebKit
 (`harness/web/fleet-app.html`); `test/fleet-base.test.ts` keeps the stylesheet equal to the token data.

@@ -85,6 +85,8 @@
 [data-tone=red] { --ui-tone: var(--fleet-red, var(--ui-color-system-red)); }
 [data-tone=orange] { --ui-tone: var(--fleet-orange, var(--ui-color-system-orange)); }
 [data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
+[data-tone=blue] { --ui-tone: var(--fleet-blue, var(--ui-color-system-blue)); }
+[data-tone=teal] { --ui-tone: var(--fleet-teal, var(--ui-color-system-teal)); }
 [data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
 /* The accent as a tone, for a pill or a state word that is not a state colour (Projects' Task and Bug, Skills' and
    Notebooks' tags, Projects' In Progress lane). */
@@ -133,7 +135,7 @@
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
 .ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.ui-section-header { margin: 0; padding-inline: var(--ui-section-header-inset, 0px); font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.ui-section-header { margin: 0; padding-inline: var(--ui-section-header-inset, 0px); font-size: var(--ui-section-header-font-size, 15px); line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .ui-section-footer {
   margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
   color: var(--ui-list-secondary, var(--ui-color-secondary-label));

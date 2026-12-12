@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-workspace.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-dialog.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-prose.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-chat.css">
   </head>
   <body>
     <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
@@ -139,6 +140,36 @@
           <ul class="ui-list ui-list--inset-grouped" data-testid="plain-island"><li class="ui-list-row">Due</li></ul>
           <ui-text-view scroll-enabled="false" font="system:17" text="Review the rollout checklist" data-testid="grown-text"></ui-text-view>
         </section>
+        <section class="ui-workspace-detail ui-workspace-detail--plain" data-testid="chat-pane" style="--ui-section-header-font-size: 17px">
+          <h2 class="ui-section-header" data-testid="hooked-section-font">Chats</h2>
+          <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="blue" data-testid="blue-tile"></span>
+          <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="teal" data-testid="teal-tile"></span>
+          <div class="ui-chat" data-testid="chat" style="width: 360px">
+            <p class="ui-chat-bubble" data-testid="bubble">Review the release notes before we share them.</p>
+            <p class="ui-chat-author" data-testid="author"><span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="author-tile"></span><span>Release reviewer</span></p>
+            <p class="ui-chat-text" data-testid="reply">I’ll check the draft for missing changes.</p>
+            <section class="ui-chat-card" data-testid="plan">
+              <h3 class="ui-chat-card-title">Review plan</h3>
+              <ul class="ui-chat-steps"><li data-state="done" data-testid="step-done"><ui-image-view image="checkmark.circle.fill" tint-color="currentColor"></ui-image-view><span>Check the headings</span></li>
+                <li data-state="active" data-testid="step-active"><ui-image-view image="circle" tint-color="currentColor"></ui-image-view><span>Read the draft</span></li>
+                <li data-state="todo" data-testid="step-todo"><ui-image-view image="circle" tint-color="currentColor"></ui-image-view><span>Summarize</span></li></ul>
+            </section>
+            <section class="ui-chat-card" data-tone="orange" data-testid="request">
+              <h3 class="ui-chat-card-title" data-testid="request-title">Permission request</h3>
+              <p>Read the release notes draft</p>
+              <pre class="ui-chat-command" data-testid="command">docker run --rm -v /workspace:/workspace registry.example.test/tools:latest npm test</pre>
+              <div class="ui-action-bar"><button class="ui-action-button ui-action-button--prominent" type="button" data-testid="request-main">Allow Once</button>
+                <button class="ui-action-button" data-tone="gray" type="button">Always Allow</button>
+                <button class="ui-action-button ui-action-button--plain" type="button" data-testid="plain-action">Decline</button></div>
+            </section>
+            <p class="ui-chat-status" data-testid="working"><ui-activity-indicator-view color="currentColor" data-testid="spinner"></ui-activity-indicator-view>Working…</p>
+            <p class="ui-chat-note" data-testid="note">You stopped the agent.</p>
+          </div>
+          <form class="ui-composer" data-testid="composer" style="width: 392px">
+            <textarea class="ui-composer-field" rows="1" aria-label="Message" placeholder="Message Release reviewer" data-testid="composer-field"></textarea>
+            <button class="ui-composer-send" type="button" aria-label="Stop" data-testid="composer-send"></button>
+          </form>
+        </section>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>
@@ -150,6 +181,8 @@
       import '../../dist/components/atoms/button.js';
       import '../../dist/components/atoms/segmented-control.js';
       import '../../dist/components/atoms/text-view.js';
+      import '../../dist/components/atoms/image-view.js';
+      import '../../dist/components/atoms/activity-indicator-view.js';
     </script>
   </body>
 </html>

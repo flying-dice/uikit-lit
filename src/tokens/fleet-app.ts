@@ -33,6 +33,10 @@ export const fleetAppColors = {
   'red': { light: '#a52436', dark: '#ffa4ae' },
   'orange': { light: '#9c4e05', dark: '#ffbd7a' },
   'purple': { light: '#5e53f5', dark: '#b8aefc' },
+  /** Kinds told apart by colour: Agents' remote (blue) and program (teal) tiles; the blue and teal of the Todos, Pages,
+   *  Containers and Terminal (blue) and Notebooks, DNS, Services and Telemetry (teal) cards. */
+  'blue': { light: '#0067d6', dark: '#7ab8ff' },
+  'teal': { light: '#00788a', dark: '#72d6e0' },
   /** Program output on a dark island (Containers' logs, Terminal): the same navy in both appearances. */
   'console': { light: '#12192b', dark: '#12192b' },
 } as const satisfies Record<string, FleetAppColor>;

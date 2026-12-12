@@ -79,8 +79,9 @@
 [data-tone=orange] { --ui-tone: var(--fleet-orange, var(--ui-color-system-orange)); }
 [data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
 [data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
-/* The accent as a tone, where a pill or a state word would take another: a tag (the Skills, Notebooks and Pages cards). */
-[data-tone=tint] { --ui-tone: var(--ui-tint, var(--fleet-tint)); }
+/* The accent as a tone, for a pill or a state word that is not a state colour (Projects' Task and Bug, Skills' and
+   Notebooks' tags, Projects' In Progress lane). */
+[data-tone=tint] { --ui-tone: var(--ui-tint, var(--fleet-tint, var(--ui-color-system-blue))); }
 
 .ui-list-row--sidebar { font-size: 15px; }
 .ui-list-row--sidebar .ui-list-secondary { font-variant-numeric: tabular-nums; }

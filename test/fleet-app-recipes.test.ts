@@ -360,6 +360,18 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a Kit button draws one focus ring, around its shape', async () => {
+      const page = await open('light');
+      await page.getByTestId('shaped-button').evaluate(async (el) => {
+        await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete; (el as HTMLElement).focus();
+      });
+      // The page's 2 px ring stays off the host; the button's own ring follows its corners (the Calculator card's keys).
+      assert.equal((await style(page, 'shaped-button', ['outline-style']))['outline-style'], 'none');
+      assert.equal(await part(page, 'shaped-button', 'content', 'outline-style'), 'solid');
+      assert.equal(await part(page, 'shaped-button', 'content', 'border-top-left-radius'), '999px');
+      await page.close();
+    });
+
     await t.test('per-card hooks keep the defaults and take a card value', async () => {
       const page = await open('light');
       // Defaults: a 52 pt bar, 10 pt grouped islands, 10 x 16 media rows, a two-line subtitle, 44 pt sidebar rows.

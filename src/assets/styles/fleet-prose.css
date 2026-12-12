@@ -1,0 +1,30 @@
+/* Reading text: rendered Markdown in a reader (with fleet-base). Put the rendered HTML in `.ui-prose`.
+   Measured on the Skills card (Release check), and the reading of the Notebooks, Notes and Agents cards:
+   a Title 2 heading, Body paragraphs, Headline subheadings and Subheadline list items 10 apart; code and tables
+   on an island that scrolls sideways instead of widening the pane; long words wrap. */
+.ui-prose { min-width: 0; font: var(--fleet-font-body, 400 17px/22px system-ui); overflow-wrap: anywhere; }
+.ui-prose > * { margin-block: 0 10px; }
+.ui-prose > :last-child { margin-block-end: 0; }
+.ui-prose h1 { font: 700 22px/28px var(--fleet-font-family, system-ui); }
+.ui-prose :is(h2, h3, h4, h5, h6) { font: var(--fleet-font-headline, 600 17px/22px system-ui); }
+.ui-prose * + :is(h2, h3, h4, h5, h6) { margin-block-start: 16px; }
+.ui-prose :is(ul, ol) { padding-inline-start: 20px; font: var(--fleet-font-subheadline, 400 15px/20px system-ui); }
+.ui-prose li + li, .ui-prose li > :is(ul, ol) { margin-block-start: 2px; }
+.ui-prose li > p { margin: 0; }
+.ui-prose :is(pre, table) {
+  display: block; max-width: 100%; overflow: auto; border-radius: 10px;
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-prose pre { padding: 10px 12px; font: var(--fleet-font-mono, 400 15px/20px ui-monospace, monospace); white-space: pre; overflow-wrap: normal; }
+.ui-prose :not(pre) > code {
+  padding: 1px 4px; border-radius: 4px; font-family: var(--fleet-font-family-mono, ui-monospace, monospace); font-size: 0.9em;
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-prose table { width: max-content; border-collapse: collapse; font: var(--fleet-font-subheadline, 400 15px/20px system-ui); overflow-wrap: normal; }
+.ui-prose :is(th, td) { padding: 6px 10px; border: 1px solid var(--ui-list-separator, var(--ui-color-separator)); text-align: start; }
+.ui-prose blockquote {
+  padding-inline-start: 12px; border-inline-start: 3px solid var(--ui-list-separator, var(--ui-color-separator));
+  color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+.ui-prose hr { height: 1px; border: 0; background: var(--ui-list-separator, var(--ui-color-separator)); }
+.ui-prose img { max-width: 100%; height: auto; }

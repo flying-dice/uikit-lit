@@ -218,6 +218,34 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('a plain reading pane, tags, the capsule segmented control and reading text', async () => {
+      const page = await open('light');
+      // A plain reading pane is white, its islands on the canvas.
+      assert.equal((await style(page, 'plain-detail', ['background-color']))['background-color'], 'rgb(255, 255, 255)');
+      assert.equal((await style(page, 'plain-detail-island', ['background-color']))['background-color'], 'rgb(242, 242, 247)');
+      // A tag: a pill in the tint that is a button without a border, cut to its row with an ellipsis.
+      const tag = await style(page, 'tag-pill', ['color', 'border-top-width']);
+      assert.deepEqual(tag, { color: 'rgb(0, 99, 108)', 'border-top-width': '0px' });
+      assert.ok((await box(page, 'tag-pill')).width <= 200);
+      assert.ok(await page.getByTestId('tag-pill').evaluate((el) => {
+        const text = el.firstElementChild!; return getComputedStyle(text).textOverflow === 'ellipsis' && text.scrollWidth > text.clientWidth;
+      }));
+      // The cards' segmented control is a capsule.
+      assert.equal(await part(page, 'segmented', 'background', 'border-top-left-radius'), '999px');
+      assert.equal(await part(page, 'segmented', 'selection', 'border-top-left-radius'), '999px');
+      // Reading text: Title 2, Body, Headline and Subheadline list items; code scrolls sideways on an island.
+      const font = (id: string) => style(page, id, ['font-size', 'font-weight', 'line-height']);
+      assert.deepEqual(await font('prose-h1'), { 'font-size': '22px', 'font-weight': '700', 'line-height': '28px' });
+      assert.deepEqual(await font('prose-p'), { 'font-size': '17px', 'font-weight': '400', 'line-height': '22px' });
+      assert.deepEqual(await font('prose-h2'), { 'font-size': '17px', 'font-weight': '600', 'line-height': '22px' });
+      assert.deepEqual(await font('prose-li'), { 'font-size': '15px', 'font-weight': '400', 'line-height': '20px' });
+      const [paragraph, heading] = [await box(page, 'prose-p'), await box(page, 'prose-h2')];
+      assert.equal(Math.round(heading.y - (paragraph.y + paragraph.height)), 16);
+      assert.ok(await page.getByTestId('prose-pre').evaluate((el) => el.scrollWidth > el.clientWidth && el.clientWidth <= 240));
+      assert.equal((await style(page, 'prose-pre', ['background-color']))['background-color'], 'rgb(242, 242, 247)');
+      await page.close();
+    });
+
     for (const [scheme, surface] of [['light', 'rgb(18, 25, 43)'], ['dark', 'rgb(18, 25, 43)']] as const) {
       await t.test(`${scheme}: program output on its dark island, tones drawn in the dark appearance`, async () => {
         const page = await open(scheme);

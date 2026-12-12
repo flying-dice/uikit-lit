@@ -79,6 +79,8 @@
 [data-tone=orange] { --ui-tone: var(--fleet-orange, var(--ui-color-system-orange)); }
 [data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
 [data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
+/* The accent as a tone, where a pill or a state word would take another: a tag (the Skills, Notebooks and Pages cards). */
+[data-tone=tint] { --ui-tone: var(--ui-tint, var(--fleet-tint)); }
 
 .ui-list-row--sidebar { font-size: 15px; }
 .ui-list-row--sidebar .ui-list-secondary { font-variant-numeric: tabular-nums; }
@@ -99,11 +101,13 @@
 
 /* A state capsule: an optional glyph and the state in words, in its tone on a pale wash of it. */
 .ui-pill {
-  display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  display: inline-flex; flex: none; align-items: center; gap: 4px; max-width: 100%; padding: 3px 9px; border: 0; border-radius: 999px;
   font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap;
   color: var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label)));
   background: color-mix(in srgb, var(--ui-tone, var(--ui-list-secondary, var(--ui-color-secondary-label))) 13%, var(--ui-list-surface, white));
 }
+/* A pill may be a button or a link (a tag that filters the list). Its text in a span is cut to the row with an ellipsis. */
+.ui-pill > span { overflow: hidden; text-overflow: ellipsis; }
 .ui-list-headline > .ui-pill { margin-inline-start: auto; }
 /* The state as a word in running text, in its tone. */
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }

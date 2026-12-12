@@ -318,7 +318,7 @@ from the reviewed dark Fleet builds): the canvas and islands (`--fleet-backgroun
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
 `--fleet-orange`, `--fleet-purple`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
 them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
-switch in the tint, and the workspace, sheet and toolbar surfaces.
+switch in the tint, the capsule segmented control, and the workspace, sheet and toolbar surfaces.
 
 What differs between cards is a one-line app setting: the accent on the window
 (`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
@@ -339,6 +339,9 @@ the tile size (`--ui-icon-tile-size`).
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
+| A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |
+| Rendered Markdown: Title 2 heading, Body, Headline subheadings, Subheadline lists, code and tables scrolling sideways | `.ui-prose` (`uikit-lit/styles/fleet-prose`) |
+| A tag in the accent, which may be a button, cut with an ellipsis | `button.ui-pill[data-tone=tint]` > `span` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |

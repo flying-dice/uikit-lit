@@ -37,13 +37,19 @@
 .ui-list-row--media .ui-list-icon-tile { margin-block-start: 2px; }
 .ui-list-row--media .ui-list-accessory { margin-block-start: 4px; }
 .ui-list--grouped-media > li + li { position: relative; border-block-start: 0; }
-.ui-list--grouped-media > li + li::before {
+.ui-list--grouped-media > li + li::before,
+.ui-list--grouped-media.ui-list--separator-above > li:first-child::before,
+.ui-list--grouped-media.ui-list--separator-below > li:last-child::after {
   /* From the text column: the row's 16px inset, the tile and the 12px gap (set --ui-icon-tile-size on the list),
      or --ui-list-separator-inset; --ui-list-separator-inset-end stops it short of the trailing edge. */
   content: ''; position: absolute; height: 1px;
   inset: 0 var(--ui-list-separator-inset-end, 0px) auto var(--ui-list-separator-inset, calc(var(--ui-icon-tile-size, 29px) + 28px));
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
+/* Opt-in hairlines at the list's edges, at the same inset: --separator-above over the first row, --separator-below
+   under the last (the Todos card's Today list: both on the iPhone, the top one on the iPad). */
+.ui-list--grouped-media:is(.ui-list--separator-above, .ui-list--separator-below) > li { position: relative; }
+.ui-list--grouped-media.ui-list--separator-below > li:last-child::after { inset-block: auto 0; }
 
 .ui-list-media { display: inline-grid; place-items: center; flex: none; width: 24px; color: var(--ui-tint); }
 .ui-list-content { flex: 1; min-width: 0; }
@@ -79,6 +85,23 @@
   font: 650 12px/14px system-ui; text-align: center;
 }
 .ui-list-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+
+/* A task row: its own leading completion control beside the row that opens the task (the Todos card; any task list).
+   <li class="ui-list-task"><button class="ui-list-task-check" role="checkbox" aria-checked="false">glyph</button>
+   <button class="ui-list-row">…</button></li>. The control is a 44 pt target centred on the row's height,
+   --ui-list-task-inset (16) in; the row spans the whole item, so its wash runs under the control, and its text starts
+   past the control and an 8 pt gap (68). --ui-list-task-row-padding is the row's padding (the card's 12 x 16). */
+.ui-list-task { position: relative; }
+.ui-list-task > .ui-list-row {
+  padding: var(--ui-list-task-row-padding, 12px 16px);
+  padding-inline-start: calc(var(--ui-list-task-inset, 16px) + 52px);
+}
+.ui-list-task-check {
+  position: absolute; z-index: 1; inset-block-start: 50%; inset-inline-start: var(--ui-list-task-inset, 16px); translate: 0 -50%;
+  display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ui-tint);
+}
+.ui-list-task-check:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
 /* The Fleet app look the approved cards share (with fleet-base). */
 
 /* State tones: set data-tone on a pill, a tinted tile or a state word. Without one they take the tint. */
@@ -206,7 +229,11 @@
   margin-block-start: 2px; font-size: 15px; line-height: 20px;
 }
 .ui-list-footnote {
-  display: flex; align-items: center; gap: 5px; min-width: 0; margin-block-start: 2px;
+  display: flex; align-items: center; gap: var(--ui-list-footnote-gap, 5px); min-width: 0; margin-block-start: 2px;
   font-size: 13px; line-height: 18px; white-space: nowrap;
 }
+/* The glyph-to-text spacing differs by card, so it is a hook: a compact glyph 5 pt from its words by default (Services,
+   Containers, Processes), or the iOS list Label's column — the glyph centred in --ui-list-footnote-glyph-width with
+   --ui-list-footnote-gap after it. The Todos and Notes cards measure 24 and 16 (the words 40 past the glyph's column). */
+.ui-list-footnote > ui-image-view:first-child { inline-size: var(--ui-list-footnote-glyph-width, auto); }
 .ui-list-footnote > span { overflow: hidden; text-overflow: ellipsis; }

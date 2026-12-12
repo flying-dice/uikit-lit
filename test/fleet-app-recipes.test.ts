@@ -365,6 +365,57 @@ for (const engine of [chromium, webkit]) {
         await page.close();
       });
     }
+    await t.test('a task list: the leading completion control, edge hairlines and the list Label (the Todos card)', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=task-list] ui-image-view, [data-testid=compact-footnote] ui-image-view')]
+        .every((v) => v.shadowRoot?.querySelector('svg')));
+      const [list, item, check, row] = [await box(page, 'task-list'), await box(page, 'task-1'), await box(page, 'task-check'), await box(page, 'task-row')];
+      // The control: a 44 pt target 16 in, centred on the row's height, above the row it does not open.
+      assert.deepEqual([check.width, check.height], [44, 44]);
+      assert.equal(check.x - list.x, 16);
+      assert.ok(Math.abs(check.y + 22 - (row.y + row.height / 2)) <= 0.5, JSON.stringify({ check, row }));
+      assert.equal(await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) as HTMLElement).closest('button')?.dataset.testid,
+        [check.x + 22, check.y + 22]), 'task-check');
+      // The row spans the item (its wash runs under the control), its text 68 in, 12 x 16 padding.
+      assert.deepEqual([row.x, row.width], [item.x, item.width]);
+      assert.deepEqual(await style(page, 'task-row', ['padding-left', 'padding-top', 'padding-right', 'padding-bottom']),
+        { 'padding-left': '68px', 'padding-top': '12px', 'padding-right': '16px', 'padding-bottom': '12px' });
+      // Hairlines over the first row and under the last at the separators' inset; none at a list's edges without the option.
+      assert.deepEqual(await style(page, 'task-1', ['top', 'left', 'right', 'height'], '::before'), { top: '0px', left: '108px', right: '16px', height: '1px' });
+      assert.deepEqual(await style(page, 'task-2', ['bottom', 'left', 'right', 'height'], '::after'), { bottom: '0px', left: '108px', right: '16px', height: '1px' });
+      assert.equal((await style(page, 'task-2', ['top'], '::before')).top, '0px');
+      assert.equal((await page.locator('[data-testid=plain-list] li').first().evaluate((el) => getComputedStyle(el, '::before').content)), 'none');
+      assert.equal((await page.locator('[data-testid=plain-list] li').last().evaluate((el) => getComputedStyle(el, '::after').content)), 'none');
+      // The list Label: the glyph centred in a 24 pt column, its words 16 after it (40 past the column), on the hooks;
+      // compact by default (the Services and Containers cards), the words 5 after the glyph.
+      const [glyph, words] = [await box(page, 'label-glyph'), await box(page, 'label-text')];
+      assert.equal(glyph.width, 24);
+      assert.equal(glyph.x, row.x + 68);
+      assert.equal(words.x - glyph.x, 40);
+      const [compact, compactWords] = [await box(page, 'compact-glyph'), await box(page, 'compact-text')];
+      assert.ok(compact.width > 8 && compact.width < 20, JSON.stringify(compact));
+      assert.equal(compactWords.x - compact.right, 5);
+      await page.close();
+    });
+
+    await t.test('a rounded-rect field: drawn at the card height inside a 44 pt target', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => document.querySelector('[data-testid=composer-field-35]')?.shadowRoot?.querySelector('[part=border]'));
+      const drawn = (id: string) => page.getByTestId(id).evaluate((el) => {
+        const b = el.shadowRoot!.querySelector('[part=border]')!.getBoundingClientRect(); const h = el.getBoundingClientRect();
+        const input = el.shadowRoot!.querySelector('input')!.getBoundingClientRect();
+        return { target: h.height, border: b.height, top: b.y - h.y, input: input.height };
+      });
+      // 28 drawn by default, the Todos card's 35 through --ui-text-field-height; both centred in a 44 pt field that is all input.
+      assert.deepEqual(await drawn('rounded-field'), { target: 44, border: 28, top: 8, input: 44 });
+      assert.deepEqual(await drawn('composer-field-35'), { target: 44, border: 35, top: 4.5, input: 44 });
+      // A tap at the target's edge, outside the drawn field, starts editing.
+      const field = await box(page, 'composer-field-35');
+      await page.mouse.click(field.x + field.width / 2, field.y + 2);
+      assert.equal(await page.getByTestId('composer-field-35').evaluate((el) => el.shadowRoot!.activeElement?.tagName), 'INPUT');
+      await page.close();
+    });
+
     await t.test('a centred bar title, a glass status capsule and a plain detail pane', async () => {
       const page = await open('light');
       // The inline title sits on the bar's centre beside a leading button, in headline type.

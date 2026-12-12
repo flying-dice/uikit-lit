@@ -332,7 +332,7 @@ whose default is today's look: the selection (`--ui-list-selection`, a transluce
 lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary`, `--ui-callout-font-size`), section headers' inset (`--ui-section-header-inset`), sidebar rows
 (`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
 height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
-plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
+plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`), a footnote's glyph-to-text spacing (`--ui-list-footnote-glyph-width`, `--ui-list-footnote-gap`: compact by default, 24 and 16 for the iOS list Label of the Todos and Notes cards), a task row's padding and control inset (`--ui-list-task-row-padding`, `--ui-list-task-inset`), a rounded-rect field's drawn height inside its 44 pt target (`--ui-text-field-height`),
 reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`) and where a navigation bar puts a title between its items
 (`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
@@ -355,6 +355,9 @@ reading leading (`--ui-prose-line-height`), the console island's colour, rim and
 | A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |
 | A menu picker as a row's value (the iOS Form picker: a choice in the tint with a chevron) | `.ui-list-row--value` > `label.ui-list-key` + `span.ui-list-picker` > native `select` |
 | Two-line subtitle, one-line footnote with a glyph | `.ui-list-subtitle`, `.ui-list-footnote` |
+| A task row: a leading completion control (a 44 pt target) beside the row that opens the task (Todos, any task list) | `li.ui-list-task` > `button.ui-list-task-check[role=checkbox]` + `button.ui-list-row` |
+| Hairlines over a list's first row and under its last, at the separators' inset (the Todos card's Today list) | `.ui-list--grouped-media.ui-list--separator-above`, `.ui-list--separator-below` |
+| A rounded-rect field (a composer) drawn at the card's height, all 44 pt of it a target | `<ui-text-field border-style="roundedRect">` with `--ui-text-field-height` |
 | Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |
 | A named Back button | `button.ui-toolbar-back` (`--footnote` for a small action at a sidebar's foot; dimmed when disabled) |
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |

@@ -97,6 +97,12 @@ ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
 ui-navigation-bar ui-button { min-width: 44px; min-height: 44px; }
 ui-search-text-field { --ui-m-search-field-height: 44px; }
 ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
+/* A rounded-rect field (the Todos card's composer) is drawn --ui-text-field-height tall (28 by default; the card's 35 on
+   the iPhone, 32 on the iPad), centred in a 44 pt target that is all field: a tap anywhere in it starts editing. */
+ui-text-field[border-style=roundedRect] { --ui-m-text-field-rounded-rect-height: max(44px, var(--ui-text-field-height, 28px)); }
+ui-text-field[border-style=roundedRect]::part(border) {
+  inset-block: calc((max(44px, var(--ui-text-field-height, 28px)) - var(--ui-text-field-height, 28px)) / 2);
+}
 ui-switch::part(track) { border-radius: 999px; }
 ui-switch::part(thumb) { border-radius: 50%; }
 /* The capsule segmented control and its capsule selection (the Skills, Notebooks, Projects and Containers cards). */

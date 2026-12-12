@@ -338,6 +338,9 @@ the tile size (`--ui-icon-tile-size`).
 | A named Back button | `button.ui-toolbar-back` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
+| A white list pane between grey panes, its search field on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
+| Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
+| A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
 
 `npm run test:fleet-app` measures the base and the recipes in Chromium and WebKit
 (`harness/web/fleet-app.html`); `test/fleet-base.test.ts` keeps the stylesheet equal to the token data.

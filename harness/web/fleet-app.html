@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-base.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-list.css">
     <link rel="stylesheet" href="../../dist/assets/styles/fleet-toolbar.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-workspace.css">
+    <link rel="stylesheet" href="../../dist/assets/styles/fleet-dialog.css">
   </head>
   <body>
     <ui-window tint-color="rgb(0, 99, 108)" draws-system-chrome="false">
@@ -42,7 +44,17 @@
             <dt class="ui-list-key" data-testid="key">Program</dt><dd class="ui-list-value ui-list-value--mono" data-testid="value">/usr/bin/a&#10;--flag</dd>
           </div>
         </dl>
+        <section class="ui-workspace-list ui-workspace-list--plain" data-testid="plain-list">
+          <ul class="ui-list ui-list--grouped ui-list--grouped-media" style="--ui-icon-tile-size: 34px">
+            <li><button class="ui-list-row ui-list-row--media" type="button"><span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+              <span class="ui-list-content"><span class="ui-list-title">gateway.example.test</span></span></button></li>
+            <li data-testid="media-row-2"><button class="ui-list-row ui-list-row--media" type="button"><span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+              <span class="ui-list-content"><span class="ui-list-title">printer.example.test</span></span></button></li>
+          </ul>
+        </section>
       </main>
+      <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>
+        <button class="ui-toast-action" type="button" data-testid="toast-action">Undo</button></p></div>
     </ui-window>
     <script type="module">
       import '../../dist/components/templates/window.js';

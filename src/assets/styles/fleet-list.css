@@ -33,7 +33,8 @@
 .ui-list-row--media .ui-list-accessory { margin-block-start: 4px; }
 .ui-list--grouped-media > li + li { position: relative; border-block-start: 0; }
 .ui-list--grouped-media > li + li::before {
-  content: ''; position: absolute; inset: 0 0 auto 57px; height: 1px;
+  /* From the text column: the row's 16px inset, the tile and the 12px gap (set --ui-icon-tile-size on the list). */
+  content: ''; position: absolute; inset: 0 0 auto calc(var(--ui-icon-tile-size, 29px) + 28px); height: 1px;
   background: var(--ui-list-separator, var(--ui-color-separator)); pointer-events: none;
 }
 

@@ -20,6 +20,11 @@
   background: var(--ui-workspace-sidebar-surface, var(--ui-color-system-grouped-background));
   border-inline-end: 1px solid var(--ui-workspace-separator, var(--ui-color-separator));
 }
+/* A plain list pane (a white list between grey panes): the plain surface, with search fields on the canvas fill. */
+.ui-workspace-list.ui-workspace-list--plain {
+  background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
+  --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
+}
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 

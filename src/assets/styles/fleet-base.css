@@ -62,6 +62,8 @@
   --ui-workspace-surface: var(--fleet-background-grouped);
   --ui-workspace-sidebar-surface: var(--fleet-background-grouped);
   --ui-workspace-separator: var(--fleet-separator);
+  --ui-workspace-plain-surface: var(--fleet-background-grouped-row);
+  --ui-workspace-plain-fill: var(--fleet-background-grouped);
   --ui-toolbar-glass-fill: var(--fleet-background-grouped-row);
   --ui-toolbar-glass-border: var(--fleet-separator);
   --ui-switch-on-tint: var(--ui-tint, var(--fleet-tint));

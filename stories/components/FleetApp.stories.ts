@@ -3,6 +3,8 @@ import { html } from 'lit';
 import base from '../../src/assets/styles/fleet-base.css?raw';
 import list from '../../src/assets/styles/fleet-list.css?raw';
 import toolbar from '../../src/assets/styles/fleet-toolbar.css?raw';
+import workspace from '../../src/assets/styles/fleet-workspace.css?raw';
+import dialog from '../../src/assets/styles/fleet-dialog.css?raw';
 
 /**
  * The Fleet app layer for framework-owned browser apps: `fleet-base` (the look the approved NeoCloud cards share, the
@@ -83,4 +85,50 @@ Give pills, tinted tiles and state words a tone with \`data-tone\` (green, red, 
   },
   render: (a) => html`<iframe title="Fleet app layer" style="width:402px;height:640px;border:0;border-radius:12px"
     srcdoc=${`<!doctype html><style>${base}${list}${toolbar}:root{color-scheme:${a.appearance}}</style>${markup}`}></iframe>`,
+};
+
+const plainMarkup = `<ui-window tint-color="light-dark(#00c3d0, #00d2e0)" draws-system-chrome="false">
+  <section class="ui-workspace-list ui-workspace-list--plain" style="height:100dvh;padding:16px">
+    <ul class="ui-list ui-list--grouped ui-list--grouped-media" style="--ui-icon-tile-size:34px">
+      <li><button class="ui-list-row ui-list-row--media" type="button" aria-current="true">
+        <span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+        <span class="ui-list-content"><span class="ui-list-title">archive.example.test</span>
+          <span class="ui-list-footnote ui-list-secondary"><span class="ui-list-value--mono">192.0.2.10</span></span></span></button></li>
+      <li><button class="ui-list-row ui-list-row--media" type="button">
+        <span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+        <span class="ui-list-content"><span class="ui-list-title">gateway.example.test</span>
+          <span class="ui-list-footnote ui-list-secondary"><span class="ui-list-value--mono">192.0.2.1</span></span></span></button></li>
+    </ul>
+  </section>
+  <div role="status"><p class="ui-toast"><span>Deleted gateway.example.test at 192.0.2.1</span>
+    <button class="ui-toast-action" type="button">Undo</button></p></div>
+</ui-window>`;
+
+export const FleetPlainListAndToast: StoryObj<{ appearance: 'light' | 'dark' }> = {
+  name: 'Plain list pane, media separators and a toast',
+  args: { appearance: 'light' },
+  argTypes: { appearance: { control: 'inline-radio', options: ['light', 'dark'], description: 'color-scheme of the frame' } },
+  parameters: {
+    docs: {
+      description: {
+        story: `A list pane drawn white between grey panes (DNS, Keychain, Skills, Telemetry), its search field on the canvas;
+media-row separators that start at the text column for the list's tile size; and the prototypes' toast with an Undo action.
+
+\`\`\`js
+import 'uikit-lit/styles/fleet-workspace';
+import 'uikit-lit/styles/fleet-dialog';
+\`\`\`
+
+\`\`\`html
+<section class="ui-workspace-list ui-workspace-pane ui-workspace-list--plain">
+  <ul class="ui-list ui-list--grouped ui-list--grouped-media" style="--ui-icon-tile-size: 34px">…</ul>
+</section>
+<div role="status"><p class="ui-toast"><span>Deleted gateway.example.test</span>
+  <button class="ui-toast-action" type="button">Undo</button></p></div>
+\`\`\``,
+      },
+    },
+  },
+  render: (a) => html`<iframe title="Plain list pane and toast" style="width:402px;height:420px;border:0;border-radius:12px"
+    srcdoc=${`<!doctype html><style>${base}${list}${toolbar}${workspace}${dialog}:root{color-scheme:${a.appearance}}</style>${plainMarkup}`}></iframe>`,
 };

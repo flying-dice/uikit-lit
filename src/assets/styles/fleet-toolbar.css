@@ -57,6 +57,18 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 /* The same item in footnote type, as at the foot of a sidebar (Choose Another Docker…, New List, Add Agent). */
 .ui-toolbar-back--footnote { font-size: 13px; line-height: 18px; }
 
+/* A row of keys a touch screen lacks (the Terminal card's Esc, Tab, Ctrl and arrows under its canvas): equal keys,
+   each at least 44 pt to touch, drawn 4 pt apart inside that area as the prototype pads them, with monospaced labels. A held modifier
+   (aria-pressed=true) fills with the tint. --ui-key-fill is the card's key colour. */
+.ui-key-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); min-width: 0; }
+.ui-key {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px;
+  background: var(--ui-key-fill, var(--ui-color-tertiary-system-fill)) padding-box; color: inherit;
+  font: 600 13px/18px var(--fleet-font-family-mono, ui-monospace, monospace); white-space: nowrap;
+}
+.ui-key[aria-pressed=true] { background: var(--ui-tint) padding-box; color: var(--ui-list-surface, white); }
+.ui-key:disabled { opacity: 0.5; }
+
 /* Actions in one row: tinted capsules with a glyph and a label, 34px drawn, 44px to touch.
    --prominent fills the main action with the tint; --danger and data-tone change the tone. */
 .ui-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

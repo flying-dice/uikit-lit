@@ -468,6 +468,25 @@ for (const engine of [chromium, webkit]) {
           'white-space': 'pre-wrap', 'border-top-left-radius': '12px' });
         assert.equal((await style(page, 'console-level', ['color'])).color, 'rgb(134, 223, 188)');
         assert.equal((await style(page, 'console-time', ['color'])).color, 'rgb(186, 190, 205)');
+        // No rim by default; a card's surface and hairline are hooks (the Terminal card's here).
+        assert.equal((await style(page, 'console', ['border-top-width']))['border-top-width'], '0px');
+        assert.deepEqual(await style(page, 'hooked-console', ['background-color', 'border-top-width', 'border-top-color', 'font-size', 'line-height']),
+          { 'background-color': 'rgb(12, 17, 25)', 'border-top-width': '1px', 'border-top-color': 'rgb(31, 38, 50)', 'font-size': '17px', 'line-height': '24px' });
+        await page.close();
+      });
+
+      await t.test(`${scheme}: a row of touch keys, 44 pt each, drawn apart, the held one in the tint`, async () => {
+        const page = await open(scheme);
+        const fill = scheme === 'light' ? 'rgb(118 118 128 / 0.16)' : 'rgb(118 118 128 / 0.32)';
+        const key = await style(page, 'touch-key', ['background-color', 'background-clip', 'border-top-width', 'font-size', 'font-weight', 'font-family']);
+        assert.equal(key['background-color'], await resolve(page, fill));
+        assert.deepEqual([key['background-clip'], key['border-top-width'], key['font-size'], key['font-weight']], ['padding-box', '2px', '13px', '600']);
+        assert.match(key['font-family'], /JetBrains Mono/);
+        const [row, first] = [await box(page, 'key-row'), await box(page, 'touch-key')];
+        assert.ok(first.width >= 44 && first.height >= 44, JSON.stringify(first));
+        assert.ok(Math.abs(first.width * 7 - row.width) <= 1, JSON.stringify({ row, first }));
+        assert.equal((await style(page, 'key-held', ['background-color']))['background-color'], 'rgb(0, 99, 108)');
+        assert.equal((await style(page, 'hooked-key', ['background-color']))['background-color'], 'rgb(38, 43, 54)');
         await page.close();
       });
     }

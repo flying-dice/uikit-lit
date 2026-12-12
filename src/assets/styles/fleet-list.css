@@ -191,8 +191,10 @@
    Text inside is drawn in the dark appearance, so a [data-tone] span (a log level, a timestamp in gray) stays legible. */
 .ui-console {
   color-scheme: dark; margin: 0; padding: 12px 16px; border-radius: 12px; min-width: 0;
-  background: var(--ui-console-surface, #12192b); color: var(--fleet-label, #f5f5fb);
-  font: var(--fleet-font-mono-small, 400 13px/18px ui-monospace, monospace);
+  /* Per-card hooks: the island colour, an optional hairline and the type (the Terminal card rims its canvas and sets
+     its iPad output larger). */
+  border: var(--ui-console-border, 0); background: var(--ui-console-surface, #12192b); color: var(--fleet-label, #f5f5fb);
+  font: var(--ui-console-font, 400 13px/18px ui-monospace, monospace);
   white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
 }
 .ui-console [data-tone] { color: var(--ui-tone); }

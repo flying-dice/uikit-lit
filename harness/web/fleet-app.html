@@ -162,6 +162,16 @@
           <ui-text-view scroll-enabled="false" font="system:17" text="Review the rollout checklist" data-testid="grown-text"></ui-text-view>
         </section>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
+        <div class="ui-key-row" role="group" aria-label="Terminal keys" data-testid="key-row">
+          <button class="ui-key" type="button" data-testid="touch-key">Esc</button><button class="ui-key" type="button">Tab</button>
+          <button class="ui-key" type="button" aria-pressed="true" data-testid="key-held">Ctrl</button><button class="ui-key" type="button">↑</button>
+          <button class="ui-key" type="button">↓</button><button class="ui-key" type="button">←</button><button class="ui-key" type="button">→</button>
+        </div>
+        <!-- The Terminal card's values: a darker canvas with a hairline rim and its iPad type, and its keys a step lighter than the navy window. -->
+        <div style="--ui-console-surface: #0c1119; --ui-console-border: 1px solid #1f2632; --ui-console-font: 400 17px/24px monospace; --ui-key-fill: #262b36" data-testid="hooked-terminal">
+          <div class="ui-console" data-testid="hooked-console">sam@atlas ~ %</div>
+          <div class="ui-key-row"><button class="ui-key" type="button" data-testid="hooked-key">Esc</button></div>
+        </div>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>
         <button class="ui-toast-action" type="button" data-testid="toast-action">Undo</button></p></div>

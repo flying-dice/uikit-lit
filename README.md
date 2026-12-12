@@ -333,7 +333,7 @@ lines (`--ui-list-subtitle-lines`), a callout's details (`--ui-callout-secondary
 (`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
 height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
 plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
-reading leading (`--ui-prose-line-height`) and where a navigation bar puts a title between its items
+reading leading (`--ui-prose-line-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`), the touch keys' fill (`--ui-key-fill`) and where a navigation bar puts a title between its items
 (`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
@@ -358,6 +358,7 @@ reading leading (`--ui-prose-line-height`) and where a navigation bar puts a tit
 | Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |
 | A named Back button | `button.ui-toolbar-back` (`--footnote` for a small action at a sidebar's foot; dimmed when disabled) |
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
+| Keys a touch screen lacks under a terminal (Esc, Tab, Ctrl, arrows), a held modifier in the tint | `.ui-key-row` > `button.ui-key[aria-pressed]` |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
 | A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |

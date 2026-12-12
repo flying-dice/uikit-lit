@@ -119,6 +119,27 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('native controls stay in the Tab order (Safari skips buttons without a tabindex)', async () => {
+      const page = await open('light');
+      const result = await page.evaluate(async () => {
+        const { keepControlsInTabOrder } = await import('/dist/foundation/sequential-focus.js');
+        const host = document.createElement('section');
+        host.innerHTML = '<button id="a">Row</button><a id="b" href="#x">Link</a><h2 id="c" tabindex="-1">Heading</h2><button id="d" tabindex="-1">Roving</button>';
+        document.querySelector('ui-window')!.append(host);
+        const stop = keepControlsInTabOrder(host);
+        const later = document.createElement('div');
+        later.innerHTML = '<button id="e">Added later</button>';
+        host.append(later);
+        await new Promise((r) => setTimeout(r, 0));
+        host.querySelector('#d')!.removeAttribute('tabindex');
+        await new Promise((r) => setTimeout(r, 0));
+        stop();
+        return Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, host.querySelector(`#${id}`)!.getAttribute('tabindex')]));
+      });
+      assert.deepEqual(result, { a: '0', b: '0', c: '-1', d: '0', e: '0' });
+      await page.close();
+    });
+
     await t.test('a prompt real click elsewhere goes through after an action that removes its control', async () => {
       const page = await open('light');
       await page.evaluate(async () => {

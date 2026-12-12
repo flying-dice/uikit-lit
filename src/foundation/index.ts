@@ -20,6 +20,7 @@ export * from './undo-manager.js';
 export * from './key-command.js';
 export * from './accessibility.js';
 export * from './workspace-breakpoint-focus.js';
+export * from './sequential-focus.js';
 export { NSLayoutConstraint, NSLayoutAnchor, UILayoutGuide, UILayoutPriority, type NSLayoutAttribute, type NSLayoutRelation, type UILayoutConstraintAxis, type NSLayoutAnchorConstraintOptions } from './auto-layout.js';
 export * from './notification-center.js';
 export * from './application.js';

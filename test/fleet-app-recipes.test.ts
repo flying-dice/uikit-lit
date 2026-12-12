@@ -221,6 +221,8 @@ for (const engine of [chromium, webkit]) {
       const tint = await style(page, 'tint-pill', ['color', 'background-color']);
       assert.equal(tint.color, 'rgb(0, 99, 108)');
       assert.ok(near(tint['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 13%, white)')));
+      // A blue tone beside the accent (the Notebooks card's research tile).
+      assert.equal((await style(page, 'blue-pill', ['color'])).color, 'rgb(21, 91, 163)');
       // The opt-in capsule segmented control: 32 tall, its well and thumb capsules.
       await page.waitForFunction(() => document.querySelector('[data-testid=capsule]')?.shadowRoot?.querySelector('[part=selection]'));
       assert.equal(Math.round((await box(page, 'capsule')).height), 32);
@@ -339,6 +341,13 @@ for (const engine of [chromium, webkit]) {
       assert.equal(Math.round(heading.y - (paragraph.y + paragraph.height)), 16);
       assert.ok(await page.getByTestId('prose-pre').evaluate((el) => el.scrollWidth > el.clientWidth && el.clientWidth <= 240));
       assert.equal((await style(page, 'prose-pre', ['background-color']))['background-color'], 'rgb(242, 242, 247)');
+      // Task items: no bullet or indent, a 44 pt row, the box in line with the reading text; marked text on pale yellow.
+      assert.equal((await style(page, 'prose-task', ['list-style-type']))['list-style-type'], 'none');
+      assert.equal(Math.round((await box(page, 'prose-task')).height), 44);
+      const [check, prose] = [await box(page, 'prose-check'), await box(page, 'prose')];
+      assert.equal(Math.round(check.x + 14 - prose.x), 0);
+      assert.equal((await style(page, 'prose-mark', ['background-color']))['background-color'], await resolve(page, 'rgb(255 204 0 / 30%)'));
+      assert.equal((await style(page, 'prose-mark', ['color'])).color, (await style(page, 'prose-marked', ['color'])).color);
       await page.close();
     });
     for (const [scheme, canvas, island] of [['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)'], ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)']] as const) {
@@ -401,6 +410,11 @@ for (const engine of [chromium, webkit]) {
         { 'padding-top': '10px', 'padding-left': '16px', 'min-height': '62px' });
       assert.equal((await style(page, 'selected-secondary', ['-webkit-line-clamp']))['-webkit-line-clamp'], '2');
       assert.equal((await style(page, 'media-row-2', ['right'], '::before')).right, '0px');
+      assert.deepEqual(await style(page, 'section-header', ['font-size', 'line-height']), { 'font-size': '15px', 'line-height': '20px' });
+      assert.equal((await style(page, 'check', ['border-top-left-radius'], '::after'))['border-top-left-radius'], '50%');
+      // A sidebar's group label in footnote capitals.
+      assert.deepEqual(await style(page, 'caps-header', ['font-size', 'text-transform', 'color']),
+        { 'font-size': '13px', 'text-transform': 'uppercase', color: 'rgb(81, 92, 112)' });
       // A card's values, each a one-line variable on an ancestor (the Notes card's here).
       assert.equal((await style(page, 'hooked-bar', ['min-height']))['min-height'], '60px');
       assert.equal((await style(page, 'hooked-header', ['padding-left']))['padding-left'], '20px');
@@ -413,6 +427,17 @@ for (const engine of [chromium, webkit]) {
       assert.deepEqual(await style(page, 'hooked-sidebar-row', ['min-height', 'padding-left', 'font-size']),
         { 'min-height': '52px', 'padding-left': '20px', 'font-size': '17px' });
       assert.equal((await style(page, 'hooked-sidebar-2', ['left'], '::before')).left, '102px');
+      // The Notebooks card's Headline section titles and rounded-square task boxes.
+      assert.deepEqual(await style(page, 'hooked-header', ['font-size', 'line-height']), { 'font-size': '17px', 'line-height': '22px' });
+      assert.equal((await style(page, 'hooked-check', ['border-top-left-radius'], '::after'))['border-top-left-radius'], '4px');
+      // Its 25 pt reading leading and leading-aligned pane titles (the default bar centres its title between the items).
+      assert.equal((await style(page, 'hooked-prose-p', ['line-height']))['line-height'], '25px');
+      assert.deepEqual(await style(page, 'hooked-plain-row', ['font-size', 'line-height']), { 'font-size': '17px', 'line-height': '22px' });
+      await page.waitForFunction(() => document.querySelector('[data-testid=hooked-nav-bar]')?.shadowRoot?.querySelector('[part=title]'));
+      assert.equal(await part(page, 'nav-bar', 'title', 'justify-content'), 'center');
+      // A bar item is a 44 pt touch target.
+      assert.ok((await box(page, 'bar-item')).height >= 44 && (await box(page, 'bar-item')).width >= 44);
+      assert.equal(await part(page, 'hooked-nav-bar', 'title', 'justify-content'), 'start');
       // The editor: no border, fill or ring of its own, in the type of the page around it.
       await page.getByTestId('editor').focus();
       assert.deepEqual(await style(page, 'editor', ['border-top-width', 'background-color', 'outline-style', 'font-size', 'font-weight', 'resize']),

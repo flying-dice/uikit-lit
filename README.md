@@ -318,9 +318,9 @@ publishes the look the product owner's approved NeoCloud cards share (`src/token
 measured on the Services, Containers, DNS, Processes, Notebooks, Todos and Notes cards; dark values
 from the reviewed dark Fleet builds): the canvas and islands (`--fleet-background-grouped`,
 `--fleet-background-grouped-row`), labels, separators, the state tones (`--fleet-green`, `--fleet-red`,
-`--fleet-orange`, `--fleet-purple`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
+`--fleet-orange`, `--fleet-purple`, `--fleet-blue`), marked text (`--fleet-highlight`), the console island (`--fleet-console`) and the type ramp (`--fleet-font-*`). It sets the recipes' hooks from
 them: a 12 % tint wash for selection with the labels unchanged, white search fields, the round 51 × 31
-switch in the tint, the capsule segmented control, and the workspace, sheet and toolbar surfaces.
+switch in the tint, the capsule segmented control, 44 pt bar-item targets, and the workspace, sheet and toolbar surfaces.
 
 What differs between cards is a one-line app setting: the accent on the window
 (`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
@@ -330,8 +330,11 @@ whose default is today's look: the selection (`--ui-list-selection`, a transluce
 (`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
 lines (`--ui-list-subtitle-lines`), section headers' inset (`--ui-section-header-inset`), sidebar rows
-(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`) and the title bar's
-height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
+(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
+height (`--ui-title-bar-height`), section titles' size (`--ui-section-header-font-size`, `--ui-section-header-line-height`),
+plain rows' text (`--ui-list-plain-font-size`, `--ui-list-plain-line-height`), the task box's corners (`--ui-list-check-radius`),
+reading leading (`--ui-prose-line-height`) and where a navigation bar puts a title between its items
+(`--ui-navigation-bar-title-alignment`, `start` for the iPad cards' leading pane titles). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
 | --- | --- |
@@ -343,6 +346,9 @@ height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-w
 | A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |
 | A state word in a reading | `.ui-list-state[data-tone]` |
 | A pill or state word in the accent (a tag, an issue type) | `data-tone="tint"` |
+| A blue tile or pill beside the accent (Notebooks' research tag) | `data-tone="blue"` |
+| A sidebar's group label in footnote capitals (TAGS) | `.ui-section-header.ui-section-header--caps` |
+| Task items in rendered Markdown, `==marked==` text | `li` > `label.ui-list-check` inside `.ui-prose` (no bullet, 44 pt rows, the box in line with the text); `mark` |
 | A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` |
 | A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |
 | A section heading over an island | `section.ui-section` > `.ui-section-header`, `ul.ui-list.ui-list--inset-grouped`, `.ui-section-footer[--error]` |

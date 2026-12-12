@@ -3,6 +3,8 @@
    a Title 2 heading, Body paragraphs, Headline subheadings and Subheadline list items 10 apart; code and tables
    on an island that scrolls sideways instead of widening the pane; long words wrap. */
 .ui-prose { min-width: 0; font: var(--fleet-font-body, 400 17px/22px system-ui); overflow-wrap: anywhere; }
+/* The paragraphs' leading: Body's 22 by default; the Notebooks card reads at 25. */
+.ui-prose { line-height: var(--ui-prose-line-height, 22px); }
 .ui-prose > * { margin-block: 0 10px; }
 .ui-prose > :last-child { margin-block-end: 0; }
 .ui-prose h1 { font: 700 22px/28px var(--fleet-font-family, system-ui); }
@@ -28,3 +30,10 @@
 }
 .ui-prose hr { height: 1px; border: 0; background: var(--ui-list-separator, var(--ui-color-separator)); }
 .ui-prose img { max-width: 100%; height: auto; }
+/* Marked text (`==highlight==`) on a pale yellow, the text unchanged. */
+.ui-prose mark { color: inherit; background: var(--fleet-highlight, rgb(255 204 0 / 30%)); }
+/* Task items (a .ui-list-check in the item): no bullet, a 44 pt row each, the box in line with the reading text
+   (the Notebooks card's checklist). */
+.ui-prose :is(ul, ol):has(> li > .ui-list-check, > li > p > .ui-list-check) { padding-inline-start: 0; }
+.ui-prose li:has(> .ui-list-check, > p > .ui-list-check) { list-style: none; min-height: 44px; align-content: center; }
+.ui-prose li > .ui-list-check, .ui-prose li > p > .ui-list-check { margin-inline-start: -14px; }

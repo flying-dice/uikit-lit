@@ -33,6 +33,10 @@ export const fleetAppColors = {
   'red': { light: '#a52436', dark: '#ffa4ae' },
   'orange': { light: '#9c4e05', dark: '#ffbd7a' },
   'purple': { light: '#5e53f5', dark: '#b8aefc' },
+  /** A blue tone beside the accent (the Notebooks card's research tile). */
+  'blue': { light: '#155ba3', dark: '#82baff' },
+  /** Marked text in a reading, `==highlight==` (the Notebooks prototype's highlight: yellow at 30 %). */
+  'highlight': { light: 'rgb(255 204 0 / 0.3)', dark: 'rgb(255 204 0 / 0.3)' },
   /** Program output on a dark island (Containers' logs, Terminal): the same navy in both appearances. */
   'console': { light: '#12192b', dark: '#12192b' },
 } as const satisfies Record<string, FleetAppColor>;

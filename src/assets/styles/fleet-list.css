@@ -71,7 +71,8 @@
 .ui-list-check:focus-within { outline: 2px solid var(--ui-tint); outline-offset: -2px; border-radius: 8px; }
 .ui-list-check::after {
   content: ''; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--ui-list-secondary, var(--ui-color-secondary-label));
-  border-radius: 50%; pointer-events: none;
+  /* A round mark by default; --ui-list-check-radius draws the Notebooks card's rounded square. */
+  border-radius: var(--ui-list-check-radius, 50%); pointer-events: none;
 }
 .ui-list-check:has(input:checked)::after {
   content: '✓'; background: var(--ui-tint); border-color: var(--ui-tint); color: var(--ui-list-checkmark, white);
@@ -85,6 +86,7 @@
 [data-tone=red] { --ui-tone: var(--fleet-red, var(--ui-color-system-red)); }
 [data-tone=orange] { --ui-tone: var(--fleet-orange, var(--ui-color-system-orange)); }
 [data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
+[data-tone=blue] { --ui-tone: var(--fleet-blue, var(--ui-color-system-blue)); }
 [data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
 /* The accent as a tone, for a pill or a state word that is not a state colour (Projects' Task and Bug, Skills' and
    Notebooks' tags, Projects' In Progress lane). */
@@ -98,7 +100,11 @@
 
 /* Rows straight on a plain pane, without an island: 15 pt titles, inset 10, the open row's wash rounded
    (the DNS, Keychain, Skills and Telemetry cards). With .ui-list--grouped-media the separators start at the text. */
-.ui-list--plain .ui-list-row { padding-inline: 10px; border-radius: 10px; font-size: 15px; line-height: 20px; }
+/* --ui-list-plain-font-size and --ui-list-plain-line-height: the Notebooks card's 17/22 note titles. */
+.ui-list--plain .ui-list-row {
+  padding-inline: 10px; border-radius: 10px;
+  font-size: var(--ui-list-plain-font-size, 15px); line-height: var(--ui-list-plain-line-height, 20px);
+}
 
 /* A pale tile in a tone, its glyph in the tone: a wash over whatever it sits on, so it still shows on a selected row. */
 .ui-list-icon-tile--tinted {
@@ -133,7 +139,16 @@
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
 .ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.ui-section-header { margin: 0; padding-inline: var(--ui-section-header-inset, 0px); font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.ui-section-header {
+  margin: 0; padding-inline: var(--ui-section-header-inset, 0px); overflow-wrap: anywhere; font-weight: 600;
+  /* Subheadline by default; a card with Headline section titles (Notebooks' Related note, Skills' groups) sets 17/22. */
+  font-size: var(--ui-section-header-font-size, 15px); line-height: var(--ui-section-header-line-height, 20px);
+}
+/* A sidebar's group label in footnote capitals over its rows (TAGS on the Notebooks and Skills cards). */
+.ui-section-header--caps {
+  font-size: 13px; line-height: 18px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
 .ui-section-footer {
   margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
   color: var(--ui-list-secondary, var(--ui-color-secondary-label));

@@ -33,6 +33,7 @@
               <span class="ui-list-subtitle ui-list-secondary" data-testid="selected-secondary">Exited with code 1</span></span>
             <span class="ui-pill" data-tone="green" data-testid="pill">Running</span>
             <span class="ui-pill" data-tone="tint" data-testid="tint-pill">Task</span>
+            <span class="ui-pill" data-tone="blue" data-testid="blue-pill">Research</span>
           </button></li>
         </ul>
         <section class="ui-section">
@@ -42,6 +43,7 @@
             <li class="ui-list-row" data-testid="setting-2"><span class="ui-list-content">State</span><span class="ui-list-state" data-tone="red" data-testid="state">Failed</span></li>
           </ul>
           <p class="ui-section-footer ui-section-footer--error" data-testid="footer">This manager does not change settings.</p>
+          <label class="ui-list-check" data-testid="check"><input type="checkbox" aria-label="Done"></label>
         </section>
         <dl class="ui-list ui-list--inset-grouped" data-testid="definition">
           <div class="ui-list-row ui-list-row--value" data-testid="value-row">
@@ -89,6 +91,8 @@
             <h2 data-testid="prose-h2">Before publishing</h2>
             <ul><li data-testid="prose-li">Confirm the tag matches the release.</li></ul>
             <pre data-testid="prose-pre"><code>a-line-of-code-far-wider-than-the-reading-column-so-it-scrolls</code></pre>
+            <ul data-testid="prose-tasks"><li data-testid="prose-task"><label class="ui-list-check" data-testid="prose-check"><input type="checkbox" aria-label="Done: Tag"></label>Tag</li></ul>
+            <p data-testid="prose-marked">Keep <mark data-testid="prose-mark">the scope</mark> small.</p>
           </article>
           <p class="ui-callout" data-tone="green" data-testid="callout"><strong class="ui-callout-title" data-testid="callout-title">Serving 2 sites</strong>
             <span>Docker · This Mac</span></p>
@@ -111,7 +115,16 @@
         <div data-testid="hooks" style="--ui-list-selection: rgb(238 161 11 / 18%); --ui-list-island-radius: 24px;
           --ui-list-media-row-padding: 18px 20px; --ui-list-media-row-min-height: 70px; --ui-list-separator-inset: 102px;
           --ui-list-separator-inset-end: 20px; --ui-list-subtitle-lines: 1; --ui-title-bar-height: 60px; --ui-section-header-inset: 20px;
-          --ui-list-sidebar-row-min-height: 52px; --ui-list-sidebar-row-padding: 7px 20px; --ui-list-sidebar-font-size: 17px">
+          --ui-list-sidebar-row-min-height: 52px; --ui-list-sidebar-row-padding: 7px 20px; --ui-list-sidebar-font-size: 17px;
+          --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px; --ui-list-check-radius: 4px">
+          <label class="ui-list-check" data-testid="hooked-check"><input type="checkbox" aria-label="Done"></label>
+          <article class="ui-prose" style="--ui-prose-line-height: 25px"><p data-testid="hooked-prose-p">A checklist for the release.</p></article>
+          <ul class="ui-list ui-list--plain" style="--ui-list-plain-font-size: 17px; --ui-list-plain-line-height: 22px">
+            <li><button class="ui-list-row" type="button" data-testid="hooked-plain-row">Launch brief</button></li></ul>
+          <ui-navigation-bar title-layout="between-items" data-testid="nav-bar"><h2 slot="title-view">All Notes</h2>
+            <ui-button slot="trailing" configuration="plain" image="ellipsis.circle" aria-label="More" data-testid="bar-item"></ui-button></ui-navigation-bar>
+          <ui-navigation-bar title-layout="between-items" style="--ui-navigation-bar-title-alignment: start" data-testid="hooked-nav-bar">
+            <h2 slot="title-view">All Notes</h2></ui-navigation-bar>
           <header class="ui-title-bar ui-title-bar--centered" data-testid="hooked-bar"><h2 class="ui-title-bar-title">All Notes</h2></header>
           <section class="ui-section">
             <h2 class="ui-section-header" data-testid="hooked-header">Today</h2>
@@ -137,6 +150,7 @@
           <ul class="ui-list"><li><button class="ui-list-row ui-list-row--card" type="button" data-testid="plain-card">
             <span class="ui-list-title">Scheduled</span></button></li></ul>
           <ul class="ui-list ui-list--inset-grouped" data-testid="plain-island"><li class="ui-list-row">Due</li></ul>
+          <h2 class="ui-section-header ui-section-header--caps" data-testid="caps-header">Tags</h2>
           <ui-text-view scroll-enabled="false" font="system:17" text="Review the rollout checklist" data-testid="grown-text"></ui-text-view>
         </section>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
@@ -149,6 +163,7 @@
       import '../../dist/components/atoms/switch.js';
       import '../../dist/components/atoms/button.js';
       import '../../dist/components/atoms/segmented-control.js';
+      import '../../dist/components/organisms/navigation-bar.js';
       import '../../dist/components/atoms/text-view.js';
     </script>
   </body>

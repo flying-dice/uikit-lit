@@ -110,7 +110,9 @@ export class UINavigationBar extends UIView {
     .leading.has-items .back { margin-inline-end: -2px; }
     .trailing.edge-item { margin-inline-end: -8px; }
     /* Centred with auto margins (not left: 50% and a translate, which caps a shrink-to-fit title at half the bar). */
-    .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: center;
+    /* --ui-navigation-bar-title-alignment: where a title between the items sits (start for the leading pane titles
+       of the Notebooks iPad card); centred by default. */
+    .title { position: absolute; inset-inline: 0; margin-inline: auto; width: fit-content; top: 0; bottom: 0; display: var(--ui-nav-inline-title-display, flex); align-items: center; justify-content: var(--ui-navigation-bar-title-alignment, center);
       max-width: 60%; ${sysFont(17, 'semibold')}; color: var(--ui-color-label); white-space: nowrap; transition: opacity 0.15s; pointer-events: none; }
     /* Under the iPad floating tab bar a pushed screen's title moves to its own row below the bar row. */
     .title.with-back { display: var(--ui-nav-back-title-display, var(--ui-nav-inline-title-display, flex)); top: var(--ui-nav-back-title-top, 0); bottom: var(--ui-nav-back-title-bottom, 0); height: var(--ui-nav-title-row, auto); }

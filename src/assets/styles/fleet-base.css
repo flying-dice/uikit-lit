@@ -24,6 +24,8 @@
   --fleet-red: light-dark(#a52436, #ffa4ae);
   --fleet-orange: light-dark(#9c4e05, #ffbd7a);
   --fleet-purple: light-dark(#5e53f5, #b8aefc);
+  --fleet-blue: light-dark(#155ba3, #82baff);
+  --fleet-highlight: light-dark(rgb(255 204 0 / 0.3), rgb(255 204 0 / 0.3));
   --fleet-console: light-dark(#12192b, #12192b);
 
   /* The type ramp in the kit's faces (SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_MONO) */
@@ -88,6 +90,8 @@ ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label)
 ui-image-view { flex: none; }
 /* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
 ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }
+/* A bar's items are 44 pt touch targets (HIG), their glyph or title centred in the bar's 44 pt item row. */
+ui-navigation-bar ui-button { min-width: 44px; min-height: 44px; }
 ui-search-text-field { --ui-m-search-field-height: 44px; }
 ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
 ui-switch::part(track) { border-radius: 999px; }

@@ -25,6 +25,13 @@
   background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
   --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
 }
+/* Any pane on the plain surface, with its islands, cards and search fields on the canvas fill: the Todos Lists sidebar
+   and its smart-list cards; the Pages, Skills and Notebooks reading panes and the Projects board with their grey islands. */
+.ui-workspace-pane.ui-workspace-pane--plain {
+  background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
+  --ui-list-surface: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
+  --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
+}
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 

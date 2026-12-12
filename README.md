@@ -339,6 +339,7 @@ the tile size (`--ui-icon-tile-size`).
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
+| Any pane on white with its cards, islands and search on the canvas fill (a white sidebar, a reading pane, a board) | `.ui-workspace-pane.ui-workspace-pane--plain` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |

@@ -450,7 +450,8 @@ export class UITextView extends UIView {
     // TextKit puts a line fragment's leading below the glyphs; CSS splits it half above, so the text rides leading / 2 low.
     const lift = leading && !this.attributedText ? `;position:relative;top:${Math.round(-leading / 2 * 1000) / 1000}px` : '';
     if (this.isEditable) {
-      return html`<textarea part="text" style="${base};${padding}${lift}" .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
+      // A non-scrolling text view is as tall as its text: one row before autoSize, not the textarea's default two.
+      return html`<textarea part="text" style="${base};${padding}${lift}" rows=${this.isScrollEnabled ? nothing : 1} .value=${this.text} autocapitalize=${this.autocapitalizationType === 'allCharacters' ? 'characters' : this.autocapitalizationType}
         autocorrect=${this.autocorrectionType === 'no' ? 'off' : 'on'} spellcheck=${this.spellCheckingType === 'no' ? 'false' : 'true'}
         aria-label=${this.accessibilityLabel ?? nothing}
         @focus=${() => this.delegate?.textViewDidBeginEditing?.(this)}

@@ -121,6 +121,28 @@ export class UISegmentedControl extends UIControl {
     .thumb.pressed { transform: scale(0.95); }
   `];
 
+  /** The one segment in the Tab order: the selected one, else the first enabled (the ARIA tabs pattern). */
+  private rovingIndex(sel: number) {
+    return sel >= 0 ? sel : this.items.findIndex((item) => item.enabled !== false);
+  }
+
+  /** Arrow keys, Home and End move between enabled segments and select them, as UISegmentedControl does with a keyboard. */
+  private onKey = (e: KeyboardEvent) => {
+    const from = Number((e.composedPath()[0] as HTMLElement)?.closest?.("[data-index]")?.getAttribute("data-index") ?? -1);
+    if (from < 0) return;
+    const enabled = this.items.map((item, i) => (item.enabled === false ? -1 : i)).filter((i) => i >= 0);
+    if (!enabled.length) return;
+    const rtl = getComputedStyle(this).direction === "rtl";
+    const at = enabled.indexOf(from);
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const to = step !== undefined ? enabled[(at + step + enabled.length) % enabled.length]
+      : e.key === "Home" ? enabled[0] : e.key === "End" ? enabled[enabled.length - 1] : -1;
+    if (to === undefined || to < 0) return;
+    e.preventDefault();
+    this.select(to);
+    void this.updateComplete.then(() => (this.renderRoot.querySelector(`[data-index="${to}"]`) as HTMLElement | null)?.focus({ preventScroll: true }));
+  };
+
   private select(i: number) {
     if (!this.effectivelyEnabled || this.items[i]?.enabled === false) return;
     const action = this.items[i]?.action;
@@ -193,12 +215,12 @@ export class UISegmentedControl extends UIControl {
       : nothing;
     this.style.setProperty('--_r', `${this.cornerRadiusMetric}px`);
     return html`<ui-shape part="background" .radius=${this.cornerRadiusMetric} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
-      <div class="track">${thumb}${this.items.map((item, i) => {
+      <div class="track" @keydown=${this.onKey}>${thumb}${this.items.map((item, i) => {
         const selected = i === sel;
         const hideDivider = i === 0 || i === sel || i - 1 === sel;
         const apportionedThumb = selected && this.apportionsSegmentWidthsByContent
           ? html`<div class="thumb" style="inset:var(--ui-m-segmented-control-inset)"><ui-shape radius="7" fill=${thumbFill}></ui-shape></div>` : nothing;
-        return html`<button class="seg ${selected ? 'selected' : ''} ${this.pressedIndex === i ? 'pressed' : ''}" data-index=${i} role="tab" aria-selected=${selected}
+        return html`<button class="seg ${selected ? 'selected' : ''} ${this.pressedIndex === i ? 'pressed' : ''}" data-index=${i} role="tab" aria-selected=${selected} tabindex=${i === this.rovingIndex(sel) ? 0 : -1}
             ?disabled=${!this.effectivelyEnabled || item.enabled === false} @pointerdown=${(e: PointerEvent) => this.down(i, e)}
             @click=${(e: MouseEvent) => { if (e.detail === 0) this.select(i); }}>
           ${apportionedThumb}<span class="divider ${hideDivider ? 'hidden' : ''}"></span>

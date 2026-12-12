@@ -132,7 +132,10 @@ export class UIControl extends UIView {
       this.isHighlighted = false;
       if (this._inside) {
         this.sendActions('touchUpInside');
-        if (this.firesPrimaryActionOnTouchUp) this.sendActions('primaryActionTriggered');
+        if (this.firesPrimaryActionOnTouchUp) {
+          this.sendActions('primaryActionTriggered');
+          this.swallowGhostClick();
+        }
       } else this.sendActions('touchUpOutside');
     };
     const cancel = () => { this._tracking = false; this.isHighlighted = false; this.sendActions('touchCancel'); up(); };
@@ -140,6 +143,20 @@ export class UIControl extends UIView {
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
   };
+
+  /**
+   * The browser delivers a click after pointerup. When the primary action opened something under the pointer (a sheet,
+   * a pane, a menu), that click would land on the new content. Swallow a click that arrives promptly outside this control.
+   */
+  private swallowGhostClick() {
+    const swallow = (ev: MouseEvent) => {
+      if (ev.composedPath().includes(this)) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    };
+    window.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 400);
+  }
 
   private _onKey = (e: KeyboardEvent) => {
     if (!this.effectivelyEnabled || this.handlesOwnTracking) return;

@@ -59,6 +59,61 @@ for (const engine of [chromium, webkit]) {
       });
     }
 
+    await t.test('segmented control follows the ARIA tabs keyboard pattern', async () => {
+      const page = await open('light');
+      await page.evaluate(async () => {
+        const segmented = document.createElement('ui-segmented-control') as HTMLElement & Record<string, unknown>;
+        segmented.items = 'Board,Issues,Pages';
+        segmented.selectedSegmentIndex = 0;
+        segmented.dataset.testid = 'tabs';
+        document.querySelector('ui-window')!.append(segmented);
+        await (segmented as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+      });
+      const state = () => page.getByTestId('tabs').evaluate((el) => ({
+        selected: (el as unknown as { selectedSegmentIndex: number }).selectedSegmentIndex,
+        focused: (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.index ?? null,
+        tabbable: [...el.shadowRoot!.querySelectorAll('[role=tab]')].map((b) => (b as HTMLElement).tabIndex),
+      }));
+      assert.deepEqual((await state()).tabbable, [0, -1, -1]);
+      await page.getByRole('tab', { name: 'Board' }).focus();
+      await page.keyboard.press('ArrowRight');
+      assert.deepEqual(await state(), { selected: 1, focused: '1', tabbable: [-1, 0, -1] });
+      await page.keyboard.press('End');
+      assert.equal((await state()).selected, 2);
+      await page.keyboard.press('ArrowRight');
+      assert.deepEqual(await state(), { selected: 0, focused: '0', tabbable: [0, -1, -1] });
+      await page.keyboard.press('ArrowLeft');
+      assert.equal((await state()).selected, 2);
+      await page.close();
+    });
+
+    await t.test('a pointer action that opens something under the pointer does not click it', async () => {
+      const page = await open('light');
+      await page.evaluate(async () => {
+        const w = window as unknown as { overlayClicks: number };
+        w.overlayClicks = 0;
+        const button = document.createElement('ui-button') as HTMLElement & Record<string, unknown>;
+        button.title = 'Open';
+        button.dataset.testid = 'opener';
+        button.style.cssText = 'position:fixed;inset:200px auto auto 20px';
+        button.addEventListener('primaryActionTriggered', () => {
+          const overlay = document.createElement('button');
+          overlay.style.cssText = 'position:fixed;inset:0;opacity:.5';
+          overlay.addEventListener('click', () => { w.overlayClicks++; });
+          document.body.append(overlay);
+        });
+        document.querySelector('ui-window')!.append(button);
+        await (button as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+      });
+      await page.getByTestId('opener').click();
+      await page.waitForTimeout(450);
+      assert.equal(await page.evaluate(() => (window as unknown as { overlayClicks: number }).overlayClicks), 0);
+      // Later clicks on the new content still work.
+      await page.mouse.click(300, 300);
+      assert.equal(await page.evaluate(() => (window as unknown as { overlayClicks: number }).overlayClicks), 1);
+      await page.close();
+    });
+
     await t.test('markup strings set as properties convert like attributes (Svelte, Vue)', async () => {
       const page = await open('light');
       const result = await page.evaluate(async () => {

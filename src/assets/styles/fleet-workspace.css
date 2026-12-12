@@ -25,6 +25,8 @@
   background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
   --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
 }
+/* A plain detail pane: the reading page white beside grouped panes (the Notes, Notebooks, Skills, Pages and Agents cards). */
+.ui-workspace-detail.ui-workspace-detail--plain { background: var(--ui-workspace-plain-surface, var(--ui-color-system-background)); }
 .ui-workspace-primary, .ui-workspace-primary-back, .ui-workspace-detail-back,
 .ui-workspace-scrim, .ui-workspace-compact-accessory, .ui-workspace-compact-only, .ui-workspace-compact-toggle { display: none; }
 

@@ -323,11 +323,21 @@ switch in the tint, and the workspace, sheet and toolbar surfaces.
 What differs between cards is a one-line app setting: the accent on the window
 (`<ui-window tint-color="light-dark(#00636c, #87d7d9)">`), the pane widths
 (`--ui-workspace-primary-width`, `--ui-workspace-list-width`, `--ui-workspace-medium-list-width`) and
-the tile size (`--ui-icon-tile-size`).
+the tile size (`--ui-icon-tile-size`). Any other value a card shows differently is a one-line variable too, a hook
+whose default is today's look: the selection (`--ui-list-selection`, a translucent colour), the island radius
+(`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
+`--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
+lines (`--ui-list-subtitle-lines`), section headers' inset (`--ui-section-header-inset`), sidebar rows
+(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`) and the title bar's
+height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
 | --- | --- |
 | A pane's large title with round actions | `header.ui-title-bar` > `.ui-title-bar-title[--inline]` + `.ui-title-bar-actions` with `ui-toolbar-icon--glass` |
+| A navigation bar's inline title centred between leading items and actions | `header.ui-title-bar.ui-title-bar--centered` (leading children first, then the title, then `.ui-title-bar-actions`) |
+| A short status in the round glass (a count at a pane's foot) | `.ui-toolbar-capsule.ui-toolbar-icon--glass` |
+| A reading pane on white beside grouped panes | `.ui-workspace-detail.ui-workspace-detail--plain` |
+| Text typed straight onto the page (a note, a Markdown source) | `textarea.ui-editor` (borderless, transparent, the surrounding type; the container shows focus) |
 | A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |
 | A state word in a reading | `.ui-list-state[data-tone]` |
 | A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |

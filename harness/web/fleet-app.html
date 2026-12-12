@@ -15,7 +15,9 @@
       <main data-testid="pane" style="display: grid; gap: 24px; padding: 8px 16px 24px; max-width: 420px">
         <header class="ui-title-bar" data-testid="title-bar">
           <h1 class="ui-title-bar-title" data-testid="title">Items</h1>
-          <div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="button" data-testid="back">Back</button></div>
+          <div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="button" data-testid="back">Back</button>
+            <button class="ui-toolbar-icon" type="button" aria-label="Add" data-testid="plain-icon">+</button>
+            <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="More" data-testid="glass-icon">…</button></div>
         </header>
         <p hidden data-testid="hidden">Hidden</p>
         <div class="ui-action-bar">
@@ -29,6 +31,7 @@
             <span class="ui-list-content"><span class="ui-list-title">index-worker</span>
               <span class="ui-list-subtitle ui-list-secondary" data-testid="selected-secondary">Exited with code 1</span></span>
             <span class="ui-pill" data-tone="green" data-testid="pill">Running</span>
+            <span class="ui-pill" data-tone="tint" data-testid="tint-pill">Task</span>
           </button></li>
         </ul>
         <section class="ui-section">
@@ -71,6 +74,7 @@
               <span class="ui-list-content"><span class="ui-list-title">printer.example.test</span></span></button></li>
           </ul>
         </section>
+        <ui-segmented-control class="ui-segmented-control--capsule" items="Board,Issues,Pages" selected-segment-index="0" data-testid="capsule"></ui-segmented-control>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>

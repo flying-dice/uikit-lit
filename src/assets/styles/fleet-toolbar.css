@@ -8,6 +8,9 @@
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
+  /* On a native button: a plain glyph (in the tint, from its image view), as the cards draw a title bar's + and ⋯ */
+  border: 0;
+  background: transparent;
 }
 ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; padding: 0 !important; }
 .ui-toolbar-icon--glass {

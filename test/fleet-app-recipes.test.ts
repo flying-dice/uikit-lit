@@ -91,6 +91,17 @@ for (const engine of [chromium, webkit]) {
       assert.equal(pill.color, 'rgb(0, 107, 80)');
       assert.ok(near(pill['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 107 80) 13%, white)')));
       assert.equal(pill['font-weight'], '600');
+      // The tint as a tone: the window's accent on a pale wash of it.
+      const tint = await style(page, 'tint-pill', ['color', 'background-color']);
+      assert.equal(tint.color, 'rgb(0, 99, 108)');
+      assert.ok(near(tint['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 13%, white)')));
+      // The opt-in capsule segmented control: 32 tall, its well and thumb capsules.
+      await page.waitForFunction(() => document.querySelector('[data-testid=capsule]')?.shadowRoot?.querySelector('[part=selection]'));
+      assert.equal(Math.round((await box(page, 'capsule')).height), 32);
+      for (const name of ['background', 'selection']) {
+        assert.equal(await part(page, 'capsule', name, 'border-top-left-radius'), '999px');
+        assert.equal(await part(page, 'capsule', name, 'overflow'), 'hidden');
+      }
       // The tile is a wash over what it sits on (white on an island), so it shows on a selected row's wash too.
       const tile = await style(page, 'tile', ['color', 'background-color']);
       assert.equal(tile.color, 'rgb(165, 36, 54)');
@@ -115,6 +126,11 @@ for (const engine of [chromium, webkit]) {
       const page = await open('light');
       assert.deepEqual(await style(page, 'title', ['font-size', 'font-weight', 'line-height']), { 'font-size': '34px', 'font-weight': '700', 'line-height': '41px' });
       assert.ok((await box(page, 'back')).height >= 44);
+      // A native toolbar icon: a plain 44 target without the platform's button chrome; the glass one keeps its surface.
+      assert.deepEqual(await style(page, 'plain-icon', ['border-top-width', 'background-color', 'width', 'height']),
+        { 'border-top-width': '0px', 'background-color': 'rgba(0, 0, 0, 0)', width: '44px', height: '44px' });
+      const glass = await style(page, 'glass-icon', ['border-top-width', 'background-color']);
+      assert.deepEqual(glass, { 'border-top-width': '1px', 'background-color': 'rgb(255, 255, 255)' });
       const header = await style(page, 'section-header', ['font-size', 'font-weight', 'text-transform', 'padding-left']);
       assert.deepEqual(header, { 'font-size': '15px', 'font-weight': '600', 'text-transform': 'none', 'padding-left': '0px' });
       const [h, list] = [await box(page, 'section-header'), await box(page, 'section-list')];

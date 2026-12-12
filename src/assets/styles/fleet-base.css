@@ -91,6 +91,10 @@ ui-search-text-field { --ui-m-search-field-height: 44px; }
 ui-switch { --ui-m-switch-width: 51px; --ui-m-switch-height: 31px; }
 ui-switch::part(track) { border-radius: 999px; }
 ui-switch::part(thumb) { border-radius: 50%; }
+/* The capsule segmented control of the Projects, Notebooks and Skills cards, 32 tall (opt in; three cards so far). */
+ui-segmented-control.ui-segmented-control--capsule { --ui-m-segmented-control-height: 32px; }
+ui-segmented-control.ui-segmented-control--capsule::part(background),
+ui-segmented-control.ui-segmented-control--capsule::part(selection) { border-radius: 999px; overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }

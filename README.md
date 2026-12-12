@@ -302,7 +302,9 @@ visible focus target, such as the docked pane heading, from `fallback`. The obse
 repairs lost workspace focus after the layout changes and returns a stop function.
 
 For a centered 44px icon target, import `uikit-lit/styles/fleet-toolbar`
-and apply `ui-toolbar-icon` to a native button or `ui-button`. Add
+and apply `ui-toolbar-icon` to a native button or `ui-button` (a native button draws only its
+glyph; prefer it for an action that opens a sheet or pane, since `ui-button` acts on pointer up and
+the tap's click would land on what opened). Add
 `ui-toolbar-icon--glass` for the glass surface. The list and modal recipes
 are available at `uikit-lit/styles/fleet-list` and
 `uikit-lit/styles/fleet-dialog`. Search fields also accept
@@ -330,6 +332,8 @@ the tile size (`--ui-icon-tile-size`).
 | A pane's large title with round actions | `header.ui-title-bar` > `.ui-title-bar-title[--inline]` + `.ui-title-bar-actions` with `ui-toolbar-icon--glass` |
 | A state capsule with its glyph | `.ui-pill[data-tone]` (in `.ui-list-headline` it sits at the trailing edge) |
 | A state word in a reading | `.ui-list-state[data-tone]` |
+| A pill or state word in the accent (a tag, an issue type) | `data-tone="tint"` |
+| A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` |
 | A pale tile with a glyph in a tone | `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` |
 | A section heading over an island | `section.ui-section` > `.ui-section-header`, `ul.ui-list.ui-list--inset-grouped`, `.ui-section-footer[--error]` |
 | A key with its value at the trailing edge | `.ui-list-row.ui-list-row--value` > `.ui-list-key` + `.ui-list-value[.ui-list-value--mono]` |

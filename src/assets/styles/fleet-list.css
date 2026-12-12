@@ -85,10 +85,10 @@
 .ui-list-row--media .ui-list-title { font-weight: 600; }
 .ui-list-chevron { color: var(--ui-list-tertiary, var(--ui-color-tertiary-label)); }
 
-/* A pale tile in a tone, its glyph in the tone. */
+/* A pale tile in a tone, its glyph in the tone: a wash over whatever it sits on, so it still shows on a selected row. */
 .ui-list-icon-tile--tinted {
   --ui-icon-tile-radius: 10px;
-  background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 13%, var(--ui-list-surface, white));
+  background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 13%, transparent);
   color: var(--ui-tone, var(--ui-tint));
 }
 

@@ -37,12 +37,12 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 }
 .ui-toolbar-back > span { overflow: hidden; text-overflow: ellipsis; }
 
-/* Actions in one row: tinted buttons with a glyph and a label, 34px drawn, 44px to touch.
+/* Actions in one row: tinted capsules with a glyph and a label, 34px drawn, 44px to touch.
    --prominent fills the main action with the tint; --danger and data-tone change the tone. */
 .ui-action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ui-action-button {
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px;
+  min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px;
   background: color-mix(in srgb, var(--ui-tone, var(--ui-tint)) 20%, var(--ui-list-surface, white));
   color: var(--ui-tone, var(--ui-tint)); font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap;
 }

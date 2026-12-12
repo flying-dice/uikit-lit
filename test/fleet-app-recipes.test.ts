@@ -67,14 +67,15 @@ for (const engine of [chromium, webkit]) {
       assert.equal(pill.color, 'rgb(0, 107, 80)');
       assert.ok(near(pill['background-color'], await resolve(page, 'color-mix(in srgb, rgb(0 107 80) 13%, white)')));
       assert.equal(pill['font-weight'], '600');
+      // The tile is a wash over what it sits on (white on an island), so it shows on a selected row's wash too.
       const tile = await style(page, 'tile', ['color', 'background-color']);
       assert.equal(tile.color, 'rgb(165, 36, 54)');
-      assert.ok(near(tile['background-color'], await resolve(page, 'color-mix(in srgb, rgb(165 36 54) 13%, white)')));
+      assert.equal(tile['background-color'], await resolve(page, 'color-mix(in srgb, rgb(165 36 54) 13%, transparent)'));
       assert.equal((await style(page, 'state', ['color'])).color, 'rgb(165, 36, 54)');
-      // Actions: the main one filled with the tint, the others tinted, 34 drawn and 44 to touch.
+      // Actions: capsules, the main one filled with the tint, the others tinted, 34 drawn and 44 to touch.
       assert.equal((await style(page, 'action-main', ['background-color'])) ['background-color'], 'rgb(0, 99, 108)');
       const action = await style(page, 'action', ['color', 'border-top-left-radius']);
-      assert.deepEqual(action, { color: 'rgb(0, 99, 108)', 'border-top-left-radius': '10px' });
+      assert.deepEqual(action, { color: 'rgb(0, 99, 108)', 'border-top-left-radius': '999px' });
       assert.equal(Math.round((await box(page, 'action')).height), 34);
       assert.equal((await style(page, 'action', ['height'], '::before')).height, '44px');
       assert.equal((await style(page, 'danger', ['color'])).color, 'rgb(165, 36, 54)');

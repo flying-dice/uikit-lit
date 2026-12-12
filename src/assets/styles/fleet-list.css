@@ -25,10 +25,25 @@
 .ui-list-row--sidebar { border-radius: 10px; }
 /* --ui-list-card-radius: a card row's corners (the Telemetry card's Try It island rounds them 20). */
 .ui-list-row--card { border-radius: var(--ui-list-card-radius, 10px); }
+/* A sidebar row: its glyph centred 20 in from the row's leading edge and its title 42 in, its count 12 from the trailing
+   edge (the Containers, Processes, Services, Pages, Skills, Notebooks and Projects cards draw the glyph's centre 19-20 and
+   the title 40.5-41 in from the selected row's wash, and the count about 11.5 from its end): 8 pt of leading padding, a
+   24 pt glyph column and the 10 pt gap. Per-card hooks: --ui-list-sidebar-row-padding (7px 12px 7px 8px),
+   --ui-list-sidebar-glyph-width (24px; `auto` for the glyph's own width, the DNS and Keychain cards) and
+   --ui-list-sidebar-glyph-gap (from the glyph column to the title; the row's gap, 10). */
 .ui-list-row--sidebar {
-  gap: var(--ui-list-sidebar-row-gap, 10px); min-height: var(--ui-list-sidebar-row-min-height, 44px); padding: var(--ui-list-sidebar-row-padding, 7px 12px);
+  gap: var(--ui-list-sidebar-row-gap, 10px); min-height: var(--ui-list-sidebar-row-min-height, 44px);
+  padding: var(--ui-list-sidebar-row-padding, 7px 12px 7px 8px);
+}
+.ui-list-row--sidebar > .ui-list-media {
+  width: var(--ui-list-sidebar-glyph-width, 24px);
+  margin-inline-end: calc(var(--ui-list-sidebar-glyph-gap, var(--ui-list-sidebar-row-gap, 10px)) - var(--ui-list-sidebar-row-gap, 10px));
 }
 .ui-list-row--sidebar .ui-list-title { flex: 1; }
+/* A sidebar's group heading (Accounts, TAGS, Chats) 10 in from where its rows' washes start (the Keychain, Skills,
+   Notebooks and Agents cards: 10-11.5). Per-card hook: --ui-sidebar-header-inset (the Telemetry card's Activity 21, in
+   line with its glyphs); a --ui-section-header-inset an app already sets still applies. */
+.ui-sidebar-content .ui-section-header { padding-inline: var(--ui-sidebar-header-inset, var(--ui-section-header-inset, 10px)); }
 .ui-list-row--card {
   padding-block: 6px; min-height: 52px;
   background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
@@ -81,7 +96,7 @@
   position: relative; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px;
   vertical-align: middle; cursor: pointer;
 }
-.ui-list-check:focus-within { outline: 2px solid var(--ui-tint); outline-offset: -2px; border-radius: 8px; }
+.ui-list-check:focus-within { outline: 2px solid var(--ui-focus-ring, var(--ui-tint)); outline-offset: -2px; border-radius: 8px; }
 .ui-list-check::after {
   content: ''; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--ui-list-secondary, var(--ui-color-secondary-label));
   /* A round mark by default; --ui-list-check-radius draws the Notebooks card's rounded square. */
@@ -109,6 +124,41 @@
   border: 0; border-radius: 50%; background: transparent; color: var(--ui-tint);
 }
 .ui-list-task-check:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
+
+/* A row with its own trailing control (the Containers card's run switch, the Pages card's serve switch): the mirror of
+   .ui-list-task. <li class="ui-list-trailing"><button class="ui-list-row">…</button>
+   <ui-switch class="ui-list-trailing-control" aria-label="Run app-gateway"></ui-switch></li>. The row spans the whole
+   item, so its wash and hover run under the control, and its text stops --ui-list-trailing-gap (4) short of the control's
+   column; the control comes after the row in the Tab order, centred on the row's height, --ui-list-trailing-inset (16)
+   from the trailing edge, and keeps its own 44 pt target. --ui-list-trailing-width is the control's column: the
+   switch's width (63) for a ui-switch, 44 for anything else (a button, a spinner in its place). */
+.ui-list-trailing { position: relative; --_trailing-width: var(--ui-list-trailing-width, 44px); }
+.ui-list-trailing:has(> ui-switch.ui-list-trailing-control) { --_trailing-width: var(--ui-list-trailing-width, 63px); }
+.ui-list-trailing > .ui-list-row {
+  padding-inline-end: calc(var(--ui-list-trailing-inset, 16px) + var(--_trailing-width) + var(--ui-list-trailing-gap, 4px));
+}
+.ui-list-trailing > .ui-list-trailing-control {
+  position: absolute; z-index: 1; inset-block-start: 50%; inset-inline-end: var(--ui-list-trailing-inset, 16px); translate: 0 -50%;
+  margin: 0;
+}
+
+/* A hidden secret (Keychain's password): dots drawn at the card's size, whatever the face (the card's eight 7 pt dots at a
+   10.5 pt pitch, 80.5 wide, in the label colour). In a row it is centred on the row, as the card centres it; in running
+   text its dots sit 0.285 em over the baseline (4.85 at the card's 17 pt). Its text is not drawn: name it
+   (`role="img" aria-label="Password hidden"`). Per-card hooks: --ui-masked-value-count (8), --ui-masked-value-dot (7px),
+   --ui-masked-value-pitch (10.5px). */
+.ui-masked-value {
+  --_dot: var(--ui-masked-value-dot, 7px); --_pitch: var(--ui-masked-value-pitch, 10.5px);
+  display: inline-block; flex: none; box-sizing: content-box; padding: 0; overflow: hidden; text-indent: 200%; white-space: nowrap;
+  inline-size: calc((var(--ui-masked-value-count, 8) - 1) * var(--_pitch) + var(--_dot)); block-size: var(--_dot);
+  vertical-align: calc(0.285em - var(--_dot) / 2);
+  /* One dot per pitch from the start edge, drawn two to a tile two pitches wide (21 pt: whole pixels at 1x, where a
+     10.5 pt tile would be rounded). */
+  --_disc: currentColor calc(var(--_dot) / 2 - 0.5px), transparent calc(var(--_dot) / 2 + 0.5px);
+  background-image: radial-gradient(circle at calc(var(--_dot) / 2) 50%, var(--_disc)),
+    radial-gradient(circle at calc(var(--_pitch) + var(--_dot) / 2) 50%, var(--_disc));
+  background-size: calc(var(--_pitch) * 2) var(--_dot); background-repeat: repeat-x; background-position: 0 0;
+}
 /* The Fleet app look the approved cards share (with fleet-base). */
 
 /* State tones: set data-tone on a pill, a tinted tile or a state word. Without one they take the tint. */
@@ -229,7 +279,15 @@
 /* --ui-list-key-width gives a form's keys one column (a sheet's Name, Folder, Port), as wide as the longest key. */
 .ui-list-key { flex: none; width: var(--ui-list-key-width, auto); max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
 .ui-list-value { display: block; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
+/* Monospaced text in a row (a footnote's address, a command line): Footnote 13/18 in the monospaced face. */
 .ui-list-value--mono { font-family: var(--fleet-font-family-mono, ui-monospace, monospace); font-size: 13px; line-height: 18px; }
+/* A value row's monospaced value (Processes' Executable, Services' Program and Arguments) at the row's size, as the cards
+   draw it: --ui-mono-value-font (fleet-base: --fleet-font-mono, 15/20). The face stays monospaced whatever `font` an
+   app's own class sets on it; a card that draws its values at another size sets the hook. */
+.ui-list-value.ui-list-value--mono {
+  font: var(--ui-mono-value-font, 400 15px/20px var(--fleet-font-family-mono, ui-monospace, monospace));
+  font-family: var(--fleet-font-family-mono, ui-monospace, monospace);
+}
 /* A menu picker as a value row's value (the iOS Form picker): a native select drawn as its choice in the tint with a
    chevron, its 44 pt target inside the row. Wrap the select and label it with the row's .ui-list-key:
    <label class="ui-list-key" for="level">Show</label> <span class="ui-list-picker"><select id="level">…</select></span> */

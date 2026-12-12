@@ -149,7 +149,7 @@ export class UIBarButtonItem extends UIControl {
     .title.done { ${sysFont(17, 'semibold')} }
     :host([selected]) .item { --_fg: #fff; }
     .sel { position: absolute; inset: 7px -6px; }
-    :host(:focus-visible) .item { outline: 2px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); border-radius: 8px; }
+    :host(:focus-visible) .item { outline: 2px solid var(--ui-focus-ring, color-mix(in srgb, var(--ui-tint) 50%, transparent)); border-radius: 8px; }
   `];
 
   /**

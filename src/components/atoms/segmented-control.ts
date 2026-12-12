@@ -106,7 +106,7 @@ export class UISegmentedControl extends UIControl {
       padding: 0 var(--ui-m-segmented-control-segment-padding-h); color: var(--ui-color-label); ${sysFont(13, 'regular')} }
     :host([apportions]) .track { grid-auto-columns: auto; }
     .seg.selected { ${sysFont(13, 'semibold')} }
-    .seg:focus-visible { outline: 2px solid var(--ui-tint); outline-offset: -2px; border-radius: var(--_r, 9px); }
+    .seg:focus-visible { outline: 2px solid var(--ui-focus-ring, var(--ui-tint)); outline-offset: -2px; border-radius: var(--_r, 9px); }
     .seg[disabled] { color: var(--ui-color-tertiary-label); }
     .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* UIKit sizes the equal segments from the labels at one fixed weight (a 269 pt "Board" control is 269 pt with any

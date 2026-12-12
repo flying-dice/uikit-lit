@@ -61,6 +61,13 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
     padding-block-start: calc(var(--ui-title-bar-padding-top, var(--_bar-padding-top)) + var(--ui-title-bar-large-title-offset, 14px));
   }
 }
+/* An inspector's large-title bar (the Containers, Processes and Services cards' "Container", "Process", "Service" and
+   their round More) shares the inspector's side inset from 700: --ui-detail-inset (22, as .ui-detail-stack). */
+@media (width >= 700px) {
+  .ui-workspace-detail > .ui-title-bar:not(.ui-title-bar--centered):has(> .ui-title-bar-title:not(.ui-title-bar-title--inline)) {
+    padding-inline: var(--ui-detail-inset, 22px);
+  }
+}
 .ui-title-bar-title {
   flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 34px; line-height: 41px; font-weight: 700;
@@ -133,3 +140,6 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 /* A refusal beside them: no capsule, the label in the label colour and Headline weight (the Agents permission request's Decline). */
 .ui-action-button--plain { background: transparent; color: inherit; font-weight: 600; }
 .ui-action-button:disabled { opacity: 0.5; }
+/* Its focus ring stands outside the capsule, on the surface around it, so a filled (prominent) capsule's ring is not
+   drawn on its own tint. */
+.ui-action-button:focus-visible { outline-offset: 2px; }

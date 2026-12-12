@@ -178,7 +178,7 @@ export class UICollectionViewListCell extends UIView {
     /* probe: glyph centred 22 pt in, text at 46 pt */
     :host([sidebar]) .row { min-height: var(--ui-m-sidebar-cell-min-height); padding-inline: calc(var(--ui-m-sidebar-image-center-x) - 12px) 8px; }
     :host([sidebar]) .separator { display: none; }
-    :host(:focus-visible) .bg { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: -3px; }
+    :host(:focus-visible) .bg { outline: 3px solid var(--ui-focus-ring, color-mix(in srgb, var(--ui-tint) 50%, transparent)); outline-offset: -3px; }
   `];
 
   #contentConfiguration: UIListContentConfiguration | null = null;

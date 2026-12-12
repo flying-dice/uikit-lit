@@ -115,7 +115,7 @@ export class UIDatePicker extends UIControl {
       overflow-x: auto;
     }
     :host([touch-targets]) .day { min-height: var(--cal-target); }
-    :host([touch-targets]) button:focus-visible { outline: 2px solid var(--ui-tint); outline-offset: -2px; }
+    :host([touch-targets]) button:focus-visible { outline: 2px solid var(--ui-focus-ring, var(--ui-tint)); outline-offset: -2px; }
   `];
 
   private get style_(): 'compact' | 'inline' { return this.preferredDatePickerStyle === 'inline' ? 'inline' : 'compact'; }

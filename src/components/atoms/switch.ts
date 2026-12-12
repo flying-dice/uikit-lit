@@ -49,7 +49,7 @@ export class UISwitch extends UIControl {
        switch shorter than 44 pt (the NeoCloud cards' 63 x 28) and keep a 44 pt target. A press there presses the switch. */
     :host::before { content: ''; position: absolute; inset: calc(-1 * var(--ui-switch-touch-outset, 0px)) 0; }
     :host([disabled]) { opacity: 0.5; }
-    :host(:focus-visible) .track { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: 2px; }
+    :host(:focus-visible) .track { outline: 3px solid var(--ui-focus-ring, color-mix(in srgb, var(--ui-tint) 50%, transparent)); outline-offset: 2px; }
   `];
 
   constructor() {

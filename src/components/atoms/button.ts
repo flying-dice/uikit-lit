@@ -147,7 +147,7 @@ export class UIButton extends UIControl {
 
   static override styles = [UIControl.baseStyles, css`
     :host { display: inline-flex; position: relative; vertical-align: middle; cursor: default; user-select: none; -webkit-user-select: none; outline: none; min-width: 0; }
-    :host(:focus-visible) .content { outline: 3px solid color-mix(in srgb, var(--ui-tint) 50%, transparent); outline-offset: 2px; }
+    :host(:focus-visible) .content { outline: 3px solid var(--ui-focus-ring, color-mix(in srgb, var(--ui-tint) 50%, transparent)); outline-offset: 2px; }
     /* The focus ring follows the drawn shape: a configuration's corners, otherwise the host's (a round glass icon). */
     .content { position: relative; display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; isolation: isolate; border-radius: inherit; }
     .content.vertical { flex-direction: column; }

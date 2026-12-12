@@ -81,6 +81,14 @@
   --ui-console-surface: var(--fleet-console);
   --ui-console-font: var(--fleet-font-mono-small);
   --ui-key-fill: var(--fleet-fill);
+  /* A monospaced value at its row's size: the Processes, Services, DNS and Pages cards draw them in SF Mono at the
+     rows' 15 pt (a 9.25 pt advance, 11 pt figures), not in Footnote. */
+  --ui-mono-value-font: var(--fleet-font-mono);
+  /* Every focus ring: the accent, darkened (light) or lightened (dark) only as far as it must be to stand 3:1 against the
+     canvas, an island, a selected row's wash or a tinted capsule, whatever the card's accent (K5). A Kit button with a
+     tint of its own (a grey glyph) still rings in the window's accent. */
+  --ui-focus-ring: light-dark(oklch(from var(--ui-tint, var(--fleet-tint)) min(l, 0.55) c h),
+    oklch(from var(--ui-tint, var(--fleet-tint)) max(l, 0.72) c h));
 }
 
 *, ::before, ::after { box-sizing: border-box; }
@@ -129,7 +137,7 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--ui-tint, var(--fleet-tint)); }
-:focus-visible { outline: 2px solid var(--ui-tint, var(--fleet-tint)); outline-offset: -2px; }
+:focus-visible { outline: 2px solid var(--ui-focus-ring, var(--ui-tint, var(--fleet-tint))); outline-offset: -2px; }
 /* A Kit button draws its own ring around its shape (the Calculator card's round keys, the round glass icons). */
 ui-button:focus-visible { outline: none; }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
@@ -145,5 +153,13 @@ ui-button:focus-visible { outline: none; }
 /* A source typed in the monospaced type (a Markdown file's text, a configuration). */
 .ui-editor--mono { font: var(--fleet-font-mono); }
 /* Text in the monospaced face at the size and weight it already has (an image name, an issue key, a file path, a call):
-   the face only; use a --fleet-font-mono* token where the card also sets the size. */
-.ui-mono { font-family: var(--fleet-font-family-mono); }
+   the face only; use a --fleet-font-mono* token where the card also sets the size. Doubled, so a `font` shorthand an
+   app's own class sets on the same element changes its size but not its face. */
+.ui-mono.ui-mono { font-family: var(--fleet-font-family-mono); }
+/* A monospaced value at its row's size (DNS's Other addresses, Pages' Folder), the same type as a value row's
+   .ui-list-value--mono: --ui-mono-value-font (fleet-base: --fleet-font-mono, 15/20). The face stays monospaced whatever
+   `font` an app's own class sets; set the hook to change the size. */
+.ui-mono-value.ui-mono-value {
+  font: var(--ui-mono-value-font, 400 15px/20px var(--fleet-font-family-mono));
+  font-family: var(--fleet-font-family-mono);
+}

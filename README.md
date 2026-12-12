@@ -328,20 +328,25 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 
 **Window and panes** (`fleet-base`, `fleet-workspace`)
 - The accent: `<ui-window tint-color="light-dark(#00636c, #87d7d9)">`.
-- `--ui-workspace-primary-width`: the sidebar's width from 900 (280).
-- `--ui-workspace-list-width`: the list pane's width (300).
+- `--ui-workspace-primary-width`: the sidebar's width from 900 (280 of a 1032 window, scaling with it: `calc(100vw * 280 / 1032)`, capped only past a 1600 window).
+- `--ui-workspace-list-width`: the list pane's width from 900 (300 of 1032, scaling the same way).
+- Set a card's widths as its proportions at 1032, with no maximum, so wider and narrower windows scale from the card (the 12 December decision): `--ui-workspace-primary-width: calc(100vw * 222 / 1032)`. A `clamp()` whose maximum stops the pane at 1280 or 1376 does not scale.
 - `--ui-workspace-medium-list-width`: the list pane's width from 700 to 899 (the list width).
 - `--ui-workspace-overlay-width`: the overlay sidebar's width below 900 (280).
 - `--ui-workspace-detail-back-inset`: the detail Back's inset from the pane's edge below 700 (0; Pages 8).
 - `--ui-workspace-pane-foot-padding`: a pane foot's inset (8px 16px).
+- `--ui-workspace-pane-foot-height`: a pane foot's band, set on the pane or an ancestor (its controls and padding; the Todos cards' 43). The block padding gives way to it, and the controls stay 44 pt targets, centred, reaching past a shorter band.
 - `--ui-sidebar-padding`: `.ui-sidebar-content`'s inset (4px 12px 12px).
+- `--ui-detail-inset`: an inspector's side inset: `.ui-detail-stack`'s sides and, from 700, the sides of the detail pane's large-title bar, so the title, its round More, the tile and the islands line up (16; 22 in the detail pane from 700, the Containers, Processes, Services, DNS and Keychain cards).
 - `--ui-detail-stack-gap`: the space between an inspector's groups in `.ui-detail-stack` (16).
-- `--ui-detail-stack-padding`: `.ui-detail-stack`'s inset (4px 16px 24px).
+- `--ui-detail-stack-padding-top`, `--ui-detail-stack-padding-bottom`: its space under the bar and clear of the end (4, 24).
+- `--ui-detail-stack-padding`: `.ui-detail-stack`'s whole inset, top, sides and bottom, in place of the three hooks above (unset). Prefer the three: a card that writes its sides here moves its islands but not its title.
 
 **Title bars** (`fleet-toolbar`)
 - `--ui-title-bar-height`: the bar's height (52 below 700, 56 from 700, the iPad cards'). A `ui-navigation-bar` takes it too (50 by default).
 - `--ui-title-bar-padding-top`: how far the bar's contents sit below its centre line (0 below 700; from 700, 61 minus the bar's height, so they stay centred 30.5 down: 5 on the 56 pt bar).
 - `--ui-title-bar-large-title-offset`: how much lower a pane's top large title sits than a bar's contents (14).
+- An inspector's large-title bar (`.ui-workspace-detail > .ui-title-bar` with a large title) takes `--ui-detail-inset` for its sides from 700 (22).
 - `--ui-navigation-bar-title-alignment`: where a navigation bar puts a title between its items (`start` for the iPad cards' leading pane titles).
 
 **Rows and islands** (`fleet-list`)
@@ -360,14 +365,20 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-list-card-radius`: a card row's corners (10).
 - `--ui-list-check-radius`: the task box's corners (round).
 - `--ui-list-key-width`: a value row's key column (auto).
+- `--ui-mono-value-font`: a monospaced value's type, on a value row's `.ui-list-value--mono` and on `.ui-mono-value` (fleet-base: `--fleet-font-mono`, 15/20, the row's size, as the Processes, Services, DNS and Pages cards draw them). The face stays monospaced whatever `font` an app's class sets on the element. Monospaced text in a footnote or a command line (`.ui-list-value--mono` elsewhere) stays 13/18.
+- `--ui-list-trailing-inset`, `--ui-list-trailing-width`, `--ui-list-trailing-gap`: a row's trailing control, its column and the space before it (16; the switch's 63, otherwise 44; 4).
+- `--ui-masked-value-count`, `--ui-masked-value-dot`, `--ui-masked-value-pitch`: a hidden secret's dots (8, 7, 10.5: the Keychain card's 80.5 pt).
 - `--ui-list-footnote-glyph-width`: the column a footnote's glyph is centred in (auto; Todos 24).
 - `--ui-list-footnote-gap`: the space between a footnote's items (5).
 - `--ui-list-footnote-glyph-gap`: the space from a footnote's glyph to its words (the footnote gap).
 
 **Sidebar rows** (`fleet-list`)
 - `--ui-list-sidebar-row-min-height`: a sidebar row's height (44).
-- `--ui-list-sidebar-row-padding`: a sidebar row's inset (7px 12px).
+- `--ui-list-sidebar-row-padding`: a sidebar row's inset (7px 12px 7px 8px: with the glyph column, the glyph's centre 20 and the title 42 from the row's leading edge, the count 12 from its end; the Containers, Processes, Services, Pages, Skills, Notebooks and Projects cards draw 19-20, 40.5-41 and 11.5).
 - `--ui-list-sidebar-row-gap`: the space between its glyph, title and count (10).
+- `--ui-list-sidebar-glyph-width`: the glyph's column (24; `auto` for each glyph's own width, as the DNS and Keychain cards set their titles after the glyph).
+- `--ui-list-sidebar-glyph-gap`: from the glyph's column to the title (the row's gap).
+- `--ui-sidebar-header-inset`: a group heading's inset in `.ui-sidebar-content` (10 from where the rows' washes start, the Keychain, Skills, Notebooks and Agents cards; the Telemetry card's Activity 21). A `--ui-section-header-inset` the app sets still applies there.
 - `--ui-list-spaced-gap`: the space between rows of a `ui-list--spaced` list (2; the Containers, Processes, DNS and Services sidebars leave 11–12 between their washes).
 - `--ui-inspector-header-align`: the tile against the name (top; the Skills card centres it).
 - `--ui-workspace-pane-foot-fill`: a bar behind a pane foot (none; the Todos and Agents cards fill it).
@@ -404,6 +415,7 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-prose-heading-gap`: the space over a subheading (16; Skills 10).
 
 **Controls** (`fleet-base`, `fleet-toolbar`)
+- `--ui-focus-ring`: every focus ring's colour (the window's accent at no more than oklch lightness 0.55 in light and no less than 0.72 in dark: at least 3:1 against the canvas, islands, a selected row's wash and a tinted capsule for every Fleet accent). A Kit button with a tint of its own (a grey glyph) rings in the window's accent; a filled capsule's ring stands outside it.
 - `--ui-segmented-control-touch-outset`: a segmented control's touch area above and below its drawing (reaching 44 pt by default).
 - `--ui-text-field-height`: a rounded-rect field's drawn height inside its 44 pt target (28; Todos 35 on the iPhone, 32 on the iPad).
 - `--ui-text-field-touch-height`: a field's touch area, centred on its text (44).
@@ -460,7 +472,7 @@ call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the
 | A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` (drawn 32 pt; every segmented control is a 44 pt target and one Tab stop, its selected segment) |
 | A pale tile with a glyph in a tone | `<ui-icon-tile image="cube.fill" point-size="28" data-tone="green">` (`import 'uikit-lit/components/atoms/icon-tile'`; size and corners from `--ui-icon-tile-size` and `--ui-icon-tile-radius` on it or an ancestor), or the markup `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` > `ui-image-view[tint-color=currentColor]` |
 | An inspector's header: the tile, the name in Title 2 with a reading line, the state pill at the trailing edge (Containers, Processes, Services) | `header.ui-inspector-header` > `ui-icon-tile` + `.ui-list-content` > `.ui-inspector-header-title` + `.ui-list-footnote` + `.ui-pill[data-tone]`; `--stacked` puts the tile over a Title 1 name (DNS, Keychain) |
-| An inspector's groups in one column, 16 apart (Containers, Processes, Services) | `.ui-detail-stack` |
+| An inspector's groups in one column, 16 apart, its title, tile and islands 22 in from 700 (Containers, Processes, Services, DNS, Keychain) | `.ui-workspace-detail` > `header.ui-title-bar` + `.ui-detail-stack` (`--ui-detail-inset`) |
 | A list pane's count or summary and its search field, under its title | `.ui-list-header` > `p.ui-list-header-summary` + `ui-search-text-field` (either order) |
 | The list's groups and captions in its scroll region, 8 apart and 16 in | `.ui-workspace-scroll.ui-list-stack` |
 | A sidebar's rows 12 in from its pane | `.ui-sidebar-content` around the sidebar's lists |
@@ -472,6 +484,9 @@ call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the
 | A menu picker as a row's value (the iOS Form picker: a choice in the tint with a chevron) | `.ui-list-row--value` > `label.ui-list-key` + `span.ui-list-picker` > native `select` |
 | Two-line subtitle, one-line footnote with a glyph | `.ui-list-subtitle`, `.ui-list-footnote` |
 | A task row: a leading completion control (a 44 pt target) beside the row that opens the task (Todos, any task list) | `li.ui-list-task` > `button.ui-list-task-check[role=checkbox]` + `button.ui-list-row` |
+| A row with its own trailing control beside the row that opens it (Containers' run switch, Pages' serve switch): the row's wash under the control, its text clear of it, the control next in Tab order and a 44 pt target | `li.ui-list-trailing` > `.ui-list-row` + `.ui-list-trailing-control` (a `ui-switch`, a button, a spinner) |
+| A hidden password, as dots at the card's size whatever the face | `span.ui-masked-value[role=img][aria-label="Password hidden"]` |
+| A monospaced value at its row's size (an address as an island row's text, a folder) | `.ui-mono-value` (a value row's own value: `.ui-list-value.ui-list-value--mono`) |
 | Hairlines over a list's first row and under its last, at the separators' inset (the Todos card's Today list) | `.ui-list--grouped-media.ui-list--separator-above`, `.ui-list--separator-below` |
 | A rounded-rect field (a composer) drawn at the card's height, all 44 pt of it a target | `<ui-text-field border-style="roundedRect">` with `--ui-text-field-height` |
 | Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |

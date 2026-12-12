@@ -40,7 +40,8 @@ test('the recipes draw with the tokens, not with colours of their own', () => {
   const hooks = [...declared].filter(([k]) => k.startsWith('--ui-'));
   assert.ok(hooks.length >= 20);
   for (const [name, value] of hooks) {
-    assert.ok(/^(var\(--(fleet|ui)-|color-mix\(in srgb, var\(--ui-tint, var\(--fleet-tint\)\))/.test(value), `${name}: ${value}`);
+    // A token, a wash of the window's tint, or the focus ring: the tint moved to a contrasting lightness.
+    assert.ok(/^(var\(--(fleet|ui)-|color-mix\(in srgb, var\(--ui-tint, var\(--fleet-tint\)\)|light-dark\(oklch\(from var\(--ui-tint, var\(--fleet-tint\)\))/.test(value), `${name}: ${value}`);
   }
 });
 

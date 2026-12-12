@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit, type Page } from 'playwright-core';
 import { createServer } from 'vite';
+import { PNG } from 'pngjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const style = (page: Page, id: string, props: string[], pseudo?: string) => page.getByTestId(id).evaluate(
@@ -1144,6 +1145,308 @@ for (const engine of [chromium, webkit]) {
       await page.evaluate(() => (window as unknown as { stopFollowing: () => void }).stopFollowing());
       assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-window-height')), '');
       assert.equal(await height(), 600);
+      await page.close();
+    });
+
+    /** Adds markup over the window's top (the page does not scroll) and waits for its Kit elements to render. */
+    const inject = async (page: Page, html: string, css = '') => {
+      await page.evaluate(async ([markup, sheet]) => {
+        const host = document.createElement('div');
+        host.style.cssText = 'position: fixed; z-index: 30; inset: 0 0 auto 0; display: grid; justify-items: start; background: var(--fleet-background-grouped)';
+        host.innerHTML = (sheet ? `<style>${sheet}</style>` : '') + markup;
+        document.querySelector('ui-window')!.append(host);
+        await Promise.all([...host.querySelectorAll('*')].map((el) => (el as unknown as { updateComplete?: Promise<unknown> }).updateComplete));
+        await document.fonts.ready;
+      }, [html, css] as const);
+    };
+
+    await t.test('an inspector: title, tile and islands share one side inset, 22 from 700 (the Containers, Processes, Services, DNS and Keychain cards)', async () => {
+      const page = await open('light');
+      await inject(page, `
+        <section class="ui-workspace-detail ui-workspace-pane" style="width: 458px" data-testid="insp">
+          <header class="ui-title-bar"><h2 class="ui-title-bar-title" data-testid="insp-title">Container</h2>
+            <div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="More" data-testid="insp-more"></button></div></header>
+          <div class="ui-workspace-scroll ui-detail-stack" data-testid="insp-stack">
+            <header class="ui-inspector-header"><span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="insp-tile"></span>
+              <div class="ui-list-content"><h3 class="ui-inspector-header-title">app-gateway</h3></div></header>
+            <section class="ui-section"><h3 class="ui-section-header">Usage</h3>
+              <ul class="ui-list ui-list--inset-grouped" data-testid="insp-island"><li class="ui-list-row">CPU</li></ul></section>
+          </div>
+        </section>
+        <section class="ui-workspace-detail ui-workspace-pane" style="width: 458px" data-testid="reader">
+          <header class="ui-title-bar"><h2 class="ui-title-bar-title ui-title-bar-title--inline" data-testid="reader-title">Site</h2></header>
+          <div class="ui-detail-stack" style="--ui-detail-stack-padding: 26px 20px 24px" data-testid="reader-stack"></div>
+        </section>
+        <div class="ui-detail-stack" data-testid="list-stack-outside"></div>`);
+      const insets = async () => {
+        const pane = await box(page, 'insp');
+        const [title, more, tile, island] = await Promise.all(['insp-title', 'insp-more', 'insp-tile', 'insp-island'].map((id) => box(page, id)));
+        return { title: title.x - pane.x, more: pane.right - more.right, tile: tile.x - pane.x, island: island.x - pane.x, islandEnd: pane.right - island.right };
+      };
+      // Compact: the phone cards' 16.
+      assert.deepEqual(await insets(), { title: 16, more: 16, tile: 16, island: 16, islandEnd: 16 });
+      // From 700: the iPad cards' 22 on both sides, for the title, its round More, the tile and the islands.
+      await page.setViewportSize({ width: 1032, height: 900 });
+      assert.deepEqual(await insets(), { title: 22, more: 22, tile: 22, island: 22, islandEnd: 22 });
+      // Only an inspector's large-title bar moves: an inline title (Pages', Skills') keeps the bar's 16, and a card's own
+      // --ui-detail-stack-padding keeps its sides; a stack outside the detail pane keeps 16.
+      assert.equal((await box(page, 'reader-title')).x - (await box(page, 'reader')).x, 16);
+      assert.equal((await style(page, 'reader-stack', ['padding-left']))['padding-left'], '20px');
+      assert.equal((await style(page, 'list-stack-outside', ['padding-left']))['padding-left'], '16px');
+      // One hook moves both; the top and bottom are hooks of their own.
+      await page.getByTestId('insp').evaluate((el) => el.setAttribute('style',
+        'width: 458px; --ui-detail-inset: 20px; --ui-detail-stack-padding-top: 14.5px; --ui-detail-stack-padding-bottom: 32px'));
+      assert.deepEqual(await insets(), { title: 20, more: 20, tile: 20, island: 20, islandEnd: 20 });
+      assert.deepEqual(await style(page, 'insp-stack', ['padding-top', 'padding-bottom']), { 'padding-top': '14.5px', 'padding-bottom': '32px' });
+      await page.close();
+    });
+
+    await t.test('monospaced values: at the row\'s 15/20 in a value row or as .ui-mono-value, whatever font an app class sets; 13 in a footnote', async () => {
+      const page = await open('light');
+      await inject(page, `
+        <dl class="ui-list ui-list--inset-grouped" style="width: 400px">
+          <div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">Executable</dt>
+            <dd class="ui-list-value ui-list-value--mono" data-testid="mono-value">/opt/atlas/indexer</dd></div>
+          <div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">Arguments</dt>
+            <dd class="ui-list-value ui-list-value--mono app-font" data-testid="mono-value-app">--every 60</dd></div></dl>
+        <ul class="ui-list ui-list--inset-grouped" style="width: 400px">
+          <li><button class="ui-list-row" type="button"><span class="ui-list-content ui-mono-value app-font" data-testid="mono-row">2001:db8::10</span></button></li>
+          <li class="ui-list-row"><span class="ui-list-content ui-list-value--mono" data-testid="mono-command">/opt/atlas/indexer --watch</span></li>
+          <li class="ui-list-row"><span class="ui-list-content"><span class="ui-list-footnote"><span class="ui-list-value--mono" data-testid="mono-footnote">192.0.2.10</span></span></span></li></ul>
+        <p class="app-font"><span class="ui-mono app-font" data-testid="mono-face">caddy:2.9</span></p>
+        <dl class="ui-list ui-list--inset-grouped" style="width: 400px; --ui-mono-value-font: 400 17px/22px var(--fleet-font-family-mono)">
+          <div class="ui-list-row ui-list-row--value"><dt class="ui-list-key">Program</dt>
+            <dd class="ui-list-value ui-list-value--mono" data-testid="mono-hooked">/usr/bin/a</dd></div></dl>`,
+        // An app's own class setting the type with the shorthand, declared after the Kit's.
+        '.app-font { font: var(--fleet-font-footnote); }');
+      const type = (id: string) => style(page, id, ['font-size', 'line-height', 'font-family']);
+      const mono = (t: Record<string, string>) => /^"?JetBrains Mono"?,/.test(t['font-family']);
+      for (const id of ['mono-value', 'mono-value-app', 'mono-row']) {
+        const t = await type(id);
+        assert.deepEqual([t['font-size'], t['line-height'], mono(t)], ['15px', '20px', true], `${id}: ${t['font-family']}`);
+      }
+      // The card's advance: 9 pt a character at 15 (JetBrains Mono's 0.6 em; the cards' SF Mono 9.25).
+      const width = (await box(page, 'mono-value')).width;
+      assert.ok(Math.abs(width - 18 * 9) <= 1, `width ${width}`);
+      // A command and a footnote's address stay Footnote.
+      for (const id of ['mono-command', 'mono-footnote']) assert.equal((await type(id))['font-size'], '13px', id);
+      // .ui-mono keeps the monospaced face under an app class's font shorthand, at the size that class sets.
+      const face = await type('mono-face');
+      assert.deepEqual([face['font-size'], mono(face)], ['13px', true]);
+      // A card's own size, through the hook.
+      const hooked = await type('mono-hooked');
+      assert.deepEqual([hooked['font-size'], hooked['line-height'], mono(hooked)], ['17px', '22px', true]);
+      await page.close();
+    });
+
+    await t.test('sidebar rows: the glyph centred 20 in and the title 42, the count 12 from the end; glyph column, gap and header hooks', async () => {
+      const page = await open('light');
+      const row = (id: string, style = '') => `<li><button class="ui-list-row ui-list-row--sidebar" type="button" style="${style}" data-testid="${id}">
+        <span class="ui-list-media" data-testid="${id}-glyph"><ui-image-view image="folder" point-size="17" tint-color="currentColor"></ui-image-view></span>
+        <span class="ui-list-title" data-testid="${id}-title">All Items</span><span class="ui-list-secondary" data-testid="${id}-count">6</span></button></li>`;
+      await inject(page, `
+        <nav class="ui-workspace-primary ui-workspace-pane" style="display: flex; width: 220px" data-testid="side">
+          <div class="ui-sidebar-content" data-testid="side-content">
+            <ul class="ui-list">${row('side-row')}${row('side-own', '--ui-list-sidebar-glyph-width: auto; --ui-list-sidebar-glyph-gap: 6px')}
+              ${row('side-padded', '--ui-list-sidebar-row-padding: 7px 20px')}</ul>
+            <section class="ui-section"><h3 class="ui-section-header" data-testid="side-header">Accounts</h3></section>
+            <section class="ui-section" style="--ui-sidebar-header-inset: 21px"><h3 class="ui-section-header" data-testid="side-header-hooked">Activity</h3></section>
+            <section class="ui-section" style="--ui-section-header-inset: 4px"><h3 class="ui-section-header" data-testid="side-header-own">Compose Stacks</h3></section>
+          </div></nav>`);
+      const geometry = async (id: string) => {
+        const [r, g, t, c] = await Promise.all([id, `${id}-glyph`, `${id}-title`, `${id}-count`].map((x) => box(page, x)));
+        const glyph = await page.getByTestId(`${id}-glyph`).locator('ui-image-view').evaluate((el) => {
+          const b = el.getBoundingClientRect(); return { x: b.x, width: b.width };
+        });
+        return { glyphCentre: glyph.x + glyph.width / 2 - r.x, glyphWidth: glyph.width, column: g.width, title: t.x - r.x, count: r.right - c.right };
+      };
+      const d = await geometry('side-row');
+      assert.deepEqual([d.glyphCentre, d.column, d.title, d.count], [20, 24, 42, 12]);
+      // The glyph's own width, then the card's gap (the DNS and Keychain cards).
+      const own = await geometry('side-own');
+      assert.equal(own.column, own.glyphWidth);
+      assert.equal(own.title, 8 + own.glyphWidth + 6);
+      // A card's own row padding still places the column (the Notes card's 20).
+      const padded = await geometry('side-padded');
+      assert.deepEqual([padded.glyphCentre, padded.title], [32, 54]);
+      // Group headings 10 in from where the rows' washes start; the hook, and an inset an app already sets, win.
+      const content = await box(page, 'side-content');
+      const rowX = (await box(page, 'side-row')).x;
+      assert.equal(rowX - content.x, 12);
+      assert.equal((await style(page, 'side-header', ['padding-left']))['padding-left'], '10px');
+      assert.equal((await style(page, 'side-header-hooked', ['padding-left']))['padding-left'], '21px');
+      assert.equal((await style(page, 'side-header-own', ['padding-left']))['padding-left'], '4px');
+      await page.close();
+    });
+
+    await t.test('a row with a trailing control: the row under it, its text clear of it, the control after it in Tab order and a 44 pt target', async () => {
+      const page = await open('light');
+      await page.evaluate(() => { (window as unknown as { rowPresses: number }).rowPresses = 0; });
+      await inject(page, `
+        <ul class="ui-list ui-list--grouped ui-list--grouped-media" style="width: 360px" data-testid="trailing-list">
+          <li class="ui-list-trailing" data-testid="trailing-item">
+            <button class="ui-list-row ui-list-row--media" type="button" aria-current="true" data-testid="trailing-row" onclick="window.rowPresses++">
+              <span class="ui-list-icon-tile ui-list-icon-tile--tinted"></span>
+              <span class="ui-list-content"><span class="ui-list-title" data-testid="trailing-title">app-gateway-with-a-long-name-that-runs-on</span></span></button>
+            <ui-switch class="ui-list-trailing-control" aria-label="Run app-gateway" data-testid="trailing-switch"></ui-switch></li>
+          <li class="ui-list-trailing" style="--ui-list-trailing-inset: 10px" data-testid="trailing-item-2">
+            <button class="ui-list-row" type="button" data-testid="trailing-row-2"><span class="ui-list-content">cache</span></button>
+            <button class="ui-list-trailing-control ui-toolbar-icon" type="button" aria-label="Info" data-testid="trailing-button">i</button></li>
+        </ul>`);
+      const [item, row, sw, title] = await Promise.all(['trailing-item', 'trailing-row', 'trailing-switch', 'trailing-title'].map((id) => box(page, id)));
+      // The row spans the item, so its wash runs under the switch; its text stops 4 short of the switch's column.
+      assert.deepEqual([row.x, row.width], [item.x, item.width]);
+      assert.equal((await style(page, 'trailing-row', ['padding-right']))['padding-right'], '83px');
+      assert.ok(title.right <= sw.x - 4 + 0.5, JSON.stringify({ title, sw }));
+      // The switch: 16 from the trailing edge, centred on the row, over it.
+      assert.equal(Math.round(item.right - sw.right), 16);
+      assert.ok(Math.abs(sw.y + sw.height / 2 - (row.y + row.height / 2)) <= 0.5);
+      // Another control: a 44 pt column at a card's inset.
+      const [item2, button] = [await box(page, 'trailing-item-2'), await box(page, 'trailing-button')];
+      assert.equal((await style(page, 'trailing-row-2', ['padding-right']))['padding-right'], '58px');
+      assert.deepEqual([Math.round(item2.right - button.right), button.width, button.height], [10, 44, 44]);
+      // Tab order: the row, then its control.
+      await page.getByTestId('trailing-row').focus();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), 'trailing-switch');
+      // A press on the switch, or 7 pt above its drawing, toggles it and not the row; a press on the row's text opens the row.
+      const hit = (x: number, y: number) => page.evaluate(([px, py]) => (document.elementFromPoint(px, py)?.closest('[data-testid]') as HTMLElement | null)?.dataset.testid ?? null, [x, y] as const);
+      assert.equal(await hit(sw.x + sw.width / 2, sw.y - 7), 'trailing-switch');
+      assert.equal(await hit(sw.x + sw.width / 2, sw.y + sw.height + 7), 'trailing-switch');
+      const before = await page.getByTestId('trailing-switch').getAttribute('aria-checked');
+      await page.mouse.click(sw.x + sw.width / 2, sw.y + sw.height / 2);
+      await page.waitForFunction((b) => document.querySelector('[data-testid=trailing-switch]')!.getAttribute('aria-checked') !== b, before);
+      assert.equal(await page.evaluate(() => (window as unknown as { rowPresses: number }).rowPresses), 0);
+      await page.mouse.click(row.x + 80, row.y + row.height / 2);
+      assert.equal(await page.evaluate(() => (window as unknown as { rowPresses: number }).rowPresses), 1);
+      await page.close();
+    });
+
+    for (const scheme of ['light', 'dark'] as const) {
+      await t.test(`${scheme}: every focus ring stands 3:1 against the canvas, islands, washes and tinted capsules, for every app's accent`, async () => {
+        const page = await open(scheme);
+        // tsx names the helpers declared inside page.evaluate(); give the page the helper it calls.
+        await page.evaluate('self.__name = (f) => f');
+        await inject(page, `<section data-testid="ring-host">
+          <button class="ui-list-row" type="button" data-testid="ring-native">Row</button>
+          <ui-button configuration="plain" image="magnifyingglass" tint-color="var(--ui-list-secondary)" class="ui-toolbar-icon" data-testid="ring-glyph"></ui-button>
+          <ui-switch data-testid="ring-switch"></ui-switch>
+          <button class="ui-action-button ui-action-button--prominent" type="button" data-testid="ring-prominent">Start</button>
+          <i data-testid="ring-probe" style="color: var(--ui-focus-ring)"></i></section>`);
+        // The accents the apps' cards use (light, dark), the Kit's default first.
+        const accents = [['#0066cc', '#409cff'], ['#00636c', '#87d7d9'], ['#00c3d0', '#00d2e0'], ['#764800', '#ffcb71'], ['#08745f', '#7fd3bf'],
+          ['#4640ab', '#b0a9ff'], ['#5e53f5', '#b8aefc'], ['#2659c7', '#93b8ff'], ['#145ba8', '#82baff'], ['#503bb0', '#c1b2ff'],
+          ['#6437a8', '#c8a7ff'], ['#5549f3', '#b3a7ff'], ['#6155f5', '#b8aefc'], ['#005db5', '#70b6ff']];
+        const surfaces = scheme === 'light' ? ['#ffffff', '#f2f2f7'] : ['#28282e', '#1c1c22', '#2c2c33'];
+        const ringOf = async (id: string) => {
+          if (id === 'ring-native' || id === 'ring-prominent') {
+            await page.getByTestId(id).focus();
+            return page.getByTestId(id).evaluate((el) => getComputedStyle(el).outlineColor);
+          }
+          await page.getByTestId(id).evaluate((el) => (el as HTMLElement).focus());
+          return page.getByTestId(id).evaluate((el) => getComputedStyle(el.shadowRoot!.querySelector(el.localName === 'ui-switch' ? '.track' : '.content')!).outlineColor);
+        };
+        const lowest = await page.evaluate(([list, surfaceList]) => {
+          const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+          const g = cv.getContext('2d', { willReadFrequently: true })!;
+          const paint = (c: string, under = '#808080') => { g.fillStyle = under; g.fillRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+          const lum = (rgb: number[]) => { const [r, gg, b] = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * gg + 0.0722 * b; };
+          const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+          const win = document.querySelector('ui-window')!;
+          const probe = document.querySelector<HTMLElement>('[data-testid=ring-probe]')!;
+          const out: [string, number][] = [];
+          for (const [light, dark] of list) {
+            win.setAttribute('tint-color', `light-dark(${light}, ${dark})`);
+            const ring = paint(getComputedStyle(probe).color);
+            const tint = getComputedStyle(win).getPropertyValue('--ui-tint');
+            const base = surfaceList[0];
+            // The surfaces, a selected row's 12 % wash and a tinted capsule's 20 % wash.
+            probe.style.backgroundColor = `color-mix(in srgb, ${tint} 12%, ${base})`; const wash = getComputedStyle(probe).backgroundColor;
+            probe.style.backgroundColor = `color-mix(in srgb, ${tint} 20%, ${base})`; const capsule = getComputedStyle(probe).backgroundColor;
+            const backs = [...surfaceList, wash, capsule].map((c) => paint(c));
+            out.push([light, Math.min(...backs.map((b) => ratio(ring, b)))]);
+          }
+          return out;
+        }, [accents, surfaces] as const);
+        for (const [accent, contrast] of lowest) assert.ok(contrast >= 3, `${scheme} ${accent}: ${contrast.toFixed(2)}:1`);
+        // The rings the Kit draws are that colour: a native control's, a Kit button's with a grey glyph tint of its own
+        // (Pages' Search, 2.25:1 before), the switch's, a filled capsule's (outside the capsule).
+        await page.evaluate(() => document.querySelector('ui-window')!.setAttribute('tint-color', 'light-dark(#00c3d0, #00d2e0)'));
+        const expected = await page.getByTestId('ring-probe').evaluate((el) => getComputedStyle(el).color);
+        for (const id of ['ring-native', 'ring-glyph', 'ring-switch', 'ring-prominent']) assert.equal(await ringOf(id), expected, id);
+        assert.equal((await style(page, 'ring-prominent', ['outline-offset']))['outline-offset'], '2px');
+        await page.close();
+      });
+    }
+
+    await t.test('a pane foot band at the card\'s height (the Todos cards\' 43), its controls still 44 pt targets', async () => {
+      const page = await open('light');
+      await inject(page, `
+        <section class="ui-workspace-pane" style="width: 300px; --ui-workspace-pane-foot-padding: 4px 16px; --ui-workspace-pane-foot-height: 43px" data-testid="band-pane">
+          <footer class="ui-workspace-pane-foot" data-testid="band"><button class="ui-toolbar-back" type="button" data-testid="band-button">New List</button></footer></section>
+        <section class="ui-workspace-pane" style="width: 300px; --ui-workspace-pane-foot-padding: 4px 16px" data-testid="band-pane-default">
+          <footer class="ui-workspace-pane-foot" data-testid="band-default"><button class="ui-toolbar-back" type="button">New List</button></footer></section>`);
+      const [band, button] = [await box(page, 'band'), await box(page, 'band-button')];
+      assert.equal(band.height, 43);
+      assert.equal(button.height, 44);
+      assert.equal(button.y + button.height / 2, band.y + band.height / 2);
+      assert.equal((await style(page, 'band', ['padding-left']))['padding-left'], '16px');
+      // Without the hook: the controls and the padding (4 + 44 + 4).
+      assert.equal((await box(page, 'band-default')).height, 52);
+      await page.close();
+    });
+
+    await t.test('a masked value: the Keychain card\'s eight 7 pt dots at a 10.5 pt pitch, whatever the face', async () => {
+      // At 2x, as on the iPad card.
+      const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 2 });
+      await page.goto(url);
+      await page.waitForFunction(() => customElements.get('ui-switch'));
+      await inject(page, `
+        <ul class="ui-list ui-list--inset-grouped" style="width: 400px; --ui-list-inset-grouped-row-min-height: 57.5px">
+          <li class="ui-list-row" data-testid="masked-row"><span class="ui-list-content">Password</span>
+            <span class="ui-masked-value" role="img" aria-label="Password hidden" data-testid="masked">●●●●●●●●</span></li></ul>
+        <p style="font-size: 17px" data-testid="masked-text">Password <span class="ui-masked-value" role="img" aria-label="Password hidden" style="--ui-masked-value-count: 4" data-testid="masked-inline"></span></p>`);
+      const [masked, row] = [await box(page, 'masked'), await box(page, 'masked-row')];
+      assert.deepEqual([masked.width, masked.height], [80.5, 7]);
+      assert.ok(Math.abs(masked.y + masked.height / 2 - (row.y + row.height / 2)) <= 0.5);
+      assert.equal((await box(page, 'masked-inline')).width, 3 * 10.5 + 7);
+      // The dots as drawn, at 2x: eight runs of ink 14 px wide (7 pt), 21 px (10.5 pt) apart, the text not drawn.
+      const shot = PNG.sync.read(await page.getByTestId('masked').screenshot({ scale: 'device' }));
+      const scale = shot.width / masked.width;
+      const y = Math.floor(shot.height / 2);
+      const dark = (x: number) => shot.data[(y * shot.width + x) * 4] < 128;
+      const runs: [number, number][] = [];
+      for (let x = 0; x < shot.width; x++) {
+        if (dark(x) && (x === 0 || !dark(x - 1))) runs.push([x, x]);
+        if (dark(x)) runs[runs.length - 1][1] = x;
+      }
+      assert.equal(runs.length, 8, JSON.stringify(runs));
+      for (const [i, [start, end]] of runs.entries()) {
+        assert.ok(Math.abs(start / scale - i * 10.5) <= 1, `dot ${i} at ${start / scale}`);
+        assert.ok(Math.abs((end - start + 1) / scale - 7) <= 1, `dot ${i} ${(end - start + 1) / scale} wide`);
+      }
+      await page.close();
+    });
+
+    await t.test('pane widths keep the 1032 window\'s proportions as it widens, capped only past 1600', async () => {
+      const page = await open('light');
+      await inject(page, `
+        <main class="ui-workspace" style="height: 300px" data-testid="prop-ws">
+          <nav class="ui-workspace-primary ui-workspace-pane" data-testid="prop-primary"></nav>
+          <section class="ui-workspace-list ui-workspace-pane" data-testid="prop-list"></section>
+          <section class="ui-workspace-detail ui-workspace-pane"></section></main>
+        <main class="ui-workspace" style="height: 300px; --ui-workspace-primary-width: calc(100vw * 222 / 1032); --ui-workspace-list-width: calc(100vw * 352 / 1032)" data-testid="card-ws">
+          <nav class="ui-workspace-primary ui-workspace-pane" data-testid="card-primary"></nav>
+          <section class="ui-workspace-list ui-workspace-pane" data-testid="card-list"></section>
+          <section class="ui-workspace-detail ui-workspace-pane"></section></main>`);
+      const widths = async (prefix: string) => [(await box(page, `${prefix}-primary`)).width, (await box(page, `${prefix}-list`)).width].map((w) => Math.round(w * 10) / 10);
+      for (const [window, primary, list] of [[1032, 280, 300], [900, 244.2, 261.6], [1280, 347.3, 372.1], [1376, 373.3, 400], [1800, 434, 465]]) {
+        await page.setViewportSize({ width: window, height: 900 });
+        assert.deepEqual(await widths('prop'), [primary, list], `${window}`);
+      }
+      // A card's proportional hooks scale with no cap.
+      await page.setViewportSize({ width: 1376, height: 900 });
+      assert.deepEqual(await widths('card'), [296, 469.3]);
       await page.close();
     });
   });

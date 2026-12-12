@@ -136,6 +136,14 @@
                 <span class="ui-list-content"><span class="ui-list-title">Saturday market</span></span></button></li>
             </ul>
           </section>
+          <p class="ui-callout" data-tone="red" style="--ui-callout-secondary: var(--fleet-red); --ui-callout-font-size: 15px"
+            data-testid="hooked-callout"><strong class="ui-callout-title">Something in this trace failed.</strong>
+            <span>query_index timed out.</span></p>
+          <ul class="ui-list ui-list--inset-grouped" data-testid="picker-list">
+            <li class="ui-list-row ui-list-row--value" data-testid="picker-row"><label class="ui-list-key" for="picker">Show</label>
+              <span class="ui-list-picker" data-testid="picker-wrap"><select id="picker" data-testid="picker">
+                <option>Debug</option><option selected>Info</option><option>Warn</option><option>Error</option></select></span></li>
+          </ul>
           <ul class="ui-list ui-list--grouped-media" data-testid="hooked-sidebar">
             <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="hooked-sidebar-row">
               <span class="ui-list-media"></span><span class="ui-list-title">Work</span><span class="ui-list-secondary">2</span></button></li>

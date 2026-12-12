@@ -5,7 +5,16 @@ dialog.ui-sheet {
   background: var(--ui-sheet-surface, var(--ui-color-system-background));
   border: 1px solid var(--ui-sheet-separator, var(--ui-color-separator));
   border-radius: 24px; width: min(var(--ui-sheet-max-width, 420px), calc(100% - 32px)); max-width: none; max-height: 90dvh;
-  padding: 16px; box-shadow: 0 8px 37px rgb(0 0 0 / 22%); overflow-wrap: anywhere;
+  padding: var(--ui-sheet-padding, 16px); box-shadow: 0 8px 37px rgb(0 0 0 / 22%); overflow-wrap: anywhere;
+}
+/* A sheet's navigation bar (Cancel, title, Done) across its top edge, its own 16 pt inset lining its items up with
+   the sheet's content, kept in view while the sheet scrolls: header.ui-title-bar.ui-sheet-header as the sheet's (or its
+   form's) first child. --ui-sheet-header-offset is the space above the bar, --ui-sheet-header-gap the space under it. */
+dialog.ui-sheet .ui-sheet-header {
+  position: sticky; z-index: 1; inset-block-start: calc(-1 * var(--ui-sheet-padding, 16px));
+  margin-block: calc(var(--ui-sheet-header-offset, 0px) - var(--ui-sheet-padding, 16px)) var(--ui-sheet-header-gap, 0px);
+  margin-inline: calc(-1 * var(--ui-sheet-padding, 16px));
+  background: var(--ui-sheet-surface, var(--ui-color-system-background));
 }
 dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; inset-inline: 0; margin-block: 0; max-height: calc(100dvh - 96px); }
 @media (width < 700px) {

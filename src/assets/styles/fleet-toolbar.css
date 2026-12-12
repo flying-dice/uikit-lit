@@ -61,6 +61,14 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
    each at least 44 pt to touch, drawn 4 pt apart inside that area as the prototype pads them, with monospaced labels. A held modifier
    (aria-pressed=true) fills with the tint. --ui-key-fill is the card's key colour. */
 .ui-key-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); min-width: 0; }
+/* The keys are for touch: from 700 pt a fine pointer with hover (a desktop with a keyboard) hides them, unless the
+   device also reports a coarse pointer (an iPad with a trackpad, a touch laptop). Below 700 they always show. */
+@media (width >= 700px) and (hover: hover) and (pointer: fine) {
+  .ui-key-row { display: none; }
+}
+@media (width >= 700px) and (any-pointer: coarse) {
+  .ui-key-row { display: grid; }
+}
 .ui-key {
   box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px;
   background: var(--ui-key-fill, var(--ui-color-tertiary-system-fill)) padding-box; color: inherit;

@@ -548,5 +548,75 @@ for (const engine of [chromium, webkit]) {
         await page.close();
       });
     }
+
+    await t.test('touch keys show below 700, and from 700 only where the device reports touch', async () => {
+      for (const [width, hasTouch, shows] of [[699, false, true], [700, false, false], [1032, false, false], [700, true, true],
+        [1032, true, true], [393, true, true]] as const) {
+        const context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch });
+        const page = await context.newPage();
+        await page.goto(url);
+        assert.equal(await page.getByTestId('key-row').isVisible(), shows, JSON.stringify({ width, hasTouch }));
+        // A key row the app hides (no session to type into) stays hidden on a touch screen too.
+        await page.getByTestId('key-row').evaluate((row) => { row.hidden = true; });
+        assert.equal(await page.getByTestId('key-row').isVisible(), false, JSON.stringify({ width, hasTouch, hidden: true }));
+        await context.close();
+      }
+    });
+
+    await t.test('a sheet\'s navigation bar spans its top edge; its offset and gap are hooks', async () => {
+      const page = await open('light');
+      const measure = (hooks: string) => page.evaluate((style) => {
+        const sheet = document.createElement('dialog');
+        sheet.className = 'ui-sheet';
+        sheet.setAttribute('style', style);
+        sheet.innerHTML = '<header class="ui-title-bar ui-title-bar--centered ui-sheet-header"><h2 class="ui-title-bar-title">Session</h2>'
+          + '<div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="button">Done</button></div></header><p>Shell</p>';
+        document.querySelector('ui-window')!.append(sheet);
+        sheet.showModal();
+        const [s, h, p] = [sheet, sheet.firstElementChild!, sheet.lastElementChild!].map((e) => e.getBoundingClientRect());
+        const result = { padding: getComputedStyle(sheet).paddingTop, left: h.left - s.left, right: s.right - h.right, top: h.top - s.top,
+          gap: p.top - h.bottom, height: h.height, content: p.left - s.left, position: getComputedStyle(sheet.firstElementChild!).position };
+        sheet.close(); sheet.remove();
+        return result;
+      }, hooks);
+      // The sheet keeps its 16 pt padding; the bar runs edge to edge inside its 1 px rim, flush with the top, its items 16 in.
+      assert.deepEqual(await measure(''), { padding: '16px', left: 1, right: 1, top: 1, gap: 0, height: 52, content: 17, position: 'sticky' });
+      // The Terminal Session sheet's bar sits 8 pt down with 4 pt under it.
+      assert.deepEqual(await measure('--ui-sheet-header-offset: 8px; --ui-sheet-header-gap: 4px'),
+        { padding: '16px', left: 1, right: 1, top: 9, gap: 4, height: 52, content: 17, position: 'sticky' });
+      await page.close();
+    });
+
+    await t.test('the window follows the visual viewport, so an on-screen keyboard shortens it instead of covering it', async () => {
+      const page = await open('light');
+      await page.setViewportSize({ width: 480, height: 800 });
+      const height = () => page.evaluate(() => {
+        let workspace = document.querySelector<HTMLElement>('[data-testid=window-workspace]');
+        if (!workspace) {
+          workspace = document.createElement('main');
+          workspace.className = 'ui-workspace';
+          workspace.dataset.testid = 'window-workspace';
+          document.querySelector('ui-window')!.append(workspace);
+        }
+        return workspace.getBoundingClientRect().height;
+      });
+      // By default the window is the dynamic viewport's height, as before.
+      assert.equal(await height(), 800);
+      await page.evaluate(async () => {
+        const { followVisualViewport } = await import('/dist/foundation/visual-viewport.js');
+        (window as unknown as { stopFollowing: () => void }).stopFollowing = followVisualViewport();
+      });
+      assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-window-height')), '');
+      await page.setViewportSize({ width: 480, height: 600 });
+      await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--ui-window-height') === `${visualViewport!.height}px`);
+      assert.equal(await height(), 600);
+      // A keyboard's shorter visible height, as the helper publishes it, sizes the window.
+      await page.evaluate(() => document.documentElement.style.setProperty('--ui-window-height', '420px'));
+      assert.equal(await height(), 420);
+      await page.evaluate(() => (window as unknown as { stopFollowing: () => void }).stopFollowing());
+      assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-window-height')), '');
+      assert.equal(await height(), 600);
+      await page.close();
+    });
   });
 }

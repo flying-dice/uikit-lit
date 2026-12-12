@@ -145,5 +145,22 @@ for (const engine of [chromium, webkit]) {
       assert.equal((await style(page, 'plain-row', ['background-color']))['background-color'], 'rgba(0, 0, 0, 0)');
       await page.close();
     });
+
+    await t.test('a plain list pane, media separators and the toast', async () => {
+      const page = await open('light');
+      // A plain list pane is the island colour, and its search fields take the canvas.
+      const plain = await style(page, 'plain-list', ['background-color', '--ui-search-field-fill']);
+      assert.equal(plain['background-color'], 'rgb(255, 255, 255)');
+      assert.equal(await resolve(page, plain['--ui-search-field-fill']), 'rgb(242, 242, 247)');
+      // Media-row separators start at the text column whatever the tile size: 16 + 34 + 12.
+      assert.equal((await style(page, 'media-row-2', ['left'], '::before')).left, '62px');
+      // The toast: the sheet surface with its hairline, 14 round, 44 tall, the action in the tint.
+      const toast = await style(page, 'toast', ['background-color', 'border-top-left-radius', 'border-top-width', 'position']);
+      assert.deepEqual(toast, { 'background-color': 'rgb(255, 255, 255)', 'border-top-left-radius': '14px', 'border-top-width': '1px', position: 'fixed' });
+      assert.ok((await box(page, 'toast')).height >= 44);
+      assert.ok((await box(page, 'toast-action')).height >= 44);
+      assert.equal((await style(page, 'toast-action', ['color'])).color, 'rgb(0, 99, 108)');
+      await page.close();
+    });
   });
 }

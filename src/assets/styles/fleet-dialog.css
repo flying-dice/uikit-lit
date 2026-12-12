@@ -29,4 +29,19 @@ dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; in
   background: var(--ui-sheet-fill, var(--ui-color-secondary-system-grouped-background)); padding: 9px 12px; min-height: 44px;
 }
 .ui-sheet-error:empty { display: none; }
+
+/* A toast: a passing confirmation at the window's foot on the sheet surface, with an optional glyph and an action
+   such as Undo. Render it in a role="status" region and remove it to dismiss. */
+.ui-toast {
+  box-sizing: border-box; position: fixed; z-index: 20; inset-inline: 0; inset-block-end: max(24px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); min-height: 44px;
+  margin-inline: auto; padding: 0 16px; border: 1px solid var(--ui-sheet-separator, var(--ui-color-separator)); border-radius: 14px;
+  background: var(--ui-sheet-surface, var(--ui-color-system-background)); color: var(--ui-sheet-label, var(--ui-color-label));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%); font-size: 15px; line-height: 20px; overflow-wrap: anywhere;
+}
+.ui-toast:has(> .ui-toast-action) { padding-inline-end: 8px; }
+.ui-toast-action {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: transparent;
+  color: var(--ui-tint); font: inherit; font-size: 17px; font-weight: 600;
+}
 .ui-sheet-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }

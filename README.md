@@ -346,10 +346,12 @@ the tile size (`--ui-icon-tile-size`).
 | A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |
 | Rendered Markdown: Title 2 heading, Body, Headline subheadings, Subheadline lists, code and tables scrolling sideways | `.ui-prose` (`uikit-lit/styles/fleet-prose`) |
 | A tag in the accent, which may be a button, cut with an ellipsis | `button.ui-pill[data-tone=tint]` > `span` |
+| A status or problem on a pale wash of its tone | `.ui-callout[data-tone]` > `.ui-callout-title` (glyph and heading in the tone) + details |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
 | A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
+| Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |
 
 `npm run test:fleet-app` measures the base and the recipes in Chromium and WebKit
 (`harness/web/fleet-app.html`); `test/fleet-base.test.ts` keeps the stylesheet equal to the token data.

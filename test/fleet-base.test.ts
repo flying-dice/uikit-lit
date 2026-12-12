@@ -46,7 +46,7 @@ test('the recipes draw with the tokens, not with colours of their own', () => {
 
 test('the base layer covers what apps used to restate', () => {
   for (const rule of ['[hidden] { display: none !important; }', ':focus-visible', 'ui-window { display: block; width: 100%; height: 100%;',
-    'button, input, select, textarea { font: inherit; color: inherit;', '*, ::before, ::after { box-sizing: border-box; }']) {
+    'button, input, select, textarea { font: inherit; color: inherit;', '*, ::before, ::after { box-sizing: border-box; }', '.ui-visually-hidden { position: absolute;']) {
     assert.ok(css.includes(rule), rule);
   }
 });

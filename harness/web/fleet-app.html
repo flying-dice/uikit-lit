@@ -187,6 +187,21 @@
             <p class="ui-chat-status" data-testid="working"><ui-activity-indicator-view color="currentColor" data-testid="spinner"></ui-activity-indicator-view>Working…</p>
             <p class="ui-chat-note" data-testid="note">You stopped the agent.</p>
           </div>
+          <!-- The Agents card's values through the chat hooks, as the app sets them. -->
+          <div class="ui-chat" data-testid="hooked-chat" style="width: 360px; --ui-chat-step-font: 400 13px/18px sans-serif;
+            --ui-chat-card-title-font: 600 15px/20px sans-serif; --ui-chat-action-height: 29px; --ui-chat-action-font-size: 13px;
+            --ui-chat-action-line-height: 18px; --ui-chat-action-gap: 6px; --ui-chat-step-done: #1ea234;
+            --ui-chat-card-wash: #fff5ec; --ui-chat-card-wash-border: #ffe5ce">
+            <section class="ui-chat-card" data-testid="hooked-plan">
+              <h3 class="ui-chat-card-title" data-testid="hooked-plan-title">Review plan</h3>
+              <ul class="ui-chat-steps"><li data-state="done" data-testid="hooked-step-done"><ui-image-view image="checkmark.circle.fill" tint-color="currentColor"></ui-image-view><span>Check the headings</span></li></ul>
+            </section>
+            <section class="ui-chat-card" data-tone="orange" data-testid="hooked-request">
+              <h3 class="ui-chat-card-title">Permission request</h3>
+              <div class="ui-action-bar" data-testid="hooked-actions"><button class="ui-action-button ui-action-button--prominent" type="button" data-testid="hooked-request-main">Allow Once</button>
+                <button class="ui-action-button" data-tone="gray" type="button" data-testid="hooked-request-gray">Always Allow</button></div>
+            </section>
+          </div>
           <form class="ui-composer" data-testid="composer" style="width: 392px">
             <textarea class="ui-composer-field" rows="1" aria-label="Message" placeholder="Message Release reviewer" data-testid="composer-field"></textarea>
             <button class="ui-composer-send" type="button" aria-label="Stop" data-testid="composer-send"></button>

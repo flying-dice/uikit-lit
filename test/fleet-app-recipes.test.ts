@@ -514,6 +514,30 @@ for (const engine of [chromium, webkit]) {
         const send = await box(page, 'composer-send');
         assert.deepEqual([Math.round(send.width), Math.round(send.height)], [44, 44]);
         assert.equal((await style(page, 'composer-send', ['background-color']))['background-color'], 'rgb(0, 99, 108)');
+        // The defaults keep today's look: 34 pt capsules in 15 pt, 8 apart, a 44 pt hit area; steps in Subheadline.
+        const main = await box(page, 'request-main');
+        assert.equal(Math.round(main.height), 34);
+        assert.equal((await style(page, 'request-main', ['height'], '::before')).height, '44px');
+        assert.equal((await style(page, 'request-main', ['font-size']))['font-size'], '15px');
+        assert.equal((await style(page, 'step-done', ['font-size']))['font-size'], '15px');
+        // The Agents card's values through the chat hooks: 13 pt steps in its green, 15 pt titles, the request's own
+        // wash and hairline, 29 pt capsules with 13 pt labels 6 apart, each still 44 pt to touch.
+        assert.deepEqual(await style(page, 'hooked-step-done', ['font-size', 'line-height']), { 'font-size': '13px', 'line-height': '18px' });
+        assert.equal(await glyph('hooked-step-done'), 'rgb(30, 162, 52)');
+        assert.deepEqual(await style(page, 'hooked-plan-title', ['font-size', 'font-weight']), { 'font-size': '15px', 'font-weight': '600' });
+        const hooked = await style(page, 'hooked-request', ['background-color', 'border-top-color']);
+        assert.deepEqual(hooked, { 'background-color': 'rgb(255, 245, 236)', 'border-top-color': 'rgb(255, 229, 206)' });
+        const [small, gray] = [await box(page, 'hooked-request-main'), await box(page, 'hooked-request-gray')];
+        assert.equal(Math.round(small.height), 29);
+        assert.equal(Math.round(gray.x - small.right), 6);
+        assert.equal((await style(page, 'hooked-request-main', ['font-size']))['font-size'], '13px');
+        assert.equal((await style(page, 'hooked-request-main', ['height'], '::before')).height, '44px');
+        await page.getByTestId('hooked-request-main').scrollIntoViewIfNeeded();
+        const hit = await page.getByTestId('hooked-request-main').evaluate((el) => {
+          const r = el.getBoundingClientRect(); const x = r.x + r.width / 2;
+          return [r.top - 7, r.bottom + 7].every((y) => el.contains(document.elementFromPoint(x, y)));
+        });
+        assert.ok(hit, 'the 29 pt capsule takes a tap 7 pt above and below it');
         await page.close();
       });
     }

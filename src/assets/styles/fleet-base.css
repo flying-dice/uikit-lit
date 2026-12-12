@@ -83,7 +83,8 @@ html, body {
 }
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
 h1, h2, h3, h4, h5, h6 { font: inherit; }
-ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label); }
+/* NeoCloud apps use the cards' iOS text sizes for Kit controls too (body 17), not Fleet's dense IDE scale. */
+ui-window { display: block; width: 100%; height: 100%; color: var(--fleet-label); --ui-text-scale: ios; }
 ui-image-view { flex: none; }
 /* The cards' controls: a 44 pt search field on an island, the round 51 x 31 switch in the accent. */
 ui-navigation-bar { --ui-m-navigation-bar-height: 50px; }

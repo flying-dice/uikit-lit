@@ -107,7 +107,15 @@ const row = (...v: [number, number][]): Row =>
  * Fleet's type scale (Geist): a dense IDE scale rather than iOS's. UI text is 13-14 pt; titles step up from there.
  * [pointSize, line spacing]. The UIKit (iOS 18) scale was 34/28/22/20/17/17/16/15/13/12/11.
  */
-export const textStyleSizes: Row = row([26, 34], [22, 28], [18, 24], [16, 22], [14, 20], [14, 20], [13, 18], [13, 18], [12, 16], [11, 15], [10, 14]);
+const fleetTextStyleSizes: Row = row([26, 34], [22, 28], [18, 24], [16, 22], [14, 20], [14, 20], [13, 18], [13, 18], [12, 16], [11, 15], [10, 14]);
+/** The iOS scale at the default text size, which the approved NeoCloud app cards use (HIG). */
+const iosTextStyleSizes: Row = row([34, 41], [28, 34], [22, 28], [20, 25], [17, 22], [17, 22], [16, 21], [15, 20], [13, 18], [12, 16], [11, 13]);
+export type TextStyleScale = 'fleet' | 'ios';
+/** The active scale: Fleet's dense one, or iOS's when the page opts in with `--ui-text-scale: ios` (fleet-base does). */
+export let textStyleSizes: Row = fleetTextStyleSizes;
+export function setTextStyleScale(scale: TextStyleScale) {
+  textStyleSizes = scale === 'ios' ? iosTextStyleSizes : fleetTextStyleSizes;
+}
 
 /** Default weight of each text style (HIG). */
 export const textStyleWeight: Record<UIFontTextStyle, UIFontWeightName> = {

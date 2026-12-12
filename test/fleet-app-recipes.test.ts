@@ -52,6 +52,11 @@ for (const engine of [chromium, webkit]) {
         const plain = await style(page, 'plain-pane', ['background-color', '--ui-search-field-fill']);
         assert.equal(plain['background-color'], island);
         assert.equal(await resolve(page, plain['--ui-search-field-fill']), canvas);
+        // Any plain pane is the island colour, and its cards, islands and search fields take the canvas.
+        assert.equal((await style(page, 'plain-sidebar', ['background-color']))['background-color'], island);
+        assert.equal((await style(page, 'plain-card', ['background-color']))['background-color'], canvas);
+        assert.equal((await style(page, 'plain-island', ['background-color']))['background-color'], canvas);
+        assert.equal(await resolve(page, (await style(page, 'plain-sidebar', ['--ui-search-field-fill']))['--ui-search-field-fill']), canvas);
         assert.equal(await page.getByTestId('hidden').isVisible(), false);
         await page.keyboard.press('Tab');
         assert.deepEqual(await style(page, 'back', ['outline-style', 'outline-width']), { 'outline-style': 'solid', 'outline-width': '2px' });
@@ -131,6 +136,27 @@ for (const engine of [chromium, webkit]) {
         };
       });
       assert.deepEqual(result, { configuration: 'filled', items: ['Logs', 'Details'] });
+      await page.close();
+    });
+
+    await t.test('Kit controls use the cards\' iOS text sizes and sheets fit a phone', async () => {
+      const page = await open('light');
+      const sizes = await page.evaluate(() => {
+        const w = getComputedStyle(document.querySelector('ui-window')!);
+        return ['body', 'headline', 'subheadline', 'footnote', 'large-title'].map((s) => w.getPropertyValue(`--ui-font-size-${s}`).trim());
+      });
+      assert.deepEqual(sizes, ['17px', '17px', '15px', '13px', '34px']);
+      await page.setViewportSize({ width: 360, height: 700 });
+      const width = await page.evaluate(() => {
+        const sheet = document.createElement('dialog');
+        sheet.className = 'ui-sheet';
+        document.querySelector('ui-window')!.append(sheet);
+        sheet.show();
+        const w = sheet.getBoundingClientRect().width;
+        sheet.remove();
+        return w;
+      });
+      assert.equal(Math.round(width), 360 - 32);
       await page.close();
     });
 
@@ -214,6 +240,15 @@ for (const engine of [chromium, webkit]) {
       assert.equal((await style(page, 'plain-open', ['background-color']))['background-color'],
         await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 12%, transparent)'));
       assert.equal((await style(page, 'plain-row', ['background-color']))['background-color'], 'rgba(0, 0, 0, 0)');
+      await page.close();
+    });
+
+    await t.test('a non-scrolling text view is as tall as its one line', async () => {
+      const page = await open('light');
+      await page.waitForFunction(() => document.querySelector('ui-text-view')?.shadowRoot?.querySelector('textarea')?.style.height);
+      // One line of 17 pt text (22 pt and its leading) in the text container's 8 pt insets, not the textarea's default two rows.
+      const height = (await box(page, 'grown-text')).height;
+      assert.ok(height >= 38 && height < 44, `height ${height}`);
       await page.close();
     });
 

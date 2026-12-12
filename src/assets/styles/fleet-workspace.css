@@ -25,9 +25,9 @@
   background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
   --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));
 }
-/* A plain reading pane (white beside grouped panes, as on the Skills, Notebooks, Pages, Agents and Telemetry cards):
-   the plain surface, with its islands (sections, code, pills' wash) and search fields on the canvas fill. */
-.ui-workspace-detail.ui-workspace-detail--plain {
+/* A plain pane: white beside grouped panes, with its islands, cards, code and search fields on the canvas fill. A reading
+   pane (Skills, Notebooks, Notes, Pages, Agents, Telemetry), the Todos Lists sidebar, the Projects board. */
+:is(.ui-workspace-detail.ui-workspace-detail--plain, .ui-workspace-pane.ui-workspace-pane--plain) {
   background: var(--ui-workspace-plain-surface, var(--ui-color-system-background));
   --ui-list-surface: var(--ui-workspace-plain-fill, var(--ui-color-secondary-system-background));
   --ui-search-field-fill: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill));

@@ -357,6 +357,7 @@ height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-w
 | Rendered Markdown: Title 2 heading, Body, Headline subheadings, Subheadline lists, code and tables scrolling sideways | `.ui-prose` (`uikit-lit/styles/fleet-prose`) |
 | A tag in the accent, which may be a button, cut with an ellipsis | `button.ui-pill[data-tone=tint]` > `span` |
 | A status or problem on a pale wash of its tone | `.ui-callout[data-tone]` > `.ui-callout-title` (glyph and heading in the tone) + details |
+| Any pane on white with its cards, islands and search on the canvas fill (a white sidebar, a reading pane, a board) | `.ui-workspace-pane.ui-workspace-pane--plain` |
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |

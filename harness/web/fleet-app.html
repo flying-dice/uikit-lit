@@ -132,6 +132,12 @@
         <div style="font-size: 28px; font-weight: 700" data-testid="editor-page">
           <textarea class="ui-editor" rows="1" aria-label="Note title" data-testid="editor">Launch demo notes</textarea>
         </div>
+        <section class="ui-workspace-pane ui-workspace-pane--plain" data-testid="plain-sidebar">
+          <ul class="ui-list"><li><button class="ui-list-row ui-list-row--card" type="button" data-testid="plain-card">
+            <span class="ui-list-title">Scheduled</span></button></li></ul>
+          <ul class="ui-list ui-list--inset-grouped" data-testid="plain-island"><li class="ui-list-row">Due</li></ul>
+          <ui-text-view scroll-enabled="false" font="system:17" text="Review the rollout checklist" data-testid="grown-text"></ui-text-view>
+        </section>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
       </main>
       <div role="status"><p class="ui-toast" data-testid="toast"><span>Deleted printer.example.test</span>
@@ -142,6 +148,7 @@
       import '../../dist/components/atoms/switch.js';
       import '../../dist/components/atoms/button.js';
       import '../../dist/components/atoms/segmented-control.js';
+      import '../../dist/components/atoms/text-view.js';
     </script>
   </body>
 </html>

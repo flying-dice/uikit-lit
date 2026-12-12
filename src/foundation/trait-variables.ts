@@ -6,7 +6,7 @@
  *   --ui-hairline           1 physical pixel
  */
 import { colors, colorNames, colorVar, resolveColorSpec } from '../tokens/colors.js';
-import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar, pixelCeil, fallbackTrackingDelta } from '../tokens/typography.js';
+import { textStyles, preferredFontMetrics, cssWeight, SYSTEM_FONT_STACK, textStyleVar, pixelCeil, fallbackTrackingDelta, setTextStyleScale } from '../tokens/typography.js';
 import { metricNames, metricVar, metricsFor } from '../tokens/metrics.js';
 import type { UITraitCollection } from './trait-collection.js';
 
@@ -46,6 +46,9 @@ export function traitVariables(tc: UITraitCollection): Record<string, string> {
 }
 
 export function applyTraitVariables(el: HTMLElement, tc: UITraitCollection) {
+  // A page opts its text styles into a scale with --ui-text-scale (fleet-base sets ios for NeoCloud apps).
+  const scale = el.isConnected ? getComputedStyle(el).getPropertyValue('--ui-text-scale').trim() : '';
+  if (scale === 'ios' || scale === 'fleet') setTextStyleScale(scale);
   const vars = traitVariables(tc);
   for (const [k, v] of Object.entries(vars)) {
     if (k === 'color-scheme') el.style.colorScheme = v;

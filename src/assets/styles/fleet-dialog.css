@@ -15,7 +15,8 @@ dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; in
   }
 }
 .ui-sheet::backdrop { background: rgb(0 0 0 / 28%); }
-.ui-sheet h2 { margin: 0 0 10px; font-size: 19px; }
+/* A sheet's own heading; a title bar in a sheet (Cancel, title, confirm) keeps the title bar's type. */
+.ui-sheet h2:not(.ui-title-bar-title) { margin: 0 0 10px; font-size: 19px; }
 .ui-sheet-choices { display: grid; gap: 3px; }
 .ui-sheet-option {
   background: var(--ui-sheet-fill, var(--ui-color-secondary-system-grouped-background)); border: 0;
@@ -23,10 +24,11 @@ dialog.ui-sheet--top { inset-block: max(80px, env(safe-area-inset-top)) auto; in
   text-align: start; overflow-wrap: anywhere;
 }
 .ui-sheet-option.danger, .ui-sheet-error { color: var(--ui-sheet-danger, var(--ui-color-system-red)); }
-.ui-sheet-form input {
+.ui-sheet-form :is(input, textarea) {
   box-sizing: border-box;
   width: 100%; border: 1px solid var(--ui-sheet-separator, var(--ui-color-separator)); border-radius: 10px;
   background: var(--ui-sheet-fill, var(--ui-color-secondary-system-grouped-background)); padding: 9px 12px; min-height: 44px;
 }
+.ui-sheet-form textarea { display: block; resize: vertical; }
 .ui-sheet-error:empty { display: none; }
 .ui-sheet-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }

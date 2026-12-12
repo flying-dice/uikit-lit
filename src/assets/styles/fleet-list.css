@@ -104,7 +104,7 @@
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
-.ui-section { display: grid; gap: 8px; min-width: 0; }
+.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .ui-section-header { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
 .ui-section-footer {
   margin: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere;
@@ -127,6 +127,16 @@
 .ui-list-key { flex: none; max-width: 50%; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label)); overflow-wrap: anywhere; }
 .ui-list-value { display: block; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; user-select: text; }
 .ui-list-value--mono { font-family: var(--fleet-font-family-mono, ui-monospace, monospace); font-size: 13px; line-height: 18px; }
+
+/* Program output on a dark island in both appearances: monospaced, selectable, long lines wrapped.
+   Text inside is drawn in the dark appearance, so a [data-tone] span (a log level, a timestamp in gray) stays legible. */
+.ui-console {
+  color-scheme: dark; margin: 0; padding: 12px 16px; border-radius: 12px; min-width: 0;
+  background: var(--ui-console-surface, #12192b); color: var(--fleet-label, #f5f5fb);
+  font: var(--fleet-font-mono-small, 400 13px/18px ui-monospace, monospace);
+  white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+}
+.ui-console [data-tone] { color: var(--ui-tone); }
 
 /* Row text below the title: a two-line subtitle and a one-line footnote with an optional leading glyph. */
 .ui-list-subtitle {

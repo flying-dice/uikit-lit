@@ -36,6 +36,9 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
   font: inherit; font-size: 17px; white-space: nowrap;
 }
 .ui-toolbar-back > span { overflow: hidden; text-overflow: ellipsis; }
+.ui-toolbar-back:disabled { color: var(--ui-list-tertiary, var(--ui-color-tertiary-label)); }
+/* The same item in footnote type, as at the foot of a sidebar (Choose Another Docker…, New List, Add Agent). */
+.ui-toolbar-back--footnote { font-size: 13px; line-height: 18px; }
 
 /* Actions in one row: tinted buttons with a glyph and a label, 34px drawn, 44px to touch.
    --prominent fills the main action with the tint; --danger and data-tone change the tone. */

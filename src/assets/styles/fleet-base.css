@@ -27,6 +27,8 @@
   --fleet-blue: light-dark(#155ba3, #82baff);
   --fleet-highlight: light-dark(rgb(255 204 0 / 0.3), rgb(255 204 0 / 0.3));
   --fleet-teal: light-dark(#00788a, #72d6e0);
+  --fleet-mint: light-dark(#0c6d70, #6fd0d2);
+  --fleet-violet: light-dark(#813fb3, #d0a2f2);
   --fleet-console: light-dark(#12192b, #12192b);
 
   /* The type ramp in the kit's faces (SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_MONO) */
@@ -40,8 +42,10 @@
   --fleet-font-subheadline: 400 15px/20px var(--fleet-font-family);
   --fleet-font-subheadline-bold: 600 15px/20px var(--fleet-font-family);
   --fleet-font-footnote: 400 13px/18px var(--fleet-font-family);
+  --fleet-font-caption: 400 12px/16px var(--fleet-font-family);
   --fleet-font-mono: 400 15px/20px var(--fleet-font-family-mono);
   --fleet-font-mono-small: 400 13px/18px var(--fleet-font-family-mono);
+  --fleet-font-mono-large-title: 400 34px/41px var(--fleet-font-family-mono);
 }
 
 /* The recipes, drawn with the tokens. Declared on the window as well, so the washes follow its tint. */

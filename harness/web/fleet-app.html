@@ -120,6 +120,15 @@
           --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px; --ui-list-check-radius: 4px">
           <label class="ui-list-check" data-testid="hooked-check"><input type="checkbox" aria-label="Done"></label>
           <article class="ui-prose" style="--ui-prose-line-height: 25px"><p data-testid="hooked-prose-p">A checklist for the release.</p></article>
+          <ul class="ui-list"><li><button class="ui-list-row" type="button" data-testid="default-row">Search requested</button></li></ul>
+          <ul class="ui-list" style="--ui-list-row-padding: 4px 0 13px">
+            <li><button class="ui-list-row" type="button" data-testid="hooked-row">Search requested</button></li></ul>
+          <section class="ui-section" style="--ui-section-gap: 0px">
+            <h2 class="ui-section-header" data-testid="hooked-gap-header">Trace Logs</h2>
+            <ul class="ui-list" data-testid="hooked-gap-list"><li class="ui-list-row">Search index did not respond in time.</li></ul>
+          </section>
+          <ul class="ui-list"><li><button class="ui-list-row ui-list-row--card" type="button" data-testid="default-card-row">Scheduled</button></li>
+            <li><button class="ui-list-row ui-list-row--card" type="button" style="--ui-list-card-radius: 20px" data-testid="hooked-card-row">Try It</button></li></ul>
           <ul class="ui-list ui-list--plain" style="--ui-list-plain-font-size: 17px; --ui-list-plain-line-height: 22px">
             <li><button class="ui-list-row" type="button" data-testid="hooked-plain-row">Launch brief</button></li></ul>
           <ui-navigation-bar title-layout="between-items" data-testid="nav-bar"><h2 slot="title-view">All Notes</h2>
@@ -166,6 +175,10 @@
           <h2 class="ui-section-header" data-testid="hooked-section-font">Chats</h2>
           <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="blue" data-testid="blue-tile"></span>
           <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="teal" data-testid="teal-tile"></span>
+          <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="mint" data-testid="mint-tile"></span>
+          <span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-tone="violet" data-testid="violet-tile"></span>
+          <p style="font: var(--fleet-font-caption)" data-testid="caption-text">23bb709f</p>
+          <p style="font: var(--fleet-font-mono-large-title)" data-testid="mono-title-text">notes.search</p>
           <div class="ui-chat" data-testid="chat" style="width: 360px">
             <p class="ui-chat-bubble" data-testid="bubble">Review the release notes before we share them.</p>
             <p class="ui-chat-author" data-testid="author"><span class="ui-list-icon-tile ui-list-icon-tile--tinted" data-testid="author-tile"></span><span>Release reviewer</span></p>

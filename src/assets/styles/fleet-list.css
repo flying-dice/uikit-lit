@@ -13,14 +13,17 @@
 .ui-list-row {
   box-sizing: border-box;
   display: flex; align-items: center; width: 100%; min-height: 44px; gap: 12px;
-  padding: 8px 12px; background: transparent; border: 0; text-align: start;
+  /* --ui-list-row-padding: a card's own row inset (the Telemetry card's timeline steps reach the content edge). */
+  padding: var(--ui-list-row-padding, 8px 12px); background: transparent; border: 0; text-align: start;
   font: inherit; font-size: 17px; color: inherit; text-decoration: none;
 }
 .ui-list-row:is(a, button):hover { background: color-mix(in srgb, var(--ui-tint) 12%, transparent); }
 .ui-list-row[aria-current=true] { color: var(--ui-list-selection-label, white); background: var(--ui-list-selection, var(--ui-tint)); }
 .ui-list-row[aria-current=true] .ui-list-secondary { color: var(--ui-list-selection-secondary, inherit); }
 .ui-list-row[aria-current=true] :is(.ui-list-media, .ui-list-title ui-image-view) { color: var(--ui-list-selection-media, inherit); }
-.ui-list-row--sidebar, .ui-list-row--card { border-radius: 10px; }
+.ui-list-row--sidebar { border-radius: 10px; }
+/* --ui-list-card-radius: a card row's corners (the Telemetry card's Try It island rounds them 20). */
+.ui-list-row--card { border-radius: var(--ui-list-card-radius, 10px); }
 .ui-list-row--sidebar {
   gap: 10px; min-height: var(--ui-list-sidebar-row-min-height, 44px); padding: var(--ui-list-sidebar-row-padding, 7px 12px);
 }
@@ -88,6 +91,8 @@
 [data-tone=purple] { --ui-tone: var(--fleet-purple, var(--ui-color-system-purple)); }
 [data-tone=blue] { --ui-tone: var(--fleet-blue, var(--ui-color-system-blue)); }
 [data-tone=teal] { --ui-tone: var(--fleet-teal, var(--ui-color-system-teal)); }
+[data-tone=mint] { --ui-tone: var(--fleet-mint, var(--ui-color-system-teal)); }
+[data-tone=violet] { --ui-tone: var(--fleet-violet, var(--ui-color-system-purple)); }
 [data-tone=gray] { --ui-tone: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
 /* The accent as a tone, for a pill or a state word that is not a state colour (Projects' Task and Bug, Skills' and
    Notebooks' tags, Projects' In Progress lane). */
@@ -142,7 +147,9 @@
 .ui-list-state { font-weight: 600; color: var(--ui-tone, inherit); }
 
 /* A section: a sentence-case heading over the rows on one island, and an optional footnote. */
-.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+/* --ui-section-gap: the space between a section's heading, rows and footnote (the Telemetry card sets its trace logs right
+   under their heading). */
+.ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-section-gap, 8px); min-width: 0; }
 .ui-section-header {
   margin: 0; padding-inline: var(--ui-section-header-inset, 0px); overflow-wrap: anywhere; font-weight: 600;
   /* Subheadline by default; a card with Headline section titles (Notebooks' Related note, Skills' groups) sets 17/22. */

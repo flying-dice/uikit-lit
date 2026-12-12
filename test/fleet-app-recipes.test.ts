@@ -433,6 +433,16 @@ for (const engine of [chromium, webkit]) {
       // Its 25 pt reading leading and leading-aligned pane titles (the default bar centres its title between the items).
       assert.equal((await style(page, 'hooked-prose-p', ['line-height']))['line-height'], '25px');
       assert.deepEqual(await style(page, 'hooked-plain-row', ['font-size', 'line-height']), { 'font-size': '17px', 'line-height': '22px' });
+      // A plain row's inset: 8 x 12 by default; the Telemetry card's timeline steps reach the content edge, their text near the top.
+      assert.deepEqual(await style(page, 'default-row', ['padding-top', 'padding-right', 'padding-bottom', 'padding-left']),
+        { 'padding-top': '8px', 'padding-right': '12px', 'padding-bottom': '8px', 'padding-left': '12px' });
+      assert.deepEqual(await style(page, 'hooked-row', ['padding-top', 'padding-right', 'padding-bottom', 'padding-left']),
+        { 'padding-top': '4px', 'padding-right': '0px', 'padding-bottom': '13px', 'padding-left': '0px' });
+      // A section's rows straight under its heading, and a card row's corners (the Telemetry card's Try It); 8 and 10 by default.
+      const [gapHeader, gapList] = [await box(page, 'hooked-gap-header'), await box(page, 'hooked-gap-list')];
+      assert.equal(Math.round(gapList.y - (gapHeader.y + gapHeader.height)), 0);
+      assert.equal((await style(page, 'default-card-row', ['border-top-left-radius']))['border-top-left-radius'], '10px');
+      assert.equal((await style(page, 'hooked-card-row', ['border-top-left-radius']))['border-top-left-radius'], '20px');
       await page.waitForFunction(() => document.querySelector('[data-testid=hooked-nav-bar]')?.shadowRoot?.querySelector('[part=title]'));
       assert.equal(await part(page, 'nav-bar', 'title', 'justify-content'), 'center');
       // A bar item is a 44 pt touch target.
@@ -460,14 +470,23 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
-    for (const [scheme, canvas, island, blue, teal, orange] of [
-      ['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)', 'rgb(21 91 163)', 'rgb(0 120 138)', 'rgb(156 78 5)'],
-      ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)', 'rgb(130 186 255)', 'rgb(114 214 224)', 'rgb(255 189 122)']] as const) {
+    for (const [scheme, canvas, island, blue, teal, orange, mint, violet] of [
+      ['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)', 'rgb(21 91 163)', 'rgb(0 120 138)', 'rgb(156 78 5)', 'rgb(12 109 112)', 'rgb(129 63 179)'],
+      ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)', 'rgb(130 186 255)', 'rgb(114 214 224)', 'rgb(255 189 122)', 'rgb(111 208 210)', 'rgb(208 162 242)']] as const) {
       await t.test(`${scheme}: a conversation (the Agents card): bubble, author, cards, steps, status and composer`, async () => {
         const page = await open(scheme);
         // Blue and teal tones, and the section header's size as a per-card hook.
         assert.equal((await style(page, 'blue-tile', ['color'])).color, await resolve(page, blue));
         assert.equal((await style(page, 'teal-tile', ['color'])).color, await resolve(page, teal));
+        // The Telemetry card's Host and Backend layers: mint and violet, told apart from teal and the purple accent.
+        assert.equal((await style(page, 'mint-tile', ['color'])).color, await resolve(page, mint));
+        assert.equal((await style(page, 'violet-tile', ['color'])).color, await resolve(page, violet));
+        // Caption 1 (12/16) and a monospaced large title (34/41, regular), the Telemetry card's trace ID and call.
+        assert.deepEqual(await style(page, 'caption-text', ['font-size', 'line-height', 'font-weight']),
+          { 'font-size': '12px', 'line-height': '16px', 'font-weight': '400' });
+        const mono = await style(page, 'mono-title-text', ['font-size', 'line-height', 'font-weight', 'font-family']);
+        assert.deepEqual({ ...mono, 'font-family': mono['font-family'].split(',')[0].replace(/"/g, '') },
+          { 'font-size': '34px', 'line-height': '41px', 'font-weight': '400', 'font-family': 'JetBrains Mono' });
         assert.equal((await style(page, 'section-header', ['font-size']))['font-size'], '15px');
         assert.equal((await style(page, 'hooked-section-font', ['font-size']))['font-size'], '17px');
         // The person's message: trailing, as wide as its words, Body on the tint's 12 % wash.

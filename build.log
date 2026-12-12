@@ -1,0 +1,630 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project UIKitProbe.xcodeproj -target UIKitProbe -sdk iphonesimulator -arch arm64 -configuration Debug SYMROOT=/Users/runner/work/uikit-lit/uikit-lit/probe/build CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    ARCHS = arm64
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphonesimulator18.5
+    SYMROOT = /Users/runner/work/uikit-lit/uikit-lit/probe/build
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'UIKitProbe' in project 'UIKitProbe' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+Build description signature: 2aa1f948b952c02bca02e37cdb1d969c
+Build description path: /Users/runner/work/uikit-lit/uikit-lit/probe/build/XCBuildData/2aa1f948b952c02bca02e37cdb1d969c.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe/UIKitProbe.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/uikit-lit/uikit-lit/probe/build
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe/UIKitProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/uikit-lit/uikit-lit/probe/build
+
+CreateBuildDirectory /Users/runner/work/uikit-lit/uikit-lit/probe/build/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe/UIKitProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/uikit-lit/uikit-lit/probe/build/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe-b9b7168f0c2e3e08124c31c8e7d5bc99-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe/UIKitProbe.xcodeproj
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe-b9b7168f0c2e3e08124c31c8e7d5bc99-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe/UIKitProbe.xcodeproj
+    builtin-create-build-directory /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/empty-UIKitProbe.plist (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/empty-UIKitProbe.plist
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyStaticMetadataFileList (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyMetadataFileList (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-non-framework-target-headers.hmap (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+-target arm64-apple-ios18.0-simulator '-std=gnu11' -fobjc-arc -fobjc-weak -fmodules -gmodules -fpascal-strings -O0 -fno-common '-DDEBUG=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -g '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap -iquote /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/include -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources-normal/arm64 -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/arm64 -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources -F/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_const_extract_protocols.json (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftConstValuesFileList (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.LinkFileList (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-OutputFileMap.json (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    write-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-OutputFileMap.json
+
+MkDir /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    /bin/mkdir -p /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app
+
+ProcessInfoPlistFile /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Info.plist /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/empty-UIKitProbe.plist (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-infoPlistUtility /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/empty-UIKitProbe.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Info.plist
+
+CpResource /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/fixtures.json /Users/runner/work/uikit-lit/uikit-lit/harness/fixtures.json (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/uikit-lit/uikit-lit/harness/fixtures.json /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app
+
+SwiftDriver UIKitProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UIKitProbe -Onone -enforce-exclusivity\=checked @/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios18.0-simulator -g -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -F /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-Swift.h -import-objc-header /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe-Bridging-Header.h -pch-output-dir /Users/runner/work/uikit-lit/uikit-lit/probe/build/SharedPrecompiledHeaders -working-directory /Users/runner/work/uikit-lit/uikit-lit/probe -experimental-emit-module-separately -disable-cmo
+
+SwiftGeneratePch normal arm64 Compiling\ bridging\ header (in target 'UIKitProbe' from project 'UIKitProbe')
+
+PrecompileSwiftBridgingHeader normal arm64 (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling bridging header (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ UIKitProbe (in target 'UIKitProbe' from project 'UIKitProbe')
+
+EmitSwiftModule normal arm64 (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+
+SwiftCompile normal arm64 Compiling\ Probe.swift,\ Tokens.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Tokens.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:989:44: warning: 'sidebarCell()' was deprecated in iOS 18.0: renamed to 'cell'
+            case "sidebarCell": content = .sidebarCell()
+                                           ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:989:44: note: use 'cell' instead
+            case "sidebarCell": content = .sidebarCell()
+                                           ^~~~~~~~~~~
+                                           cell
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:990:52: warning: 'sidebarSubtitleCell()' was deprecated in iOS 18.0: renamed to 'subtitleCell'
+            case "sidebarSubtitleCell": content = .sidebarSubtitleCell()
+                                                   ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:990:52: note: use 'subtitleCell' instead
+            case "sidebarSubtitleCell": content = .sidebarSubtitleCell()
+                                                   ^~~~~~~~~~~~~~~~~~~
+                                                   subtitleCell
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1022:31: warning: 'plainHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            case .plain: c = .plainHeader()
+                              ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1022:31: note: use 'header' instead
+            case .plain: c = .plainHeader()
+                              ^~~~~~~~~~~
+                              header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1023:48: warning: 'sidebarHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            case .sidebar, .sidebarPlain: c = .sidebarHeader()
+                                               ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1023:48: note: use 'header' instead
+            case .sidebar, .sidebarPlain: c = .sidebarHeader()
+                                               ^~~~~~~~~~~~~
+                                               header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1024:72: warning: 'groupedHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            default: c = prominent ? .prominentInsetGroupedHeader() : .groupedHeader()
+                                                                       ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1024:72: note: use 'header' instead
+            default: c = prominent ? .prominentInsetGroupedHeader() : .groupedHeader()
+                                                                       ^~~~~~~~~~~~~
+                                                                       header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:96: warning: 'plainFooter()' was deprecated in iOS 18.0: renamed to 'footer'
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                               ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:96: note: use 'footer' instead
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                               ^~~~~~~~~~~
+                                                                                               footer
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:113: warning: 'groupedFooter()' was deprecated in iOS 18.0: renamed to 'footer'
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                                                ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:113: note: use 'footer' instead
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                                                ^~~~~~~~~~~~~
+                                                                                                                footer
+
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Tokens.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:989:44: warning: 'sidebarCell()' was deprecated in iOS 18.0: renamed to 'cell'
+            case "sidebarCell": content = .sidebarCell()
+                                           ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:989:44: note: use 'cell' instead
+            case "sidebarCell": content = .sidebarCell()
+                                           ^~~~~~~~~~~
+                                           cell
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:990:52: warning: 'sidebarSubtitleCell()' was deprecated in iOS 18.0: renamed to 'subtitleCell'
+            case "sidebarSubtitleCell": content = .sidebarSubtitleCell()
+                                                   ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:990:52: note: use 'subtitleCell' instead
+            case "sidebarSubtitleCell": content = .sidebarSubtitleCell()
+                                                   ^~~~~~~~~~~~~~~~~~~
+                                                   subtitleCell
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1022:31: warning: 'plainHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            case .plain: c = .plainHeader()
+                              ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1022:31: note: use 'header' instead
+            case .plain: c = .plainHeader()
+                              ^~~~~~~~~~~
+                              header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1023:48: warning: 'sidebarHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            case .sidebar, .sidebarPlain: c = .sidebarHeader()
+                                               ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1023:48: note: use 'header' instead
+            case .sidebar, .sidebarPlain: c = .sidebarHeader()
+                                               ^~~~~~~~~~~~~
+                                               header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1024:72: warning: 'groupedHeader()' was deprecated in iOS 18.0: renamed to 'header'
+            default: c = prominent ? .prominentInsetGroupedHeader() : .groupedHeader()
+                                                                       ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1024:72: note: use 'header' instead
+            default: c = prominent ? .prominentInsetGroupedHeader() : .groupedHeader()
+                                                                       ^~~~~~~~~~~~~
+                                                                       header
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:96: warning: 'plainFooter()' was deprecated in iOS 18.0: renamed to 'footer'
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                               ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:96: note: use 'footer' instead
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                               ^~~~~~~~~~~
+                                                                                               footer
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:113: warning: 'groupedFooter()' was deprecated in iOS 18.0: renamed to 'footer'
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                                                ^
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe.swift:1030:113: note: use 'footer' instead
+            var c: UIListContentConfiguration = adaptive ? .footer() : appearance == .plain ? .plainFooter() : .groupedFooter()
+                                                                                                                ^~~~~~~~~~~~~
+                                                                                                                footer
+
+SwiftCompile normal arm64 Compiling\ App.swift,\ Behaviour.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/App.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Behaviour.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/App.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Behaviour.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+/Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Behaviour.swift:44:55: warning: 'is' test is always true
+                                "isPanSubclass": edge is UIPanGestureRecognizer,
+                                                      ^
+
+SwiftCompile normal arm64 Compiling\ Behaviour2.swift,\ Dump.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Behaviour2.swift /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Dump.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Behaviour2.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+
+SwiftCompile normal arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Dump.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling App.swift, Behaviour.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for UIKitProbe (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftDriver\ Compilation\ Requirements UIKitProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UIKitProbe -Onone -enforce-exclusivity\=checked @/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios18.0-simulator -g -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -F /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-Swift.h -import-objc-header /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe-Bridging-Header.h -pch-output-dir /Users/runner/work/uikit-lit/uikit-lit/probe/build/SharedPrecompiledHeaders -working-directory /Users/runner/work/uikit-lit/uikit-lit/probe -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/UIKitProbe-Swift.h /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-Swift.h (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-Swift.h -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/UIKitProbe-Swift.h
+
+Copy /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftdoc (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftdoc /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.abi.json (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.abi.json /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftsourceinfo (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftsourceinfo /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ScanDependencies /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.o /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/SafeKVC.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+    Using response file: /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.d --serialize-diagnostics /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.dia -c /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/SafeKVC.m -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.o
+
+SwiftDriverJobDiscovery normal arm64 Compiling Behaviour2.swift, Dump.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_fenv-EZ768XDNY8WGIIA9QU48MQO3V.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_fenv-EZ768XDNY8WGIIA9QU48MQO3V.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_float-D8W0CZXOAXNZE8Y3DH2MEV84R.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_float-D8W0CZXOAXNZE8Y3DH2MEV84R.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_availability_internal-BZSIH59LYZ1TTOU01WUNHJJS4.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_availability_internal-BZSIH59LYZ1TTOU01WUNHJJS4.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ptrcheck-ALXULCWL4J86H4TFX9NYQY9BK.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ptrcheck-ALXULCWL4J86H4TFX9NYQY9BK.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_float-AFKF7WJJ1GR0ZD94OO4I4P95A.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_float-AFKF7WJJ1GR0ZD94OO4I4P95A.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stddef-191IZ4YTN3G99OY5XEEXNMK3S.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stddef-191IZ4YTN3G99OY5XEEXNMK3S.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_availability-EQF2JM8W8Y5VFGCPA3RHXYU25.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_availability-EQF2JM8W8Y5VFGCPA3RHXYU25.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ptrauth-4FJUYBDKWHTTZLXZ7J3ON0ASM.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ptrauth-4FJUYBDKWHTTZLXZ7J3ON0ASM.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdbool-E14FSQJYV69VLSJG4QT75IRMA.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdbool-E14FSQJYV69VLSJG4QT75IRMA.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/TargetConditionals-97HH2VAQ48GC439GD73BGWAHP.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/TargetConditionals-97HH2VAQ48GC439GD73BGWAHP.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdarg-B24UXIMQ5RGOIVEI94XIFIRV5.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdarg-B24UXIMQ5RGOIVEI94XIFIRV5.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_iso646-5WIWNFJMI3M5HP98VH2F4V3QG.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_iso646-5WIWNFJMI3M5HP98VH2F4V3QG.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/AvailabilityMacros-8JNVZAAQUHT4QZY83CEH9TF8I.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/AvailabilityMacros-8JNVZAAQUHT4QZY83CEH9TF8I.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/DarwinFoundation-DSRB043GXBRG2POUQBCG4P1TA.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/DarwinFoundation-DSRB043GXBRG2POUQBCG4P1TA.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/runetype-5ZSD0176GGSYTVZ4GZX9BQCE2.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/runetype-5ZSD0176GGSYTVZ4GZX9BQCE2.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_time-DEAQ9N4XFFB8W9N7R0PUTUCJJ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_time-DEAQ9N4XFFB8W9N7R0PUTUCJJ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/mach-BMQVCGJOF2EUTZLJ2S1NY01X3.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/mach-BMQVCGJOF2EUTZLJ2S1NY01X3.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_ctype-29PICJ1EW37O8A8Q23AEL9SMT.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_ctype-29PICJ1EW37O8A8Q23AEL9SMT.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_strings-2Z5QLBK68G0RJ6HBKK0VCBA8X.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_strings-2Z5QLBK68G0RJ6HBKK0VCBA8X.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_limits-3ONX7K2AHIL5W0N32G8K4ZD6B.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_limits-3ONX7K2AHIL5W0N32G8K4ZD6B.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdint-2YWYW8NKQVJWC582SP5X2J54R.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdint-2YWYW8NKQVJWC582SP5X2J54R.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_assert-72MRNPLR2ARFWTKA53V9X17X6.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_assert-72MRNPLR2ARFWTKA53V9X17X6.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_locale-DZPGST8P6OENMZUZYE02YSZUY.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_locale-DZPGST8P6OENMZUZYE02YSZUY.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdint-V41L29R70EL55QK4WXDUUSCA.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdint-V41L29R70EL55QK4WXDUUSCA.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_setjmp-A3F2VFS5NJ786MWJK96BAAIVE.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_setjmp-A3F2VFS5NJ786MWJK96BAAIVE.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/xlocale-1SJ8KTW6WA3Q9QTHKFJT8EF07.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/xlocale-1SJ8KTW6WA3Q9QTHKFJT8EF07.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_inttypes-2YD0VW713IOZK1I2AZY1EAEMJ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_inttypes-2YD0VW713IOZK1I2AZY1EAEMJ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_math-GPA4AKLDQO5XZ0JZEVE8U3EQ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_math-GPA4AKLDQO5XZ0JZEVE8U3EQ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_errno-97UQIS72E7PVORKNBI9UWN9B7.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_errno-97UQIS72E7PVORKNBI9UWN9B7.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_inttypes-ACRL69TSBEYN8DGANME1IWY0B.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_inttypes-ACRL69TSBEYN8DGANME1IWY0B.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_sys_select-7P2Z890OH82W4WBSYLF9V7I94.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_sys_select-7P2Z890OH82W4WBSYLF9V7I94.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/netinet_in-6QCRBXKHHQE5HBE04YTZPKGN3.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/netinet_in-6QCRBXKHHQE5HBE04YTZPKGN3.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/uuid-8CPICNMKGGEUIH3OV3MWJG6Y7.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/uuid-8CPICNMKGGEUIH3OV3MWJG6Y7.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_limits-1WDONA9XJMFXS56SN9IGYYINI.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_limits-1WDONA9XJMFXS56SN9IGYYINI.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_complex-DGWNUHJBD01E7RQNWAO2IZ675.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_complex-DGWNUHJBD01E7RQNWAO2IZ675.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/alloca-D638Q0YJ616IZS80OMTUVP6PL.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/alloca-D638Q0YJ616IZS80OMTUVP6PL.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_useconds_t-CUG1T0DY6NE9KOI0X97CCUEJU.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_useconds_t-CUG1T0DY6NE9KOI0X97CCUEJU.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdatomic-81R9K34V7HEWIXU071ZR93CHZ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_stdatomic-81R9K34V7HEWIXU071ZR93CHZ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/__wctype-BSR7V79USSTYDMPURGF838Y1H.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/__wctype-BSR7V79USSTYDMPURGF838Y1H.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_types-CMFW995T9A1UKI1MJKHMA1J5C.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_types-CMFW995T9A1UKI1MJKHMA1J5C.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_tgmath-4V32C9V5RC79ZMPKFH5GCAZO5.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_tgmath-4V32C9V5RC79ZMPKFH5GCAZO5.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_wctype-9IKPWROE6COC5DL0T707QOU78.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_wctype-9IKPWROE6COC5DL0T707QOU78.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/nl_types-2WTHRLVFSPUT0DSI5VW313GC5.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/nl_types-2WTHRLVFSPUT0DSI5VW313GC5.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_resource-1A34PBTE2JLXP2JP0O31IV32V.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_resource-1A34PBTE2JLXP2JP0O31IV32V.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_tgmath-6YQ973AIO8E4T8XOT7AL6YFD0.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_Builtin_tgmath-6YQ973AIO8E4T8XOT7AL6YFD0.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_string-3W6UPHM0TJIDERUSYCWEEYT93.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_string-3W6UPHM0TJIDERUSYCWEEYT93.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_time-3T528CJ77U3L2ZC28QB47YGPE.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_time-3T528CJ77U3L2ZC28QB47YGPE.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdio-5DM2OSHE5DWV55GGO0XP2DA9W.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdio-5DM2OSHE5DWV55GGO0XP2DA9W.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_signal-7KUD44D96N454I7KHKJBCYQXQ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_signal-7KUD44D96N454I7KHKJBCYQXQ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/gethostuuid-CTQQYPC84GKRNHFCF7S1XGV86.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/gethostuuid-CTQQYPC84GKRNHFCF7S1XGV86.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_wchar-1VXKKD62V9VAPNK0RJNFRYUCV.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_wchar-1VXKKD62V9VAPNK0RJNFRYUCV.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_select-1VSNP38UA0D89C38VERC6FSW7.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_select-1VSNP38UA0D89C38VERC6FSW7.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/pthread-ET1KCNUC5WY1LMCHB8V5S46Q8.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/pthread-ET1KCNUC5WY1LMCHB8V5S46Q8.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_wait-60VLLG8DMKV1HOCMCDNY46BUC.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/sys_wait-60VLLG8DMKV1HOCMCDNY46BUC.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/unistd-9DX87MMSMZAJK5SB51C0YDN4O.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/unistd-9DX87MMSMZAJK5SB51C0YDN4O.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdlib-A54WNJ9693RXQT9AWYNAJ16WC.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/_stdlib-A54WNJ9693RXQT9AWYNAJ16WC.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Darwin-8YBTTYJRENX7T0EGGGZ45PPWL.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Darwin-8YBTTYJRENX7T0EGGGZ45PPWL.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ObjectiveC-8YFN7W1ND82WRXOFF88MYUXMJ.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/ObjectiveC-8YFN7W1ND82WRXOFF88MYUXMJ.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_object-6EWYAB0B88OPZQMW9HHWLB60B.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_object-6EWYAB0B88OPZQMW9HHWLB60B.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_workgroup-COU0P9VI6Z52ZLGU7OHTT8T9R.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/os_workgroup-COU0P9VI6Z52ZLGU7OHTT8T9R.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Dispatch-1RIBCLEMKKRIQ1H8Y99J783QT.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Dispatch-1RIBCLEMKKRIQ1H8Y99J783QT.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/XPC-6R95M5JKGW8XP0F57Q33E9XDY.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/XPC-6R95M5JKGW8XP0F57Q33E9XDY.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/CoreFoundation-A7S9VYBF12BZPWAN2YAUHOW95.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/CoreFoundation-A7S9VYBF12BZPWAN2YAUHOW95.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/CFNetwork-MUB943GWAY3XI0V2Z88EDZ1Z.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/CFNetwork-MUB943GWAY3XI0V2Z88EDZ1Z.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Security-1C6KN1TM44W30FYM5AJU8NDR.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Security-1C6KN1TM44W30FYM5AJU8NDR.scan
+
+PrecompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Foundation-9KUOXVGDUZDPMKSTGYQ3FAGBK.scan
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-precompileModule /Users/runner/work/uikit-lit/uikit-lit/probe/build/ExplicitPrecompiledModules/Foundation-9KUOXVGDUZDPMKSTGYQ3FAGBK.scan
+
+CompileC /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.o /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/SafeKVC.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    
+    Using response file: /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability @/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.d --serialize-diagnostics /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.dia -c /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/SafeKVC.m -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/SafeKVC.o
+
+SwiftDriverJobDiscovery normal arm64 Compiling Probe.swift, Tokens.swift (in target 'UIKitProbe' from project 'UIKitProbe')
+
+SwiftDriver\ Compilation UIKitProbe normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UIKitProbe -Onone -enforce-exclusivity\=checked @/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios18.0-simulator -g -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -F /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-generated-files.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-own-target-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe-project-headers.hmap -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe-Swift.h -import-objc-header /Users/runner/work/uikit-lit/uikit-lit/probe/Sources/Probe-Bridging-Header.h -pch-output-dir /Users/runner/work/uikit-lit/uikit-lit/probe/build/SharedPrecompiledHeaders -working-directory /Users/runner/work/uikit-lit/uikit-lit/probe -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/UIKitProbe normal (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/uikit-lit/uikit-lit/probe/build/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -F/Users/runner/work/uikit-lit/uikit-lit/probe/build/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator -filelist /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_dependency_info.dat -fobjc-arc -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.swiftmodule -o /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/UIKitProbe
+
+CopySwiftLibs /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/UIKitProbe --scan-folder /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Frameworks --scan-folder /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/PlugIns --scan-folder /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/SystemExtensions --scan-folder /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name UIKitProbe --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 18.0 --bundle-identifier dev.flyingdice.UIKitProbe --output /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/UIKitProbe --dependency-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe_dependency_info.dat --stringsdata-file /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftFileList --metadata-file-list /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/Objects-normal/arm64/UIKitProbe.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-12 12:23:40.558 appintentsmetadataprocessor[3709:13914] Starting appintentsmetadataprocessor export
+2026-12-12 12:23:40.562 appintentsmetadataprocessor[3709:13914] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Info.plist --temp-dir-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/ssu --bundle-id dev.flyingdice.UIKitProbe --product-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app --extracted-metadata-path /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app/Metadata.appintents --metadata-file-list /Users/runner/work/uikit-lit/uikit-lit/probe/build/UIKitProbe.build/Debug-iphonesimulator/UIKitProbe.build/UIKitProbe.DependencyMetadataFileList --archive-ssu-assets
+2026-12-12 12:23:40.603 appintentsnltrainingprocessor[3721:13955] Parsing options for appintentsnltrainingprocessor
+2026-12-12 12:23:40.605 appintentsnltrainingprocessor[3721:13955] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-RegisterExecutionPolicyException /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app
+
+Validate /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    builtin-validationUtility /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app (in target 'UIKitProbe' from project 'UIKitProbe')
+    cd /Users/runner/work/uikit-lit/uikit-lit/probe
+    /usr/bin/touch -c /Users/runner/work/uikit-lit/uikit-lit/probe/build/Debug-iphonesimulator/UIKitProbe.app
+
+** BUILD SUCCEEDED **
+

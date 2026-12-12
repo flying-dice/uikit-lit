@@ -1,0 +1,104 @@
+[probe] environment done
+[probe] tokens done
+[probe] materials done
+[probe] fixture button-filled-medium
+[probe] fixture button-tinted-medium
+[probe] fixture button-gray-medium
+[probe] fixture button-plain-medium
+[probe] fixture button-filled-large
+[probe] fixture button-filled-small
+[probe] fixture button-filled-mini
+[probe] fixture button-filled-capsule
+[probe] fixture button-filled-image
+[probe] fixture button-filled-subtitle
+[probe] fixture button-filled-disabled
+[probe] fixture button-system-legacy
+[probe] fixture button-close
+[probe] fixture switch-on
+[probe] fixture switch-off
+[probe] fixture slider
+[probe] fixture stepper
+[probe] fixture segmented
+[probe] fixture segmented-fit
+[probe] fixture progress-default
+[probe] fixture progress-bar
+[probe] fixture activity-medium
+[probe] fixture activity-large
+[probe] fixture page-control
+[probe] fixture page-control-prominent
+[probe] fixture text-field-rounded
+[probe] fixture search-text-field
+[probe] fixture search-bar
+[probe] fixture search-bar-cancel
+[probe] fixture label-styles
+[probe] fixture list-inset-grouped
+[probe] fixture list-accessories
+[probe] fixture list-grouped
+[probe] fixture list-plain
+[probe] fixture list-prominent-header
+[probe] fixture nav-bar-standard
+[probe] fixture nav-bar-items
+[probe] fixture nav-bar-back
+[probe] fixture nav-bar-large
+[probe] fixture nav-title-menu
+[probe] fixture nav-title-rename
+[probe]   rename sent: true
+[probe]   rename sent: true
+[probe] fixture nav-title-menu-open
+[probe] fixture nav-bar-groups
+[probe] fixture nav-bar-groups-space
+[probe] fixture nav-bar-groups-overflow
+[probe] fixture toolbar
+[probe] fixture tab-bar
+[probe] fixture tab-bar-controller
+[probe] fixture alert-two-actions
+[probe] fixture alert-three-actions
+[probe] fixture action-sheet
+[probe] fixture sheet-medium
+[probe] fixture sheet-large
+[probe] fixture menu
+[probe] fixture content-unavailable
+[probe] fixture list-width-320
+[probe] fixture list-width-375
+[probe] fixture list-subtitle-lines
+[probe] fixture label-lines
+[probe] fixture list-plain-sections
+[probe] fixture list-inset-grouped-sections
+[probe] fixture list-inset-grouped-sections-grouped-header
+[probe] fixture table-plain
+[probe] fixture table-grouped
+[probe] fixture table-inset-grouped
+[probe] fixture table-cell-styles
+[probe] fixture table-accessories
+[probe] fixture picker-view
+[probe] fixture picker-view-two
+[probe] fixture color-well
+[probe] fixture color-well-title
+[probe] fixture page-view-controller
+[probe] fixture calendar-view-single
+[probe]   calendar sizes: ics (391.0, 499.3333333333333) stf (320.0, 448.66666666666663) fit (320.0, 499.3333333333333)
+[probe]   calendar sizes: ics (391.0, 499.3333333333333) stf (320.0, 448.66666666666663) fit (320.0, 499.3333333333333)
+[probe] fixture calendar-view-multi
+[probe]   calendar sizes: ics (391.0, 499.3333333333333) stf (320.0, 448.66666666666663) fit (320.0, 499.3333333333333)
+[probe]   calendar sizes: ics (391.0, 499.3333333333333) stf (320.0, 448.66666666666663) fit (320.0, 499.3333333333333)
+[probe] fixture blur-grid
+[probe] fixture edit-menu-bar
+[probe] fixture edit-menu-bar-paged
+[probe] fixture table-vc-plain
+[probe] fixture table-vc-inset-grouped
+[probe] fixture collection-vc-list
+[probe] fixture color-picker-vc
+[probe]   colour picker subviews: ["_UISceneHostingView"]
+[probe]   colour picker subviews: ["_UISceneHostingView"]
+[probe] fixture font-picker-vc
+[probe] fixture find-navigator
+[probe] fixture find-navigator-replace
+[probe] fixture input-accessory-bar
+[probe] fixture scroll-indicator-screen
+[probe]   indicator subviews: ["UIView(0.0, 0.0, 402.0, 3000.0) a=1.0", "_UIScrollViewScrollIndicator(59.0, 1368.0, 284.0, 3.0) a=0.0", "_UIScrollViewScrollIndicator(396.0, 696.0, 3.0, 213.66666666666666) a=1.0"]
+[probe]   indicator subviews: ["UIView(0.0, 0.0, 402.0, 3000.0) a=1.0", "_UIScrollViewScrollIndicator(59.0, 1368.0, 284.0, 3.0) a=0.0", "_UIScrollViewScrollIndicator(396.0, 696.0, 3.0, 213.66666666666666) a=1.0"]
+[probe] fixture activity-sheet
+[probe] fixture document-picker
+[probe] fixture print-sheet
+[probe] finished
+dev.flyingdice.UIKitProbe: 25385

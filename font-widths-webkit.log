@@ -1,0 +1,9 @@
+webkit: loaded SF UI normal, SF UI italic, SF UI Rounded normal, SF UI Mono normal, SF UI Mono italic, SF UI Serif normal, SF UI Serif italic, Geist normal, Geist italic, JetBrains Mono normal, JetBrains Mono italic
+  default            1/90 within 0.167pt, mean +9.524pt; worst ultraLight 96pt +98.869, thin 96pt +81.418, light 96pt +71.849
+  default-italic     4/90 within 0.167pt, mean +0.093pt; worst ultraLight 96pt +67.33, thin 96pt +50.489, light 96pt +41.47
+  monospaced         0/90 within 0.167pt, mean -14.356pt; worst black 96pt -45.36, bold 96pt -45.36, heavy 96pt -45.36
+  monospaced-italic  0/90 within 0.167pt, mean -14.355pt; worst black 96pt -45.36, bold 96pt -45.36, heavy 96pt -45.36
+  rounded            90/90 within 0.167pt, mean +0.008pt; worst heavy 96pt -0.044, thin 96pt -0.043, ultraLight 96pt -0.038
+  rounded-italic     90/90 within 0.167pt, mean +0.008pt; worst heavy 96pt -0.044, thin 96pt -0.043, ultraLight 96pt -0.038
+  serif              90/90 within 0.167pt, mean +0.011pt; worst medium 17pt +0.026, heavy 17pt +0.024, black 17pt +0.022
+  serif-italic       90/90 within 0.167pt, mean +0.011pt; worst heavy 20pt +0.023, light 20pt +0.022, medium 20pt +0.022

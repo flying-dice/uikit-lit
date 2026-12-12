@@ -1,0 +1,9 @@
+SF UI          normal SFUI.woff2                 470 KB  axes ['opsz', 'wght']  pinned {'wdth': 100, 'GRAD': 400}
+SF UI          italic SFUIItalic.woff2           358 KB  axes ['opsz', 'YAXS', 'wght']  pinned {}
+SF UI Rounded  normal SFUIRounded.woff2          405 KB  axes ['wght']  pinned {'GRAD': 400}
+SF UI Mono     normal SFUIMono.woff2              79 KB  axes ['YAXS', 'wght']  pinned {}
+SF UI Mono     italic SFUIMonoItalic.woff2        79 KB  axes ['YAXS', 'wght']  pinned {}
+SF UI Serif    normal NewYork.woff2              216 KB  axes ['opsz', 'wght']  pinned {'GRAD': 0}
+SF UI Serif    italic NewYorkItalic.woff2        165 KB  axes ['opsz', 'wght']  pinned {'GRAD': 0}
+wrote src/tokens/generated/fonts.ts
+wrote apple-assets/fonts.register.ts

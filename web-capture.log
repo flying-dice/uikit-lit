@@ -1,0 +1,5 @@
+capturing with webkit from http://127.0.0.1:55445/harness/web/index.html
+[pad] 83 fixtures
+[phone] 89 fixtures
+backdrop lab (screencast): control=ok isolation=ok zindex0=ok zindex10=ok bfZNegInIsolated=ok bfZNegInZ0=ok containLayout=ok containPaint=ok overflowRadius=ok clipPath=CUT opacity=CUT willChangeTransform=ok transform=ok bfOpacity=ok bfClipPath=ok bfBorderRadius=ok bfClipPathPath=ok bfOpacityTransition=ok bfTransparentBg=ok shadow=ok shadowIsolate=ok shadowPosIsolate=ok shadowZNeg=ok shadowContainLayout=ok grandIsolation=ok grandZ10=ok grandContainLayout=ok uiVisualEffectView=ok uiVisualEffectViewInUIView=ok uiShapeInvertInUIView=ok
+backdrop lab: page.screenshot() drops the backdrop in 28 case(s) the engine renders

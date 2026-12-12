@@ -26,6 +26,7 @@
   --fleet-purple: light-dark(#5e53f5, #b8aefc);
   --fleet-blue: light-dark(#155ba3, #82baff);
   --fleet-highlight: light-dark(rgb(255 204 0 / 0.3), rgb(255 204 0 / 0.3));
+  --fleet-teal: light-dark(#00788a, #72d6e0);
   --fleet-console: light-dark(#12192b, #12192b);
 
   /* The type ramp in the kit's faces (SYSTEM_FONT_STACK, SYSTEM_FONT_STACK_MONO) */

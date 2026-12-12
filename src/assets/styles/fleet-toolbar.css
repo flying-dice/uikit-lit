@@ -81,4 +81,6 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 .ui-action-button::before { content: ''; position: absolute; inset: -5px 0; }
 .ui-action-button--prominent { background: var(--ui-tone, var(--ui-tint)); color: var(--ui-list-surface, white); }
 .ui-action-button--danger { --ui-tone: var(--ui-action-danger, var(--ui-color-system-red)); }
+/* A refusal beside them: no capsule, the label in the label colour and Headline weight (the Agents permission request's Decline). */
+.ui-action-button--plain { background: transparent; color: inherit; font-weight: 600; }
 .ui-action-button:disabled { opacity: 0.5; }

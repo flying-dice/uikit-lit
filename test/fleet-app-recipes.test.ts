@@ -460,6 +460,64 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    for (const [scheme, canvas, island, blue, teal, orange] of [
+      ['light', 'rgb(242, 242, 247)', 'rgb(255, 255, 255)', 'rgb(21 91 163)', 'rgb(0 120 138)', 'rgb(156 78 5)'],
+      ['dark', 'rgb(28, 28, 34)', 'rgb(40, 40, 46)', 'rgb(130 186 255)', 'rgb(114 214 224)', 'rgb(255 189 122)']] as const) {
+      await t.test(`${scheme}: a conversation (the Agents card): bubble, author, cards, steps, status and composer`, async () => {
+        const page = await open(scheme);
+        // Blue and teal tones, and the section header's size as a per-card hook.
+        assert.equal((await style(page, 'blue-tile', ['color'])).color, await resolve(page, blue));
+        assert.equal((await style(page, 'teal-tile', ['color'])).color, await resolve(page, teal));
+        assert.equal((await style(page, 'section-header', ['font-size']))['font-size'], '15px');
+        assert.equal((await style(page, 'hooked-section-font', ['font-size']))['font-size'], '17px');
+        // The person's message: trailing, as wide as its words, Body on the tint's 12 % wash.
+        const bubble = await style(page, 'bubble', ['background-color', 'font-size', 'border-top-left-radius', 'padding-top', 'padding-left']);
+        assert.deepEqual(bubble, { 'background-color': await resolve(page, 'color-mix(in srgb, rgb(0 99 108) 12%, transparent)'),
+          'font-size': '17px', 'border-top-left-radius': '18px', 'padding-top': '8px', 'padding-left': '14px' });
+        const [chat, said] = [await box(page, 'chat'), await box(page, 'bubble')];
+        assert.ok(Math.abs(said.right - (chat.right - 16)) <= 1 && said.width <= (chat.width - 32) * 0.8 + 1, JSON.stringify({ chat, said }));
+        // The author: a 28 pt tile and Headline.
+        assert.deepEqual(await style(page, 'author', ['font-size', 'font-weight']), { 'font-size': '17px', 'font-weight': '600' });
+        assert.equal(Math.round((await box(page, 'author-tile')).width), 28);
+        // Cards: the plan on the canvas fill, the request on a wash of its tone with a hairline, titles in Headline.
+        assert.equal((await style(page, 'plan', ['background-color']))['background-color'], canvas);
+        const request = await style(page, 'request', ['background-color', 'border-top-color', 'border-top-left-radius']);
+        assert.equal(request['background-color'], await resolve(page, `color-mix(in srgb, ${orange} 8%, ${island})`));
+        assert.equal(request['border-top-color'], await resolve(page, `color-mix(in srgb, ${orange} 20%, transparent)`));
+        assert.equal(request['border-top-left-radius'], '16px');
+        assert.deepEqual(await style(page, 'request-title', ['font-size', 'font-weight']), { 'font-size': '17px', 'font-weight': '600' });
+        // The command stays whole and scrolls inside its card; the plain action has no capsule.
+        assert.equal((await style(page, 'command', ['white-space', 'overflow-x']))['overflow-x'], 'auto');
+        assert.ok(await page.getByTestId('command').evaluate((el) => el.scrollWidth > el.clientWidth));
+        assert.equal((await style(page, 'plain-action', ['background-color']))['background-color'], 'rgba(0, 0, 0, 0)');
+        // A toned card's actions keep the tint.
+        assert.equal((await style(page, 'request-main', ['background-color']))['background-color'], 'rgb(0, 99, 108)');
+        // Steps: green when done, the tint in progress, tertiary to do; 26 apart.
+        assert.equal(Math.round((await box(page, 'step-active')).height), 26);
+        const glyph = async (id: string) => page.getByTestId(id).locator('ui-image-view').evaluate((el) => getComputedStyle(el).color);
+        const words = async (id: string) => page.getByTestId(id).locator('> span').evaluate((el) => getComputedStyle(el).color);
+        assert.equal(await glyph('step-done'), await resolve(page, 'var(--fleet-green)'));
+        assert.equal(await glyph('step-active'), await resolve(page, 'rgb(0 99 108)'));
+        assert.equal(await glyph('step-todo'), await resolve(page, 'var(--fleet-label-tertiary)'));
+        assert.equal(await words('step-todo'), await resolve(page, 'var(--fleet-label)'));
+        // Working… with a 16 pt spinner in the tint; a centred note.
+        assert.equal(Math.round((await box(page, 'spinner')).width), 16);
+        assert.equal(await page.getByTestId('spinner').evaluate((el) => getComputedStyle(el.shadowRoot!.querySelector('svg')!).color), await resolve(page, 'rgb(0 99 108)'));
+        assert.equal((await style(page, 'note', ['text-align']))['text-align'], 'center');
+        // The composer: the band between pane and canvas, a 44 pt capsule field on the canvas, the round button in the tint.
+        const band = await style(page, 'composer', ['background-color', 'padding-left']);
+        assert.ok(near(band['background-color'], await resolve(page, `color-mix(in srgb, ${canvas} 50%, ${island})`)));
+        assert.equal(band['padding-left'], '16px');
+        const field = await style(page, 'composer-field', ['background-color', 'border-top-left-radius', 'font-size']);
+        assert.deepEqual(field, { 'background-color': canvas, 'border-top-left-radius': '22px', 'font-size': '17px' });
+        assert.equal(Math.round((await box(page, 'composer-field')).height), 44);
+        const send = await box(page, 'composer-send');
+        assert.deepEqual([Math.round(send.width), Math.round(send.height)], [44, 44]);
+        assert.equal((await style(page, 'composer-send', ['background-color']))['background-color'], 'rgb(0, 99, 108)');
+        await page.close();
+      });
+    }
+
     for (const [scheme, surface] of [['light', 'rgb(18, 25, 43)'], ['dark', 'rgb(18, 25, 43)']] as const) {
       await t.test(`${scheme}: program output on its dark island, tones drawn in the dark appearance`, async () => {
         const page = await open(scheme);

@@ -1,0 +1,98 @@
+/* A conversation with an agent, as the approved Agents card draws it (its stories 010 to 012, decisions 009, 010 and 013):
+   the person's messages on a wash of the tint at the trailing edge, the agent's replies as reading text under its name,
+   its plan and its questions as cards, a working line, and the composer at the reading pane's foot. Opt in with
+   `uikit-lit/styles/fleet-chat` after fleet-list and fleet-toolbar; put it on a plain detail pane
+   (`.ui-workspace-detail--plain`), whose cards take the canvas fill. Long content never widens the pane: prose wraps
+   anywhere, a command scrolls sideways inside its card. Values another card could set differently are hooks:
+   --ui-chat-inset (the transcript's and composer's side inset, 16), --ui-chat-gap (14) and --ui-chat-card-radius (16). */
+
+/* The transcript: one column, its items 14 apart, 20 below the bar, inset like the composer. */
+.ui-chat {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-chat-gap, 14px); min-width: 0;
+  padding: 20px var(--ui-chat-inset, 16px) 24px; overflow-wrap: anywhere;
+}
+
+/* A person's message: as wide as its words up to 80 %, Body on the tint's 12 % wash, 8 x 14 inside, an 18 pt corner. */
+.ui-chat-bubble {
+  justify-self: end; max-width: min(80%, 640px); margin: 0; padding: 8px 14px; border-radius: 18px;
+  background: var(--ui-wash, color-mix(in srgb, var(--ui-tint) 12%, transparent)); color: var(--fleet-label, inherit);
+  font: var(--fleet-font-body, inherit); white-space: pre-wrap; user-select: text;
+}
+
+/* The agent's name over its reply: a 28 pt tinted tile and the name in Headline, 20 below the message it answers. */
+.ui-chat-author {
+  display: flex; align-items: center; gap: 10px; min-width: 0; margin: 6px 0 0;
+  font: var(--fleet-font-headline, inherit); --ui-icon-tile-size: 28px;
+}
+.ui-chat-author > :not(.ui-list-icon-tile) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The agent's words: Body, kept as written and selectable. */
+.ui-chat-text { margin: 0; font: var(--fleet-font-body, inherit); white-space: pre-wrap; user-select: text; }
+
+/* A card in the transcript (the plan): on the reading pane's canvas fill. With [data-tone] (a permission request) it is a
+   pale wash of its tone with a hairline of it. Title, text, command and actions stack 6 apart. */
+.ui-chat-card {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; margin: 0; padding: 12px 14px;
+  border: 1px solid transparent; border-radius: var(--ui-chat-card-radius, 16px);
+  background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
+}
+.ui-chat-card[data-tone] {
+  background: color-mix(in srgb, var(--ui-tone) 8%, var(--ui-workspace-plain-surface, transparent));
+  border-color: color-mix(in srgb, var(--ui-tone) 20%, transparent);
+}
+.ui-chat-card-title {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0;
+  font: var(--fleet-font-headline, inherit); color: var(--fleet-label, inherit);
+}
+/* Its actions stay in the tint (a button's own data-tone still applies), 6 more below the text. */
+.ui-chat-card > .ui-action-bar { margin-block-start: 6px; --ui-tone: initial; }
+
+/* What a request is about: whole and monospaced, scrolling sideways inside its card, never cut or wrapped. */
+.ui-chat-command {
+  margin: 0; overflow-x: auto; white-space: pre; overflow-wrap: normal; user-select: text;
+  font: var(--fleet-font-mono-small, 400 13px/18px ui-monospace, monospace); color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+
+/* A plan's steps in Subheadline, 26 apart: li[data-state] > ui-image-view[tint-color=currentColor] + span. The glyph is in
+   the state's colour (done green, in progress the tint, to do tertiary gray), the step's words in the label colour. */
+.ui-chat-steps { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fleet-font-subheadline, inherit); }
+.ui-chat-steps > li {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 26px; color: var(--ui-list-tertiary, var(--ui-color-tertiary-label));
+}
+.ui-chat-steps > [data-state=done] { color: var(--fleet-green, var(--ui-color-system-green)); }
+.ui-chat-steps > [data-state=active] { color: var(--ui-tint); }
+.ui-chat-steps > li > :not(ui-image-view) { min-width: 0; color: var(--fleet-label, CanvasText); }
+
+/* A line about the turn: Working… with a 16 pt spinner in the tint (give it color="currentColor"; .ui-chat-status), a centred note such as
+   "You stopped the agent." (.ui-chat-note), a quiet row of tool calls cut at its end (.ui-chat-tools). */
+.ui-chat-status, .ui-chat-tools {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+.ui-chat-status { font: var(--fleet-font-subheadline, inherit); }
+.ui-chat-status > ui-activity-indicator-view { --ui-m-activity-indicator-medium: 16px; color: var(--ui-tint); }
+.ui-chat-tools { font: var(--fleet-font-footnote, inherit); }
+.ui-chat-tools > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-chat-note {
+  margin: 0; text-align: center; font: var(--fleet-font-footnote, inherit); color: var(--ui-list-secondary, var(--ui-color-secondary-label));
+}
+
+/* The composer: a band halfway between the pane and its canvas, a 44 pt capsule field on the canvas fill growing to five
+   lines, and the round 44 pt send (or stop) button filled with the tint. A footnote in it sits above the field. */
+.ui-composer {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 12px; min-width: 0;
+  padding: 8px var(--ui-chat-inset, 16px) max(12px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--ui-workspace-plain-fill, #f2f2f7) 50%, var(--ui-workspace-plain-surface, #fff));
+}
+.ui-composer > .ui-section-footer { flex: 1 0 100%; padding-inline: 16px; }
+.ui-composer-field {
+  flex: 1; min-width: 0; min-height: 44px; max-height: 132px; margin: 0; padding: 11px 16px; border: 0; border-radius: 22px;
+  background: var(--ui-workspace-plain-fill, var(--ui-color-tertiary-system-fill)); color: inherit;
+  font: var(--fleet-font-body, inherit); resize: none; overflow-y: auto; field-sizing: content;
+}
+.ui-composer-field::placeholder { color: var(--ui-list-secondary, var(--ui-color-secondary-label)); opacity: 1; }
+.ui-composer-field:focus-visible { outline-offset: 0; }
+.ui-composer-send {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ui-tint); color: var(--ui-workspace-plain-surface, #fff);
+}
+.ui-composer-send:disabled { background: var(--ui-wash, color-mix(in srgb, var(--ui-tint) 12%, transparent)); color: var(--ui-tint); opacity: 0.6; }

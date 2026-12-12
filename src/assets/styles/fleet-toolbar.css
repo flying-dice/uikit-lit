@@ -43,7 +43,7 @@ ui-button.ui-toolbar-icon::part(content) { inline-size: 100%; block-size: 100%; 
 @media (width >= 700px) {
   /* Panes only: a sheet's bar keeps 52 (no card draws a sheet). */
   .ui-title-bar:not(dialog .ui-title-bar) {
-    --_bar-height: 56px; --_bar-padding-top: max(0px, calc(61px - var(--ui-title-bar-height, var(--_bar-height))));
+    --_bar-height: 56px; --_bar-padding-top: clamp(0px, calc(61px - var(--ui-title-bar-height, var(--_bar-height))), calc(var(--ui-title-bar-height, var(--_bar-height)) - 44px));
   }
 }
 /* A pane's large title at its top edge, with its round actions in the same row (the Containers, Processes and Services

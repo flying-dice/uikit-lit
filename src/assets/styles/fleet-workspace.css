@@ -38,6 +38,8 @@
 @media (width >= 700px) {
   .ui-workspace-pane-header { border-block-end: 1px solid var(--ui-workspace-separator, var(--ui-color-separator)); }
 }
+/* --always: the rule on a phone too (the Projects iPhone card). */
+.ui-workspace-pane-header--always { border-block-end: 1px solid var(--ui-workspace-separator, var(--ui-color-separator)); }
 /* A pane's foot: its actions under the scroll region, at the pane's corners (the Notes card's note count and New Note), or
    centred with --centered (its New Folder). --ui-workspace-pane-foot-padding is a card's inset. With --compact-floating the
    foot floats over the bottom of the list in a compact window, only its controls taking the pointer (the Notes iPhone
@@ -45,6 +47,8 @@
 .ui-workspace-pane-foot {
   box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: var(--ui-workspace-pane-foot-padding, 8px 16px);
+  /* --ui-workspace-pane-foot-fill: a bar behind the foot (the Todos and Agents cards); none by default. */
+  background: var(--ui-workspace-pane-foot-fill, transparent);
 }
 .ui-workspace-pane-foot--centered { justify-content: center; }
 /* A sidebar's content under its title: its rows 12 in from the pane (4 under the bar, 12 clear of the end), so a selected

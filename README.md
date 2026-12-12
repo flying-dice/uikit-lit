@@ -368,6 +368,12 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-list-sidebar-row-min-height`: a sidebar row's height (44).
 - `--ui-list-sidebar-row-padding`: a sidebar row's inset (7px 12px).
 - `--ui-list-sidebar-row-gap`: the space between its glyph, title and count (10).
+- `--ui-list-spaced-gap`: the space between rows of a `ui-list--spaced` list (2; the Containers, Processes, DNS and Services sidebars leave 11–12 between their washes).
+- `--ui-inspector-header-align`: the tile against the name (top; the Skills card centres it).
+- `--ui-workspace-pane-foot-fill`: a bar behind a pane foot (none; the Todos and Agents cards fill it).
+- `.ui-workspace-pane-header--always`: the pane header's rule on a phone too.
+- `--ui-list-media-color`: a row glyph's colour (the tint; the DNS and Services sidebars draw theirs in the label colour).
+- `.ui-list-row--media-first-line`: a row whose text wraps keeps its glyph on the first line.
 - `--ui-list-sidebar-font-size`: its title's size (15).
 - `--ui-list-sidebar-count-font-size`: its count's size (the row's).
 - `--ui-list-sidebar-count-color`: its count's colour (secondary).
@@ -411,6 +417,7 @@ never restyles the recipes. Each hook is listed once, under the recipe that read
 - `--ui-console-surface`: the console island's colour (`--fleet-console`).
 - `--ui-console-border`: its rim (none; Terminal a hairline).
 - `--ui-console-font`: its type (`--fleet-font-mono-small`).
+- `--ui-console-padding`: its inset (12 × 16; the Containers card draws about 8).
 - `--ui-key-fill`: a touch key's fill (`--fleet-fill`).
 
 **Sheets** (`fleet-dialog`)
@@ -451,7 +458,7 @@ call `registerFleetSymbols()` from `uikit-lit/foundation` once; it registers the
 | A sidebar's group label in footnote capitals (TAGS) | `.ui-section-header.ui-section-header--caps` |
 | Task items in rendered Markdown, `==marked==` text | `li` > `label.ui-list-check` inside `.ui-prose` (no bullet, 44 pt rows, the box in line with the text); `mark` |
 | A capsule segmented control (Projects, Notebooks, Skills) | `<ui-segmented-control class="ui-segmented-control--capsule">` (drawn 32 pt; every segmented control is a 44 pt target and one Tab stop, its selected segment) |
-| A pale tile with a glyph in a tone | `<ui-icon-tile image="cube.fill" point-size="28" data-tone="green">` (`uikit-lit/components/atoms/icon-tile.js`; size and corners from `--ui-icon-tile-size` and `--ui-icon-tile-radius` on it or an ancestor), or the markup `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` > `ui-image-view[tint-color=currentColor]` |
+| A pale tile with a glyph in a tone | `<ui-icon-tile image="cube.fill" point-size="28" data-tone="green">` (`import 'uikit-lit/components/atoms/icon-tile'`; size and corners from `--ui-icon-tile-size` and `--ui-icon-tile-radius` on it or an ancestor), or the markup `.ui-list-icon-tile.ui-list-icon-tile--tinted[data-tone]` > `ui-image-view[tint-color=currentColor]` |
 | An inspector's header: the tile, the name in Title 2 with a reading line, the state pill at the trailing edge (Containers, Processes, Services) | `header.ui-inspector-header` > `ui-icon-tile` + `.ui-list-content` > `.ui-inspector-header-title` + `.ui-list-footnote` + `.ui-pill[data-tone]`; `--stacked` puts the tile over a Title 1 name (DNS, Keychain) |
 | An inspector's groups in one column, 16 apart (Containers, Processes, Services) | `.ui-detail-stack` |
 | A list pane's count or summary and its search field, under its title | `.ui-list-header` > `p.ui-list-header-summary` + `ui-search-text-field` (either order) |

@@ -8,7 +8,8 @@
   background: var(--ui-list-surface, var(--ui-color-secondary-system-grouped-background));
 }
 .ui-list--grouped > li + li { border-block-start: 1px solid var(--ui-list-separator, var(--ui-color-separator)); }
-.ui-list--spaced > li + li { margin-block-start: 2px; }
+/* --ui-list-spaced-gap: the space between spaced rows (2 by default; a sidebar card with an 11 pt gap between its washes sets it). */
+.ui-list--spaced > li + li { margin-block-start: var(--ui-list-spaced-gap, 2px); }
 
 .ui-list-row {
   box-sizing: border-box;
@@ -54,7 +55,10 @@
 .ui-list--grouped-media:is(.ui-list--separator-above, .ui-list--separator-below) > li { position: relative; }
 .ui-list--grouped-media.ui-list--separator-below > li:last-child::after { inset-block: auto 0; }
 
-.ui-list-media { display: inline-grid; place-items: center; flex: none; width: 24px; color: var(--ui-tint); }
+.ui-list-media { display: inline-grid; place-items: center; flex: none; width: 24px; color: var(--ui-list-media-color, var(--ui-tint)); }
+/* A row whose text runs to a second line keeps its glyph on the first line (the DNS card's Overview and its status sentence). */
+.ui-list-row--media-first-line { align-items: flex-start; }
+.ui-list-row--media-first-line > .ui-list-media { block-size: 1lh; }
 .ui-list-content { flex: 1; min-width: 0; }
 .ui-list-secondary { color: var(--ui-list-secondary, var(--ui-color-secondary-label)); }
 .ui-list-title, .ui-list-caption {
@@ -243,7 +247,7 @@
 /* Program output on a dark island in both appearances: monospaced, selectable, long lines wrapped.
    Text inside is drawn in the dark appearance, so a [data-tone] span (a log level, a timestamp in gray) stays legible. */
 .ui-console {
-  color-scheme: dark; margin: 0; padding: 12px 16px; border-radius: 12px; min-width: 0;
+  color-scheme: dark; margin: 0; padding: var(--ui-console-padding, 12px 16px); border-radius: 12px; min-width: 0;
   /* Per-card hooks: the island colour, an optional hairline and the type (the Terminal card rims its canvas and sets
      its iPad output larger). */
   border: var(--ui-console-border, 0); background: var(--ui-console-surface, #12192b); color: var(--fleet-label, #f5f5fb);
@@ -283,7 +287,8 @@
    Per-card hooks: --ui-inspector-tile-size (52) and --ui-inspector-tile-radius (12) size the tile (the Containers card's
    54 and 14, Processes' 48), --ui-inspector-title-font the name, --ui-inspector-header-gap the space between them (12).
    --stacked puts the tile over the name, in Title 1 (the DNS and Keychain cards' detail heroes). */
-.ui-inspector-header { display: flex; align-items: flex-start; gap: var(--ui-inspector-header-gap, 12px); min-width: 0; }
+/* --ui-inspector-header-align: the tile against the name (top by default; the Skills card centres it). */
+.ui-inspector-header { display: flex; align-items: var(--ui-inspector-header-align, flex-start); gap: var(--ui-inspector-header-gap, 12px); min-width: 0; }
 .ui-inspector-header > :is(.ui-list-icon-tile, ui-icon-tile) {
   --ui-icon-tile-size: var(--ui-inspector-tile-size, 52px); --ui-icon-tile-radius: var(--ui-inspector-tile-radius, 12px);
 }

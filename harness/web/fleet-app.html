@@ -369,6 +369,24 @@
             type="button" aria-current="true" data-testid="sidebar-row"><span class="ui-list-title">All Items</span></button></li></ul></div>
         </nav>
         <pre class="ui-console" data-testid="console"><span data-tone="gray" data-testid="console-time">09:41:02</span> <span data-tone="green" data-testid="console-level">INFO</span> Loaded configuration</pre>
+        <pre class="ui-console" style="--ui-console-padding: 8px 12px" data-testid="console-hooked">09:41:02 INFO Ready</pre>
+        <div class="ui-workspace-pane" style="width: 400px">
+          <header class="ui-title-bar" style="--ui-title-bar-height: 52px" data-testid="short-bar"><h2 class="ui-title-bar-title ui-title-bar-title--inline">Sites</h2>
+            <div class="ui-title-bar-actions"><button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="Add" data-testid="short-bar-item"></button></div></header>
+          <div class="ui-workspace-pane-header ui-workspace-pane-header--always" data-testid="always-header">Board</div>
+          <footer class="ui-workspace-pane-foot" style="--ui-workspace-pane-foot-fill: var(--fleet-background-grouped)" data-testid="filled-foot"><button type="button">New List</button></footer>
+          <div class="ui-inspector-header" style="--ui-inspector-header-align: center" data-testid="centred-inspector"><ui-icon-tile image="doc" data-testid="centred-tile"></ui-icon-tile>
+            <div><h2 class="ui-inspector-header-title" data-testid="centred-name">release-check</h2><p>SKILL.md</p></div></div>
+        </div>
+        <ul class="ui-list ui-list--spaced" style="width: 200px">
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="spaced-1"><span class="ui-list-media" data-testid="media-tint">•</span>Names</button></li>
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="spaced-2">Log</button></li></ul>
+        <ul class="ui-list ui-list--spaced" style="width: 200px; --ui-list-spaced-gap: 12px; --ui-list-media-color: var(--fleet-label)">
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="gap-1"><span class="ui-list-media" data-testid="media-label">•</span>Names</button></li>
+          <li><button class="ui-list-row ui-list-row--sidebar" type="button" data-testid="gap-2">Log</button></li></ul>
+        <ul class="ui-list" style="width: 170px">
+          <li><button class="ui-list-row ui-list-row--sidebar ui-list-row--media-first-line" type="button" data-testid="first-line-row">
+            <span class="ui-list-media" data-testid="first-line-media">•</span><span class="ui-list-title"><span data-testid="first-line-title">Overview</span><br>Answering on port 53</span></button></li></ul>
         <div class="ui-key-row" role="group" aria-label="Terminal keys" data-testid="key-row">
           <button class="ui-key" type="button" data-testid="touch-key">Esc</button><button class="ui-key" type="button">Tab</button>
           <button class="ui-key" type="button" aria-pressed="true" data-testid="key-held">Ctrl</button><button class="ui-key" type="button">↑</button>

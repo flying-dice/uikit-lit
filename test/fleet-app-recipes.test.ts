@@ -164,6 +164,34 @@ for (const engine of [chromium, webkit]) {
       await page.close();
     });
 
+    await t.test('spaced rows, row glyph colour, a first-line glyph and the console inset take card values', async () => {
+      const page = await open('light');
+      const gap = async (a: string, b: string) => { const [x, y] = [await box(page, a), await box(page, b)]; return Math.round(y.y - (x.y + x.height)); };
+      assert.equal(await gap('spaced-1', 'spaced-2'), 2);
+      assert.equal(await gap('gap-1', 'gap-2'), 12);
+      assert.equal((await style(page, 'media-tint', ['color'])).color, await resolve(page, 'var(--ui-tint)'));
+      assert.equal((await style(page, 'media-label', ['color'])).color, await resolve(page, 'var(--fleet-label)'));
+      const [media, title] = [await box(page, 'first-line-media'), await box(page, 'first-line-title')];
+      assert.ok(Math.abs((media.y + media.height / 2) - (title.y + title.height / 2)) <= 1.5, JSON.stringify({ media, title }));
+      assert.deepEqual(await style(page, 'console', ['padding-top', 'padding-left']), { 'padding-top': '12px', 'padding-left': '16px' });
+      assert.deepEqual(await style(page, 'console-hooked', ['padding-top', 'padding-left']), { 'padding-top': '8px', 'padding-left': '12px' });
+      await page.close();
+    });
+
+    await t.test('a short bar keeps its 44 pt items, and the opt-in header rule, foot fill and centred inspector tile', async () => {
+      const page = await open('light');
+      await page.setViewportSize({ width: 1032, height: 900 });
+      const [bar, item] = [await box(page, 'short-bar'), await box(page, 'short-bar-item')];
+      assert.equal(Math.round(bar.height), 52);
+      assert.ok(item.y >= bar.y && item.y + item.height <= bar.y + bar.height + 0.5, JSON.stringify({ bar, item }));
+      assert.equal((await style(page, 'filled-foot', ['background-color']))['background-color'], await resolve(page, 'var(--fleet-background-grouped)'));
+      const [tile, name] = [await box(page, 'centred-tile'), await box(page, 'centred-inspector')];
+      assert.ok(Math.abs((tile.y + tile.height / 2) - (name.y + name.height / 2)) <= 1, JSON.stringify({ tile, name }));
+      await page.setViewportSize({ width: 393, height: 852 });
+      assert.equal((await style(page, 'always-header', ['border-bottom-width']))['border-bottom-width'], '1px');
+      await page.close();
+    });
+
     await t.test('markup strings set as properties convert like attributes (Svelte, Vue)', async () => {
       const page = await open('light');
       const result = await page.evaluate(async () => {

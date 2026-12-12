@@ -373,7 +373,7 @@ reading leading and the space over its subheadings (`--ui-prose-line-height`, `-
 | Search on an island | `<ui-search-text-field appearance="grouped">` (44 pt) |
 | An empty, failed or loading pane | `<ui-content-unavailable-view layout="compact">`; slot an app button to give it a test id |
 | Media-row separators from the text column at any tile size | `--ui-icon-tile-size` on the `.ui-list--grouped-media` list (or an ancestor) |
-| A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action` |
+| A passing confirmation, optionally with Undo | `.ui-toast` (fleet-dialog) in a `role="status"` region, with `button.ui-toast-action`; `.ui-toast--top` when the window's foot holds controls still in use (Calculator's keypad) |
 | Words for assistive technology only ("Site is" before a state) | `.ui-visually-hidden` (fleet-base) |
 | A refusal beside tinted actions, without a capsule (Agents' Decline) | `button.ui-action-button.ui-action-button--plain` |
 | A conversation with an agent (Agents): opt in with `uikit-lit/styles/fleet-chat` on a plain detail pane | `.ui-chat` transcript (`--ui-chat-inset`, `--ui-chat-gap`, and the card, action and step hooks above) |

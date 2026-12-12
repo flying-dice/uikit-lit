@@ -57,6 +57,8 @@ dialog.ui-sheet.ui-sheet--full-screen {
   background: var(--ui-sheet-surface, var(--ui-color-system-background)); color: var(--ui-sheet-label, var(--ui-color-label));
   box-shadow: 0 4px 12px rgb(0 0 0 / 20%); font-size: 15px; line-height: 20px; overflow-wrap: anywhere;
 }
+/* A toast at the window's top, for a card whose foot holds the controls still in use (the Calculator card's keypad). */
+.ui-toast--top { inset-block: max(12px, env(safe-area-inset-top)) auto; }
 .ui-toast:has(> .ui-toast-action) { padding-inline-end: 8px; }
 .ui-toast-action {
   flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: transparent;

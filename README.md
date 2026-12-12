@@ -330,8 +330,9 @@ whose default is today's look: the selection (`--ui-list-selection`, a transluce
 (`--ui-list-island-radius`, 10 grouped and 12 inset-grouped), media rows (`--ui-list-media-row-padding`,
 `--ui-list-media-row-min-height`), separators (`--ui-list-separator-inset`, `--ui-list-separator-inset-end`), the subtitle's
 lines (`--ui-list-subtitle-lines`), section headers' inset (`--ui-section-header-inset`), sidebar rows
-(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`) and the title bar's
-height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
+(`--ui-list-sidebar-row-min-height`, `--ui-list-sidebar-row-padding`, `--ui-list-sidebar-font-size`), the title bar's
+height (`--ui-title-bar-height`), the console island's colour, rim and type (`--ui-console-surface`, `--ui-console-border`, `--ui-console-font`) and
+the touch keys' fill (`--ui-key-fill`). An app sets them on an ancestor such as `.ui-workspace`; it never restyles the recipes.
 
 | On the cards | Recipe |
 | --- | --- |
@@ -351,6 +352,7 @@ height (`--ui-title-bar-height`). An app sets them on an ancestor such as `.ui-w
 | Tinted actions, the main one filled | `.ui-action-bar` > `button.ui-action-button[--prominent \| --danger]` |
 | A named Back button | `button.ui-toolbar-back` (`--footnote` for a small action at a sidebar's foot; dimmed when disabled) |
 | Program output (logs, a terminal) on a dark island | `pre.ui-console`, with `span[data-tone]` for a level or a gray timestamp |
+| Keys a touch screen lacks under a terminal (Esc, Tab, Ctrl, arrows), a held modifier in the tint | `.ui-key-row` > `button.ui-key[aria-pressed]` |
 | A list pane on white between grouped panes, its search on the canvas | `.ui-workspace-list.ui-workspace-list--plain` |
 | Rows straight on that pane, the open one a rounded wash | `ul.ui-list.ui-list--plain.ui-list--grouped-media` > `.ui-list-row--media` |
 | A reading pane on white, its islands and code on the canvas | `.ui-workspace-detail.ui-workspace-detail--plain` |

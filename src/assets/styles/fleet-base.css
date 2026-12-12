@@ -72,6 +72,8 @@
   --ui-switch-off-tint: var(--fleet-fill);
   --ui-action-danger: var(--fleet-red);
   --ui-console-surface: var(--fleet-console);
+  --ui-console-font: var(--fleet-font-mono-small);
+  --ui-key-fill: var(--fleet-fill);
 }
 
 *, ::before, ::after { box-sizing: border-box; }

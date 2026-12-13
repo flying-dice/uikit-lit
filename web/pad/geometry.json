@@ -1,0 +1,8022 @@
+{
+  "button-filled-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-tinted-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-gray-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-plain-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-large": {
+    "root": [
+      0,
+      0,
+      74.516,
+      38.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.515625,
+      38.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          16.006,
+          10.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 70.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-small": {
+    "root": [
+      0,
+      0,
+      59.469,
+      25
+    ],
+    "frame": [
+      40,
+      140,
+      59.46875,
+      25
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          10,
+          4.05,
+          39.468,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 91.5,
+      "height": 57
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-mini": {
+    "root": [
+      0,
+      0,
+      55.469,
+      23
+    ],
+    "frame": [
+      40,
+      140,
+      55.46875,
+      23
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          8,
+          3.05,
+          39.468,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 87.5,
+      "height": 55
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-capsule": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-image": {
+    "root": [
+      0,
+      0,
+      89.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      89.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          35.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star.fill",
+        "rect": [
+          12,
+          4.25,
+          23,
+          22
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 122,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-subtitle": {
+    "root": [
+      0,
+      0,
+      66.719,
+      47.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.71875,
+      47.5
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          6.15,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          25.7,
+          42.708,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 79.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-disabled": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12.006,
+          6.15,
+          42.504,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.38)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-system-legacy": {
+    "root": [
+      0,
+      0,
+      45.547,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      45.546875,
+      30
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          0,
+          5.25,
+          45.54,
+          19.5
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "19.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 78,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-close": {
+    "root": [
+      0,
+      0,
+      30,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      30,
+      30
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "xmark",
+        "rect": [
+          6.75,
+          7.25,
+          16.5,
+          15.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 62,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-on": {
+    "root": [
+      0,
+      0,
+      34,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      34,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 66,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-off": {
+    "root": [
+      0,
+      0,
+      34,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      34,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 66,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "slider": {
+    "root": [
+      0,
+      0,
+      300,
+      24
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      24
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 56
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "stepper": {
+    "root": [
+      0,
+      0,
+      68,
+      24
+    ],
+    "frame": [
+      40,
+      140,
+      68,
+      24
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "minus",
+        "rect": [
+          7.75,
+          10.25,
+          18,
+          3.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          42.25,
+          4,
+          18,
+          16
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 100,
+      "height": 56
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented": {
+    "root": [
+      0,
+      0,
+      360,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      26
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          32.874,
+          4.55,
+          23.237,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          116.907,
+          4.55,
+          35.171,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          205.193,
+          4.55,
+          38.597,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          301.781,
+          4.55,
+          26.438,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented-fit": {
+    "root": [
+      0,
+      0,
+      219,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      219,
+      26
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          15.374,
+          4.55,
+          23.237,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          64.407,
+          4.55,
+          35.171,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          117.709,
+          4.55,
+          38.598,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          178.781,
+          4.55,
+          26.438,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 251,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-default": {
+    "root": [
+      0,
+      0,
+      300,
+      4
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      4
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 36
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-bar": {
+    "root": [
+      0,
+      0,
+      300,
+      2.5
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      2.5
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 34.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-medium": {
+    "root": [
+      0,
+      0,
+      20,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      20,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 52,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-large": {
+    "root": [
+      0,
+      0,
+      37,
+      37
+    ],
+    "frame": [
+      40,
+      140,
+      37,
+      37
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 69,
+      "height": 69
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control-prominent": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "text-field-rounded": {
+    "root": [
+      0,
+      0,
+      260,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      260,
+      28
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 292,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-text-field": {
+    "root": [
+      0,
+      0,
+      300,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      28
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          6,
+          4.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar": {
+    "root": [
+      0,
+      0,
+      390,
+      48
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      48
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          14.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 80
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar-cancel": {
+    "root": [
+      0,
+      0,
+      390,
+      52
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      52
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          328.031,
+          15.95,
+          53.958,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.38)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          16.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 84
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-styles": {
+    "root": [
+      0,
+      0,
+      400,
+      222
+    ],
+    "frame": [
+      40,
+      140,
+      400,
+      222
+    ],
+    "texts": [
+      {
+        "text": "largeTitle",
+        "rect": [
+          0,
+          0.1,
+          108.368,
+          33.8
+        ],
+        "fontSize": 26,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "34px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "title1",
+        "rect": [
+          0,
+          34.2,
+          47.916,
+          28.6
+        ],
+        "fontSize": 22,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "29px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "title2",
+        "rect": [
+          0,
+          63.05,
+          43.434,
+          23.4
+        ],
+        "fontSize": 18,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "23.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "title3",
+        "rect": [
+          0,
+          86.6,
+          38.512,
+          20.8
+        ],
+        "fontSize": 16,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "21px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "headline",
+        "rect": [
+          0,
+          107.65,
+          57.339,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "body",
+        "rect": [
+          0,
+          126.15,
+          31.78,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "callout",
+        "rect": [
+          0,
+          144.55,
+          40.443,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "subheadline",
+        "rect": [
+          0,
+          161.55,
+          72.254,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "footnote",
+        "rect": [
+          0,
+          178.7,
+          46.836,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "caption1",
+        "rect": [
+          0,
+          194.6,
+          41.8,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "14.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "caption2",
+        "rect": [
+          0,
+          209,
+          40.35,
+          13
+        ],
+        "fontSize": 10,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "13px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 432,
+      "height": 254
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          308.172,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          64,
+          124.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          64,
+          142.506,
+          39.149,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Checked",
+        "rect": [
+          24,
+          172.009,
+          56.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          24,
+          207.7,
+          133.992,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          160.992,
+          207.7,
+          63.456,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          52.016,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          92.516,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "star.fill",
+        "rect": [
+          24.5,
+          129.531,
+          23,
+          22
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          172.266,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      160
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          45.994,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "info.circle",
+        "rect": [
+          319,
+          42.75,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          48,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 192
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          342.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          25.987,
+          45.018,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          57.994,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          91.494,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          109.991,
+          39.149,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-prominent-header": {
+    "root": [
+      0,
+      0,
+      390,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Prominent",
+        "rect": [
+          15,
+          7.991,
+          78.873,
+          20.8
+        ],
+        "fontSize": 16,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.994,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-sidebar": {
+    "root": [
+      0,
+      0,
+      320,
+      360
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      360
+    ],
+    "texts": [
+      {
+        "text": "Library",
+        "rect": [
+          18,
+          10.044,
+          54.875,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Recently Added",
+        "rect": [
+          56,
+          51.044,
+          126.142,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "color(srgb 0.101961 0.101961 0.101961 / 0.8)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Artists",
+        "rect": [
+          56,
+          93.494,
+          41.622,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Albums",
+        "rect": [
+          56,
+          133.994,
+          48.328,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "clock",
+        "rect": [
+          21.5,
+          51.766,
+          21,
+          21
+        ]
+      },
+      {
+        "name": "person",
+        "rect": [
+          21.75,
+          93.016,
+          20.5,
+          19.5
+        ]
+      },
+      {
+        "name": "square.grid.2x2",
+        "rect": [
+          21.25,
+          133.516,
+          21.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 392
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-standard": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Edit",
+        "rect": [
+          20,
+          37.95,
+          29.818,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.172,
+          37.95,
+          35.635,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-items": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          37.95,
+          53.958,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          84.969,
+          37.95,
+          29.818,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.172,
+          37.95,
+          35.635,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          910,
+          33,
+          24,
+          29.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-back": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Back",
+        "rect": [
+          34.5,
+          37.95,
+          39.831,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          492,
+          37.95,
+          47.979,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          969.75,
+          37.95,
+          42.245,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.backward",
+        "rect": [
+          12,
+          37.5,
+          16.5,
+          23
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Large Title",
+        "rect": [
+          472.969,
+          37.95,
+          86.036,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Large Title",
+        "rect": [
+          20,
+          84.6,
+          135.496,
+          33.8
+        ],
+        "fontSize": 26,
+        "fontWeight": 700,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "34px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 216
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.95,
+          83.625,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-rename": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.95,
+          83.625,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "xmark",
+        "rect": [
+          714.438,
+          45,
+          9,
+          8
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu-open": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.95,
+          83.625,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Rename",
+        "rect": [
+          437,
+          89.45,
+          63.835,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Duplicate",
+        "rect": [
+          437,
+          146.45,
+          73.78,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Move",
+        "rect": [
+          437,
+          190.45,
+          42.262,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          407,
+          92.75,
+          22,
+          15.5
+        ]
+      },
+      {
+        "name": "plus.square.on.square",
+        "rect": [
+          407,
+          147.75,
+          22,
+          19.5
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          407,
+          192.75,
+          22,
+          17.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-editor": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          37.95,
+          53.958,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Document",
+        "rect": [
+          83.469,
+          37.95,
+          83.625,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          969.75,
+          37.95,
+          42.245,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          178.344,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          433,
+          39,
+          17.5,
+          19.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          480.5,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          526.5,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          574,
+          35.5,
+          25,
+          28
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          486.75,
+          37.95,
+          58.488,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          914,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          843.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-space": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          486.75,
+          37.95,
+          58.488,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "italic",
+        "rect": [
+          984,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          897.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-overflow": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "A Rather Long Title Here",
+        "rect": [
+          20,
+          37.95,
+          196.271,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "folder",
+        "rect": [
+          977.25,
+          37,
+          29.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          909.5,
+          35.5,
+          25,
+          28
+        ]
+      },
+      {
+        "name": "camera",
+        "rect": [
+          836.25,
+          36.5,
+          31.5,
+          24.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          770.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          703.25,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          634,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          563.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "toolbar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "trash",
+        "rect": [
+          46,
+          8.5,
+          24,
+          28
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          505.375,
+          7.5,
+          24,
+          29.5
+        ]
+      },
+      {
+        "name": "square.and.pencil",
+        "rect": [
+          960.5,
+          8.5,
+          27,
+          26.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          184.5,
+          18.05,
+          34.996,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          397,
+          18.05,
+          41.886,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "3",
+        "rect": [
+          606.016,
+          4.55,
+          7.969,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          620,
+          18.05,
+          40.508,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Settings",
+        "rect": [
+          838,
+          18.05,
+          49.205,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "house.fill",
+        "rect": [
+          145,
+          12,
+          33.5,
+          28
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          363.5,
+          12.75,
+          27.5,
+          26.5
+        ]
+      },
+      {
+        "name": "folder.fill",
+        "rect": [
+          582,
+          13.5,
+          32,
+          25
+        ]
+      },
+      {
+        "name": "gear",
+        "rect": [
+          803,
+          11.5,
+          29,
+          29
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar-controller": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          405.875,
+          38.2,
+          47.05,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          483.938,
+          38.2,
+          56.296,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          571.234,
+          38.2,
+          54.875,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          492.469,
+          37.95,
+          47.05,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          269.859,
+          37.95,
+          29.818,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Home",
+        "rect": [
+          56,
+          97.044,
+          46.508,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          56,
+          139.494,
+          45.108,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          56,
+          179.994,
+          43.624,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "rectangle.line.horizontal.inset.top",
+        "rect": [
+          20,
+          37,
+          30.5,
+          24
+        ]
+      },
+      {
+        "name": "house",
+        "rect": [
+          19,
+          97.516,
+          26,
+          21.5
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          21.25,
+          138.516,
+          21.5,
+          20.5
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          19.5,
+          179.766,
+          25,
+          19
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar-hidden": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          433.875,
+          38.2,
+          47.05,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          511.938,
+          38.2,
+          56.296,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          599.234,
+          38.2,
+          54.875,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          378.375,
+          40,
+          24,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-double": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.359,
+          37.95,
+          63.252,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          632.297,
+          37.95,
+          87.405,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          24.75,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-triple": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.359,
+          37.95,
+          63.252,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Supplementary",
+        "rect": [
+          445.266,
+          37.95,
+          124.444,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          819.797,
+          37.95,
+          87.405,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          24.75,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-two-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          372,
+          632.4,
+          29.347,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "A message should be a short, complete sentence.",
+        "rect": [
+          372,
+          656.05,
+          174.421,
+          34.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          420.788,
+          717.05,
+          42.423,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "OK",
+        "rect": [
+          580.908,
+          717.05,
+          18.183,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-three-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          372,
+          597.4,
+          29.347,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          372,
+          621.05,
+          53.846,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Option",
+        "rect": [
+          495.522,
+          664.05,
+          40.941,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          495.954,
+          708.05,
+          40.093,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          494.788,
+          752.05,
+          42.423,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "action-sheet-popover": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          501.827,
+          53.9,
+          29.347,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          489.577,
+          77.55,
+          53.846,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Action",
+        "rect": [
+          496.052,
+          117.9,
+          40.88,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          495.549,
+          157.9,
+          41.902,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(217, 58, 85)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-medium": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-form": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      160,
+      100,
+      44
+    ],
+    "texts": [
+      {
+        "text": "Menu",
+        "rect": [
+          72.079,
+          172.9,
+          35.826,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          86,
+          219.45,
+          40.205,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Share",
+        "rect": [
+          86,
+          263.45,
+          45.39,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          86,
+          307.45,
+          50.881,
+          22.1
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(217, 58, 85)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "doc.on.doc",
+        "rect": [
+          56,
+          219,
+          22,
+          23
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          56,
+          263.5,
+          22,
+          22
+        ]
+      },
+      {
+        "name": "trash",
+        "rect": [
+          56,
+          308.25,
+          22,
+          20.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "content-unavailable": {
+    "root": [
+      0,
+      0,
+      390,
+      400
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      400
+    ],
+    "texts": [
+      {
+        "text": "No Favorites",
+        "rect": [
+          139.535,
+          196.628,
+          110.93,
+          23.4
+        ],
+        "fontSize": 18,
+        "fontWeight": 700,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "23.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Items you favorite appear here.",
+        "rect": [
+          103.505,
+          222.909,
+          182.975,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Browse",
+        "rect": [
+          171.053,
+          258.9,
+          47.894,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star",
+        "rect": [
+          164,
+          123.75,
+          62,
+          57.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 432
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-320": {
+    "root": [
+      0,
+      0,
+      320,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          260.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          283.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-375": {
+    "root": [
+      0,
+      0,
+      375,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      375,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          315.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          338.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 391,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-414": {
+    "root": [
+      0,
+      0,
+      414,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      414,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          354.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          377.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 430,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-500": {
+    "root": [
+      0,
+      0,
+      500,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      500,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          440.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          463.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 516,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-600": {
+    "root": [
+      0,
+      0,
+      600,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      600,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          540.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          563.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 616,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-700": {
+    "root": [
+      0,
+      0,
+      700,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      700,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          640.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          663.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 716,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-834": {
+    "root": [
+      0,
+      0,
+      834,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      834,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          774.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          797.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 850,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-screen": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17.2,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.009,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.509,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          972.328,
+          90.509,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          995.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 1032,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "list-subtitle-lines": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          3.994,
+          42.434,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.934,
+          3.994,
+          101.374,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          22.491,
+          41.569,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.319,
+          22.491,
+          56.793,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          12,
+          44.994,
+          168.91,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          184.41,
+          44.994,
+          73.514,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          63.491,
+          41.569,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.319,
+          63.491,
+          56.793,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          85.994,
+          42.434,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.934,
+          85.994,
+          101.374,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          104.487,
+          49.127,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.377,
+          104.487,
+          67.119,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          12,
+          129.494,
+          168.91,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          184.41,
+          129.494,
+          73.514,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          147.987,
+          49.127,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.377,
+          147.987,
+          67.119,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes",
+        "rect": [
+          12,
+          172.994,
+          342.006,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "between them",
+        "rect": [
+          12,
+          192.994,
+          92.358,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          211.487,
+          49.127,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.377,
+          211.487,
+          67.119,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          236.494,
+          42.434,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.934,
+          236.494,
+          101.374,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          254.991,
+          41.569,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.319,
+          254.991,
+          56.793,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          277.494,
+          42.434,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.934,
+          277.494,
+          101.374,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          295.997,
+          45.348,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          60.348,
+          295.997,
+          61.956,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          13.25,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          54.25,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          96.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          140,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          193.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          245.75,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          287.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-lines": {
+    "root": [
+      0,
+      0,
+      300,
+      231.516
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      231.515625
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          0.009,
+          301.462,
+          38.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          38.516,
+          302.872,
+          44.2
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.1px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          83.003,
+          279.929,
+          34.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          118.028,
+          296.148,
+          31.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails",
+        "rect": [
+          0,
+          150.019,
+          274.896,
+          47.4
+        ],
+        "fontSize": 18,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "24px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          197.531,
+          279.929,
+          33.8
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16.9px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 264
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Issues (2)",
+        "rect": [
+          12,
+          25.987,
+          59.262,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          50.994,
+          42.434,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.934,
+          50.994,
+          101.374,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          69.487,
+          49.127,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.377,
+          69.487,
+          67.119,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Elevation",
+        "rect": [
+          12,
+          94.494,
+          58.366,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "chart clips",
+        "rect": [
+          73.866,
+          94.494,
+          66.92,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-8 ·",
+        "rect": [
+          12,
+          112.987,
+          48.984,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "To Do",
+        "rect": [
+          64.234,
+          112.987,
+          33.488,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Pages (2)",
+        "rect": [
+          12,
+          159.987,
+          57.614,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Release checklist",
+        "rect": [
+          12,
+          184.994,
+          112.42,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          203.487,
+          66.937,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Design",
+        "rect": [
+          12,
+          228.494,
+          44.492,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "review notes",
+        "rect": [
+          59.992,
+          228.494,
+          81.186,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          246.987,
+          66.937,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Projects",
+        "rect": [
+          12,
+          293.987,
+          51.848,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          325.994,
+          72.086,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          61.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          105,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          195.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          239,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          328,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          24,
+          38.994,
+          168.91,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          196.41,
+          38.994,
+          73.514,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          24,
+          57.487,
+          43.264,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          24,
+          113.2,
+          46.308,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          24,
+          146.009,
+          41.58,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          293.703,
+          146.009,
+          72.282,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          24,
+          186.509,
+          45.612,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          336.781,
+          186.509,
+          29.218,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          24,
+          227.009,
+          58.506,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          297.016,
+          227.009,
+          68.978,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          24,
+          291.216,
+          77.976,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          24,
+          324.025,
+          164.444,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          191.944,
+          324.025,
+          71.232,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          24,
+          359.716,
+          57.012,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          84.012,
+          359.716,
+          49.14,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          49.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections-grouped-header": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          24,
+          38.994,
+          168.91,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          196.41,
+          38.994,
+          73.514,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          24,
+          57.487,
+          43.264,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          24,
+          113.2,
+          46.308,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          24,
+          146.009,
+          41.58,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          293.703,
+          146.009,
+          72.282,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          24,
+          186.509,
+          45.612,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          336.781,
+          186.509,
+          29.218,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          24,
+          227.009,
+          58.506,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          297.016,
+          227.009,
+          68.978,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          24,
+          291.216,
+          77.976,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          24,
+          324.025,
+          164.444,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          191.944,
+          324.025,
+          71.232,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          24,
+          359.716,
+          57.012,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          84.012,
+          359.716,
+          49.14,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          49.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          26.987,
+          45.018,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          61.994,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          98.822,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          117.319,
+          39.149,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          150.65,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          323.828,
+          150.65,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          12,
+          186.987,
+          152.795,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          167.867,
+          186.987,
+          72.563,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          12,
+          236.597,
+          47.085,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          271.462,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          315.791,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          12,
+          352.097,
+          93.459,
+          16.9
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          367.5,
+          152.563,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          356.5,
+          315.953,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          32.7,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          68.697,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          105.525,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          124.022,
+          39.149,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          157.353,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          323.828,
+          157.353,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          12,
+          196.2,
+          133.992,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          148.992,
+          196.2,
+          63.456,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          12,
+          241.903,
+          49.512,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          277.806,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          322.134,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          12,
+          361.403,
+          81.468,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          367.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          356.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          32.7,
+          46.98,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          68.697,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          105.525,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          24,
+          124.022,
+          39.149,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          157.353,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          311.828,
+          157.353,
+          35.658,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          24,
+          196.2,
+          133.992,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          160.992,
+          196.2,
+          63.456,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          24,
+          241.903,
+          49.512,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          277.806,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          322.134,
+          27.16,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          24,
+          361.403,
+          81.468,
+          15.6
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-cell-styles": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Default",
+        "rect": [
+          24,
+          47.994,
+          46.606,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          24,
+          84.822,
+          49.826,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Secondary text",
+        "rect": [
+          24,
+          103.319,
+          76.527,
+          14.3
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value1",
+        "rect": [
+          24,
+          136.65,
+          41.034,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          328.688,
+          136.65,
+          37.31,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Value2",
+        "rect": [
+          24,
+          180.978,
+          44.324,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          328.688,
+          180.978,
+          37.31,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Disclosure",
+        "rect": [
+          24,
+          47.994,
+          67.2,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Detail disclosure",
+        "rect": [
+          24,
+          92.322,
+          106.176,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Checkmark",
+        "rect": [
+          24,
+          136.65,
+          73.668,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      },
+      {
+        "text": "Detail button",
+        "rect": [
+          24,
+          180.978,
+          82.152,
+          18.2
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          49.906,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          322.5,
+          88.984,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          94.234,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          136.813,
+          19,
+          18
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          341,
+          177.641,
+          26,
+          25
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "blur-grid": {
+    "root": [
+      0,
+      0,
+      360,
+      420
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      420
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          80.672,
+          236.761,
+          24.236,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          137.172,
+          236.761,
+          35.669,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          205.172,
+          236.761,
+          38.027,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          275.172,
+          236.761,
+          64.05,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar-paged": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          23.672,
+          236.761,
+          24.236,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          80.172,
+          236.761,
+          35.669,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          148.172,
+          236.761,
+          38.027,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          218.172,
+          236.761,
+          64.05,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Look Up",
+        "rect": [
+          314.172,
+          236.761,
+          56.814,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Translate",
+        "rect": [
+          403.172,
+          236.761,
+          62.871,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Share…",
+        "rect": [
+          498.172,
+          236.761,
+          51.387,
+          17.666
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

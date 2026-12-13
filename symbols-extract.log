@@ -1,0 +1,8 @@
+symbols 260 (58 with eraser layers), aliases 41, names not in this runtime: 1291
+blend small: thin 0.22581  light 0.66667  medium 0.18000  semibold 0.31800  bold 0.50000  heavy 0.76398  corrected: 0
+blend medium: thin 0.22545  light 0.66563  medium 0.18412  semibold 0.32152  bold 0.50258  heavy 0.76522  corrected: 512
+blend large: thin 0.22581  light 0.66667  medium 0.18378  semibold 0.32468  bold 0.51051  heavy 0.78006  corrected: 576
+largest error after corrections (units at 100 pt): cpu medium light 0.075; cpu.fill medium light 0.075; archivebox.fill medium semibold 0.075
+raster check vs CoreUI (mean |Δalpha| / ink): median 0.0403, worst line.3.horizontal.decrease 0.2200; list.number 0.1905; person.2 0.1881; square.stack.3d.up 0.1766; list.bullet 0.1667
+Wrote apple-assets/sf-symbols.ts (Apple's outlines, local only, 2239 KB)
+Wrote src/foundation/generated/symbols.ts (353 KB): 260 symbols, 233 open glyphs; no open glyph for 20: apple.terminal.fill, capture, circle.dashed, keyboard.fill, left, mail, mail.fill, message.fill, note, note.text, point.3.connected.trianglepath.dotted, questionmark.circle, questionmark.circle.fill, richtext.page.fill, right, scroll, scroll.fill, square.and.arrow.down, square.and.arrow.down.fill, swift

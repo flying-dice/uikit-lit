@@ -1,0 +1,8022 @@
+{
+  "button-filled-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-tinted-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-gray-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-plain-medium": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-large": {
+    "root": [
+      0,
+      0,
+      74.516,
+      38.5
+    ],
+    "frame": [
+      40,
+      140,
+      74.515625,
+      38.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          16,
+          10,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 107,
+      "height": 70.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-small": {
+    "root": [
+      0,
+      0,
+      59.469,
+      25
+    ],
+    "frame": [
+      40,
+      140,
+      59.46875,
+      25
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          10,
+          4,
+          39.469,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 91.5,
+      "height": 57
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-mini": {
+    "root": [
+      0,
+      0,
+      55.469,
+      23
+    ],
+    "frame": [
+      40,
+      140,
+      55.46875,
+      23
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          8,
+          3,
+          39.469,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 87.5,
+      "height": 55
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-capsule": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-image": {
+    "root": [
+      0,
+      0,
+      89.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      89.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          35,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star.fill",
+        "rect": [
+          12,
+          4.25,
+          23,
+          22
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 122,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-subtitle": {
+    "root": [
+      0,
+      0,
+      66.719,
+      47.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.71875,
+      47.5
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          6,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          25.5,
+          42.719,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 79.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-filled-disabled": {
+    "root": [
+      0,
+      0,
+      66.516,
+      30.5
+    ],
+    "frame": [
+      40,
+      140,
+      66.515625,
+      30.5
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          12,
+          6,
+          42.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.38)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 99,
+      "height": 62.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-system-legacy": {
+    "root": [
+      0,
+      0,
+      45.547,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      45.546875,
+      30
+    ],
+    "texts": [
+      {
+        "text": "Button",
+        "rect": [
+          0,
+          5.25,
+          45.547,
+          19
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "19.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 78,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "button-close": {
+    "root": [
+      0,
+      0,
+      30,
+      30
+    ],
+    "frame": [
+      40,
+      140,
+      30,
+      30
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "xmark",
+        "rect": [
+          6.75,
+          7.25,
+          16.5,
+          15.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 62,
+      "height": 62
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-on": {
+    "root": [
+      0,
+      0,
+      34,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      34,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 66,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "switch-off": {
+    "root": [
+      0,
+      0,
+      34,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      34,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 66,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "slider": {
+    "root": [
+      0,
+      0,
+      300,
+      24
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      24
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 56
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "stepper": {
+    "root": [
+      0,
+      0,
+      68,
+      24
+    ],
+    "frame": [
+      40,
+      140,
+      68,
+      24
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "minus",
+        "rect": [
+          7.75,
+          10.25,
+          18,
+          3.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          42.25,
+          4,
+          18,
+          16
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 100,
+      "height": 56
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented": {
+    "root": [
+      0,
+      0,
+      360,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      26
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          32.859,
+          4.5,
+          23.25,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          116.906,
+          4.5,
+          35.172,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          205.188,
+          4.5,
+          38.609,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          301.766,
+          4.5,
+          26.453,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "segmented-fit": {
+    "root": [
+      0,
+      0,
+      219,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      219,
+      26
+    ],
+    "texts": [
+      {
+        "text": "Day",
+        "rect": [
+          15.359,
+          4.5,
+          23.25,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Week",
+        "rect": [
+          64.406,
+          4.5,
+          35.172,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 560,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Month",
+        "rect": [
+          117.703,
+          4.5,
+          38.609,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Year",
+        "rect": [
+          178.766,
+          4.5,
+          26.453,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 460,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 251,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-default": {
+    "root": [
+      0,
+      0,
+      300,
+      4
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      4
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 36
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "progress-bar": {
+    "root": [
+      0,
+      0,
+      300,
+      2.5
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      2.5
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 34.5
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-medium": {
+    "root": [
+      0,
+      0,
+      20,
+      20
+    ],
+    "frame": [
+      40,
+      140,
+      20,
+      20
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 52,
+      "height": 52
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "activity-large": {
+    "root": [
+      0,
+      0,
+      37,
+      37
+    ],
+    "frame": [
+      40,
+      140,
+      37,
+      37
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 69,
+      "height": 69
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "page-control-prominent": {
+    "root": [
+      0,
+      0,
+      110,
+      26
+    ],
+    "frame": [
+      40,
+      140,
+      110,
+      26
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 142,
+      "height": 58
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "text-field-rounded": {
+    "root": [
+      0,
+      0,
+      260,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      260,
+      28
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 292,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-text-field": {
+    "root": [
+      0,
+      0,
+      300,
+      28
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      28
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          6,
+          4.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 60
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar": {
+    "root": [
+      0,
+      0,
+      390,
+      48
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      48
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          14.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 80
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "search-bar-cancel": {
+    "root": [
+      0,
+      0,
+      390,
+      52
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      52
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          328.031,
+          15.75,
+          53.969,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.38)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          14,
+          16.75,
+          20.5,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 84
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-styles": {
+    "root": [
+      0,
+      0,
+      400,
+      222
+    ],
+    "frame": [
+      40,
+      140,
+      400,
+      222
+    ],
+    "texts": [
+      {
+        "text": "largeTitle",
+        "rect": [
+          0,
+          0,
+          108.375,
+          34
+        ],
+        "fontSize": 26,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "34px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "title1",
+        "rect": [
+          0,
+          34,
+          47.922,
+          28
+        ],
+        "fontSize": 22,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "29px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "title2",
+        "rect": [
+          0,
+          63,
+          43.438,
+          23
+        ],
+        "fontSize": 18,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "23.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "title3",
+        "rect": [
+          0,
+          86.5,
+          38.516,
+          21
+        ],
+        "fontSize": 16,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "21px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "headline",
+        "rect": [
+          0,
+          107.5,
+          57.344,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "body",
+        "rect": [
+          0,
+          126,
+          31.781,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "callout",
+        "rect": [
+          0,
+          144.5,
+          40.453,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "subheadline",
+        "rect": [
+          0,
+          161.5,
+          72.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "footnote",
+        "rect": [
+          0,
+          178.5,
+          46.844,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "caption1",
+        "rect": [
+          0,
+          194.5,
+          41.813,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "14.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "caption2",
+        "rect": [
+          0,
+          209,
+          40.359,
+          13
+        ],
+        "fontSize": 10,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "13px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 432,
+      "height": 254
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          308.172,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          64,
+          124.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          64,
+          142.156,
+          39.156,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Checked",
+        "rect": [
+          24,
+          172.109,
+          56.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          24,
+          207.5,
+          134,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          161,
+          207.5,
+          63.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          52.016,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          92.516,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "star.fill",
+        "rect": [
+          24.5,
+          129.531,
+          23,
+          22
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          172.266,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      160
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          46.094,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "info.circle",
+        "rect": [
+          319,
+          42.75,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          48,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 192
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          342.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          25.438,
+          45.031,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          58.094,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          91.594,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          109.641,
+          39.156,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-prominent-header": {
+    "root": [
+      0,
+      0,
+      390,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Prominent",
+        "rect": [
+          15,
+          7.391,
+          78.875,
+          21
+        ],
+        "fontSize": 16,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          51.094,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-sidebar": {
+    "root": [
+      0,
+      0,
+      320,
+      360
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      360
+    ],
+    "texts": [
+      {
+        "text": "Library",
+        "rect": [
+          18,
+          10.094,
+          54.891,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Recently Added",
+        "rect": [
+          56,
+          51.094,
+          126.156,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "color(srgb 0.101961 0.101961 0.101961 / 0.8)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Artists",
+        "rect": [
+          56,
+          93.594,
+          41.625,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Albums",
+        "rect": [
+          56,
+          134.094,
+          48.328,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "clock",
+        "rect": [
+          21.5,
+          51.766,
+          21,
+          21
+        ]
+      },
+      {
+        "name": "person",
+        "rect": [
+          21.75,
+          93.016,
+          20.5,
+          19.5
+        ]
+      },
+      {
+        "name": "square.grid.2x2",
+        "rect": [
+          21.25,
+          133.516,
+          21.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 392
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-standard": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Edit",
+        "rect": [
+          20,
+          37.75,
+          29.828,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.172,
+          37.75,
+          35.641,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-items": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          37.75,
+          53.969,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          84.969,
+          37.75,
+          29.828,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          498.172,
+          37.75,
+          35.641,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          910,
+          33,
+          24,
+          29.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-back": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Back",
+        "rect": [
+          34.5,
+          37.75,
+          39.844,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          492,
+          37.75,
+          47.984,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          969.75,
+          37.75,
+          42.25,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.backward",
+        "rect": [
+          12,
+          37.5,
+          16.5,
+          23
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Large Title",
+        "rect": [
+          472.969,
+          37.75,
+          86.047,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Large Title",
+        "rect": [
+          20,
+          84.5,
+          135.5,
+          34
+        ],
+        "fontSize": 26,
+        "fontWeight": 700,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "34px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 216
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.75,
+          83.625,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-rename": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.75,
+          83.625,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "xmark",
+        "rect": [
+          714.438,
+          45,
+          9,
+          8
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-title-menu-open": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Document",
+        "rect": [
+          460.688,
+          37.75,
+          83.625,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Rename",
+        "rect": [
+          437,
+          89.25,
+          63.844,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Duplicate",
+        "rect": [
+          437,
+          146.25,
+          73.781,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Move",
+        "rect": [
+          437,
+          190.25,
+          42.266,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          555.563,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          407,
+          92.75,
+          22,
+          15.5
+        ]
+      },
+      {
+        "name": "plus.square.on.square",
+        "rect": [
+          407,
+          147.75,
+          22,
+          19.5
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          407,
+          192.75,
+          22,
+          17.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "nav-bar-editor": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Cancel",
+        "rect": [
+          20,
+          37.75,
+          53.969,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Document",
+        "rect": [
+          83.469,
+          37.75,
+          83.625,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Done",
+        "rect": [
+          969.75,
+          37.75,
+          42.25,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.down",
+        "rect": [
+          178.344,
+          45.75,
+          11,
+          7.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          433,
+          39,
+          17.5,
+          19.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          480.5,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          526.5,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          574,
+          35.5,
+          25,
+          28
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          486.75,
+          37.75,
+          58.5,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "plus",
+        "rect": [
+          980.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          914,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          843.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-space": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "Groups",
+        "rect": [
+          486.75,
+          37.75,
+          58.5,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "italic",
+        "rect": [
+          984,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          897.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "nav-bar-groups-overflow": {
+    "root": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      160
+    ],
+    "texts": [
+      {
+        "text": "A Rather Long Title Here",
+        "rect": [
+          20,
+          37.75,
+          196.281,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "folder",
+        "rect": [
+          977.25,
+          37,
+          29.5,
+          23.5
+        ]
+      },
+      {
+        "name": "paperclip",
+        "rect": [
+          909.5,
+          35.5,
+          25,
+          28
+        ]
+      },
+      {
+        "name": "camera",
+        "rect": [
+          836.25,
+          36.5,
+          31.5,
+          24.5
+        ]
+      },
+      {
+        "name": "pencil",
+        "rect": [
+          770.75,
+          38,
+          22.5,
+          21.5
+        ]
+      },
+      {
+        "name": "underline",
+        "rect": [
+          703.25,
+          38.5,
+          17.5,
+          23.5
+        ]
+      },
+      {
+        "name": "italic",
+        "rect": [
+          634,
+          39,
+          16,
+          19.5
+        ]
+      },
+      {
+        "name": "bold",
+        "rect": [
+          563.25,
+          39,
+          17.5,
+          19.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 176
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      16,
+      16,
+      0
+    ]
+  },
+  "toolbar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [],
+    "images": [
+      {
+        "name": "trash",
+        "rect": [
+          46,
+          8.5,
+          24,
+          28
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          505.375,
+          7.5,
+          24,
+          29.5
+        ]
+      },
+      {
+        "name": "square.and.pencil",
+        "rect": [
+          960.5,
+          8.5,
+          27,
+          26.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      50
+    ],
+    "frame": [
+      0,
+      140,
+      1032,
+      50
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          184.5,
+          18,
+          35,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          397,
+          18,
+          41.891,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "3",
+        "rect": [
+          606,
+          4,
+          7.984,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          620,
+          18,
+          40.516,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Settings",
+        "rect": [
+          838,
+          18,
+          49.219,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "house.fill",
+        "rect": [
+          145,
+          12,
+          33.5,
+          28
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          363.5,
+          12.75,
+          27.5,
+          26.5
+        ]
+      },
+      {
+        "name": "folder.fill",
+        "rect": [
+          582,
+          13.5,
+          32,
+          25
+        ]
+      },
+      {
+        "name": "gear",
+        "rect": [
+          803,
+          11.5,
+          29,
+          29
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 124,
+      "width": 1032,
+      "height": 82
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "tab-bar-controller": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          405.875,
+          38,
+          47.063,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          483.938,
+          38,
+          56.297,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          571.234,
+          38,
+          54.891,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          492.469,
+          37.75,
+          47.063,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Edit",
+        "rect": [
+          269.859,
+          37.75,
+          29.828,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Home",
+        "rect": [
+          56,
+          97.094,
+          46.516,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          56,
+          139.594,
+          45.109,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          56,
+          180.094,
+          43.625,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "rectangle.line.horizontal.inset.top",
+        "rect": [
+          20,
+          37,
+          30.5,
+          24
+        ]
+      },
+      {
+        "name": "house",
+        "rect": [
+          19,
+          97.516,
+          26,
+          21.5
+        ]
+      },
+      {
+        "name": "magnifyingglass",
+        "rect": [
+          21.25,
+          138.516,
+          21.5,
+          20.5
+        ]
+      },
+      {
+        "name": "folder",
+        "rect": [
+          19.5,
+          179.766,
+          25,
+          19
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tab-bar-controller-sidebar-hidden": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Home",
+        "rect": [
+          433.875,
+          38,
+          47.063,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Search",
+        "rect": [
+          511.938,
+          38,
+          56.297,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Library",
+        "rect": [
+          599.234,
+          38,
+          54.891,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          378.375,
+          40,
+          24,
+          18.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-double": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.359,
+          37.75,
+          63.266,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          632.297,
+          37.75,
+          87.406,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          24.75,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "split-view-triple": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Primary",
+        "rect": [
+          128.359,
+          37.75,
+          63.266,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Supplementary",
+        "rect": [
+          445.266,
+          37.75,
+          124.453,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Secondary",
+        "rect": [
+          819.797,
+          37.75,
+          87.406,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "sidebar.leading",
+        "rect": [
+          24.75,
+          37,
+          30.5,
+          24
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-two-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          372,
+          632.5,
+          29.359,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "A message should be a short, complete sentence.",
+        "rect": [
+          372,
+          655.5,
+          174.422,
+          35
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          420.781,
+          717,
+          42.438,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "OK",
+        "rect": [
+          580.906,
+          717,
+          18.188,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "alert-three-actions": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          372,
+          597.5,
+          29.359,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          372,
+          620.5,
+          53.859,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Option",
+        "rect": [
+          495.516,
+          664,
+          40.953,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          495.953,
+          708,
+          40.094,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(255, 255, 255)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Cancel",
+        "rect": [
+          494.781,
+          752,
+          42.438,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 510,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "17px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "action-sheet-popover": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [
+      {
+        "text": "Title",
+        "rect": [
+          501.813,
+          54,
+          29.359,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 590,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Message",
+        "rect": [
+          489.563,
+          77,
+          53.859,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Action",
+        "rect": [
+          496.047,
+          117.75,
+          40.891,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          495.547,
+          157.75,
+          41.906,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(217, 58, 85)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-medium": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-large": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "sheet-form": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "menu": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      160,
+      100,
+      44
+    ],
+    "texts": [
+      {
+        "text": "Menu",
+        "rect": [
+          72.078,
+          172.75,
+          35.828,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          86,
+          219.25,
+          40.219,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Share",
+        "rect": [
+          86,
+          263.25,
+          45.391,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Delete",
+        "rect": [
+          86,
+          307.25,
+          50.891,
+          22
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(217, 58, 85)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "doc.on.doc",
+        "rect": [
+          56,
+          219,
+          22,
+          23
+        ]
+      },
+      {
+        "name": "square.and.arrow.up",
+        "rect": [
+          56,
+          263.5,
+          22,
+          22
+        ]
+      },
+      {
+        "name": "trash",
+        "rect": [
+          56,
+          308.25,
+          22,
+          20.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "content-unavailable": {
+    "root": [
+      0,
+      0,
+      390,
+      400
+    ],
+    "frame": [
+      40,
+      140,
+      390,
+      400
+    ],
+    "texts": [
+      {
+        "text": "No Favorites",
+        "rect": [
+          139.531,
+          196.578,
+          110.938,
+          23
+        ],
+        "fontSize": 18,
+        "fontWeight": 700,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "23.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Items you favorite appear here.",
+        "rect": [
+          103.5,
+          222.359,
+          182.984,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Browse",
+        "rect": [
+          171.047,
+          258.75,
+          47.906,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(2, 115, 235)",
+        "letterSpacing": "normal",
+        "lineHeight": "18.5px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "star",
+        "rect": [
+          164,
+          123.75,
+          62,
+          57.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 422,
+      "height": 432
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-320": {
+    "root": [
+      0,
+      0,
+      320,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      320,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          260.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          283.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 336,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-375": {
+    "root": [
+      0,
+      0,
+      375,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      375,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          315.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          338.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 391,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-414": {
+    "root": [
+      0,
+      0,
+      414,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      414,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          354.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          377.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 430,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-500": {
+    "root": [
+      0,
+      0,
+      500,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      500,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          440.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          463.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 516,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-600": {
+    "root": [
+      0,
+      0,
+      600,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      600,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          540.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          563.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 616,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-700": {
+    "root": [
+      0,
+      0,
+      700,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      700,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          640.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          663.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 716,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-834": {
+    "root": [
+      0,
+      0,
+      834,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      834,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          774.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          797.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 850,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-width-screen": {
+    "root": [
+      0,
+      0,
+      1032,
+      200
+    ],
+    "frame": [
+      0,
+      120,
+      1032,
+      200
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          17,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          50.109,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          90.609,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          972.328,
+          90.609,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          995.5,
+          52.016,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 1032,
+      "height": 232
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "list-subtitle-lines": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          4.094,
+          42.438,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.938,
+          4.094,
+          101.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          22.141,
+          41.688,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.438,
+          22.141,
+          56.797,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          12,
+          45.094,
+          168.922,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          184.422,
+          45.094,
+          73.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          63.141,
+          41.688,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.438,
+          63.141,
+          56.797,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          86.094,
+          42.438,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.938,
+          86.094,
+          101.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          103.938,
+          49.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.516,
+          103.938,
+          67.125,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          12,
+          129.594,
+          168.922,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          184.422,
+          129.594,
+          73.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          147.438,
+          49.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.516,
+          147.438,
+          67.125,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes",
+        "rect": [
+          12,
+          173.094,
+          342.016,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "between them",
+        "rect": [
+          12,
+          193.094,
+          92.359,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          210.938,
+          49.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.516,
+          210.938,
+          67.125,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          236.594,
+          42.438,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.938,
+          236.594,
+          101.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          254.641,
+          41.688,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          56.438,
+          254.641,
+          56.797,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          277.594,
+          42.438,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.938,
+          277.594,
+          101.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          295.797,
+          45.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          60.469,
+          295.797,
+          61.969,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          13.25,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          54.25,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          96.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          140,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          193.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          245.75,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          287.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "label-lines": {
+    "root": [
+      0,
+      0,
+      300,
+      231.531
+    ],
+    "frame": [
+      40,
+      140,
+      300,
+      231.53125
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          0.109,
+          301.469,
+          38
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          38.516,
+          302.875,
+          44.094
+        ],
+        "fontSize": 17,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "22.1px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          82.453,
+          279.938,
+          35
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          117.828,
+          296.156,
+          32
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails",
+        "rect": [
+          0,
+          149.719,
+          274.906,
+          47
+        ],
+        "fontSize": 18,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "24px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline map downloads for saved trails and the routes between them",
+        "rect": [
+          0,
+          196.531,
+          279.938,
+          33.906
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "16.9px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 332,
+      "height": 264
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-plain-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      560
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      560
+    ],
+    "texts": [
+      {
+        "text": "Issues (2)",
+        "rect": [
+          12,
+          25.438,
+          59.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Offline",
+        "rect": [
+          12,
+          51.094,
+          42.438,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "map downloads",
+        "rect": [
+          57.938,
+          51.094,
+          101.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4 ·",
+        "rect": [
+          12,
+          68.938,
+          49.266,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          64.516,
+          68.938,
+          67.125,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Elevation",
+        "rect": [
+          12,
+          94.594,
+          58.375,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "chart clips",
+        "rect": [
+          73.875,
+          94.594,
+          66.922,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-8 ·",
+        "rect": [
+          12,
+          112.438,
+          48.984,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "To Do",
+        "rect": [
+          64.234,
+          112.438,
+          33.5,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Pages (2)",
+        "rect": [
+          12,
+          159.438,
+          57.625,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Release checklist",
+        "rect": [
+          12,
+          185.094,
+          112.422,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          202.938,
+          66.938,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Design",
+        "rect": [
+          12,
+          228.594,
+          44.5,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "review notes",
+        "rect": [
+          60,
+          228.594,
+          81.188,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          246.438,
+          66.938,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Projects",
+        "rect": [
+          12,
+          293.438,
+          51.859,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Mobile App",
+        "rect": [
+          12,
+          326.094,
+          72.094,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          61.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          105,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          195.5,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          239,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          365.5,
+          328,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 592
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          24,
+          39.094,
+          168.922,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          196.422,
+          39.094,
+          73.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          24,
+          56.938,
+          43.406,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          24,
+          113,
+          46.313,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          24,
+          146.109,
+          41.594,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          293.703,
+          146.109,
+          72.297,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          24,
+          186.609,
+          45.625,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          336.781,
+          186.609,
+          29.219,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          24,
+          227.109,
+          58.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          297.016,
+          227.109,
+          68.984,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          24,
+          291.016,
+          77.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          24,
+          324.125,
+          164.453,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          191.953,
+          324.125,
+          71.234,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          24,
+          359.516,
+          57.016,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          84.016,
+          359.516,
+          49.141,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          49.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "list-inset-grouped-sections-grouped-header": {
+    "root": [
+      0,
+      0,
+      390,
+      520
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      520
+    ],
+    "texts": [
+      {
+        "text": "Offline map downloads for",
+        "rect": [
+          24,
+          39.094,
+          168.922,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "saved trails",
+        "rect": [
+          196.422,
+          39.094,
+          73.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "MOB-4",
+        "rect": [
+          24,
+          56.938,
+          43.406,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Details",
+        "rect": [
+          24,
+          113,
+          46.313,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Status",
+        "rect": [
+          24,
+          146.109,
+          41.594,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "In Progress",
+        "rect": [
+          293.703,
+          146.109,
+          72.297,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Priority",
+        "rect": [
+          24,
+          186.609,
+          45.625,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "High",
+        "rect": [
+          336.781,
+          186.609,
+          29.219,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Assignee",
+        "rect": [
+          24,
+          227.109,
+          58.516,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Alex Smith",
+        "rect": [
+          297.016,
+          227.109,
+          68.984,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Description",
+        "rect": [
+          24,
+          291.016,
+          77.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Cache tiles for the trails a",
+        "rect": [
+          24,
+          324.125,
+          164.453,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "user saves.",
+        "rect": [
+          191.953,
+          324.125,
+          71.234,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Updated 2",
+        "rect": [
+          24,
+          359.516,
+          57.016,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "days ago",
+        "rect": [
+          84.016,
+          359.516,
+          49.141,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          353.5,
+          49.5,
+          11,
+          14.5
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 552
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-plain": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          26.438,
+          45.031,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          62.094,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          98.922,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          116.969,
+          39.156,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          150.75,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          323.828,
+          150.75,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          12,
+          186.438,
+          152.797,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          167.875,
+          186.438,
+          72.578,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          12,
+          236.047,
+          47.094,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          271.563,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          315.891,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          12,
+          351.547,
+          93.469,
+          17
+        ],
+        "fontSize": 13,
+        "fontWeight": 590,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "18px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          367.5,
+          152.563,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          356.5,
+          315.953,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          12,
+          32.5,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          68.797,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          105.625,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          12,
+          123.672,
+          39.156,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          157.453,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          323.828,
+          157.453,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          12,
+          196,
+          134,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          149,
+          196,
+          63.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          12,
+          241.703,
+          49.516,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          277.906,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          12,
+          322.234,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          12,
+          361.203,
+          81.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          367.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          356.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-inset-grouped": {
+    "root": [
+      0,
+      0,
+      390,
+      420
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      420
+    ],
+    "texts": [
+      {
+        "text": "Header",
+        "rect": [
+          24,
+          32.5,
+          46.984,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          68.797,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          105.625,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          24,
+          123.672,
+          39.156,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          157.453,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value",
+        "rect": [
+          311.828,
+          157.453,
+          35.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Footer text that explains",
+        "rect": [
+          24,
+          196,
+          134,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "the section.",
+        "rect": [
+          161,
+          196,
+          63.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Second",
+        "rect": [
+          24,
+          241.703,
+          49.516,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          277.906,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Title",
+        "rect": [
+          24,
+          322.234,
+          27.172,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Another footer.",
+        "rect": [
+          24,
+          361.203,
+          81.469,
+          16
+        ],
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "16px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          159.266,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          322.297,
+          19,
+          18
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-cell-styles": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Default",
+        "rect": [
+          24,
+          48.094,
+          46.609,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Subtitle",
+        "rect": [
+          24,
+          84.922,
+          49.828,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Secondary text",
+        "rect": [
+          24,
+          102.969,
+          76.531,
+          14
+        ],
+        "fontSize": 11,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "15px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value1",
+        "rect": [
+          24,
+          136.75,
+          41.047,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          328.688,
+          136.75,
+          37.313,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Value2",
+        "rect": [
+          24,
+          181.078,
+          44.328,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Detail",
+        "rect": [
+          328.688,
+          181.078,
+          37.313,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgba(26, 26, 26, 0.62)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "table-accessories": {
+    "root": [
+      0,
+      0,
+      390,
+      300
+    ],
+    "frame": [
+      0,
+      120,
+      390,
+      300
+    ],
+    "texts": [
+      {
+        "text": "Disclosure",
+        "rect": [
+          24,
+          48.094,
+          67.203,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Detail disclosure",
+        "rect": [
+          24,
+          92.422,
+          106.188,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Checkmark",
+        "rect": [
+          24,
+          136.75,
+          73.672,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      {
+        "text": "Detail button",
+        "rect": [
+          24,
+          181.078,
+          82.156,
+          18
+        ],
+        "fontSize": 14,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "Geist, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      }
+    ],
+    "images": [
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          49.906,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          322.5,
+          88.984,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "chevron.forward",
+        "rect": [
+          355.5,
+          94.234,
+          11,
+          14.5
+        ]
+      },
+      {
+        "name": "checkmark",
+        "rect": [
+          344.5,
+          136.813,
+          19,
+          18
+        ]
+      },
+      {
+        "name": "info.circle",
+        "rect": [
+          341,
+          177.641,
+          26,
+          25
+        ]
+      }
+    ],
+    "clip": {
+      "x": 0,
+      "y": 104,
+      "width": 406,
+      "height": 332
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      16,
+      0,
+      0,
+      0
+    ]
+  },
+  "blur-grid": {
+    "root": [
+      0,
+      0,
+      360,
+      420
+    ],
+    "frame": [
+      40,
+      140,
+      360,
+      420
+    ],
+    "texts": [],
+    "images": [],
+    "clip": {
+      "x": 24,
+      "y": 124,
+      "width": 392,
+      "height": 452
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          79.672,
+          236.594,
+          24.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          136.672,
+          236.594,
+          35.672,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          205.172,
+          236.594,
+          38.031,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          275.672,
+          236.594,
+          64.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "edit-menu-bar-paged": {
+    "root": [
+      0,
+      0,
+      1032,
+      1376
+    ],
+    "frame": [
+      40,
+      140,
+      340,
+      240
+    ],
+    "texts": [
+      {
+        "text": "Cut",
+        "rect": [
+          23.672,
+          236.594,
+          24.25,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          80.672,
+          236.594,
+          35.672,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Paste",
+        "rect": [
+          149.172,
+          236.594,
+          38.031,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Select All",
+        "rect": [
+          219.672,
+          236.594,
+          64.063,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Look Up",
+        "rect": [
+          316.172,
+          236.594,
+          56.828,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Translate",
+        "rect": [
+          405.672,
+          236.594,
+          62.875,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      },
+      {
+        "text": "Share…",
+        "rect": [
+          501.172,
+          236.594,
+          51.391,
+          18
+        ],
+        "fontSize": 15,
+        "fontWeight": 400,
+        "color": "rgb(26, 26, 26)",
+        "letterSpacing": "normal",
+        "lineHeight": "20px",
+        "fontFamily": "-apple-system, system-ui, sans-serif"
+      }
+    ],
+    "images": [],
+    "clip": {
+      "x": 0,
+      "y": 0,
+      "width": 1032,
+      "height": 1376
+    },
+    "viewport": {
+      "width": 1032,
+      "height": 1376
+    },
+    "clipPad": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

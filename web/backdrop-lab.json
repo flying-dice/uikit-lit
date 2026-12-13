@@ -1,0 +1,277 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "capture": "screencast",
+ "result": {
+  "control": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "isolation": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "zindex0": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "zindex10": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfZNegInIsolated": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfZNegInZ0": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "containLayout": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "containPaint": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "overflowRadius": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "clipPath": {
+   "rgb": [
+    254,
+    0,
+    0
+   ],
+   "seesBackdrop": false,
+   "screenshotSeesBackdrop": false
+  },
+  "opacity": {
+   "rgb": [
+    254,
+    0,
+    0
+   ],
+   "seesBackdrop": false,
+   "screenshotSeesBackdrop": false
+  },
+  "willChangeTransform": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "transform": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfOpacity": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfClipPath": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfBorderRadius": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfClipPathPath": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfOpacityTransition": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "bfTransparentBg": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "shadow": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "shadowIsolate": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "shadowPosIsolate": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "shadowZNeg": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "shadowContainLayout": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "grandIsolation": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "grandZ10": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "grandContainLayout": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "uiVisualEffectView": {
+   "rgb": [
+    245,
+    163,
+    163
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "uiVisualEffectViewInUIView": {
+   "rgb": [
+    245,
+    163,
+    163
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  },
+  "uiShapeInvertInUIView": {
+   "rgb": [
+    0,
+    254,
+    255
+   ],
+   "seesBackdrop": true,
+   "screenshotSeesBackdrop": false
+  }
+ }
+}

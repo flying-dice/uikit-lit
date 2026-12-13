@@ -1,0 +1,5766 @@
+{
+  "browser": "chromium",
+  "sample": "Hamburgefonstiv 0123456789",
+  "rows": [
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 11,
+      "uikit": 184.03,
+      "web": 170.797,
+      "delta": -13.233
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 13,
+      "uikit": 213.529,
+      "web": 201.844,
+      "delta": -11.685
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 15,
+      "uikit": 242.571,
+      "web": 232.891,
+      "delta": -9.68
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 17,
+      "uikit": 270.597,
+      "web": 263.953,
+      "delta": -6.644
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 20,
+      "uikit": 314.149,
+      "web": 310.531,
+      "delta": -3.618
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 22,
+      "uikit": 343.958,
+      "web": 341.578,
+      "delta": -2.38
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 28,
+      "uikit": 440.221,
+      "web": 434.734,
+      "delta": -5.487
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 34,
+      "uikit": 532.396,
+      "web": 527.891,
+      "delta": -4.505
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 48,
+      "uikit": 746.742,
+      "web": 745.25,
+      "delta": -1.492
+    },
+    {
+      "design": "default",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1475.203,
+      "web": 1490.5,
+      "delta": 15.297
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 172.205,
+      "web": 163.328,
+      "delta": -8.877
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 199.554,
+      "web": 193.016,
+      "delta": -6.538
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 226.447,
+      "web": 222.703,
+      "delta": -3.744
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 252.323,
+      "web": 252.406,
+      "delta": 0.083
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 292.507,
+      "web": 296.938,
+      "delta": 4.43
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 319.958,
+      "web": 326.641,
+      "delta": 6.683
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 409.274,
+      "web": 415.719,
+      "delta": 6.445
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 494.818,
+      "web": 504.797,
+      "delta": 9.979
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 693.691,
+      "web": 712.656,
+      "delta": 18.965
+    },
+    {
+      "design": "default",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1369.102,
+      "web": 1425.297,
+      "delta": 56.195
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 178.512,
+      "web": 169.297,
+      "delta": -9.215
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 207.007,
+      "web": 200.078,
+      "delta": -6.929
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 235.046,
+      "web": 230.859,
+      "delta": -4.187
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 262.069,
+      "web": 261.641,
+      "delta": -0.428
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 304.05,
+      "web": 307.813,
+      "delta": 3.762
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 332.757,
+      "web": 338.594,
+      "delta": 5.837
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 425.779,
+      "web": 430.938,
+      "delta": 5.159
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 514.859,
+      "web": 523.266,
+      "delta": 8.407
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 721.985,
+      "web": 738.734,
+      "delta": 16.749
+    },
+    {
+      "design": "default",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1425.688,
+      "web": 1477.469,
+      "delta": 51.781
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 11,
+      "uikit": 158.186,
+      "web": 149.453,
+      "delta": -8.733
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 13,
+      "uikit": 182.987,
+      "web": 176.641,
+      "delta": -6.346
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 15,
+      "uikit": 207.33,
+      "web": 203.813,
+      "delta": -3.518
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 17,
+      "uikit": 230.657,
+      "web": 230.984,
+      "delta": 0.327
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 20,
+      "uikit": 266.315,
+      "web": 271.734,
+      "delta": 5.419
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 22,
+      "uikit": 290.193,
+      "web": 298.906,
+      "delta": 8.713
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 28,
+      "uikit": 369.422,
+      "web": 380.438,
+      "delta": 11.015
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 34,
+      "uikit": 446.426,
+      "web": 461.953,
+      "delta": 15.527
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 48,
+      "uikit": 625.373,
+      "web": 652.156,
+      "delta": 26.783
+    },
+    {
+      "design": "default",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1232.464,
+      "web": 1304.313,
+      "delta": 71.849
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 164.717,
+      "web": 156.219,
+      "delta": -8.498
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 190.704,
+      "web": 184.625,
+      "delta": -6.079
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 216.235,
+      "web": 213.031,
+      "delta": -3.204
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 240.75,
+      "web": 241.438,
+      "delta": 0.688
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 278.801,
+      "web": 284.031,
+      "delta": 5.23
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 304.758,
+      "web": 312.438,
+      "delta": 7.68
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 389.676,
+      "web": 397.656,
+      "delta": 7.98
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 471.02,
+      "web": 482.859,
+      "delta": 11.839
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 660.094,
+      "web": 681.688,
+      "delta": 21.593
+    },
+    {
+      "design": "default",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1301.907,
+      "web": 1363.359,
+      "delta": 61.452
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 160.381,
+      "web": 152.109,
+      "delta": -8.272
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 185.58,
+      "web": 179.766,
+      "delta": -5.814
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 210.322,
+      "web": 207.422,
+      "delta": -2.9
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 234.049,
+      "web": 235.078,
+      "delta": 1.029
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 270.865,
+      "web": 276.563,
+      "delta": 5.697
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 295.958,
+      "web": 304.219,
+      "delta": 8.261
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 378.328,
+      "web": 387.188,
+      "delta": 8.86
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 457.24,
+      "web": 470.156,
+      "delta": 12.916
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 640.641,
+      "web": 663.75,
+      "delta": 23.109
+    },
+    {
+      "design": "default",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1263,
+      "web": 1327.5,
+      "delta": 64.5
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 167.869,
+      "web": 159.219,
+      "delta": -8.65
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 194.43,
+      "web": 188.156,
+      "delta": -6.274
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 220.534,
+      "web": 217.109,
+      "delta": -3.425
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 245.622,
+      "web": 246.047,
+      "delta": 0.425
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 284.571,
+      "web": 289.469,
+      "delta": 4.898
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 311.157,
+      "web": 318.422,
+      "delta": 7.265
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 397.926,
+      "web": 405.266,
+      "delta": 7.34
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 481.038,
+      "web": 492.094,
+      "delta": 11.056
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 674.238,
+      "web": 694.719,
+      "delta": 20.481
+    },
+    {
+      "design": "default",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1330.194,
+      "web": 1389.438,
+      "delta": 59.244
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 155.33,
+      "web": 146,
+      "delta": -9.33
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 179.611,
+      "web": 172.547,
+      "delta": -7.064
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 203.435,
+      "web": 199.094,
+      "delta": -4.341
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 226.244,
+      "web": 225.641,
+      "delta": -0.603
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 260.393,
+      "web": 265.453,
+      "delta": 5.06
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 282.691,
+      "web": 292,
+      "delta": 9.309
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 357.831,
+      "web": 371.625,
+      "delta": 13.794
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 432.35,
+      "web": 451.266,
+      "delta": 18.916
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 605.502,
+      "web": 637.078,
+      "delta": 31.576
+    },
+    {
+      "design": "default",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1192.723,
+      "web": 1274.141,
+      "delta": 81.418
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 153.937,
+      "web": 145.781,
+      "delta": -8.156
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 177.965,
+      "web": 172.281,
+      "delta": -5.684
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 201.535,
+      "web": 198.781,
+      "delta": -2.754
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 224.09,
+      "web": 225.297,
+      "delta": 1.207
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 257.503,
+      "web": 265.047,
+      "delta": 7.544
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 279.031,
+      "web": 291.547,
+      "delta": 12.516
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 352.176,
+      "web": 371.063,
+      "delta": 18.887
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 425.484,
+      "web": 450.578,
+      "delta": 25.094
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 595.808,
+      "web": 636.109,
+      "delta": 40.301
+    },
+    {
+      "design": "default",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1173.334,
+      "web": 1272.203,
+      "delta": 98.869
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 11,
+      "uikit": 184.395,
+      "web": 168.406,
+      "delta": -15.989
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 13,
+      "uikit": 213.96,
+      "web": 199.031,
+      "delta": -14.929
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 15,
+      "uikit": 243.069,
+      "web": 229.641,
+      "delta": -13.428
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 17,
+      "uikit": 271.162,
+      "web": 260.266,
+      "delta": -10.896
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 20,
+      "uikit": 315.476,
+      "web": 306.188,
+      "delta": -9.288
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 22,
+      "uikit": 346.314,
+      "web": 336.813,
+      "delta": -9.502
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 28,
+      "uikit": 445.074,
+      "web": 428.656,
+      "delta": -16.418
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 34,
+      "uikit": 538.289,
+      "web": 520.516,
+      "delta": -17.773
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 48,
+      "uikit": 755.063,
+      "web": 734.844,
+      "delta": -20.219
+    },
+    {
+      "design": "default-italic",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1491.844,
+      "web": 1469.672,
+      "delta": -22.172
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 172.53,
+      "web": 161.078,
+      "delta": -11.452
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 199.938,
+      "web": 190.359,
+      "delta": -9.579
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 226.89,
+      "web": 219.656,
+      "delta": -7.234
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 252.825,
+      "web": 248.938,
+      "delta": -3.887
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 293.659,
+      "web": 292.859,
+      "delta": -0.8
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 321.984,
+      "web": 322.141,
+      "delta": 0.157
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 413.424,
+      "web": 410,
+      "delta": -3.424
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 499.856,
+      "web": 497.859,
+      "delta": -1.997
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 700.805,
+      "web": 702.859,
+      "delta": 2.054
+    },
+    {
+      "design": "default-italic",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1383.328,
+      "web": 1405.703,
+      "delta": 22.375
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 178.794,
+      "web": 166.875,
+      "delta": -11.919
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 207.341,
+      "web": 197.219,
+      "delta": -10.122
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 235.432,
+      "web": 227.563,
+      "delta": -7.869
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 262.506,
+      "web": 257.906,
+      "delta": -4.6
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 305.177,
+      "web": 303.422,
+      "delta": -1.755
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 334.829,
+      "web": 333.75,
+      "delta": -1.079
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 430.134,
+      "web": 424.781,
+      "delta": -5.353
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 520.147,
+      "web": 515.797,
+      "delta": -4.35
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 729.45,
+      "web": 728.188,
+      "delta": -1.263
+    },
+    {
+      "design": "default-italic",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1440.619,
+      "web": 1456.375,
+      "delta": 15.756
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 11,
+      "uikit": 158.742,
+      "web": 147.625,
+      "delta": -11.117
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 13,
+      "uikit": 183.644,
+      "web": 174.453,
+      "delta": -9.191
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 15,
+      "uikit": 208.088,
+      "web": 201.297,
+      "delta": -6.791
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 17,
+      "uikit": 231.517,
+      "web": 228.141,
+      "delta": -3.376
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 20,
+      "uikit": 267.793,
+      "web": 268.391,
+      "delta": 0.598
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 22,
+      "uikit": 292.451,
+      "web": 295.234,
+      "delta": 2.783
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 28,
+      "uikit": 373.602,
+      "web": 375.75,
+      "delta": 2.148
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 34,
+      "uikit": 451.501,
+      "web": 456.266,
+      "delta": 4.765
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 48,
+      "uikit": 632.539,
+      "web": 644.141,
+      "delta": 11.602
+    },
+    {
+      "design": "default-italic",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1246.796,
+      "web": 1288.266,
+      "delta": 41.47
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 164.937,
+      "web": 154.016,
+      "delta": -10.921
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 190.964,
+      "web": 182.016,
+      "delta": -8.948
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 216.535,
+      "web": 210.016,
+      "delta": -6.519
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 241.09,
+      "web": 238.031,
+      "delta": -3.059
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 279.696,
+      "web": 280.031,
+      "delta": 0.335
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 306.412,
+      "web": 308.031,
+      "delta": 1.619
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 393.167,
+      "web": 392.031,
+      "delta": -1.136
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 475.259,
+      "web": 476.047,
+      "delta": 0.788
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 666.079,
+      "web": 672.063,
+      "delta": 5.984
+    },
+    {
+      "design": "default-italic",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1313.877,
+      "web": 1344.109,
+      "delta": 30.232
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 160.666,
+      "web": 150.047,
+      "delta": -10.619
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 185.917,
+      "web": 177.328,
+      "delta": -8.589
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 210.71,
+      "web": 204.609,
+      "delta": -6.101
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 234.489,
+      "web": 231.891,
+      "delta": -2.598
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 271.842,
+      "web": 272.813,
+      "delta": 0.971
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 297.654,
+      "web": 300.094,
+      "delta": 2.44
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 381.773,
+      "web": 381.922,
+      "delta": 0.149
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 461.424,
+      "web": 463.766,
+      "delta": 2.342
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 646.547,
+      "web": 654.734,
+      "delta": 8.187
+    },
+    {
+      "design": "default-italic",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1274.813,
+      "web": 1309.453,
+      "delta": 34.64
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 168.211,
+      "web": 157.063,
+      "delta": -11.149
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 194.834,
+      "web": 185.609,
+      "delta": -9.225
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 221,
+      "web": 214.172,
+      "delta": -6.828
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 246.15,
+      "web": 242.719,
+      "delta": -3.431
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 285.717,
+      "web": 285.563,
+      "delta": -0.154
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 313.128,
+      "web": 314.109,
+      "delta": 0.981
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 401.903,
+      "web": 399.781,
+      "delta": -2.122
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 485.866,
+      "web": 485.438,
+      "delta": -0.428
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 681.054,
+      "web": 685.328,
+      "delta": 4.274
+    },
+    {
+      "design": "default-italic",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1343.827,
+      "web": 1370.656,
+      "delta": 26.829
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 156.199,
+      "web": 144.406,
+      "delta": -11.793
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 180.638,
+      "web": 170.656,
+      "delta": -9.982
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 204.62,
+      "web": 196.922,
+      "delta": -7.698
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 227.586,
+      "web": 223.172,
+      "delta": -4.414
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 262.437,
+      "web": 262.547,
+      "delta": 0.11
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 285.569,
+      "web": 288.813,
+      "delta": 3.243
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 362.795,
+      "web": 367.578,
+      "delta": 4.783
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 438.379,
+      "web": 446.328,
+      "delta": 7.949
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 614.013,
+      "web": 630.125,
+      "delta": 16.112
+    },
+    {
+      "design": "default-italic",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1209.745,
+      "web": 1260.234,
+      "delta": 50.489
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 154.896,
+      "web": 144.156,
+      "delta": -10.74
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 179.098,
+      "web": 170.375,
+      "delta": -8.723
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 202.843,
+      "web": 196.578,
+      "delta": -6.265
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 225.573,
+      "web": 222.797,
+      "delta": -2.776
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 259.693,
+      "web": 262.109,
+      "delta": 2.416
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 282.044,
+      "web": 288.313,
+      "delta": 6.269
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 357.259,
+      "web": 366.953,
+      "delta": 9.694
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 431.657,
+      "web": 445.578,
+      "delta": 13.921
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 604.523,
+      "web": 629.047,
+      "delta": 24.524
+    },
+    {
+      "design": "default-italic",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1190.764,
+      "web": 1258.094,
+      "delta": 67.33
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.813,
+      "delta": -13.211
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.813,
+      "delta": -22.657
+    },
+    {
+      "design": "monospaced",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.609,
+      "delta": -45.329
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.813,
+      "delta": -13.211
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.813,
+      "delta": -22.657
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.609,
+      "delta": -45.329
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.813,
+      "delta": -13.211
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.813,
+      "delta": -22.657
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.609,
+      "delta": -45.329
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 176.795,
+      "web": 171.609,
+      "delta": -5.186
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 208.939,
+      "web": 202.813,
+      "delta": -6.126
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 241.084,
+      "web": 234,
+      "delta": -7.084
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 273.229,
+      "web": 265.203,
+      "delta": -8.026
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 321.445,
+      "web": 312,
+      "delta": -9.445
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 353.59,
+      "web": 343.203,
+      "delta": -10.387
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 450.023,
+      "web": 436.797,
+      "delta": -13.226
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 546.457,
+      "web": 530.406,
+      "delta": -16.051
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 771.469,
+      "web": 748.797,
+      "delta": -22.672
+    },
+    {
+      "design": "monospaced-italic",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1542.938,
+      "web": 1497.578,
+      "delta": -45.36
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 11,
+      "uikit": 183.885,
+      "web": 163.438,
+      "delta": -20.447
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 13,
+      "uikit": 213.357,
+      "web": 189.203,
+      "delta": -24.154
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 15,
+      "uikit": 242.373,
+      "web": 214.5,
+      "delta": -27.873
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 17,
+      "uikit": 271.452,
+      "web": 239.844,
+      "delta": -31.608
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 20,
+      "uikit": 317.324,
+      "web": 280.125,
+      "delta": -37.199
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 22,
+      "uikit": 347.66,
+      "web": 306.906,
+      "delta": -40.754
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 28,
+      "uikit": 440.344,
+      "web": 388.297,
+      "delta": -52.047
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 34,
+      "uikit": 533.408,
+      "web": 470.188,
+      "delta": -63.221
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 48,
+      "uikit": 748.172,
+      "web": 658.938,
+      "delta": -89.235
+    },
+    {
+      "design": "rounded",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1478.063,
+      "web": 1299.672,
+      "delta": -178.391
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 171.486,
+      "web": 163.438,
+      "delta": -8.048
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 198.704,
+      "web": 189.203,
+      "delta": -9.501
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 225.465,
+      "web": 214.5,
+      "delta": -10.965
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 252.29,
+      "web": 239.844,
+      "delta": -12.446
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 294.78,
+      "web": 280.125,
+      "delta": -14.655
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 322.862,
+      "web": 306.906,
+      "delta": -15.956
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 408.782,
+      "web": 388.297,
+      "delta": -20.485
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 495.083,
+      "web": 470.188,
+      "delta": -24.896
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 694.066,
+      "web": 658.938,
+      "delta": -35.129
+    },
+    {
+      "design": "rounded",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1369.852,
+      "web": 1299.672,
+      "delta": -70.18
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 178.032,
+      "web": 163.438,
+      "delta": -14.595
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 206.44,
+      "web": 189.203,
+      "delta": -17.237
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 234.392,
+      "web": 214.5,
+      "delta": -19.892
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 262.407,
+      "web": 239.844,
+      "delta": -22.563
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 306.682,
+      "web": 280.125,
+      "delta": -26.557
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 335.954,
+      "web": 306.906,
+      "delta": -29.048
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 425.445,
+      "web": 388.297,
+      "delta": -37.148
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 515.317,
+      "web": 470.188,
+      "delta": -45.13
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 722.632,
+      "web": 658.938,
+      "delta": -63.694
+    },
+    {
+      "design": "rounded",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1426.982,
+      "web": 1299.672,
+      "delta": -127.31
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 11,
+      "uikit": 155.69,
+      "web": 154.719,
+      "delta": -0.971
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 13,
+      "uikit": 180.036,
+      "web": 178.891,
+      "delta": -1.145
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 15,
+      "uikit": 203.925,
+      "web": 202.609,
+      "delta": -1.316
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 17,
+      "uikit": 227.878,
+      "web": 226.375,
+      "delta": -1.503
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 20,
+      "uikit": 266.061,
+      "web": 264.266,
+      "delta": -1.795
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 22,
+      "uikit": 291.27,
+      "web": 289.453,
+      "delta": -1.817
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 28,
+      "uikit": 368.575,
+      "web": 366.094,
+      "delta": -2.481
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 34,
+      "uikit": 446.26,
+      "web": 443.234,
+      "delta": -3.026
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 48,
+      "uikit": 625.139,
+      "web": 620.875,
+      "delta": -4.264
+    },
+    {
+      "design": "rounded",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1231.997,
+      "web": 1223.547,
+      "delta": -8.45
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 163.55,
+      "web": 158.922,
+      "delta": -4.628
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 189.325,
+      "web": 183.859,
+      "delta": -5.466
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 214.644,
+      "web": 208.344,
+      "delta": -6.3
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 240.026,
+      "web": 232.875,
+      "delta": -7.151
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 280.352,
+      "web": 271.922,
+      "delta": -8.43
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 306.991,
+      "web": 297.875,
+      "delta": -9.116
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 388.582,
+      "web": 376.797,
+      "delta": -11.785
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 470.555,
+      "web": 456.219,
+      "delta": -14.336
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 659.438,
+      "web": 639.219,
+      "delta": -20.219
+    },
+    {
+      "design": "rounded",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1300.595,
+      "web": 1260.234,
+      "delta": -40.361
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 159.086,
+      "web": 157.156,
+      "delta": -1.93
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 184.05,
+      "web": 181.766,
+      "delta": -2.284
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 208.557,
+      "web": 205.922,
+      "delta": -2.635
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 233.127,
+      "web": 230.141,
+      "delta": -2.986
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 272.236,
+      "web": 268.688,
+      "delta": -3.548
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 298.063,
+      "web": 294.328,
+      "delta": -3.735
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 377.221,
+      "web": 372.281,
+      "delta": -4.94
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 456.759,
+      "web": 450.75,
+      "delta": -6.009
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 639.961,
+      "web": 631.484,
+      "delta": -8.477
+    },
+    {
+      "design": "rounded",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1261.641,
+      "web": 1244.766,
+      "delta": -16.875
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 166.972,
+      "web": 160.969,
+      "delta": -6.003
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 193.37,
+      "web": 186.281,
+      "delta": -7.089
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 219.31,
+      "web": 211.125,
+      "delta": -8.185
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 245.314,
+      "web": 236.031,
+      "delta": -9.283
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 286.574,
+      "web": 275.641,
+      "delta": -10.933
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 313.835,
+      "web": 301.969,
+      "delta": -11.866
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 397.293,
+      "web": 382.016,
+      "delta": -15.277
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 481.133,
+      "web": 462.563,
+      "delta": -18.57
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 674.371,
+      "web": 648.156,
+      "delta": -26.215
+    },
+    {
+      "design": "rounded",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1330.461,
+      "web": 1278.125,
+      "delta": -52.336
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 151.198,
+      "web": 151.859,
+      "delta": 0.661
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 174.727,
+      "web": 175.5,
+      "delta": 0.773
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 197.8,
+      "web": 198.703,
+      "delta": 0.903
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 220.936,
+      "web": 221.953,
+      "delta": 1.017
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 257.893,
+      "web": 259.063,
+      "delta": 1.17
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 282.286,
+      "web": 283.734,
+      "delta": 1.448
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 357.14,
+      "web": 358.813,
+      "delta": 1.673
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 432.375,
+      "web": 434.391,
+      "delta": 2.016
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 605.537,
+      "web": 608.375,
+      "delta": 2.838
+    },
+    {
+      "design": "rounded",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1192.793,
+      "web": 1198.563,
+      "delta": 5.77
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 148.896,
+      "web": 151.859,
+      "delta": 2.963
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 172.008,
+      "web": 175.5,
+      "delta": 3.492
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 194.662,
+      "web": 198.703,
+      "delta": 4.041
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 217.379,
+      "web": 221.953,
+      "delta": 4.574
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 253.709,
+      "web": 259.063,
+      "delta": 5.353
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 277.684,
+      "web": 283.734,
+      "delta": 6.05
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 351.283,
+      "web": 358.813,
+      "delta": 7.529
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 425.263,
+      "web": 434.391,
+      "delta": 9.128
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 595.496,
+      "web": 608.375,
+      "delta": 12.879
+    },
+    {
+      "design": "rounded",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1172.71,
+      "web": 1198.563,
+      "delta": 25.852
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 11,
+      "uikit": 183.885,
+      "web": 163.438,
+      "delta": -20.447
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 13,
+      "uikit": 213.357,
+      "web": 189.203,
+      "delta": -24.154
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 15,
+      "uikit": 242.373,
+      "web": 214.5,
+      "delta": -27.873
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 17,
+      "uikit": 271.452,
+      "web": 239.844,
+      "delta": -31.608
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 20,
+      "uikit": 317.324,
+      "web": 280.125,
+      "delta": -37.199
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 22,
+      "uikit": 347.66,
+      "web": 306.906,
+      "delta": -40.754
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 28,
+      "uikit": 440.344,
+      "web": 388.297,
+      "delta": -52.047
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 34,
+      "uikit": 533.408,
+      "web": 470.188,
+      "delta": -63.221
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 48,
+      "uikit": 748.172,
+      "web": 658.938,
+      "delta": -89.235
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1478.063,
+      "web": 1299.672,
+      "delta": -178.391
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 171.486,
+      "web": 163.438,
+      "delta": -8.048
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 198.704,
+      "web": 189.203,
+      "delta": -9.501
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 225.465,
+      "web": 214.5,
+      "delta": -10.965
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 252.29,
+      "web": 239.844,
+      "delta": -12.446
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 294.78,
+      "web": 280.125,
+      "delta": -14.655
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 322.862,
+      "web": 306.906,
+      "delta": -15.956
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 408.782,
+      "web": 388.297,
+      "delta": -20.485
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 495.083,
+      "web": 470.188,
+      "delta": -24.896
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 694.066,
+      "web": 658.938,
+      "delta": -35.129
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1369.852,
+      "web": 1299.672,
+      "delta": -70.18
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 178.032,
+      "web": 163.438,
+      "delta": -14.595
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 206.44,
+      "web": 189.203,
+      "delta": -17.237
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 234.392,
+      "web": 214.5,
+      "delta": -19.892
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 262.407,
+      "web": 239.844,
+      "delta": -22.563
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 306.682,
+      "web": 280.125,
+      "delta": -26.557
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 335.954,
+      "web": 306.906,
+      "delta": -29.048
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 425.445,
+      "web": 388.297,
+      "delta": -37.148
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 515.317,
+      "web": 470.188,
+      "delta": -45.13
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 722.632,
+      "web": 658.938,
+      "delta": -63.694
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1426.982,
+      "web": 1299.672,
+      "delta": -127.31
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 11,
+      "uikit": 155.69,
+      "web": 154.719,
+      "delta": -0.971
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 13,
+      "uikit": 180.036,
+      "web": 178.891,
+      "delta": -1.145
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 15,
+      "uikit": 203.925,
+      "web": 202.609,
+      "delta": -1.316
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 17,
+      "uikit": 227.878,
+      "web": 226.375,
+      "delta": -1.503
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 20,
+      "uikit": 266.061,
+      "web": 264.266,
+      "delta": -1.795
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 22,
+      "uikit": 291.27,
+      "web": 289.453,
+      "delta": -1.817
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 28,
+      "uikit": 368.575,
+      "web": 366.094,
+      "delta": -2.481
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 34,
+      "uikit": 446.26,
+      "web": 443.234,
+      "delta": -3.026
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 48,
+      "uikit": 625.139,
+      "web": 620.875,
+      "delta": -4.264
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1231.997,
+      "web": 1223.547,
+      "delta": -8.45
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 163.55,
+      "web": 158.922,
+      "delta": -4.628
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 189.325,
+      "web": 183.859,
+      "delta": -5.466
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 214.644,
+      "web": 208.344,
+      "delta": -6.3
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 240.026,
+      "web": 232.875,
+      "delta": -7.151
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 280.352,
+      "web": 271.922,
+      "delta": -8.43
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 306.991,
+      "web": 297.875,
+      "delta": -9.116
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 388.582,
+      "web": 376.797,
+      "delta": -11.785
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 470.555,
+      "web": 456.219,
+      "delta": -14.336
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 659.438,
+      "web": 639.219,
+      "delta": -20.219
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1300.595,
+      "web": 1260.234,
+      "delta": -40.361
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 159.086,
+      "web": 157.156,
+      "delta": -1.93
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 184.05,
+      "web": 181.766,
+      "delta": -2.284
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 208.557,
+      "web": 205.922,
+      "delta": -2.635
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 233.127,
+      "web": 230.141,
+      "delta": -2.986
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 272.236,
+      "web": 268.688,
+      "delta": -3.548
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 298.063,
+      "web": 294.328,
+      "delta": -3.735
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 377.221,
+      "web": 372.281,
+      "delta": -4.94
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 456.759,
+      "web": 450.75,
+      "delta": -6.009
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 639.961,
+      "web": 631.484,
+      "delta": -8.477
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1261.641,
+      "web": 1244.766,
+      "delta": -16.875
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 166.972,
+      "web": 160.969,
+      "delta": -6.003
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 193.37,
+      "web": 186.281,
+      "delta": -7.089
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 219.31,
+      "web": 211.125,
+      "delta": -8.185
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 245.314,
+      "web": 236.031,
+      "delta": -9.283
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 286.574,
+      "web": 275.641,
+      "delta": -10.933
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 313.835,
+      "web": 301.969,
+      "delta": -11.866
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 397.293,
+      "web": 382.016,
+      "delta": -15.277
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 481.133,
+      "web": 462.563,
+      "delta": -18.57
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 674.371,
+      "web": 648.156,
+      "delta": -26.215
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1330.461,
+      "web": 1278.125,
+      "delta": -52.336
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 151.198,
+      "web": 151.859,
+      "delta": 0.661
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 174.727,
+      "web": 175.5,
+      "delta": 0.773
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 197.8,
+      "web": 198.703,
+      "delta": 0.903
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 220.936,
+      "web": 221.953,
+      "delta": 1.017
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 257.893,
+      "web": 259.063,
+      "delta": 1.17
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 282.286,
+      "web": 283.734,
+      "delta": 1.448
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 357.14,
+      "web": 358.813,
+      "delta": 1.673
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 432.375,
+      "web": 434.391,
+      "delta": 2.016
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 605.537,
+      "web": 608.375,
+      "delta": 2.838
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1192.793,
+      "web": 1198.563,
+      "delta": 5.77
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 148.896,
+      "web": 151.859,
+      "delta": 2.963
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 172.008,
+      "web": 175.5,
+      "delta": 3.492
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 194.662,
+      "web": 198.703,
+      "delta": 4.041
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 217.379,
+      "web": 221.953,
+      "delta": 4.574
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 253.709,
+      "web": 259.063,
+      "delta": 5.353
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 277.684,
+      "web": 283.734,
+      "delta": 6.05
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 351.283,
+      "web": 358.813,
+      "delta": 7.529
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 425.263,
+      "web": 434.391,
+      "delta": 9.128
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 595.496,
+      "web": 608.375,
+      "delta": 12.879
+    },
+    {
+      "design": "rounded-italic",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1172.71,
+      "web": 1198.563,
+      "delta": 25.852
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 11,
+      "uikit": 181.241,
+      "web": 164.641,
+      "delta": -16.6
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 13,
+      "uikit": 211.9,
+      "web": 191.891,
+      "delta": -20.009
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 15,
+      "uikit": 242.633,
+      "web": 219.172,
+      "delta": -23.461
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 17,
+      "uikit": 272.869,
+      "web": 245.438,
+      "delta": -27.432
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 20,
+      "uikit": 317.29,
+      "web": 286.609,
+      "delta": -30.681
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 22,
+      "uikit": 348.32,
+      "web": 314.375,
+      "delta": -33.945
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 28,
+      "uikit": 440.65,
+      "web": 396.734,
+      "delta": -43.916
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 34,
+      "uikit": 531.838,
+      "web": 477.641,
+      "delta": -54.197
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 48,
+      "uikit": 743.819,
+      "web": 664.938,
+      "delta": -78.881
+    },
+    {
+      "design": "serif",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1453.335,
+      "web": 1286.516,
+      "delta": -166.819
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 168.793,
+      "web": 163.984,
+      "delta": -4.809
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 197.149,
+      "web": 191.109,
+      "delta": -6.04
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 225.52,
+      "web": 218.281,
+      "delta": -7.239
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 253.37,
+      "web": 244.406,
+      "delta": -8.964
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 294.167,
+      "web": 285.406,
+      "delta": -8.761
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 322.772,
+      "web": 313.047,
+      "delta": -9.725
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 407.706,
+      "web": 395.063,
+      "delta": -12.644
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 491.314,
+      "web": 475.625,
+      "delta": -15.689
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 685.054,
+      "web": 662.094,
+      "delta": -22.96
+    },
+    {
+      "design": "serif",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1327.262,
+      "web": 1280.844,
+      "delta": -46.418
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 175.305,
+      "web": 164.641,
+      "delta": -10.664
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 204.865,
+      "web": 191.891,
+      "delta": -12.974
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 234.472,
+      "web": 219.172,
+      "delta": -15.3
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 263.57,
+      "web": 245.438,
+      "delta": -18.132
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 306.262,
+      "web": 286.609,
+      "delta": -19.653
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 336.136,
+      "web": 314.375,
+      "delta": -21.761
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 424.939,
+      "web": 396.734,
+      "delta": -28.205
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 512.512,
+      "web": 477.641,
+      "delta": -34.871
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 715.794,
+      "web": 664.938,
+      "delta": -50.856
+    },
+    {
+      "design": "serif",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1393.21,
+      "web": 1286.516,
+      "delta": -106.694
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 11,
+      "uikit": 155.676,
+      "web": 154.438,
+      "delta": -1.238
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 13,
+      "uikit": 181.605,
+      "web": 179.828,
+      "delta": -1.777
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 15,
+      "uikit": 207.487,
+      "web": 205.281,
+      "delta": -2.206
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 17,
+      "uikit": 232.823,
+      "web": 229.672,
+      "delta": -3.151
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 20,
+      "uikit": 269.8,
+      "web": 268.094,
+      "delta": -1.706
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 22,
+      "uikit": 295.85,
+      "web": 294.016,
+      "delta": -1.834
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 28,
+      "uikit": 372.989,
+      "web": 370.906,
+      "delta": -2.083
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 34,
+      "uikit": 448.609,
+      "web": 446.375,
+      "delta": -2.234
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 48,
+      "uikit": 623.128,
+      "web": 621.078,
+      "delta": -2.05
+    },
+    {
+      "design": "serif",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1194.405,
+      "web": 1199.172,
+      "delta": 4.767
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 160.271,
+      "web": 160.484,
+      "delta": 0.213
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 187.05,
+      "web": 186.969,
+      "delta": -0.081
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 213.804,
+      "web": 213.5,
+      "delta": -0.304
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 240.021,
+      "web": 239,
+      "delta": -1.021
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 278.336,
+      "web": 279.047,
+      "delta": 0.711
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 305.281,
+      "web": 306.063,
+      "delta": 0.781
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 385.151,
+      "web": 386.203,
+      "delta": 1.052
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 463.569,
+      "web": 464.891,
+      "delta": 1.322
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 644.822,
+      "web": 647.047,
+      "delta": 2.225
+    },
+    {
+      "design": "serif",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1240.945,
+      "web": 1250.875,
+      "delta": 9.93
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 155.676,
+      "web": 154.438,
+      "delta": -1.238
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 181.605,
+      "web": 179.828,
+      "delta": -1.777
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 207.487,
+      "web": 205.281,
+      "delta": -2.206
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 232.823,
+      "web": 229.672,
+      "delta": -3.151
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 269.8,
+      "web": 268.094,
+      "delta": -1.706
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 295.85,
+      "web": 294.016,
+      "delta": -1.834
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 372.989,
+      "web": 370.906,
+      "delta": -2.083
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 448.609,
+      "web": 446.375,
+      "delta": -2.234
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 623.128,
+      "web": 621.078,
+      "delta": -2.05
+    },
+    {
+      "design": "serif",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1194.405,
+      "web": 1199.172,
+      "delta": 4.767
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 163.72,
+      "web": 162,
+      "delta": -1.72
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 191.137,
+      "web": 188.766,
+      "delta": -2.371
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 218.545,
+      "web": 215.578,
+      "delta": -2.967
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 245.423,
+      "web": 241.344,
+      "delta": -4.079
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 284.742,
+      "web": 281.813,
+      "delta": -2.93
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 312.359,
+      "web": 309.094,
+      "delta": -3.265
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 394.278,
+      "web": 390.047,
+      "delta": -4.231
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 474.796,
+      "web": 469.531,
+      "delta": -5.265
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 661.102,
+      "web": 653.563,
+      "delta": -7.539
+    },
+    {
+      "design": "serif",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1275.873,
+      "web": 1263.859,
+      "delta": -12.014
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 155.676,
+      "web": 154.438,
+      "delta": -1.238
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 181.605,
+      "web": 179.828,
+      "delta": -1.777
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 207.487,
+      "web": 205.281,
+      "delta": -2.206
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 232.823,
+      "web": 229.672,
+      "delta": -3.151
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 269.8,
+      "web": 268.094,
+      "delta": -1.706
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 295.85,
+      "web": 294.016,
+      "delta": -1.834
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 372.989,
+      "web": 370.906,
+      "delta": -2.083
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 448.609,
+      "web": 446.375,
+      "delta": -2.234
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 623.128,
+      "web": 621.078,
+      "delta": -2.05
+    },
+    {
+      "design": "serif",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1194.405,
+      "web": 1199.172,
+      "delta": 4.767
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 155.676,
+      "web": 154.438,
+      "delta": -1.238
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 181.605,
+      "web": 179.828,
+      "delta": -1.777
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 207.487,
+      "web": 205.281,
+      "delta": -2.206
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 232.823,
+      "web": 229.672,
+      "delta": -3.151
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 269.8,
+      "web": 268.094,
+      "delta": -1.706
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 295.85,
+      "web": 294.016,
+      "delta": -1.834
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 372.989,
+      "web": 370.906,
+      "delta": -2.083
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 448.609,
+      "web": 446.375,
+      "delta": -2.234
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 623.128,
+      "web": 621.078,
+      "delta": -2.05
+    },
+    {
+      "design": "serif",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1194.405,
+      "web": 1199.172,
+      "delta": 4.767
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 11,
+      "uikit": 170.918,
+      "web": 159.906,
+      "delta": -11.012
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 13,
+      "uikit": 199.736,
+      "web": 186.047,
+      "delta": -13.689
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 15,
+      "uikit": 228.678,
+      "web": 212.313,
+      "delta": -16.365
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 17,
+      "uikit": 257.145,
+      "web": 237.313,
+      "delta": -19.832
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 20,
+      "uikit": 298.953,
+      "web": 275.563,
+      "delta": -23.39
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 22,
+      "uikit": 328.248,
+      "web": 302.031,
+      "delta": -26.217
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 28,
+      "uikit": 415.482,
+      "web": 381.047,
+      "delta": -34.435
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 34,
+      "uikit": 501.734,
+      "web": 458.578,
+      "delta": -43.156
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 48,
+      "uikit": 702.685,
+      "web": 637.563,
+      "delta": -65.122
+    },
+    {
+      "design": "serif-italic",
+      "weight": "black",
+      "size": 96,
+      "uikit": 1378.582,
+      "web": 1227.688,
+      "delta": -150.895
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 11,
+      "uikit": 159.15,
+      "web": 159.906,
+      "delta": 0.756
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 13,
+      "uikit": 185.798,
+      "web": 186.047,
+      "delta": 0.249
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 15,
+      "uikit": 212.526,
+      "web": 212.313,
+      "delta": -0.214
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 17,
+      "uikit": 238.76,
+      "web": 237.313,
+      "delta": -1.447
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 20,
+      "uikit": 277.184,
+      "web": 275.563,
+      "delta": -1.622
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 22,
+      "uikit": 304.217,
+      "web": 302.031,
+      "delta": -2.186
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 28,
+      "uikit": 384.571,
+      "web": 381.047,
+      "delta": -3.524
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 34,
+      "uikit": 463.805,
+      "web": 458.578,
+      "delta": -5.227
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 48,
+      "uikit": 647.959,
+      "web": 637.563,
+      "delta": -10.396
+    },
+    {
+      "design": "serif-italic",
+      "weight": "bold",
+      "size": 96,
+      "uikit": 1262.647,
+      "web": 1227.688,
+      "delta": -34.959
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 11,
+      "uikit": 165.306,
+      "web": 159.906,
+      "delta": -5.4
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 13,
+      "uikit": 193.088,
+      "web": 186.047,
+      "delta": -7.041
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 15,
+      "uikit": 220.975,
+      "web": 212.313,
+      "delta": -8.662
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 17,
+      "uikit": 248.377,
+      "web": 237.313,
+      "delta": -11.065
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 20,
+      "uikit": 288.571,
+      "web": 275.563,
+      "delta": -13.009
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 22,
+      "uikit": 316.788,
+      "web": 302.031,
+      "delta": -14.757
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 28,
+      "uikit": 400.74,
+      "web": 381.047,
+      "delta": -19.693
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 34,
+      "uikit": 483.646,
+      "web": 458.578,
+      "delta": -25.068
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 48,
+      "uikit": 676.586,
+      "web": 637.563,
+      "delta": -39.024
+    },
+    {
+      "design": "serif-italic",
+      "weight": "heavy",
+      "size": 96,
+      "uikit": 1323.292,
+      "web": 1227.688,
+      "delta": -95.604
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 11,
+      "uikit": 146.749,
+      "web": 146.078,
+      "delta": -0.671
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 13,
+      "uikit": 171.11,
+      "web": 170.625,
+      "delta": -0.485
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 15,
+      "uikit": 195.504,
+      "web": 195.547,
+      "delta": 0.043
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 17,
+      "uikit": 219.386,
+      "web": 219.484,
+      "delta": 0.098
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 20,
+      "uikit": 254.244,
+      "web": 256.234,
+      "delta": 1.99
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 22,
+      "uikit": 278.893,
+      "web": 280.859,
+      "delta": 1.966
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 28,
+      "uikit": 351.998,
+      "web": 354.391,
+      "delta": 2.393
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 34,
+      "uikit": 423.835,
+      "web": 426.547,
+      "delta": 2.712
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 48,
+      "uikit": 590.289,
+      "web": 593.453,
+      "delta": 3.164
+    },
+    {
+      "design": "serif-italic",
+      "weight": "light",
+      "size": 96,
+      "uikit": 1140.474,
+      "web": 1141.109,
+      "delta": 0.635
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 11,
+      "uikit": 146.749,
+      "web": 146.078,
+      "delta": -0.671
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 13,
+      "uikit": 171.11,
+      "web": 170.625,
+      "delta": -0.485
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 15,
+      "uikit": 195.504,
+      "web": 195.547,
+      "delta": 0.043
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 17,
+      "uikit": 219.386,
+      "web": 219.484,
+      "delta": 0.098
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 20,
+      "uikit": 254.244,
+      "web": 256.234,
+      "delta": 1.99
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 22,
+      "uikit": 278.893,
+      "web": 280.859,
+      "delta": 1.966
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 28,
+      "uikit": 351.998,
+      "web": 354.391,
+      "delta": 2.393
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 34,
+      "uikit": 423.835,
+      "web": 426.547,
+      "delta": 2.712
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 48,
+      "uikit": 590.289,
+      "web": 593.453,
+      "delta": 3.164
+    },
+    {
+      "design": "serif-italic",
+      "weight": "medium",
+      "size": 96,
+      "uikit": 1140.474,
+      "web": 1141.109,
+      "delta": 0.635
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 11,
+      "uikit": 146.749,
+      "web": 146.078,
+      "delta": -0.671
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 13,
+      "uikit": 171.11,
+      "web": 170.625,
+      "delta": -0.485
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 15,
+      "uikit": 195.504,
+      "web": 195.547,
+      "delta": 0.043
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 17,
+      "uikit": 219.386,
+      "web": 219.484,
+      "delta": 0.098
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 20,
+      "uikit": 254.244,
+      "web": 256.234,
+      "delta": 1.99
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 22,
+      "uikit": 278.893,
+      "web": 280.859,
+      "delta": 1.966
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 28,
+      "uikit": 351.998,
+      "web": 354.391,
+      "delta": 2.393
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 34,
+      "uikit": 423.835,
+      "web": 426.547,
+      "delta": 2.712
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 48,
+      "uikit": 590.289,
+      "web": 593.453,
+      "delta": 3.164
+    },
+    {
+      "design": "serif-italic",
+      "weight": "regular",
+      "size": 96,
+      "uikit": 1140.474,
+      "web": 1141.109,
+      "delta": 0.635
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 11,
+      "uikit": 154.354,
+      "web": 155.047,
+      "delta": 0.693
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 13,
+      "uikit": 180.116,
+      "web": 180.625,
+      "delta": 0.509
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 15,
+      "uikit": 205.942,
+      "web": 206.422,
+      "delta": 0.48
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 17,
+      "uikit": 231.266,
+      "web": 231.047,
+      "delta": -0.219
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 20,
+      "uikit": 268.311,
+      "web": 268.766,
+      "delta": 0.455
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 22,
+      "uikit": 294.422,
+      "web": 294.578,
+      "delta": 0.156
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 28,
+      "uikit": 371.972,
+      "web": 371.688,
+      "delta": -0.284
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 34,
+      "uikit": 448.345,
+      "web": 447.328,
+      "delta": -1.017
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 48,
+      "uikit": 625.653,
+      "web": 622.063,
+      "delta": -3.591
+    },
+    {
+      "design": "serif-italic",
+      "weight": "semibold",
+      "size": 96,
+      "uikit": 1215.391,
+      "web": 1197.266,
+      "delta": -18.125
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 11,
+      "uikit": 146.749,
+      "web": 146.078,
+      "delta": -0.671
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 13,
+      "uikit": 171.11,
+      "web": 170.625,
+      "delta": -0.485
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 15,
+      "uikit": 195.504,
+      "web": 195.547,
+      "delta": 0.043
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 17,
+      "uikit": 219.386,
+      "web": 219.484,
+      "delta": 0.098
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 20,
+      "uikit": 254.244,
+      "web": 256.234,
+      "delta": 1.99
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 22,
+      "uikit": 278.893,
+      "web": 280.859,
+      "delta": 1.966
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 28,
+      "uikit": 351.998,
+      "web": 354.391,
+      "delta": 2.393
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 34,
+      "uikit": 423.835,
+      "web": 426.547,
+      "delta": 2.712
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 48,
+      "uikit": 590.289,
+      "web": 593.453,
+      "delta": 3.164
+    },
+    {
+      "design": "serif-italic",
+      "weight": "thin",
+      "size": 96,
+      "uikit": 1140.474,
+      "web": 1141.109,
+      "delta": 0.635
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 11,
+      "uikit": 146.749,
+      "web": 146.078,
+      "delta": -0.671
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 13,
+      "uikit": 171.11,
+      "web": 170.625,
+      "delta": -0.485
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 15,
+      "uikit": 195.504,
+      "web": 195.547,
+      "delta": 0.043
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 17,
+      "uikit": 219.386,
+      "web": 219.484,
+      "delta": 0.098
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 20,
+      "uikit": 254.244,
+      "web": 256.234,
+      "delta": 1.99
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 22,
+      "uikit": 278.893,
+      "web": 280.859,
+      "delta": 1.966
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 28,
+      "uikit": 351.998,
+      "web": 354.391,
+      "delta": 2.393
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 34,
+      "uikit": 423.835,
+      "web": 426.547,
+      "delta": 2.712
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 48,
+      "uikit": 590.289,
+      "web": 593.453,
+      "delta": 3.164
+    },
+    {
+      "design": "serif-italic",
+      "weight": "ultraLight",
+      "size": 96,
+      "uikit": 1140.474,
+      "web": 1141.109,
+      "delta": 0.635
+    }
+  ]
+}

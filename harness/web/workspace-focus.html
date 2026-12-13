@@ -50,6 +50,8 @@
         breakpoints: [wide, compact],
         onChange(breakpoint) {
           if (breakpoint !== wide) return;
+          // An app may remove the focused control as it changes the layout (a toggle only the narrower layout has).
+          for (const control of document.querySelectorAll('[data-remove-on-change]')) control.remove();
           if (wide.matches && list.inert) {
             showLibrary(false, false);
             const heading = get('library-heading');

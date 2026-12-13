@@ -107,6 +107,62 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await focused(page), 'BODY');
     });
 
+    await t.test('moves focus on when the app removes the focused control as the layout changes', async () => {
+      await resize(page, 834);
+      await page.evaluate(() => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.dataset.testid = 'removed';
+        control.dataset.removeOnChange = '';
+        control.textContent = 'Only in the narrower layout';
+        document.querySelector('[data-testid="list"]')!.append(control);
+      });
+      await page.getByTestId('removed').focus();
+      await resize(page, 1032);
+      assert.equal(await page.getByTestId('removed').count(), 0);
+      assert.equal(await focused(page), 'library-heading');
+    });
+
+    await t.test('waits for a breakpoint whose change comes after the frame, and keeps focus until something takes it', async () => {
+      // One resize across two breakpoints can dispatch the second change after the first one's frame (WebKit). The
+      // breakpoints here are stand-ins whose changes the test dispatches, so the late change happens every run.
+      for (let run = 0; run < 20; run += 1) {
+        // A string, so the bundler adds no helpers the page lacks.
+        const result = await page.evaluate(`(async () => {
+          const { observeWorkspaceBreakpointFocus } = await import('/dist/foundation/workspace-breakpoint-focus.js');
+          const frames = async count => { for (let i = 0; i < count; i += 1) await new Promise(r => requestAnimationFrame(r)); };
+          const host = document.createElement('div');
+          host.innerHTML = '<button type="button">Only wide</button><button type="button" hidden>Only compact</button>';
+          document.body.append(host);
+          const [wideOnly, compactOnly] = host.querySelectorAll('button');
+          const wide = Object.assign(new EventTarget(), { matches: true });
+          const compact = Object.assign(new EventTarget(), { matches: false });
+          const stop = observeWorkspaceBreakpointFocus(host, {
+            breakpoints: [wide, compact],
+            onChange: changed => { if (changed === compact) compactOnly.hidden = !compact.matches; },
+            fallback: () => compactOnly.hidden ? null : compactOnly,
+          });
+          const name = () => document.activeElement === compactOnly ? 'compact-only' : document.activeElement?.tagName;
+          wideOnly.focus();
+          // Both breakpoints have changed; only the first one's change has been dispatched.
+          wide.matches = false;
+          compact.matches = true;
+          wideOnly.hidden = true;
+          wide.dispatchEvent(new Event('change'));
+          await frames(4);
+          const beforeSecond = name();
+          compact.dispatchEvent(new Event('change'));
+          await frames(2);
+          const afterSecond = name();
+          stop();
+          host.remove();
+          return [beforeSecond, afterSecond];
+        })()`) as [string, string];
+        assert.notEqual(result[0], 'compact-only', `run ${run}`);
+        assert.equal(result[1], 'compact-only', `run ${run}`);
+      }
+    });
+
     await t.test('handles a jump across both breakpoints and stops on cleanup', async () => {
       await resize(page, 402);
       await opener.press('Enter');

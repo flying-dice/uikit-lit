@@ -4,6 +4,9 @@ export interface WorkspaceBreakpointFocusOptions {
   fallback: (previousFocus: Element) => HTMLElement | null;
 }
 
+/** How many frames focus restoration waits for a breakpoint whose change has not been dispatched yet. */
+const MAX_WAITED_FRAMES = 10;
+
 function isVisible(element: Element): boolean {
   return element.isConnected && !element.closest('[inert]') &&
     element.getClientRects().length > 0 &&
@@ -21,28 +24,47 @@ export function observeWorkspaceBreakpointFocus(
   const document = workspace.ownerDocument;
   const view = document.defaultView;
   if (!view) return () => {};
+  const win: Window = view;
 
   let lastFocus: Element | null = null;
   let frame: number | undefined;
-  let previousMatches = breakpoints.map(breakpoint => breakpoint.matches);
+  let waitedFrames = 0;
+  // What each breakpoint's change listener last saw: a breakpoint that matches otherwise has a change still to come.
+  const seen = breakpoints.map(breakpoint => breakpoint.matches);
+  const changePending = () => breakpoints.some((breakpoint, index) => breakpoint.matches !== seen[index]);
 
   function rememberFocus() {
     const active = document.activeElement;
     lastFocus = workspace.contains(active) ? active : null;
   }
   function forgetBlurredFocus(event: FocusEvent) {
-    if (!lastFocus || event.target !== lastFocus) return;
-    const changingLayout = frame !== undefined ||
-      breakpoints.some((breakpoint, index) => breakpoint.matches !== previousMatches[index]);
-    // A browser may blur the hidden element before dispatching the media change.
-    if (event.relatedTarget || !changingLayout || isVisible(lastFocus)) lastFocus = null;
+    const blurred = lastFocus;
+    if (!blurred || event.target !== blurred) return;
+    const changingLayout = frame !== undefined || changePending();
+    if (event.relatedTarget || !changingLayout) {
+      lastFocus = null;
+      return;
+    }
+    // A browser may blur the hidden element before dispatching the media change, and Chromium blurs an element the
+    // app's onChange removes while it is still connected and laid out. Decide once the removal has happened: keep the
+    // element unless it is still there to see, which is a purposeful blur.
+    queueMicrotask(() => {
+      if (lastFocus === blurred && isVisible(blurred)) lastFocus = null;
+    });
   }
   function forgetOutsideFocus(event: PointerEvent) {
     if (!event.composedPath().includes(workspace)) lastFocus = null;
   }
   function restoreFocus() {
     frame = undefined;
-    previousMatches = breakpoints.map(breakpoint => breakpoint.matches);
+    // One resize can cross two breakpoints and dispatch the second change after this frame: wait for it, so the app has
+    // applied the whole layout before its fallback is asked for.
+    if (changePending() && waitedFrames < MAX_WAITED_FRAMES) {
+      waitedFrames += 1;
+      frame = win.requestAnimationFrame(restoreFocus);
+      return;
+    }
+    waitedFrames = 0;
     const previous = lastFocus;
     const active = document.activeElement;
     if (!previous || !workspace.isConnected || !document.hasFocus()) return;
@@ -50,7 +72,8 @@ export function observeWorkspaceBreakpointFocus(
     const previousVisible = isVisible(previous);
     if (active === previous && previousVisible) return;
 
-    lastFocus = null;
+    // Focusing the target remembers it (focusin); with nothing to focus, the previous focus stays remembered for the
+    // next change.
     const target = previousVisible && previous instanceof HTMLElement ? previous : fallback(previous);
     if (target && workspace.contains(target) && isVisible(target)) target.focus({ preventScroll: true });
   }
@@ -58,8 +81,9 @@ export function observeWorkspaceBreakpointFocus(
   document.addEventListener('focusin', rememberFocus, true);
   document.addEventListener('focusout', forgetBlurredFocus, true);
   document.addEventListener('pointerdown', forgetOutsideFocus, true);
-  const removeBreakpointListeners = breakpoints.map(breakpoint => {
+  const removeBreakpointListeners = breakpoints.map((breakpoint, index) => {
     const changed = () => {
+      seen[index] = breakpoint.matches;
       if (frame === undefined && lastFocus && !lastFocus.isConnected) lastFocus = null;
       frame ??= view.requestAnimationFrame(restoreFocus);
       onChange?.(breakpoint);

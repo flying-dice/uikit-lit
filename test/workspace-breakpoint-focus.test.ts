@@ -137,10 +137,11 @@ for (const engine of [chromium, webkit]) {
           const [wideOnly, compactOnly] = host.querySelectorAll('button');
           const wide = Object.assign(new EventTarget(), { matches: true });
           const compact = Object.assign(new EventTarget(), { matches: false });
+          let asked = 0;
           const stop = observeWorkspaceBreakpointFocus(host, {
             breakpoints: [wide, compact],
             onChange: changed => { if (changed === compact) compactOnly.hidden = !compact.matches; },
-            fallback: () => compactOnly.hidden ? null : compactOnly,
+            fallback: () => { asked += 1; return compactOnly.hidden ? null : compactOnly; },
           });
           const name = () => document.activeElement === compactOnly ? 'compact-only' : document.activeElement?.tagName;
           wideOnly.focus();
@@ -150,7 +151,7 @@ for (const engine of [chromium, webkit]) {
           wideOnly.hidden = true;
           wide.dispatchEvent(new Event('change'));
           await frames(4);
-          const beforeSecond = name();
+          const beforeSecond = name() + ' asked ' + asked;
           compact.dispatchEvent(new Event('change'));
           await frames(2);
           const afterSecond = name();
@@ -158,9 +159,41 @@ for (const engine of [chromium, webkit]) {
           host.remove();
           return [beforeSecond, afterSecond];
         })()`) as [string, string];
-        assert.notEqual(result[0], 'compact-only', `run ${run}`);
+        // Nothing is focused, and the fallback is not asked, until the whole layout has been applied.
+        assert.match(result[0], / asked 0$/, `run ${run}`);
+        assert.doesNotMatch(result[0], /^compact-only/, `run ${run}`);
         assert.equal(result[1], 'compact-only', `run ${run}`);
       }
+    });
+
+    await t.test('retries a removed control\'s fallback on a later change when none was ready', async () => {
+      const result = await page.evaluate(`(async () => {
+        const { observeWorkspaceBreakpointFocus } = await import('/dist/foundation/workspace-breakpoint-focus.js');
+        const frames = async count => { for (let i = 0; i < count; i += 1) await new Promise(r => requestAnimationFrame(r)); };
+        const host = document.createElement('div');
+        host.innerHTML = '<button type="button">Removed</button><button type="button" hidden>Shown later</button>';
+        document.body.append(host);
+        const [removed, later] = host.querySelectorAll('button');
+        const first = Object.assign(new EventTarget(), { matches: false });
+        const second = Object.assign(new EventTarget(), { matches: false });
+        const stop = observeWorkspaceBreakpointFocus(host, {
+          breakpoints: [first, second],
+          onChange: changed => { if (changed === first) removed.remove(); else later.hidden = false; },
+          fallback: () => later.hidden ? null : later,
+        });
+        removed.focus();
+        first.matches = true;
+        first.dispatchEvent(new Event('change'));
+        await frames(14);
+        second.matches = true;
+        second.dispatchEvent(new Event('change'));
+        await frames(2);
+        const focused = document.activeElement === later;
+        stop();
+        host.remove();
+        return focused;
+      })()`);
+      assert.equal(result, true);
     });
 
     await t.test('handles a jump across both breakpoints and stops on cleanup', async () => {

@@ -29,11 +29,14 @@ export function observeWorkspaceBreakpointFocus(
   let lastFocus: Element | null = null;
   let frame: number | undefined;
   let waitedFrames = 0;
+  // The remembered focus is one a breakpoint change hid or removed and nothing could take over yet: the next change retries.
+  let awaitingFallback = false;
   // What each breakpoint's change listener last saw: a breakpoint that matches otherwise has a change still to come.
   const seen = breakpoints.map(breakpoint => breakpoint.matches);
   const changePending = () => breakpoints.some((breakpoint, index) => breakpoint.matches !== seen[index]);
 
   function rememberFocus() {
+    awaitingFallback = false;
     const active = document.activeElement;
     lastFocus = workspace.contains(active) ? active : null;
   }
@@ -76,6 +79,7 @@ export function observeWorkspaceBreakpointFocus(
     // next change.
     const target = previousVisible && previous instanceof HTMLElement ? previous : fallback(previous);
     if (target && workspace.contains(target) && isVisible(target)) target.focus({ preventScroll: true });
+    awaitingFallback = lastFocus === previous;
   }
   rememberFocus();
   document.addEventListener('focusin', rememberFocus, true);
@@ -84,7 +88,7 @@ export function observeWorkspaceBreakpointFocus(
   const removeBreakpointListeners = breakpoints.map((breakpoint, index) => {
     const changed = () => {
       seen[index] = breakpoint.matches;
-      if (frame === undefined && lastFocus && !lastFocus.isConnected) lastFocus = null;
+      if (frame === undefined && !awaitingFallback && lastFocus && !lastFocus.isConnected) lastFocus = null;
       frame ??= view.requestAnimationFrame(restoreFocus);
       onChange?.(breakpoint);
     };

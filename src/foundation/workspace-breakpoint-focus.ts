@@ -31,11 +31,13 @@ export function observeWorkspaceBreakpointFocus(
   let waitedFrames = 0;
   // The remembered focus is one a breakpoint change hid or removed and nothing could take over yet: the next change retries.
   let awaitingFallback = false;
+  let focusins = 0;
   // What each breakpoint's change listener last saw: a breakpoint that matches otherwise has a change still to come.
   const seen = breakpoints.map(breakpoint => breakpoint.matches);
   const changePending = () => breakpoints.some((breakpoint, index) => breakpoint.matches !== seen[index]);
 
   function rememberFocus() {
+    focusins += 1;
     awaitingFallback = false;
     const active = document.activeElement;
     lastFocus = workspace.contains(active) ? active : null;
@@ -51,8 +53,10 @@ export function observeWorkspaceBreakpointFocus(
     // A browser may blur the hidden element before dispatching the media change, and Chromium blurs an element the
     // app's onChange removes while it is still connected and laid out. Decide once the removal has happened: keep the
     // element unless it is still there to see, which is a purposeful blur.
+    const focusinsAtBlur = focusins;
     queueMicrotask(() => {
-      if (lastFocus === blurred && isVisible(blurred)) lastFocus = null;
+      // Focus that came back in the meantime (an app moving the control and refocusing it) is a new record: keep it.
+      if (focusins === focusinsAtBlur && lastFocus === blurred && isVisible(blurred)) lastFocus = null;
     });
   }
   function forgetOutsideFocus(event: PointerEvent) {

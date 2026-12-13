@@ -196,6 +196,41 @@ for (const engine of [chromium, webkit]) {
       assert.equal(result, true);
     });
 
+    await t.test('keeps focus that an app moves and refocuses during a change', async () => {
+      const result = await page.evaluate(`(async () => {
+        const { observeWorkspaceBreakpointFocus } = await import('/dist/foundation/workspace-breakpoint-focus.js');
+        const frames = async count => { for (let i = 0; i < count; i += 1) await new Promise(r => requestAnimationFrame(r)); };
+        const host = document.createElement('div');
+        host.innerHTML = '<div></div><div></div><button type="button">Fallback</button>';
+        document.body.append(host);
+        const [from, to, fallback] = host.children;
+        const moved = document.createElement('button');
+        moved.textContent = 'Moved';
+        from.append(moved);
+        const first = Object.assign(new EventTarget(), { matches: false });
+        const second = Object.assign(new EventTarget(), { matches: false });
+        const stop = observeWorkspaceBreakpointFocus(host, {
+          breakpoints: [first, second],
+          onChange: changed => {
+            if (changed === first) { to.append(moved); moved.focus(); } else moved.hidden = true;
+          },
+          fallback: () => fallback,
+        });
+        moved.focus();
+        first.matches = true;
+        first.dispatchEvent(new Event('change'));
+        await frames(2);
+        second.matches = true;
+        second.dispatchEvent(new Event('change'));
+        await frames(2);
+        const focused = document.activeElement === fallback;
+        stop();
+        host.remove();
+        return focused;
+      })()`);
+      assert.equal(result, true);
+    });
+
     await t.test('handles a jump across both breakpoints and stops on cleanup', async () => {
       await resize(page, 402);
       await opener.press('Enter');
